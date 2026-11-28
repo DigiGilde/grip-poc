@@ -99,5 +99,38 @@ function wireSidebarTriggers() {
   });
 }
 
+/** Says above a diagram that it scrolls sideways, for as long as it is wider than its box. */
+function hintWideDiagrams() {
+  const diagrams = document.querySelectorAll<HTMLElement>('.diagram');
+  if (!diagrams.length) return;
+  const hints = new Map<Element, HTMLElement>();
+  diagrams.forEach((diagram, i) => {
+    const paragraph = element('p', { id: `diagram-${i + 1}-breed` });
+    paragraph.textContent = 'Dit diagram is breder dan het scherm. Schuif het opzij om de rest te zien.';
+    const hint = element('nldd-text', { size: 'sm', color: 'secondary', hidden: '' }, paragraph);
+    diagram.before(hint);
+    hints.set(diagram, hint);
+  });
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const diagram = target as HTMLElement;
+      const wide = diagram.scrollWidth > diagram.clientWidth;
+      const hint = hints.get(diagram)!;
+      hint.hidden = !wide;
+      if (wide) diagram.setAttribute('aria-describedby', hint.querySelector('p')!.id);
+      else diagram.removeAttribute('aria-describedby');
+    }
+  });
+  diagrams.forEach((diagram) => {
+    observer.observe(diagram);
+    // The box keeps its size while a lazy image loads, so the observer alone would miss it.
+    diagram.querySelector('img')?.addEventListener('load', () => {
+      observer.unobserve(diagram);
+      observer.observe(diagram);
+    });
+  });
+}
+
 wireSidebarTriggers();
+hintWideDiagrams();
 void showInstances();
