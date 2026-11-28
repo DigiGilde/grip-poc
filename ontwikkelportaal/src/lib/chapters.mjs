@@ -36,11 +36,12 @@ export const CHAPTERS = [
   {
     slug: 'techniek',
     title: 'Techniek',
-    description: 'Hoe grip in elkaar zit: architectuur, beveiliging, bewijs, snelheid, inloggen en koppelingen.',
+    description: 'Hoe grip in elkaar zit: architectuur, bouwstenen, beveiliging, bewijs, snelheid, inloggen en koppelingen.',
     groups: [
       {
         docs: [
           'architectuur',
+          'bouwstenen',
           'kroniek',
           'datamodel',
           'beveiliging',
