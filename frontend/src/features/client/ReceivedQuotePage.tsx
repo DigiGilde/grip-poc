@@ -26,7 +26,7 @@ import { BillingDetailsFields } from '@/features/month-close/BillingDetailFields
 import { filledDetails, missingText, startDetails } from '@/features/month-close/billingDetails';
 import { useInstance } from '@/layout/useInstance';
 import { RouterLinks } from '@/layout/RouterLinks';
-import { formatDate, formatEuro } from '@/lib/format';
+import { formatDate, formatEuroExact } from '@/lib/format';
 import {
   EmptyNotice,
   LoadError,
@@ -94,7 +94,7 @@ function MandateNotice({ detail }: { detail: ReceivedQuoteDetail }) {
       <nldd-banner
         variant="neutral"
         text="Je mandaat dekt dit bedrag niet"
-        supporting-text={`Je mag offertes aanvaarden tot ${formatEuro(detail.mandate_maximum_cents)}.`}
+        supporting-text={`Je mag offertes aanvaarden tot ${formatEuroExact(detail.mandate_maximum_cents)}.`}
       />
     );
   }

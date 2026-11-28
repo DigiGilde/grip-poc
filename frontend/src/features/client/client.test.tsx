@@ -385,7 +385,7 @@ describe('ReceivedQuotePage', () => {
         ...DETAIL,
         may_decide: false,
         accept_denied: 'mandate_insufficient',
-        mandate_maximum_cents: 5_000_000,
+        mandate_maximum_cents: 4_999_999,
       },
     });
     const { container } = renderAt(
@@ -397,7 +397,7 @@ describe('ReceivedQuotePage', () => {
     const banner = container.querySelector('nldd-banner');
     expect(banner?.getAttribute('text')).toBe('Je mandaat dekt dit bedrag niet');
     expect(banner?.getAttribute('supporting-text')).toMatch(
-      /^Je mag offertes aanvaarden tot €\s50\.000\.$/,
+      /^Je mag offertes aanvaarden tot €\s49\.999,99\.$/,
     );
     expect(texts(container, 'nldd-button')).not.toContain('Geef akkoord');
   });
