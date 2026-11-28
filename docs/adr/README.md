@@ -66,6 +66,7 @@ Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, beslui
 | [0060](0060-het-contract-staat-in-grip.md) | Het contract staat in grip, tot een tweede systeem het implementeert | aanvaard |
 | [0061](0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md) | Een bericht dat niet aankomt, blijft het proberen en valt op | voorgesteld |
 | [0062](0062-de-bootstrap-zet-de-koppelingen-van-de-voorbeeldgroep.md) | De bootstrap zet de koppelingen van de voorbeeldgroep | voorgesteld |
+| [0063](0063-een-mandaat-volgt-uit-regeling-en-functie.md) | Een mandaat volgt uit regeling en functie | voorgesteld |
 
 ## Welke besluiten later zijn bijgesteld
 
@@ -74,8 +75,8 @@ Een besluit wordt niet herschreven. Is het later bijgesteld, dan staat onderaan 
 | Besluit | Bijgesteld door | Wat veranderde |
 |---|---|---|
 | 0006 Contract in een neutrale repo | 0060 | Het contract staat in grip tot een tweede systeem het implementeert |
-| 0009 Relaties en gegevensklassen | praktijk, zie `docs/toegang.md` | Smallere weergaven, en een eigen klasse voor de bedragen van een tarievenkaart |
-| 0010 Tekenen in drie vormen | 0029, 0037, 0048 | Bewijs van een besluit, bevestigen met een passkey, de maker tekent niet zelf |
+| 0009 Relaties en gegevensklassen | praktijk, zie `docs/toegang.md`; 0063 | Smallere weergaven, en een eigen klasse voor de bedragen van een tarievenkaart; een mandaat uit regeling en functie naast de rechten |
+| 0010 Tekenen in drie vormen | 0029, 0037, 0048, 0063 | Bewijs van een besluit, bevestigen met een passkey, de maker tekent niet zelf, tekenen op een mandaat met een bedrag |
 | 0011 Maandafsluiting | 0039, 0047 | Aanleveren per factuurperiode; een naverrekening is een opgeslagen verschil |
 | 0012 Factuurgegevens | 0039 | Een factuurverzoek per periode als bewaard document |
 | 0013 Wies zonder FSC | 0022 | Een nieuwe collega is eerst in grip bekend |
@@ -88,7 +89,7 @@ Een besluit wordt niet herschreven. Is het later bijgesteld, dan staat onderaan 
 | 0026 Kenmerk en pdf | 0030, 0032 | Het bestand ligt vast; de offerte is een brief; geen losse webweergave |
 | 0027 Tarievenkaart per periode | geen | Vervangt het uitgangspunt van een kaart per kalenderjaar |
 | 0028 Stroom van gebeurtenissen | 0043, 0056, 0057 | Inzage per verzoek; een selectie als nieuws; op het pad naar een opdracht een echte bron; wissen op leeftijd raakt geen opdracht |
-| 0029 Bewijs van een akkoord | 0030, 0037 | Het bestand in de bundel; een passkey als extra bevestiging |
+| 0029 Bewijs van een akkoord | 0030, 0037, 0063 | Het bestand in de bundel; een passkey als extra bevestiging; het mandaat als grondslag in de verklaring |
 | 0033 Hoofdnavigatie | 0042, 0055 | Zeven plekken en een tweede balk; daarna vervangen door vijf plekken |
 | 0036 Productmerk | open | De keuze voor het merk is voorlopig |
 | 0038 Een taak vertelt | 0039, 0044, 0047 | Taken per factuurperiode; verloop uit dezelfde bron; een taak voor de naverrekening |
