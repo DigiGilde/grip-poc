@@ -157,9 +157,7 @@ nldd-simple-section > div:not([slot]) > :not(nldd-spacer) + :not(nldd-spacer) {
 /*
  * The tabs of an open thing: sides of the thing, not buttons. A hairline
  * under the whole row, text in the colour of text, a line under the tab you
- * are on. The design system's menu bar item has no tone of its own, so these
- * set its inner values (as the second navigation bar does); that belongs
- * upstream as a proposal. The first label starts on the edge of the page.
+ * are on. The first label starts on the edge of the page.
  */
 .thing-tabs {
   border-block-end: var(--semantics-dividers-thickness) solid var(--semantics-dividers-color);
@@ -170,6 +168,5 @@ nldd-simple-section > div:not([slot]) > :not(nldd-spacer) + :not(nldd-spacer) {
 }
 
 .thing-tabs nldd-menu-bar-item {
-  --_menu-bar-item-font: var(--primitives-font-body-md-medium-flat);
-  --_menu-bar-item-content-color: var(--semantics-content-color);
+  --components-menu-bar-item-content-color: var(--semantics-content-color);
 }

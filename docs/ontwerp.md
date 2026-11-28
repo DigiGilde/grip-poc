@@ -229,7 +229,7 @@ Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welk
 
 **De hoofdknop staat op de regel van de titel**, rechts (smal: onder de titel), via `action` op `Page`, of rechts in de `ActionBar`; nooit op de wisselbalk. Met een knop staat de `lead` onder de regel van de titel.
 
-**Voorstel voor het designsysteem.** De tabbalk kent alleen de gevulde vorm. Een variant met een onderlijn (`variant="underline"`, of een eigen onderdeel voor navigatie tussen de kanten van één ding) zou dit oplossen zonder dat een toepassing de menubalk leent. De menubalk heeft daarnaast geen eigen maat of toon voor een onderdeel: grip zet in `.thing-tabs` in `index.css` de interne waarden `--_menu-bar-item-font` en `--_menu-bar-item-content-color`. Een `size` en een `tone` op `nldd-menu-bar-item` maken dat overbodig.
+**De menubalk is hier het juiste onderdeel.** De tabbalk wisselt tussen tabbladen op één plek; de menubalk is navigatie tussen pagina's, en elk onderdeel en elke weergave heeft een eigen adres. De tekst staat in de kleur van tekst via `--components-menu-bar-item-content-color` op `.thing-tabs` in `index.css`. Past de rij niet, dan zet de menubalk ook het huidige item achter zijn overloopknop; dat is gemeld ([openstaand.md](openstaand.md), "De makers van het designsysteem").
 
 **Waar je bent.** Een pagina onder een plek, een overzicht of een ding heeft boven de titel één link terug: "Terug naar" met de naam van de plek of van het ding, bijvoorbeeld "Terug naar Geld" of "Terug naar Opdracht Alfa 2026". Geen kruimelpad: grip is twee lagen diep. Wie voor een taak op een pagina is, leest in de taakbalk "Terug naar Start".
 
