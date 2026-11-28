@@ -64,6 +64,8 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een directeur verplichti
 
 Tess Teken staat ook in de dataset `voorbeeld`, waar ze de tekenbevoegde van de opdrachtgever binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Grip kent haar grens van € 2 miljoen niet en waarschuwt niet als een offerte erboven ligt of de instemming van FEZ nodig is.

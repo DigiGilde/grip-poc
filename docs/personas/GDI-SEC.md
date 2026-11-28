@@ -61,6 +61,8 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Stef vraagt aan; de 
 
 **Ministerie van BZK voorbeeld** (via federatie). Stef komt daar nooit binnen. De grip van GDI haalt de stand en, als BZK dat in de koppeling toestaat, de uitputting op.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Een goedgekeurd programma.** Geen begrip voor een programma met een besluit van de raad.

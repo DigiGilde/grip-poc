@@ -63,6 +63,8 @@ Haar naam staat als ondertekenaar in het tekenblok van de offerte (Beheer, Afzen
 
 In de dataset heeft Dana Directie geen recht in grip; zie de [README](README.md).
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Interne goedkeuring geldt voor elke offerte of voor geen. "Boven € 100.000 naar het hoofd" kan niet.

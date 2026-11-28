@@ -20,7 +20,7 @@ export const CHAPTERS = [
       },
       {
         title: "Scenario's",
-        docs: ['scenarios', 'scenarios/fundament-offerte', 'scenarios/moza-kostenpost', 'scenarios/koppeling', 'scenarios/fundament-afronden'],
+        docs: ['scenarios', 'scenarios/fundament-offerte', 'scenarios/moza-kostenpost', 'scenarios/koppeling', 'scenarios/fundament-afronden', 'scenarios/gdi-bzk-moza'],
       },
       {
         title: 'Instanties',

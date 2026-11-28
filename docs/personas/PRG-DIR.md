@@ -76,6 +76,8 @@ Het Functiegebouw Rijk zegt dat een programmadirecteur werkt "binnen geldende af
 
 **Ministerie van BZK voorbeeld** (via federatie). De offerte voor het jaarbudget gaat naar de grip van het ministerie, waar de directeur tekent.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Grip weet niet hoe ver haar mandaat reikt.

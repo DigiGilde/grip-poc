@@ -80,7 +80,7 @@ Het ministerie heeft geen tariefkaart en zet niemand in.
 
 ## Scenario's
 
-Nog geen.
+- [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md)
 
 ## Wat grip hier nog niet kan
 

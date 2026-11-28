@@ -54,6 +54,8 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 **Ministerie van BZK voorbeeld** (account, lezer). Ze landt op Start en ziet Start, Taken, Opdrachten, Vacatures, Mensen en Geld. Als lezer leest ze de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Aanvragen, de plek waar de ontvangen offertes en aanvragen van het ministerie staan, staat niet in haar balk. Ze doet geen stap in een werkstroom; ze kijkt mee zoals de lezer in "Een opdracht winnen". Zij is de eigenaar van de opdracht die het ministerie van GDI voorbeeld kreeg (gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026); de opdrachten naar MOZa voorbeeld en ODI voorbeeld staan bij haar in de lijst en openen onder Aanvragen. De voorbeeldpersoon is Dorien Digitalisering in de dataset `bzk`.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Grip brengt een offerte boven het mandaat van de directeur niet naar haar. Tekenbevoegd is ja of nee.

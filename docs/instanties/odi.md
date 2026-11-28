@@ -65,7 +65,7 @@ Dataset `odi`.
 
 ## Scenario's
 
-Nog geen.
+- [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md)
 
 ## Wat grip hier nog niet kan
 

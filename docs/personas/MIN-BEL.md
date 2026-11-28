@@ -70,6 +70,8 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Zij vraagt aan; de d
 
 In de dataset `bzk` is Anouk Aanvraag de eigenaar van de opdrachten die het ministerie geeft (MOZa voorbeeld 2026 en Uitvoering MOZa voorbeeld 2026). Ze staat ook in de dataset `voorbeeld`, waar ze deze rol binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Overleg.** Gepland: besluiten en acties uit de stuurgroep als taken die zij via federatie kan volgen.

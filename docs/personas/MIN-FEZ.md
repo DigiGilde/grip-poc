@@ -54,6 +54,8 @@ Hij verplicht niets zelf. Zijn instemming is een voorwaarde voor wat boven de gr
 
 **Ministerie van BZK voorbeeld** (account, lezer; voorbeeldpersoon Coen Controle in de dataset `bzk`). Hij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest hij de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Aanvragen staat niet in zijn balk. Hij doet geen stap in een werkstroom.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Verplichtingen met kasprognose.** Geen verplichting met einddatum en kasprognose per jaar.

@@ -1,0 +1,139 @@
+# GDI, BZK en MOZa
+
+## Het verhaal
+
+GDI voorbeeld keurt het programma MOZa voorbeeld goed en legt het opdrachtgeverschap bij het Ministerie van BZK voorbeeld. In het echt stelt de Programmeringsraad het plan op en besluit de staatssecretaris van BZK; de demo maakt daar één stap van ([GDI voorbeeld](../instanties/gdi.md)). BZK is gedelegeerd opdrachtgever namens GDI. Het geeft MOZa zijn budget voor 2026 en is de moeder van het programma. MOZa heeft een eigen grip. BZK doet veel meer dan dit programma.
+
+MOZa heeft een programmamanager nodig. BZK vraagt het aan ODI voorbeeld, en ODI neemt het werk aan via zijn merk DigiGilde voorbeeld. Op de offerte staat ODI als opdrachtnemer en DigiGilde als het merk dat het werk doet. In dit verhaal tekent Dana Directie, het hoofd van DigiGilde, met een mandaat van ODI. Het werk zelf staat in de grip van DigiGilde: de begroting, het team met Mark Manager als programmamanager, de maanden en later het eindrapport. ODI geeft DigiGilde geen tweede opdracht. De grip van ODI is de moeder van DigiGilde.
+
+Dan loopt het jaar. Mark werkt elke dag in het programma. Fenna Financien sluit bij MOZa de maanden af, en DigiGilde sluit de maanden van zijn opdracht af. Dat werkt nu al, elk in de eigen grip.
+
+Het hart van dit scenario komt daarna: meelezen. BZK wil zien wat MOZa uitgeeft en hoe het programma ervoor staat, zonder dat iemand bij MOZa een overzicht maakt. GDI wil hetzelfde, waarschijnlijk via BZK. En ODI wil zien wat zijn merk DigiGilde voor BZK doet. Een moeder haalt dat op als iemand kijkt en bewaart het niet ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Dat werkt nog niet. Veel keuzes zijn nog niet gemaakt; die staan onder Open vragen.
+
+Daarnaast kwam een andere vraag op: mogen NLDD voorbeeld en het Ministerie van EZK voorbeeld de voortgang van MOZa volgen? Volgen is een andere verhouding dan moeder. Grip kent haar niet, en of het mag, is niet besloten.
+
+## Wie doet mee
+
+**Personas:**
+
+- Petra Programmering: voorzitter van de Programmeringsraad, keurt het programma goed ([GDI-VZ](../personas/GDI-VZ.md))
+- Stef Stelsel: secretaris van de Programmeringsraad, opdrachtgever namens GDI ([GDI-SEC](../personas/GDI-SEC.md))
+- Dorien Digitalisering: directeur-generaal, beleidsverantwoordelijke ([MIN-DG](../personas/MIN-DG.md))
+- Anouk Aanvraag: senior beleidsmedewerker, opdrachtgever namens de directie ([MIN-BEL](../personas/MIN-BEL.md))
+- Tess Teken: directeur, budgethouder ([MIN-DIR](../personas/MIN-DIR.md))
+- Coen Controle: controller FEZ ([MIN-FEZ](../personas/MIN-FEZ.md))
+- Mila Programma: programmadirecteur ([PRG-DIR](../personas/PRG-DIR.md))
+- Fenna Financien: programmacontroller, ondersteunt de budgethouder ([PRG-CTRL](../personas/PRG-CTRL.md))
+- Dana Directie: hoofd DigiGilde ([GLD-MGR](../personas/GLD-MGR.md))
+- Mark Manager: programmamanager van MOZa voorbeeld, in het team voor MOZa ([GLD-PGM](../personas/GLD-PGM.md))
+- Dilara Digitaal: directeur digitalisering ([ODI-DIG](../personas/ODI-DIG.md))
+- Bo Begroting: business controller ([ODI-BC](../personas/ODI-BC.md))
+
+**Instanties:**
+
+- [GDI voorbeeld](../instanties/gdi.md) (keurt het programma goed)
+- [Ministerie van BZK voorbeeld](../instanties/bzk.md) (gedelegeerd opdrachtgever, moeder van MOZa)
+- [MOZa voorbeeld](../instanties/moza.md) (programma, dataset `programma`)
+- [ODI voorbeeld](../instanties/odi.md) (opdrachtnemer op de offerte, moeder van DigiGilde)
+- [DigiGilde voorbeeld](../instanties/digigilde.md) (merk van ODI, doet het werk)
+
+## Stap voor stap
+
+De data en bedragen komen uit de voorbeelddata. De stappen vanaf de aanvraag aan DigiGilde volgen de afgesproken route; de voorbeelddata volgen die route nog niet. Wat over de lijn gaat, is een operatie uit het contract `grip-opdrachtverkeer`. Staat er "nog geen bericht", dan is er geen operatie voor, en hoort er een open vraag bij.
+
+| Dag | Wie | Waar | Wat gebeurt er | Over de lijn |
+|---|---|---|---|---|
+| Maandag 20 oktober 2025 | Dorien ([MIN-DG](../personas/MIN-DG.md)) | BZK, de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 | BZK biedt GDI de offerte voor het opdrachtgeverschap aan: Programmabudget MOZa voorbeeld 2026 (€ 1.580.000) en Uitvoering via ODI voorbeeld 2026 (€ 300.000). Stef is bij GDI de eigenaar | `sendQuote` |
+| Maandag 10 november 2025 | Petra ([GDI-VZ](../personas/GDI-VZ.md)) | GDI, de opdracht | Petra tekent. Daarmee is het programma goedgekeurd en ligt het opdrachtgeverschap bij BZK. Grip kent geen goedgekeurd programma; de opdracht staat ervoor | `sendAcceptance` |
+| Maandag 17 november 2025 | Mila ([PRG-DIR](../personas/PRG-DIR.md)) | MOZa, de opdracht MOZa voorbeeld 2026 | Mila biedt BZK de offerte voor het programmabudget aan, € 1.580.000 voor 2026 | nog geen bericht: BZK en MOZa kennen elkaar alleen als moeder en dochter (vraag 11) |
+| Maandag 24 november 2025 | Anouk ([MIN-BEL](../personas/MIN-BEL.md)) | BZK, Aanvragen | Ontwerp. Anouk vraagt DigiGilde, als merk van ODI, om een programmamanager voor MOZa met een team. Zij wordt eigenaar van de aanvraag bij BZK | `sendAssignmentRequest`, als er een koppeling tussen BZK en DigiGilde is (vraag 9) |
+| Daarna | de eigenaar bij DigiGilde (vraag 10) | DigiGilde, de opdracht | Ontwerp. De aanvraag komt binnen als potentiële opdracht, gedeeld met BZK. De eigenaar maakt de begroting voor 2026, € 300.000, met een regel voor de programmamanager | niets |
+| Maandag 1 december 2025 | Dana ([GLD-MGR](../personas/GLD-MGR.md)) | DigiGilde, de offerte | Ontwerp. Dana keurt de offerte goed en tekent namens ODI. Volgens het personaboek mag zij tot € 500.000 per verplichting. Op de offerte staat ODI als opdrachtnemer en DigiGilde als het merk dat het werk doet (vraag 8) | `sendQuote` |
+| Donderdag 11 december 2025 | Tess ([MIN-DIR](../personas/MIN-DIR.md)) | BZK, de opdracht MOZa voorbeeld 2026 | Tess geeft akkoord op de offerte van Mila, onder de opdracht van GDI. De opdracht staat in de voorbeelddata aan beide kanten | nog geen bericht (vraag 11) |
+| Maandag 15 december 2025 | Tess | BZK, de ontvangen offerte | Ontwerp voor deze opdracht; de stap zelf bestaat. Tess geeft akkoord en geeft de factuurinformatie op | `sendAcceptance` |
+| Januari 2026 | de eigenaar bij DigiGilde | DigiGilde, het team | Ontwerp. Mark staat in het team als programmamanager. Bij MOZa heeft hij een account als ingehuurde; die twee zijn niet aan elkaar gekoppeld | niets |
+| Elke maand van 2026 | Fenna ([PRG-CTRL](../personas/PRG-CTRL.md)) | MOZa, Geld | Fenna sluit de maanden van MOZa voorbeeld 2026 af, zoals nu al kan. In de voorbeelddata zijn januari tot en met september afgesloten | niets |
+| Elke maand van 2026 | de eigenaar bij DigiGilde | DigiGilde, de opdracht | Ontwerp voor deze opdracht; afsluiten bestaat. DigiGilde sluit de maanden van zijn opdracht af. BZK vraagt de factuurgegevens op als de financiële inzage aanstaat | `getBillingData`, op verzoek |
+| Maandag 5 oktober 2026 | Coen ([MIN-FEZ](../personas/MIN-FEZ.md)) en Dorien | BZK, MOZa als dochter | Ontwerp. Coen wil weten wat MOZa uitgeeft. De grip van BZK haalt bij MOZa de opdrachten op, met status en bedragen, en de kosten met prognose en dekking. Hij ziet het programmabudget en de opdrachten die MOZa aan leveranciers gaf. Is MOZa niet bereikbaar, dan zegt grip dat het overzicht onvolledig is. BZK bewaart niets. Wat precies op het scherm staat, en voor wie, is open (vraag 1 en 2) | `getHandoverAssignments`, `GET /doorgifte/opdrachten`; `getHandoverCosts`, `GET /doorgifte/kosten?jaar=2026`. Beide bestaan in het contract; nog geen grip vraagt ze |
+| Dezelfde dag | Anouk | BZK, de opdracht aan DigiGilde | Anouk opent de opdracht voor de programmamanager en ziet de stand. De uitputting vraagt ze op als de financiële inzage aanstaat | `getProgress`; `getBudgetUsage`, op verzoek |
+| Dezelfde dag | Stef ([GDI-SEC](../personas/GDI-SEC.md)) en Petra | GDI, de opdracht Gedelegeerd opdrachtgeverschap | Stef ziet de stand van de opdracht bij BZK, zoals nu al kan. Ontwerp: hij leest ook mee op MOZa, via BZK. Of GDI via BZK leest of direct, en wat GDI dan ziet, is open (vraag 3) | `getProgress` voor de stand bij BZK; voor MOZa nog geen bericht |
+| Dezelfde dag | Dilara ([ODI-DIG](../personas/ODI-DIG.md)) en Bo ([ODI-BC](../personas/ODI-BC.md)) | ODI, DigiGilde als dochter | Ontwerp. Dilara ziet welke opdrachten DigiGilde voor BZK doet, met status en bedragen. Bo leest de factuurgegevens en de kosten met dekking. De bezetting ziet ODI als aantallen per rol; namen alleen als de beheerder van DigiGilde dat aanzet. Hoever ODI in de opdrachten van DigiGilde kijkt, is open (vraag 4) | `getHandoverAssignments`, `getHandoverBillingData`, `getHandoverCosts`, `getHandoverCapacity`; namen alleen met `getHandoverStaffing`. Ze bestaan in het contract; nog geen grip vraagt ze |
+| Later | NLDD voorbeeld en EZK voorbeeld | nog geen plek | Vraag. Mogen NLDD en EZK de voortgang van MOZa volgen? Of dat mag en wie het toestaat, is niet besloten (vraag 5) | nog geen bericht |
+
+## Werkt het al?
+
+Nog niet.
+
+- **Werkt:** de opdracht van GDI aan BZK staat in de voorbeelddata aan beide kanten, en GDI ziet de stand als iemand de opdracht opent. Offerte en akkoord gaan tussen twee gekoppelde grips over de lijn, zoals bij Fundament. De opdracht MOZa voorbeeld 2026 en het afsluiten van de maanden bij MOZa werken in de grip van MOZa. De doorgifte aan een moeder bestaat aan de kant die levert, met tests.
+- **Ontwerp:** de route via DigiGilde als merk van ODI, en al het meelezen: BZK op MOZa, GDI via BZK en ODI op DigiGilde. In de stappen hierboven heet wat ontwerp is ook zo.
+- **Vraag:** volgen door NLDD en EZK.
+
+## Wat grip nog niet kan
+
+- **Een scherm voor een moeder.** BZK ziet niet wat MOZa doorgeeft, en ODI niet wat DigiGilde doorgeeft. Geen grip haalt de doorgifte op.
+- **Doorgeven aan wie boven de moeder staat.** GDI kan niet via BZK meelezen. Er is geen operatie waarmee BZK doorgeeft wat het bij MOZa ophaalt.
+- **Volgen.** Grip kent geen verhouding waarin een partij die geen opdrachtgever en geen moeder is, de voortgang ziet.
+- **De route via het merk.** BZK heeft geen koppeling met DigiGilde, en een offerte uit de grip van DigiGilde noemt ODI niet als opdrachtnemer.
+- **Berichten tussen BZK en MOZa.** Het programmabudget staat in de voorbeelddata aan beide kanten. Aanvraag, offerte en akkoord gaan niet over de lijn.
+- **Een goedgekeurd programma.** GDI legt de goedkeuring vast als een opdracht aan BZK.
+- **De programmamanager aan twee kanten.** Mark staat in geen dataset. Zijn inzet bij DigiGilde en zijn account bij MOZa zijn niet gekoppeld.
+- **De voorbeelddata.** Ze volgen de oude route. BZK geeft Uitvoering MOZa voorbeeld 2026 aan ODI, en in de grip van ODI is Dilara de eigenaar. De begroting van MOZa voorbeeld 2026 heeft een eigen regel Programmamanager (1 FTE), in de datasets `bzk` en `programma`.
+
+## Open vragen
+
+1. Wat ziet BZK van MOZa: de totalen van het programma, elke opdracht met status en bedragen, of ook wie er werkt?
+
+   Dat bepaalt welke doorgifte BZK vraagt, en of namen uit klasse C over de lijn gaan.
+
+2. Wie bij BZK zet het meelezen aan en voor wie, en wie bij MOZa stemt in?
+
+   Nu geeft de verhouding moeder de klassen A, B en C zonder dat iemand iets beslist, en BZK heeft veel lezers die niets met MOZa te maken hebben.
+
+3. Leest GDI via BZK mee of direct bij MOZa, en ziet GDI dan het programma als totaal of dezelfde opdrachten als BZK?
+
+   GDI is opdrachtgever van BZK en geen moeder van MOZa; via BZK moet de grip van BZK doorgeven wat ze ophaalt, direct vraagt een verhouding die grip niet kent.
+
+4. Hoever kijkt ODI in de opdrachten van DigiGilde: alleen in het werk dat op naam van ODI loopt, of ook in de opdrachten van NLDD?
+
+   De doorgifte geeft nu alle opdrachten van een dochter tegelijk.
+
+5. Mogen NLDD en EZK de voortgang van MOZa volgen, en wie staat dat toe: MOZa, BZK of GDI?
+
+   Volgen is geen moeder en geen opdrachtgever, dus de matrix van toegang heeft er geen rij voor.
+
+6. Hoe veranderen de voorbeelddata: verdwijnt de regel Programmamanager (1 FTE) uit de begroting van MOZa voorbeeld 2026, en verhuist Uitvoering MOZa voorbeeld 2026 van de grip van ODI naar die van DigiGilde?
+
+   Met Mark bij DigiGilde staat dezelfde functie anders op twee plekken begroot, en volgens de route heeft ODI geen eigen opdracht voor dit werk.
+
+7. Hangt de opdracht voor de uitvoering onder het programma MOZa voorbeeld 2026 of naast het programma onder de opdracht van GDI?
+
+   In de data verwijst ze naar het programma, op de pagina van BZK staat ze onder de opdracht van GDI; dat bepaalt of BZK en GDI haar bij MOZa meetellen.
+
+8. Hoe komt ODI als opdrachtnemer op de offerte: een veld per offerte, of een instelling voor alle offertes van DigiGilde?
+
+   Een instelling verandert ook de offertes aan NLDD; een veld vraagt een keuze bij elke offerte.
+
+9. Krijgt BZK een koppeling met DigiGilde, en wie zet daarop de financiële inzage aan: de beheerder van DigiGilde of ODI?
+
+   BZK kent nu alleen ODI, en ODI is de partij die de administratie voert.
+
+10. Wie is bij DigiGilde de eigenaar van de opdracht voor MOZa?
+
+    Een aanvraag uit een andere grip komt zonder eigenaar binnen, en de eigenaar sluit de maanden af en schrijft het eindrapport.
+
+11. Krijgen BZK en MOZa naast moeder en dochter ook de verhouding opdrachtgever en opdrachtnemer?
+
+    Zonder die verhouding gaan aanvraag, offerte en akkoord voor het programmabudget niet over de lijn.
+
+12. Ziet MOZa wat de programmamanager via DigiGilde kost, terwijl BZK de opdrachtgever is?
+
+    Het programma stuurt op zijn eigen uitputting, maar is geen partij in de opdracht aan DigiGilde.
+
+## Zie ook
+
+- [ADR 0016](../adr/0016-symmetrische-instanties.md): een moeder haalt op wat een dochter doorgeeft
+- [toegang.md](../toegang.md): de matrix met de rij Moeder
+- [architectuur.md](../architectuur.md), onder "Moeder en dochter"
+- Het contract `grip-opdrachtverkeer`, de operaties onder `/doorgifte/`
+- [Instantieboek](../instanties.md): [GDI voorbeeld](../instanties/gdi.md), [Ministerie van BZK voorbeeld](../instanties/bzk.md), [MOZa voorbeeld](../instanties/moza.md), [ODI voorbeeld](../instanties/odi.md), [DigiGilde voorbeeld](../instanties/digigilde.md)
+- Personas: [GDI-VZ](../personas/GDI-VZ.md), [GDI-SEC](../personas/GDI-SEC.md), [MIN-DG](../personas/MIN-DG.md), [MIN-BEL](../personas/MIN-BEL.md), [MIN-DIR](../personas/MIN-DIR.md), [MIN-FEZ](../personas/MIN-FEZ.md), [PRG-DIR](../personas/PRG-DIR.md), [PRG-CTRL](../personas/PRG-CTRL.md), [GLD-MGR](../personas/GLD-MGR.md), [GLD-PGM](../personas/GLD-PGM.md), [ODI-DIG](../personas/ODI-DIG.md), [ODI-BC](../personas/ODI-BC.md)
