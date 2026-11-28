@@ -1,7 +1,5 @@
 # NLDD geeft DigiGilde de opdracht Fundament
 
-Personas: [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md), [GLD-EIG](../personas/GLD-EIG.md), [GLD-GOED](../personas/GLD-GOED.md), [GLD-ACC](../personas/GLD-ACC.md), [GLD-BEH](../personas/GLD-BEH.md). Instanties: NLDD voorbeeld (opdrachtgever), DigiGilde voorbeeld (opdrachtnemer). Stand: deels.
-
 ## Het verhaal
 
 Floor Fundament leidt het traject Fundament van NLDD voorbeeld. Het traject heeft voor het komende jaar een productmanager, twee platformengineers en een testomgeving nodig. NLDD wil dat werk bij DigiGilde voorbeeld beleggen. Floor mag aanvragen, maar niet verplichten: de directeur, Daphne Dienst, tekent.
@@ -11,6 +9,22 @@ Bij DigiGilde komt de vraag binnen als potentiële opdracht. Priya Product wordt
 De offerte gaat via de koppeling naar de grip van NLDD. Daphne leest haar, meldt zich opnieuw aan en geeft akkoord. Het akkoord gaat terug en Priya zet de opdracht in uitvoering. Daar eindigt het scenario. Daarna sluit Priya elke maand af en levert ze per factuurperiode aan ([werkstromen.md](../werkstromen.md#een-opdracht-uitvoeren-en-factureren)).
 
 Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdracht heet Fundament 2026-2027 en loopt van 1 augustus 2026 tot en met 31 juli 2027. De offerte is van 6 juli 2026, geldig tot en met 31 juli 2026, en telt € 426.960: € 173.000 in 2026 en € 253.960 in 2027. De voorbeeldgegevens zetten beide kanten klaar op de dag van het akkoord (20 juli 2026); hieronder staat wat er tussen de twee gebeurt als het werkelijk loopt.
+
+## Wie doet mee
+
+**Personas:**
+
+- Floor Fundament: trajectleider, opdrachtgever namens NLDD ([NLDD-TRJ](../personas/NLDD-TRJ.md))
+- Daphne Dienst: directeur NLDD ([NLDD-DIR](../personas/NLDD-DIR.md))
+- Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
+- Sem Senior: senior adviseur, interne goedkeurder van offertes ([GLD-GOED](../personas/GLD-GOED.md))
+- Lars Lezer: accountmanager ([GLD-ACC](../personas/GLD-ACC.md))
+- Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
+
+**Instanties:**
+
+- [NLDD voorbeeld](../instanties/nldd.md) (opdrachtgever)
+- [DigiGilde voorbeeld](../instanties/digigilde.md) (opdrachtnemer)
 
 ## Stap voor stap
 
@@ -31,12 +45,19 @@ Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdrach
 
 Komt een bericht niet aan, dan blijft grip het zeven dagen proberen en staat het als "Niet aangekomen" bij de verzending ([ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)).
 
+## Werkt het al?
+
+Deels.
+
+- **Werkt:** aanvragen, de offerte maken en goedkeuren, aanbieden via de koppeling, tekenen bij NLDD en de opdracht starten.
+- **Nog niet:** wat in het volgende kopje staat, zoals een eigenaar bij binnenkomst.
+
 ## Wat grip nog niet kan
 
 - **Eigenaar bij binnenkomst.** Een aanvraag komt zonder eigenaar binnen. Een beheerder wijst Priya met de hand aan.
 - **Floor in het besluit.** Floor bereidt het akkoord voor, maar grip heeft daar geen stap voor. Het besluit en de taak zijn van Daphne. Overleg tussen Floor en Priya gaat buiten grip.
 - **Een grens aan de goedkeuring.** De interne goedkeuring bij DigiGilde kent geen bedrag waarboven iemand anders moet kijken, en bij NLDD is tekenbevoegd ja of nee, zonder bedrag.
-- **Afronden.** De opdracht loopt hier. Dat de opdrachtgever bevestigt dat er is geleverd en het eindrapport goedkeurt, wordt ontworpen (stand: ontwerp).
+- **Afronden.** De opdracht loopt hier. Het eindrapport opstellen en versturen werkt; dat de opdrachtgever het goedkeurt, wordt ontworpen ([scenario Fundament afronden](fundament-afronden.md)).
 - **Verlengen of groeien.** Een aanvullende offerte op een lopende opdracht is ontworpen, niet gebouwd ([werkstromen.md](../werkstromen.md#ontwerp-verlengen-of-groeien-na-akkoord)).
 
 ## Zie ook

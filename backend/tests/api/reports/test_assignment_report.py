@@ -169,8 +169,13 @@ async def test_the_internal_document_follows_the_reader(as_person, world):
 async def test_the_final_report_shows_what_was_and_was_not_delivered(
     as_person, world, db_session
 ):
-    from grip.services import assignments
+    from grip.calc import Month
+    from grip.services import assignments, final_reports, month_close
 
+    for month in await final_reports.open_months(db_session, world.alfa.id):
+        await month_close.close_month(
+            db_session, world.alfa.id, Month.of(month), actor=world.owner
+        )
     await assignments.transition(
         db_session, world.alfa.id, "completed", actor=world.owner
     )
@@ -188,7 +193,9 @@ async def test_the_final_report_shows_what_was_and_was_not_delivered(
     final = response.json()["final_report"]
     assert final["summary"] == "Fictief eindrapport."
     assert final["delivered"] == ["Werkende voorziening"]
-    assert final["not_delivered"] == ["Koppeling met het voorbeeldregister"]
+    assert final["not_delivered"] == [
+        {"description": "Koppeling met het voorbeeldregister", "reason": None}
+    ]
 
     document = await as_person(world.owner).get(_url(world, "/document"))
     assert "Koppeling met het voorbeeldregister" in document.text

@@ -75,10 +75,13 @@ Geen mandaat om te verplichten [aanname]. Zij maakt de offerte; de handtekening 
 
 **NLDD voorbeeld** (via federatie). Zij is eigenaar van Fundament 2026-2027, de opdracht van NLDD voorbeeld, en Pim Planner is manager van haar en van RegelRecht 2026-2027. De offerte gaat via de grip van NLDD, het akkoord komt terug. NLDD volgt de stand en de uitputting van de opdracht, niet wie eraan werkt.
 
-Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md).
+Als de opdracht Afgerond is en het dossier open, staat op Eindrapport de knop "Stel het eindrapport op". Het formulier is voorgevuld met de afspraken uit de offerte, de periode en de totale kosten. Zij vult aan wat is geleverd en noteert wat niet is geleverd, met een reden. Zijn er nog maanden met inzet open, dan weigert grip met de maanden erbij; zij sluit ze eerst. Heeft de opdrachtgever een eigen grip, dan verstuurt zij het rapport daarheen ("Verstuur het eindrapport"), anders geeft zij het alleen uit ("Geef het eindrapport uit").
+
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
 
 ## Wat Grip nog niet kan
 
+- **Het oordeel van de opdrachtgever.** Zij ziet niet in grip of de opdrachtgever het eindrapport aanvaardt of afwijst; verantwoorden na een aanvaard rapport is ontwerp ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)).
 - **Verlengen of groeien na akkoord.** Een aanvullende offerte is ontworpen, niet gebouwd.
 - **Verrekenen tussen onderdelen.** Of haar aanlevering een factuur of een doorbelasting wordt, staat open.
 - **Overleg.** Het voortgangsoverleg met de opdrachtgever leeft buiten grip.

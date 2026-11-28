@@ -1,0 +1,80 @@
+# ODI voorbeeld
+
+*Agentschap onder het Ministerie van BZK voorbeeld. Spiegelt Rijksorganisatie ODI.*
+
+## Rol in het stelsel
+
+ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het Ministerie van BZK voorbeeld geeft ODI de opdracht voor de uitvoering, en ODI laat het werk doen door DigiGilde voorbeeld. DigiGilde is een merk van ODI; in grip is ODI de moeder van DigiGilde. ODI voert de administratie: facturen en kosten horen daar. Hoe dat in grip gaat, met goedkeuring vooraf en achteraf, is een ontwerp en nog niet gebouwd. De echte Rijksorganisatie ODI hoort bij BZK en biedt tijdelijke versterking bij complexe vraagstukken ([Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl)).
+
+**De afgesproken route voor het werk van BZK (ontwerp, niet gebouwd)**
+
+- BZK stuurt de aanvraag naar DigiGilde, als merk van ODI.
+- Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet. Iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van het merk tot een grens.
+- Het werk staat in de grip van DigiGilde: begroting, team met de programmamanager van MOZa, maanden en eindrapport. Er komt geen tweede opdracht van ODI aan DigiGilde.
+- De grip van ODI is de moeder. ODI ziet wat al zijn merken doen, en houdt volgens het ontwerp van de administratie de facturen, de goedkeuringen en het betaalbaar stellen.
+
+## Hoort bij
+
+- **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld; in grip is het ministerie opdrachtgever, geen moeder.
+- **Dochters:** [DigiGilde voorbeeld](digigilde.md)
+
+## Koppelingen
+
+**[Ministerie van BZK voorbeeld](bzk.md): opdrachtgever of opdrachtnemer (`counterpart`)**
+
+- Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en vraagt de stand op als iemand daar de opdracht opent.
+
+**[DigiGilde voorbeeld](digigilde.md): dochter (`child`)**
+
+- Als moeder mag ODI de klassen A, B en C van de opdrachten van DigiGilde lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen komen alleen mee als de beheerder van DigiGilde dat aanzet.
+- Er gaat nu niets over de lijn: grip heeft geen scherm dat het ophaalt.
+
+## Wie werkt er
+
+- Arjan Agentschap: algemeen directeur, eindverantwoordelijke ([ODI-AD](../personas/ODI-AD.md))
+- Dilara Digitaal: directeur digitalisering, directeur van het hoofd van het gilde ([ODI-DIG](../personas/ODI-DIG.md))
+- Bas Bedrijfsvoering: directeur bedrijfsvoering ([ODI-BV](../personas/ODI-BV.md))
+- Bo Begroting: business controller ([ODI-BC](../personas/ODI-BC.md))
+- Benno Beheer: beheerder van de grip van ODI ([ODI-BEH](../personas/ODI-BEH.md))
+
+**Via de koppeling, vanuit de grip van BZK:** Anouk Aanvraag ([MIN-BEL](../personas/MIN-BEL.md)).
+
+## In de voorbeelddata
+
+Dataset `odi`.
+
+**Mensen**
+
+- Benno Beheer, beheerder.
+- Arjan Agentschap, Dilara Digitaal, Bas Bedrijfsvoering en Bo Begroting, lezer.
+
+**Opdracht**
+
+- Uitvoering MOZa voorbeeld 2026, van het Ministerie van BZK voorbeeld, heel 2026. Eén regel: Inzet DigiGilde voorbeeld via ODI voorbeeld (€ 300.000). Offerte van 1 december 2025, akkoord op 15 december 2025. Eigenaar Dilara. De opdracht is in uitvoering.
+- ODI heeft geen tariefkaart en geeft DigiGilde in grip geen opdracht.
+
+**Organisaties:** ODI voorbeeld, Voorbeeldgilde als dochter, en het Ministerie van BZK voorbeeld.
+
+## Op de demo-omgeving
+
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
+- **Uitrol:** `odi`, in het project `gv-ukr`
+- **Peer in FSC:** `o`
+- **Adres:** `https://component-1-odi-<project>.<basisdomein>/`
+- **Op de startpagina:** rol "Opdrachtnemer", met de zin "Agentschap en contractpartij van het programma; moeder van DigiGilde voorbeeld."
+
+## Scenario's
+
+Nog geen.
+
+## Wat grip hier nog niet kan
+
+- **Een scherm voor een moeder.** ODI ziet niet wat DigiGilde doorgeeft; de doorgifte bestaat alleen als route.
+- **De route via het merk.** Dat ODI opdrachtnemer is en DigiGilde als merk het werk doet, is ontwerp. In de voorbeelddata staat Uitvoering MOZa voorbeeld 2026 in de grip van ODI, niet in die van DigiGilde.
+- **De administratie bij ODI.** Inkoop, factuur en betaalbaar stellen, met goedkeuring op mandaat vooraf en achteraf: ontwerp.
+- **Tertaalrapportage.** Rapportage staat per jaar; een stand per tertaal ontbreekt.
+- **Afstemmen met bedrijfsvoering.** De cijfers van het gilde worden buiten grip naast de administratie van ODI gelegd.
+
+## Bronnen
+
+- [Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl): hoort bij BZK, tijdelijke versterking bij complexe vraagstukken

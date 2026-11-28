@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.core import clock
-from grip.federation import signing, terms
+from grip.federation import terms
 from grip.federation.bridge import billing_details
 from grip.federation.bridge.organisations import (
     organisation_by_id,
@@ -36,6 +36,7 @@ from grip.models.vacancy_text_flow import VacancyPublication
 from grip.repositories.domain import AssignmentRepository
 from grip.repositories.vacancy import VacancyRepository
 from grip.services import billing_details as client_billing
+from grip.services import final_reports
 from grip.services.assignments import is_shared_with, mint_uri
 
 Built = dict[str, Any] | None
@@ -258,21 +259,12 @@ async def final_report(db: AsyncSession, payload: dict[str, Any]) -> Built:
     client = await _shared_party(db, assignment, assignment.client_organisation_id)
     if client is None:
         return None
-    report = payload.get("report") or {}
-    # The same report gives the same message id, so issuing it twice is one
-    # message; a revised report is a new one.
-    digest = signing.payload_hash(report)
-    message: dict[str, Any] = {
-        "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"{assignment.uri}#{digest}")),
-        "assignment_uri": assignment.uri,
-        "agreed": list(report.get("agreed") or []),
-        "delivered": list(report.get("delivered") or []),
-        "not_delivered": list(report.get("not_delivered") or []),
-        "issued_at": report.get("issued_at") or datetime.now(UTC).isoformat(),
+    message = {
+        # The id names this issuing: issuing again is a new id. The hash in the
+        # fact covers the rest of this message.
+        "id": payload["report_id"],
+        **final_reports.message(assignment.uri, payload["report"]),
     }
-    for optional in ("period", "total_cost", "summary"):
-        if report.get(optional) is not None:
-            message[optional] = report[optional]
     return {"message": message, "recipient": client}
 
 

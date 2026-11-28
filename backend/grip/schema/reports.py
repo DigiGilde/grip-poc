@@ -66,11 +66,16 @@ class StatusChangeOut(BaseModel):
     reason: Annotated[str | None, A]
 
 
+class NotDeliveredOut(BaseModel):
+    description: Annotated[str, A]
+    reason: Annotated[str | None, A]
+
+
 class FinalReportOut(BaseModel):
     issued_at: Annotated[datetime, A]
     summary: Annotated[str | None, A]
     delivered: Annotated[list[str], A]
-    not_delivered: Annotated[list[str], A]
+    not_delivered: Annotated[list[NotDeliveredOut], nested()]
 
 
 class ReportMonthOut(BaseModel):

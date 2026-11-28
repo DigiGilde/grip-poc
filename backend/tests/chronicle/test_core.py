@@ -66,6 +66,7 @@ FACT_NAMES = frozenset(
         "dossier_kept_open",
         "dossier_reopened",
         "fact_restated",
+        "final_report_issued",
         "invitation_opened",
         "invitation_renewed",
         "invitation_withdrawn",

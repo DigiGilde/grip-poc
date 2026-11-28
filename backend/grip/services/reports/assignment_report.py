@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -24,6 +24,9 @@ from grip.models.quote import Quote, QuoteAcceptance
 from grip.services import assignment_views as views
 from grip.services import month_overview
 from grip.services.pricing import DEFAULT_OPTIONS, PricingOptions
+
+if TYPE_CHECKING:
+    from grip.services.final_reports import NotDelivered
 
 
 @dataclass(frozen=True)
@@ -62,8 +65,9 @@ class StatusChange:
 class FinalReport:
     issued_at: datetime
     summary: str | None
+    agreed: tuple[str, ...]
     delivered: tuple[str, ...]
-    not_delivered: tuple[str, ...]
+    not_delivered: tuple[NotDelivered, ...]
 
 
 @dataclass(frozen=True)
@@ -247,13 +251,17 @@ async def final_report(
     session: AsyncSession, assignment_id: UUID
 ) -> FinalReport | None:
     """The final report as it was issued; the latest, if it was issued again."""
+    # final_reports builds its draft from this module.
+    from grip.services.final_reports import not_delivered_items
+
     result = await session.execute(
         select(AuditLog)
         .where(
             AuditLog.entity == "final_report",
             AuditLog.entity_id == str(assignment_id),
         )
-        .order_by(AuditLog.occurred_at.desc())
+        # Two issuings in one transaction share a moment; the stream order decides.
+        .order_by(AuditLog.occurred_at.desc(), AuditLog.seq.desc())
         .limit(1)
     )
     row = result.scalar_one_or_none()
@@ -263,8 +271,9 @@ async def final_report(
     return FinalReport(
         issued_at=row.occurred_at,
         summary=_text(body.get("summary")),
+        agreed=_strings(body.get("agreed")),
         delivered=_strings(body.get("delivered")),
-        not_delivered=_strings(body.get("not_delivered")),
+        not_delivered=not_delivered_items(body.get("not_delivered")),
     )
 
 

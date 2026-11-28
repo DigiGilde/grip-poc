@@ -42,6 +42,7 @@ from grip.schema.reports import (
     InvestmentMonthOut,
     InvestmentTimeMonthOut,
     InvestmentTimeOut,
+    NotDeliveredOut,
     NotDeployableOut,
     OccupancyCellOut,
     OccupancyMonthOut,
@@ -220,7 +221,10 @@ async def _assignment_report(
                 issued_at=report.final_report.issued_at,
                 summary=report.final_report.summary,
                 delivered=list(report.final_report.delivered),
-                not_delivered=list(report.final_report.not_delivered),
+                not_delivered=[
+                    NotDeliveredOut(description=item.description, reason=item.reason)
+                    for item in report.final_report.not_delivered
+                ],
             )
             if report.final_report is not None
             else None,

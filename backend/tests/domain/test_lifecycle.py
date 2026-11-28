@@ -1,5 +1,8 @@
 """The lifecycle of an assignment is an explicit state machine."""
 
+from datetime import date
+from decimal import Decimal
+
 import pytest
 
 from grip.models.assignment import ASSIGNMENT_STATUSES
@@ -156,7 +159,50 @@ async def test_final_report_needs_a_completed_assignment(
         db_session, assignment.id, report, actor=beheerder
     )
 
-    assert seen[0]["report"] == report
+    assert seen[0]["report"]["delivered"] == ["Product A"]
+    assert seen[0]["report"]["not_delivered"] == []
+
+
+async def test_issuing_needs_status_completed(db_session, beheerder, make_assignment):
+    assignment = await make_assignment()
+    for step in ["quoted", "accepted", "in_progress", "completed", "accounted"]:
+        await assignments.transition(db_session, assignment.id, step, actor=beheerder)
+
+    with pytest.raises(DomainValidationError, match="afgerond"):
+        await assignments.issue_final_report(
+            db_session, assignment.id, {"delivered": ["Product A"]}, actor=beheerder
+        )
+
+
+async def test_issuing_refuses_open_months(
+    db_session, rate_cards, beheerder, make_person, make_assignment, add_personnel_line
+):
+    person = await make_person(14)
+    assignment = await make_assignment()
+    line = await add_personnel_line(
+        assignment, start=date(2026, 3, 1), end=date(2026, 4, 30)
+    )
+    await assignments.add_allocation(
+        db_session,
+        line.id,
+        person.id,
+        start_date=date(2026, 3, 1),
+        end_date=date(2026, 4, 30),
+        fte_pct=Decimal(80),
+        actor=beheerder,
+    )
+    for step in ["quoted", "accepted", "in_progress", "completed"]:
+        await assignments.transition(
+            db_session, assignment.id, step, actor=beheerder, enforce_readiness=False
+        )
+
+    with pytest.raises(
+        DomainValidationError,
+        match="^Sluit eerst de maanden af: maart 2026 en april 2026.$",
+    ):
+        await assignments.issue_final_report(
+            db_session, assignment.id, {"delivered": ["Product A"]}, actor=beheerder
+        )
 
 
 def test_unknown_event_type_is_refused():

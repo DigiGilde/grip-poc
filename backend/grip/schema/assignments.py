@@ -41,6 +41,8 @@ class AssignmentPermissionsOut(BaseModel):
     close_dossier: Annotated[bool, in_class(A)] = False
     # Reopen a closed dossier, with a reason: the beheerder only.
     reopen_dossier: Annotated[bool, in_class(A)] = False
+    # Draw up and issue the final report of a completed assignment.
+    deliver_report: Annotated[bool, in_class(A)] = False
 
 
 class AssignmentSummaryOut(BaseModel):
