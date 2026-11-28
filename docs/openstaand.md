@@ -61,7 +61,7 @@ Beslissingen over wat grip moet doen.
 
 ## De juristen
 
-De zes vragen staan uitgeschreven onderaan [bewijs.md](bewijs.md). Kort:
+De zeven vragen staan uitgeschreven onderaan [bewijs.md](bewijs.md). Kort:
 
 1. Welk niveau van elektronische handtekening is nodig, binnen het Rijk en daarbuiten?
 2. Hoe kwalificeert het bewijs dat grip maakt?
@@ -69,6 +69,7 @@ De zes vragen staan uitgeschreven onderaan [bewijs.md](bewijs.md). Kort:
 4. Hoe lang mag het bewijs van de aanmelding worden bewaard?
 5. Is een gekwalificeerde tijdstempel nodig?
 6. Wat is de status van een offerte waarvan het bestand pas na het maken is vastgelegd?
+7. Is een akkoord tussen twee onderdelen van de Staat een overeenkomst of een interne afspraak, en waar rust het mandaat dan op?
 
 Daarnaast: grip bewaart het aanvraagformulier van een vacature met namen van collega's, en ruimt het op na een termijn die de instantie instelt. Die termijn staat op nul dagen (direct na het sluiten van de vacature), maar het opruimen gebeurt alleen als iemand de opdracht daarvoor draait; een vast ritme is er niet ([ADR 0018](adr/0018-vacatureformulier-en-vacaturetekst.md)). En: hoe lang blijven gebeurtenissen met persoonsgegevens bewaard ([gebeurtenissen.md](gebeurtenissen.md), "Bewaren en wissen").
 

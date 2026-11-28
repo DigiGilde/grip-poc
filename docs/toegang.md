@@ -19,6 +19,7 @@ Toekennen en intrekken zijn elk een eigen handeling, nooit het gevolg van het aa
 | Lezer | Opdrachten en totalen inzien |
 | Aanvrager | Aanvragen doen als opdrachtgever |
 | Tekenbevoegde | Offertes accepteren namens de eenheid |
+| HR | Vastleggen welke functie iemand in de organisatie heeft, en de functie beëindigen. Leest het rosterbeeld van een andere persoon. Nooit de eigen functie |
 | Interne goedkeurder van offertes | Een gemaakte offerte goedkeuren of terugsturen voordat ze wordt aangeboden. Alleen van belang als de instantie interne goedkeuring heeft aangezet |
 
 ### Relatie tot een object

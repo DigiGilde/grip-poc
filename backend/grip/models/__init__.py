@@ -236,3 +236,8 @@ __all__ += [
 from grip.models.delivery_trouble import DeliveryTrouble  # noqa: E402
 
 __all__ += ["DeliveryTrouble"]
+
+# The function title a person holds (migration 0052_function_titles).
+from grip.models.function_title import PersonFunctionTitle  # noqa: E402
+
+__all__ += ["PersonFunctionTitle"]

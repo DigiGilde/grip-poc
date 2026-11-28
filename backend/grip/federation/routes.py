@@ -185,11 +185,13 @@ async def receive(
     op: Operation,
     payload: Any,
     path_parameters: dict[str, str] | None = None,
+    verified_with_jwk: dict[str, Any] | None = None,
 ) -> JSONResponse:
     """Store a validated message and hand it to the domain handler.
 
     ``payload`` is the message in contract terms, as received. It is stored
-    like that; the handler gets it in code names.
+    like that; the handler gets it in code names. ``verified_with_jwk`` is
+    the public key of the sender that verified its signature, if it has one.
 
     201 on first receipt, 200 with outcome duplicate when the same id with
     the same content was received before, 409 when the content differs.
@@ -211,6 +213,7 @@ async def receive(
         payload_hash=digest,
         payload=payload,
         path_parameters=path_parameters or {},
+        verified_with_jwk=verified_with_jwk,
         received_at=datetime.now(UTC),
     )
     try:
@@ -231,6 +234,7 @@ async def receive(
                         path_parameters=path_parameters or {},
                         contract_payload=payload,
                         received_at=row.received_at,
+                        verified_with_jwk=verified_with_jwk,
                     ),
                 )
                 row.processed_at = datetime.now(UTC)
@@ -306,6 +310,7 @@ async def send_acceptance(
     payload = await _validated_body(request, op)
     message = terms.from_contract(payload)
     _require_same(offerteId, message["quote_id"], "quote_id")
+    verified_with_jwk = None
     if message["form"] == "own_instance":
         try:
             jwks = await get_peer_jwks(
@@ -318,12 +323,19 @@ async def send_acceptance(
                 "De handtekening is nu niet te controleren. Probeer het later opnieuw.",
             ) from exc
         try:
-            signing.verify_acceptance(payload, jwks)
+            verified_with_jwk = signing.verify_acceptance(payload, jwks)
         except signing.SignatureInvalidError as exc:
             raise FederationProblem(
                 400, "Handtekening ongeldig", "De JWS van het akkoord klopt niet."
             ) from exc
-    return await receive(db, peer, op, payload, {"quoteId": str(offerteId)})
+    return await receive(
+        db,
+        peer,
+        op,
+        payload,
+        {"quoteId": str(offerteId)},
+        verified_with_jwk=verified_with_jwk,
+    )
 
 
 @router.post("/offertes/{offerteId}/afwijzingen", **_docs("sendRejection"))

@@ -111,6 +111,7 @@ UNRELATED_KINDS: frozenset[str] = frozenset(
         # Who holds which function decides what a reader sees, not what the
         # figures are; a target is about a person's year, not an assignment.
         "person_role",
+        "person_function_title",
         "person_roles",
         "billability_target",
         # Messages to another instance that do not arrive.

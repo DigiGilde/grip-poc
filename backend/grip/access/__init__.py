@@ -7,6 +7,7 @@ source lives in ``grip.access.sql`` and the route glue in ``grip.access.deps``.
 from grip.access.decider import (
     AANVRAGER,
     BEHEERDER,
+    HR,
     LEZER,
     PLANNER,
     TEKENBEVOEGDE,
@@ -47,6 +48,7 @@ __all__ = [
     "AANVRAGER",
     "BEHEERDER",
     "CORE_DATA_CLASSES",
+    "HR",
     "IMPLIED_BY",
     "LEZER",
     "PLANNER",

@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 
 from grip.access import (
+    CORE_DATA_CLASSES,
     AccessRequest,
     Action,
     Context,
@@ -39,7 +40,7 @@ async def _read(
 
 
 def test_function_ids_match_the_seeded_roles() -> None:
-    from grip.access import AANVRAGER, BEHEERDER, LEZER, PLANNER, TEKENBEVOEGDE
+    from grip.access import AANVRAGER, BEHEERDER, HR, LEZER, PLANNER, TEKENBEVOEGDE
     from grip.access.quote_approval import OFFERTEGOEDKEURDER
 
     assert {
@@ -48,6 +49,7 @@ def test_function_ids_match_the_seeded_roles() -> None:
         LEZER,
         AANVRAGER,
         TEKENBEVOEGDE,
+        HR,
         OFFERTEGOEDKEURDER,
     } == set(role_model.FUNCTIONS)
 
@@ -264,6 +266,24 @@ async def test_names_are_readable_by_whoever_staffs(world) -> None:
         assert not await _read(world, name, anyone, DataClass.STAFFING_ROSTER), name
 
 
+async def test_hr_reads_the_roster_view_of_a_person_and_nothing_else(world) -> None:
+    person = Resource.person(world.member)
+    assert await _read(world, "hr", person, DataClass.STAFFING_ROSTER)
+    decision = await decide(
+        world.decider,
+        world.subject("hr"),
+        Action.READ,
+        person,
+        DataClass.STAFFING_ROSTER,
+        world.context,
+    )
+    assert decision.reason == "function:hr"
+    for data_class in CORE_DATA_CLASSES:
+        assert not await _read(world, "hr", person, data_class), data_class
+    for data_class in (DataClass.STAFFING_COUNTS, DataClass.PERSON_RATE):
+        assert not await _read(world, "hr", person, data_class), data_class
+
+
 async def test_cost_items(world) -> None:
     covered = Resource.cost_item(world.cost_item)
     elsewhere = Resource.cost_item(world.other_cost_item)
@@ -324,6 +344,7 @@ ALL_SUBJECTS = [
     "planner",
     "aanvrager",
     "tekenbevoegde",
+    "hr",
     "owner",
     "manager",
     "member",
@@ -491,6 +512,22 @@ async def test_accept_quote(world) -> None:
         )
         == set()
     )
+
+
+async def test_hr_records_a_function_title_for_someone_else(world) -> None:
+    other = Resource.person(world.member)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, other) == {"hr"}
+    own = Resource.person(world.subject("hr").person_id)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, own) == set()
+    decision = await decide(
+        world.decider,
+        world.subject("hr"),
+        Action.RECORD_FUNCTION_TITLE,
+        own,
+        None,
+        world.context,
+    )
+    assert decision.reason == "own_person"
 
 
 async def test_tekenbevoegde_reads_a_received_quote_in_full(world) -> None:

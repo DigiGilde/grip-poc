@@ -59,6 +59,7 @@ KINDS: dict[str, str] = {
     "person": "persoon",
     "person_standing": "dienstverband",
     "person_role": "persoonsrol",
+    "person_function_title": "functietitel",
     "person_roles": "persoonsrollen",
     "colleague_proposal": "collegavoorstel",
     "person_scale": "inzetschaal",

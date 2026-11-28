@@ -49,6 +49,27 @@ settings = get_settings()
 guard.install()
 
 
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "needs_regelrecht: needs the RegelRecht evaluate program (skipped when "
+        "absent, a failure with REGELRECHT_REQUIRED)",
+    )
+
+
+def pytest_runtest_setup(item):
+    if item.get_closest_marker("needs_regelrecht") is None:
+        return
+    from grip.integrations.regelrecht import engine_available
+
+    if engine_available():
+        return
+    message = "RegelRecht evaluate is not available (set REGELRECHT_EVALUATE)"
+    if get_settings().REGELRECHT_REQUIRED:
+        pytest.fail(message, pytrace=False)
+    pytest.skip(message)
+
+
 class InMemorySessionStore(SessionStore):
     """Session store for tests: no database connections."""
 

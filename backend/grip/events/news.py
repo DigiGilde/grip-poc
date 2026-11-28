@@ -464,6 +464,7 @@ OFF_KINDS: frozenset[str] = frozenset(
         "client_billing_details",
         "person_standing",
         "person_role",
+        "person_function_title",
         "person_roles",
         "colleague_proposal",
         "hire",

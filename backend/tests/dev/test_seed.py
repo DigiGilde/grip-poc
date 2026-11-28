@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import re
+from datetime import date
 
 import pytest
 from sqlalchemy import func, select
@@ -21,6 +22,7 @@ from grip.dev.seed import (
 )
 from grip.models.assignment import Assignment
 from grip.models.audit_log import AuditLog
+from grip.models.function_title import PersonFunctionTitle
 from grip.models.person import Person
 from grip.models.role import FUNCTIONS, PersonRole
 from grip.services import events, pricing
@@ -123,6 +125,21 @@ async def test_no_email_address_uses_a_real_domain(db_session, seeded):
     for domain in re.findall(r"@([a-z0-9.-]+\.[a-z]{2,})", source):
         assert domain.endswith((".example", ".invalid")), domain
     assert EMAIL_DOMAIN.endswith(".example")
+
+
+async def test_function_titles_are_recorded_by_the_hr_person(db_session, seeded):
+    expected = {e.key: e.function_title for e in PEOPLE if e.function_title}
+    rows = (await db_session.execute(select(PersonFunctionTitle))).scalars().all()
+    by_person = {row.person_id: row for row in rows}
+    assert expected
+    assert len(rows) == len(expected)
+    hr = seeded.people["hedy.personeelszaken"]
+    for key, title in expected.items():
+        row = by_person[seeded.people[key].id]
+        assert row.title == title
+        assert row.start_date == date(2025, 1, 1)
+        assert row.end_date is None
+        assert row.recorded_by_id == hr.id
 
 
 async def test_describe_lists_every_person_with_an_id(seeded):

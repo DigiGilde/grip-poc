@@ -119,6 +119,7 @@ SPECS: dict[str, Spec] = {
     "person": _spec(C, C, _PERSON),
     "person_standing": _spec(C, C, _PERSON),
     "person_role": _spec(C, C, _PERSON),
+    "person_function_title": _spec(C, C, _PERSON),
     "person_roles": _spec(C, C, _PERSON),
     "colleague_proposal": _spec(C, C, _PERSON),
     "person_scale": _spec(C, D, _PERSON),

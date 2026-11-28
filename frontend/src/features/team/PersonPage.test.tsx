@@ -43,7 +43,13 @@ const KPI = {
   unavailable_reason: null,
 };
 
-afterEach(() => vi.unstubAllGlobals());
+/** The JSON bodies sent by the last mock, keyed by "METHOD url". */
+const bodies = new Map<string, unknown>();
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  bodies.clear();
+});
 
 interface Mock {
   person: object;
@@ -53,9 +59,10 @@ interface Mock {
   impact?: object;
   outgoing?: object[];
   board?: object;
+  titles?: object;
 }
 
-function mock({ person, kpi, loginBound, roles, impact, outgoing, board }: Mock) {
+function mock({ person, kpi, loginBound, roles, impact, outgoing, board, titles }: Mock) {
   const calls: { method: string; url: string }[] = [];
   vi.stubGlobal(
     'fetch',
@@ -63,9 +70,12 @@ function mock({ person, kpi, loginBound, roles, impact, outgoing, board }: Mock)
       const url = String(input);
       const method = init?.method ?? 'GET';
       calls.push({ method, url });
+      if (init?.body) bodies.set(`${method} ${url}`, JSON.parse(String(init.body)));
       const path = url.split('?')[0] ?? url;
       let body: unknown = null;
-      if (path === '/api/people/p-1') body = person;
+      if (path === '/api/people/p-1/function-titles' && titles) body = titles;
+      else if (path.startsWith('/api/people/p-1/function-titles/') && titles) body = titles;
+      else if (path === '/api/people/p-1') body = person;
       else if (path === '/api/kpi/p-1' && kpi) body = kpi;
       else if (path === '/api/allocations/board' && board) body = board;
       else if (path === '/api/people/p-1/login')
@@ -439,6 +449,90 @@ describe('how a person is doing', () => {
   });
 });
 
+describe('the function in the organisation', () => {
+  const TITLES = {
+    items: [
+      { id: 't-2', title: 'afdelingshoofd', start_date: '2026-01-01', end_date: null },
+      { id: 't-1', title: 'teamleider', start_date: '2025-01-01', end_date: '2025-12-31' },
+    ],
+    may_record: true,
+  };
+
+  it('shows the current and the earlier function, the first letter capitalised', async () => {
+    const { container } = await renderPerson({
+      person: ROSTER,
+      titles: { ...TITLES, may_record: false },
+    });
+    await waitFor(() => expect(sections(container)).toContain('Functie'));
+    const cells = texts(container, 'nldd-table nldd-text-cell');
+    expect(cells).toContain('Afdelingshoofd');
+    expect(cells).toContain('Teamleider');
+    expect(buttons(container)).not.toContain('Functie vastleggen');
+  });
+
+  it('leaves the section out without a function and without the right to record one', async () => {
+    const { container } = await renderPerson({
+      person: ROSTER,
+      titles: { items: [], may_record: false },
+    });
+    await waitFor(() => expect(container.querySelector('nldd-tag')).not.toBeNull());
+    expect(sections(container)).not.toContain('Functie');
+  });
+
+  it('offers to record a function when the reader may, and sends the input as typed', async () => {
+    const { container, calls } = await renderPerson({
+      person: ROSTER,
+      titles: { items: [], may_record: true },
+    });
+    await waitFor(() => expect(button(container, 'Functie vastleggen')).toBeDefined());
+    expect(document.body.querySelectorAll('nldd-sheet[open]')).toHaveLength(0);
+    fireEvent.click(button(container, 'Functie vastleggen') as Element);
+    const sheet = sheetOf('Functie vastleggen');
+    await waitFor(() => expect(sheet.querySelectorAll('nldd-text-field').length).toBe(1));
+    fireEvent(
+      sheet.querySelector('nldd-text-field') as HTMLElement,
+      new CustomEvent('input', { detail: { value: ' Afdelingshoofd ' } }),
+    );
+    const from = sheet.querySelector('nldd-date-field') as HTMLElement;
+    fireEvent(from, new CustomEvent('change', { detail: { value: '2026-01-01' } }));
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.method === 'POST' && c.url === '/api/people/p-1/function-titles'),
+      ).toBeDefined(),
+    );
+    expect(bodies.get('POST /api/people/p-1/function-titles')).toEqual({
+      title: ' Afdelingshoofd ',
+      start_date: '2026-01-01',
+      end_date: null,
+    });
+  });
+
+  it('ends the current function on a date', async () => {
+    const { container, calls } = await renderPerson({ person: ROSTER, titles: TITLES });
+    await waitFor(() => expect(button(container, 'Beëindigen')).toBeDefined());
+    fireEvent.click(button(container, 'Beëindigen') as Element);
+    const sheet = sheetOf('Functie beëindigen');
+    fireEvent(
+      sheet.querySelector('nldd-date-field') as HTMLElement,
+      new CustomEvent('change', { detail: { value: '2026-06-30' } }),
+    );
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === '/api/people/p-1/function-titles/t-2/end')).toBeDefined(),
+    );
+    expect(bodies.get('POST /api/people/p-1/function-titles/t-2/end')).toEqual({
+      end_date: '2026-06-30',
+    });
+  });
+});
+
 describe('what the beheerder can do', () => {
   const FULL = { ...ROSTER, ...STAFFING, ...RATE };
 
@@ -574,6 +668,7 @@ describe('what the beheerder can do', () => {
       'beheerder',
       'lezer',
       'aanvrager',
+      'hr',
       'tekenbevoegde',
       'offertegoedkeurder',
     ]);

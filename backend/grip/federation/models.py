@@ -228,6 +228,11 @@ class FederationInbox(Base):
     path_parameters: Mapped[dict[str, str]] = mapped_column(
         JSONB, default=dict, server_default=text("'{}'::jsonb")
     )
+    # The public key that verified its signature on receipt: a stored
+    # message is processed later, when the sender may have other keys.
+    verified_with_jwk: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB, nullable=True
+    )
     received_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

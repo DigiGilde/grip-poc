@@ -58,7 +58,7 @@ Deels.
 
 - **Het oordeel van de opdrachtgever.** Floor kan het rapport lezen, niet aanvaarden of afwijzen. Priya hoort van grip niet of NLDD tevreden is.
 - **Verantwoorden na een oordeel.** De opdracht wordt nu niet Verantwoord doordat de opdrachtgever het rapport aanvaardt. Wat Priya nu kan, is de status zelf zetten. Verantwoorden na een aanvaard rapport is ontwerp.
-- **Verantwoorden en dossier sluiten.** Dat de opdracht pas Verantwoord wordt als het rapport is aanvaard, en het dossier pas daarna dicht kan, is ontwerp. ADR 0063 komt er nog bij.
+- **Verantwoorden en dossier sluiten.** Dat de opdracht pas Verantwoord wordt als het rapport is aanvaard, en het dossier pas daarna dicht kan, is ontwerp. Een ADR daarover komt er nog bij.
 - **Een rapport niet vervangen terwijl het wacht.** Priya kan nu een nieuwe versie uitgeven, ook als Floor nog moet beoordelen.
 - **Het oordeel vastleggen voor een opdrachtgever zonder grip.** Ontwerp.
 - **Afronden voor het einde van de inzet.** Rondt Priya een opdracht af voordat de inzet eindigt, dan noemt het formulier ook de maanden die nog moeten komen als open. Dan is de inzet inkorten de weg.

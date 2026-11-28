@@ -156,6 +156,7 @@ STAYS_IN_A_FACT = {
     "quote_acceptance.form": "a code",
     "quote_acceptance.document_sha256": "a hash",
     "quote_acceptance.document_ref": "a reference to a stored document",
+    "quote_acceptance.verified_with_jwk": "a public key of an instance",
     "quote_rejection.quote_hash": "a hash",
     "quote_rejection.organisation": "an organisation",
 }

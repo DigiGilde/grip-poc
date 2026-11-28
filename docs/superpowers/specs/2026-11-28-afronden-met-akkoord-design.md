@@ -111,7 +111,7 @@ Opdrachten die nu al verantwoord zijn of een dicht dossier hebben, blijven zoals
 
 ## 6. Documentatie en besluiten
 
-- **ADR 0063**, "Een opdracht is verantwoord als de opdrachtgever het eindrapport aanvaardt": context, keuze A, gevolgen. Vult ADR 0057 aan (sluiten vraagt bij een externe opdracht verantwoording).
+- **Een nieuwe ADR** (het nummer bij het bouwen van deel 3), "Een opdracht is verantwoord als de opdrachtgever het eindrapport aanvaardt": context, keuze A, gevolgen. Vult ADR 0057 aan (sluiten vraagt bij een externe opdracht verantwoording).
 - `docs/werkstromen.md`: de praktijkgevallen "Een opdracht uitvoeren en factureren" en de tabellen van beide trajecten.
 - `docs/taken.md`: takenplan 2026.6 en waarom het de zaken overneemt.
 - `docs/kroniek.md` en `docs/domein.md`: de nieuwe feiten en het begrip "aanvaard eindrapport".
@@ -125,7 +125,7 @@ Elk deel is een eigen PR met tests en de documentatie die erbij hoort.
 
 1. Eindrapport uitgeven: route, scherm, feit (5.1). Werkt los van de rest.
 2. Contract 1.3.0 en het oordeel bij de opdrachtgever: ontvangen als feit, taak, knoppen, versturen (5.2, 5.3).
-3. Het oordeel bij de opdrachtnemer: ontvangen, vastleggen zonder grip, de voorwaarden op verantwoorden en sluiten, takenplan 2026.6, ADR 0063 (5.4, 5.5).
+3. Het oordeel bij de opdrachtnemer: ontvangen, vastleggen zonder grip, de voorwaarden op verantwoorden en sluiten, takenplan 2026.6, de nieuwe ADR (5.4, 5.5).
 4. Het scenario op werkt, de rondgang op twee gekoppelde instanties.
 
 ## 8. Keuzes van de ontwerper

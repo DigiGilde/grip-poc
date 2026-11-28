@@ -387,6 +387,12 @@ class QuoteAcceptance(Base):
         ForeignKey("decision_evidence.id", ondelete="SET NULL"),
         nullable=True,
     )
+    # The public key of the client's instance that verified the JWS when the
+    # acceptance came in, so it still verifies after a key rotation there.
+    # NULL for an acceptance made here.
+    verified_with_jwk: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB, nullable=True
+    )
     created_at: Mapped[datetime] = created_at()
 
 
