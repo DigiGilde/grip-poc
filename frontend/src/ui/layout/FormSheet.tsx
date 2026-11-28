@@ -184,13 +184,15 @@ export function FormSheet({
               <PrimaryTakenContext.Provider value={false}>
                 <FormFields>{children}</FormFields>
               </PrimaryTakenContext.Provider>
-              {submitText !== null ? (
-                <nldd-form-actions>
+              {/* Always there, hidden when empty: a direct child of nldd-form
+                  that comes and goes blanks the page (see above). */}
+              <nldd-form-actions hidden={orUndef(submitText === null)}>
+                {submitText !== null ? (
                   <nldd-button-group>
                     <SubmitButton text={submitText} loading={busy} disabled={submitDisabled} />
                   </nldd-button-group>
-                </nldd-form-actions>
-              ) : null}
+                ) : null}
+              </nldd-form-actions>
             </nldd-form>
           </nldd-container>
         </nldd-simple-section>
