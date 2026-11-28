@@ -85,3 +85,17 @@ def test_request_is_sent_on_stdin(tmp_path):
         "params": {"bedrag": 1500},
         "date": "2026-03-04",
     }
+
+
+@pytest.mark.parametrize(
+    "hash_field", ['"regulation_hash":null,', ""], ids=["null", "absent"]
+)
+def test_missing_regulation_hash_is_none(tmp_path, hash_field):
+    receipt = (
+        '{"provenance":{"engine_version":"0.3.0",'
+        + hash_field
+        + '"regulation_id":"mandaat"},"results":{"outputs":{}}}'
+    )
+    binary = _program(tmp_path, _prints(receipt))
+    result = evaluate(LAW, ["x"], {}, date(2026, 1, 1), binary=binary)
+    assert result.regulation_hash is None

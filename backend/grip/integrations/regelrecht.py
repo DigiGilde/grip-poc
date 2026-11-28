@@ -28,7 +28,7 @@ class Evaluation:
     law_id: str
     article: str | None
     engine_version: str
-    regulation_hash: str
+    regulation_hash: str | None
     receipt: Mapping[str, Any]
 
 
@@ -89,7 +89,7 @@ def evaluate(
             law_id=provenance["regulation_id"],
             article=None,
             engine_version=provenance["engine_version"],
-            regulation_hash=provenance["regulation_hash"],
+            regulation_hash=provenance.get("regulation_hash"),
             receipt=body,
         )
     except (KeyError, TypeError) as exc:
