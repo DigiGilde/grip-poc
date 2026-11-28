@@ -52,13 +52,16 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting, inzet o
 
 ## In Grip
 
-**DigiGilde voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind, en leest alle gegevensklassen. "De dag van de beheerder" uit de rondgang is haar reis. In "Een opdracht uitvoeren en factureren" is zij de enige die een maand heropent. In "Iemand werven" kan zij een vacature maken en een advies vastleggen. Onder Beheer zet zij per koppeling of de tegenpartij de uitputting mag opvragen, en per koppeling of die tegenpartij ook financiële inzage krijgt. Voor NLDD voorbeeld staat financiële inzage aan.
+**DigiGilde voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind, en leest alle gegevensklassen. "De dag van de beheerder" uit de rondgang is haar reis. In "Een opdracht uitvoeren en factureren" is zij de enige die een maand heropent. In "Iemand werven" kan zij een vacature maken en een advies vastleggen. Onder Beheer zet zij per koppeling of de tegenpartij als opdrachtgever de uitputting en de factuurgegevens mag opvragen. Voor NLDD voorbeeld staat dat aan.
+
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [Twee instanties raken gekoppeld](../scenarios/koppeling.md).
 
 ## Wat Grip nog niet kan
 
 - **Verrekenen tussen onderdelen.** Of het gilde factureert of doorbelast, staat open.
 - **Eigenaar bij binnenkomst.** Een binnengekomen aanvraag heeft geen eigenaar tot zij er een aanwijst.
 - **Mandaatgrenzen.** Bij het recht interne goedkeurder van offertes kan zij geen bedrag zetten.
+- **Een signaal van de andere kant.** Kent een andere instantie de hare nog niet, dan hoort zij dat alleen als de beheerder daar belt.
 
 ## Bronnen
 

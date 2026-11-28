@@ -163,7 +163,9 @@ for (const name of readdirSync(join(DOCS, 'adr'))) {
 // Every document in exactly one chapter, and a page per chapter.
 const docIds = [
   ...readdirSync(DOCS).filter((n) => n.endsWith('.md') && n !== 'README.md').map((n) => n.slice(0, -3)),
-  ...readdirSync(join(DOCS, 'hierarchie')).filter((n) => n.endsWith('.md')).map((n) => `hierarchie/${n.slice(0, -3)}`),
+  ...['hierarchie', 'scenarios'].flatMap((dir) =>
+    readdirSync(join(DOCS, dir)).filter((n) => n.endsWith('.md')).map((n) => `${dir}/${n.slice(0, -3)}`),
+  ),
 ];
 for (const id of docIds) {
   const count = CHAPTERS.filter((c) => chapterDocs(c).includes(id)).length;
