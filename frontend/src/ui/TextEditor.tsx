@@ -297,7 +297,7 @@ export function TextEditor({
           {marks.numbered ? (
             <ToolButton
               text="Genummerd"
-              label="Maak van deze regels een genummerde lijst"
+              label="Maak van deze regels een lijst, genummerd"
               active={active.orderedList}
               onPress={() => press((el) => el.setList(active.orderedList ? 'none' : 'ordered'))}
             />
