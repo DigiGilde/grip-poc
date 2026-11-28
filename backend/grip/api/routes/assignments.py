@@ -28,9 +28,20 @@ from grip.schema.assignments import (
     RoleIn,
     TransitionIn,
 )
+from grip.schema.final_reports import (
+    FinalReportDraftOut,
+    FinalReportIn,
+    FinalReportIssuedOut,
+)
 from grip.services import assignment_views as views
 from grip.services import assignments as service
-from grip.services import client_side, dossiers, internal_judges
+from grip.services import (
+    client_side,
+    dossiers,
+    final_reports,
+    internal_judges,
+    stale,
+)
 from grip.services.phase import Phase, phase_of
 
 router = APIRouter(tags=["assignments"])
@@ -146,6 +157,7 @@ async def _detail(
             ),
             close_dossier=await access.may(Action.CLOSE_DOSSIER, resource),
             reopen_dossier=await access.may(Action.REOPEN_DOSSIER, resource),
+            deliver_report=await access.may(Action.DELIVER_REPORT, resource),
         ),
     )
     return build_response(model, await access.classes(resource, _DETAIL_CLASSES))
@@ -344,6 +356,54 @@ async def transition_assignment(
         db, assignment_id, body.target, actor=person, reason=body.reason
     )
     return await _detail(await views.assignment_row(db, assignment_id), access, db)
+
+
+@router.get("/assignments/{assignment_id}/final-report/draft", response_model=None)
+async def final_report_draft(
+    assignment_id: UUID, access: RequestAccess, db: DbSession
+) -> dict[str, Any]:
+    resource = Resource.assignment(assignment_id)
+    await access.require(Action.READ, resource, A, hide_existence=True)
+    await access.require(Action.DELIVER_REPORT, resource)
+    value = FinalReportDraftOut.model_validate(
+        await final_reports.draft(db, assignment_id)
+    )
+    permitted = await access.classes(resource, schema_classes(type(value)))
+    return build_response(value, permitted)
+
+
+@router.post(
+    "/assignments/{assignment_id}/final-report",
+    response_model=None,
+    status_code=status.HTTP_201_CREATED,
+)
+async def issue_final_report(
+    assignment_id: UUID,
+    body: FinalReportIn,
+    person: CurrentPerson,
+    access: RequestAccess,
+    db: DbSession,
+) -> dict[str, Any]:
+    resource = Resource.assignment(assignment_id)
+    await access.require(Action.READ, resource, A, hide_existence=True)
+    await access.require(Action.DELIVER_REPORT, resource)
+    assignment = await service.get_assignment(db, assignment_id)
+    await stale.check(db, assignment, "deze opdracht")
+    # Period and total cost are the server's: the screen shows them as text.
+    prefilled = await final_reports.draft(db, assignment_id)
+    issued = await service.issue_final_report(
+        db,
+        assignment_id,
+        {
+            **body.model_dump(),
+            "period": prefilled["period"],
+            "total_cost": prefilled["total_cost"],
+        },
+        actor=person,
+    )
+    value = FinalReportIssuedOut(report_id=issued.report_id, issued_at=issued.issued_at)
+    permitted = await access.classes(resource, schema_classes(type(value)))
+    return build_response(value, permitted)
 
 
 @router.put("/assignments/{assignment_id}/roles/{person_id}", response_model=None)

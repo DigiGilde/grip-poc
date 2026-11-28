@@ -79,6 +79,8 @@ export interface AssignmentPermissions {
   close_dossier?: boolean;
   /** May reopen a closed dossier, with a reason: the beheerder. */
   reopen_dossier?: boolean;
+  /** May draw up and issue the final report of a completed assignment. */
+  deliver_report?: boolean;
 }
 
 export interface AssignmentDetail extends AssignmentSummary {

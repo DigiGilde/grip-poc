@@ -203,8 +203,12 @@ function DeliveredBlock({ report }: { report: AssignmentReport }) {
               </nldd-list-item>
             )}
             {(final.not_delivered ?? []).map((item) => (
-              <nldd-list-item key={item}>
-                <nldd-text-cell overline="Niet geleverd" text={item} />
+              <nldd-list-item key={item.description}>
+                <nldd-text-cell
+                  overline="Niet geleverd"
+                  text={item.description}
+                  supporting-text={item.reason ?? undefined}
+                />
               </nldd-list-item>
             ))}
           </nldd-list>

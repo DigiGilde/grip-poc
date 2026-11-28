@@ -213,6 +213,14 @@ def _agreed_section(report: dict[str, Any]) -> str:
     return ""
 
 
+def _not_delivered_item(item: Any) -> str:
+    if not isinstance(item, dict):
+        return f"<li>{escape(str(item))}</li>"
+    reason = item.get("reason")
+    suffix = f" ({escape(str(reason))})" if reason else ""
+    return f"<li>{escape(str(item.get('description') or ''))}{suffix}</li>"
+
+
 def _delivered_section(report: dict[str, Any]) -> str:
     parts: list[str] = ["<h2>Wat is geleverd</h2>"]
     final = report.get("final_report")
@@ -230,9 +238,7 @@ def _delivered_section(report: dict[str, Any]) -> str:
         )
         parts.append("<h3>Niet geleverd</h3>")
         parts.append(
-            "<ul>"
-            + "".join(f"<li>{escape(str(i))}</li>" for i in not_delivered)
-            + "</ul>"
+            "<ul>" + "".join(_not_delivered_item(i) for i in not_delivered) + "</ul>"
             if not_delivered
             else "<p>Het eindrapport noemt niets als niet geleverd.</p>"
         )

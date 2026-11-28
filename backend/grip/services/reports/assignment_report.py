@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -24,6 +24,9 @@ from grip.models.quote import Quote, QuoteAcceptance
 from grip.services import assignment_views as views
 from grip.services import month_overview
 from grip.services.pricing import DEFAULT_OPTIONS, PricingOptions
+
+if TYPE_CHECKING:
+    from grip.services.final_reports import NotDelivered
 
 
 @dataclass(frozen=True)
@@ -63,7 +66,7 @@ class FinalReport:
     issued_at: datetime
     summary: str | None
     delivered: tuple[str, ...]
-    not_delivered: tuple[str, ...]
+    not_delivered: tuple[NotDelivered, ...]
 
 
 @dataclass(frozen=True)
@@ -267,9 +270,7 @@ async def final_report(
         issued_at=row.occurred_at,
         summary=_text(body.get("summary")),
         delivered=_strings(body.get("delivered")),
-        not_delivered=tuple(
-            item.description for item in not_delivered_items(body.get("not_delivered"))
-        ),
+        not_delivered=not_delivered_items(body.get("not_delivered")),
     )
 
 

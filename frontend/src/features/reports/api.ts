@@ -349,7 +349,7 @@ export interface FinalReport {
   issued_at: string;
   summary: string | null;
   delivered: string[];
-  not_delivered: string[];
+  not_delivered: { description: string; reason: string | null }[];
 }
 
 export interface ReportPeriod {

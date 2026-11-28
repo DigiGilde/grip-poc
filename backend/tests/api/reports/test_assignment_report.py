@@ -193,7 +193,9 @@ async def test_the_final_report_shows_what_was_and_was_not_delivered(
     final = response.json()["final_report"]
     assert final["summary"] == "Fictief eindrapport."
     assert final["delivered"] == ["Werkende voorziening"]
-    assert final["not_delivered"] == ["Koppeling met het voorbeeldregister"]
+    assert final["not_delivered"] == [
+        {"description": "Koppeling met het voorbeeldregister", "reason": None}
+    ]
 
     document = await as_person(world.owner).get(_url(world, "/document"))
     assert "Koppeling met het voorbeeldregister" in document.text
