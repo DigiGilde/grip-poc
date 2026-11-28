@@ -46,3 +46,6 @@ bevestiging*.json
 
 # Real example documents of the organisation: names, amounts, signatures
 /voorbeelden/
+
+# RegelRecht program built by `just regelrecht`
+backend/.regelrecht/

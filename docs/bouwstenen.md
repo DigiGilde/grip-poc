@@ -81,7 +81,7 @@ De kolom Forum geeft de status bij Forum Standaardisatie: **verplicht** (pas toe
 | Bouwsteen | Status | Wat | Bron |
 |---|---|---|---|
 | European Business Wallet | Onderzocht | Mandaten als attestaties die een andere organisatie kan narekenen; een eigen organisatiewallet naast elke instantie als stand-in. Volgt op issue #24 | [COM(2025) 838](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:52025PC0838), [EUDI ARF](https://eu-digital-identity-wallet.github.io/eudi-doc-architecture-and-reference-framework/), [WE BUILD](https://www.webuildconsortium.eu/) |
-| RegelRecht | Gepland | Mandaatregelingen als regels die een machine uitvoert; ontwerp voor de administratie van ODI | [RegelRecht](https://regelrecht.rijks.app), [documentatie](https://docs.regelrecht.rijks.app) |
+| RegelRecht | Deels | Mandaatregelingen als regels die een machine uitvoert; engine gebouwd en voorbeeldregeling aanwezig, nog niet in `decide` | [RegelRecht](https://regelrecht.rijks.app), [documentatie](https://docs.regelrecht.rijks.app) |
 | Standaard voor Publieke Code, publiccode.yml | Niet gebruikt | | [Standaard voor Publieke Code](https://standard.publiccode.net/); publiccode.yml is bij Forum in behandeling |
 | Common Ground, Haven | Niet gebruikt | Grip draait op ZAD | [Common Ground](https://commonground.nl/), [Haven](https://haven.commonground.nl/) |
 | NL Design System | Niet gebruikt | Grip gebruikt het NLDD Designsysteem | [NL Design System](https://nldesignsystem.nl/) |
