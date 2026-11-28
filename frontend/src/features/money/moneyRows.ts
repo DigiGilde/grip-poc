@@ -7,6 +7,7 @@ import type { Investment, Scope, Steering } from '@/features/reports/api';
 import { formatEuro } from '@/lib/format';
 import { PATHS } from '@/paths';
 import type { LinkRow } from '@/ui/LinkRows';
+import { childrenRow } from './children';
 
 export interface MoneySources {
   year: string;
@@ -14,6 +15,8 @@ export interface MoneySources {
   investment?: Investment;
   overview?: Overview;
   costs?: Pick<CostItemList, 'may_create'>;
+  /** How many child instances there are; absent when the reader may not see them. */
+  children?: number;
 }
 
 const OWN = 'jouw opdrachten';
@@ -164,6 +167,7 @@ export function moneyRows(sources: MoneySources): LinkRow[] {
     potentialRow(sources),
     costsRow(sources),
     billingRow(sources),
+    childrenRow(sources.children),
     yearAccountRow(sources),
   ].filter((row): row is LinkRow => row !== null);
 }

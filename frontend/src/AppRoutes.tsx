@@ -228,6 +228,11 @@ const PotentialPage = page(
   'PotentialPage',
   PATHS.moneyPotential,
 );
+const ChildrenPage = page(
+  () => import('@/features/money/ChildrenPage'),
+  'ChildrenPage',
+  PATHS.moneyChildren,
+);
 const YearAccountPage = page(
   () => import('@/features/money/YearAccountPage'),
   'YearAccountPage',
@@ -409,6 +414,7 @@ export function AppRoutes() {
           <Route path={PATHS.moneyTurnover} element={<TurnoverPage />} />
           <Route path={PATHS.moneyInvestment} element={<InvestmentPage />} />
           <Route path={PATHS.moneyPotential} element={<PotentialPage />} />
+          <Route path={PATHS.moneyChildren} element={<ChildrenPage />} />
           <Route path={PATHS.costs} element={<CostsPage />} />
           <Route path={PATHS.billing} element={<BillingPage />} />
           <Route path={PATHS.yearAccount} element={<YearAccountPage />} />

@@ -29,6 +29,7 @@ export const PATHS = {
   moneyTurnover: '/geld/omzet',
   moneyInvestment: '/geld/investeerruimte',
   moneyPotential: '/geld/potentieel',
+  moneyChildren: '/geld/onderdelen',
   costs: '/geld/kosten',
   costItem: '/geld/kosten/:costItemId',
   billing: '/geld/factureren',

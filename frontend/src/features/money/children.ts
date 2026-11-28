@@ -1,0 +1,82 @@
+/** What the page Onderdelen says: the assignments of the child instances. */
+import { apiGet } from '@/api/client';
+import { STATUS_COLORS, STATUS_LABELS } from '@/features/assignments/labels';
+import { formatEuro, formatPeriod } from '@/lib/format';
+import { PATHS } from '@/paths';
+import type { LinkRow } from '@/ui/LinkRows';
+
+export interface ChildAssignment {
+  name: string;
+  status: string;
+  start_date: string | null;
+  end_date: string | null;
+  client_name: string | null;
+  /** Absent for a reader without the amounts. */
+  budgeted_cents?: number;
+  used_cents?: number;
+  quoted_cents?: number | null;
+}
+
+export type ChildProblem = 'unreachable' | 'refused' | 'bad_answer';
+
+export interface Child {
+  name: string;
+  as_of: string | null;
+  problem: ChildProblem | null;
+  running: ChildAssignment[];
+  potential: ChildAssignment[];
+  done: ChildAssignment[];
+  budgeted_cents?: number | null;
+  used_cents?: number | null;
+}
+
+export interface Children {
+  children: Child[];
+}
+
+export const childrenKey = ['reports', 'children'] as const;
+
+export const fetchChildren = () => apiGet<Children>('/api/reports/children');
+
+export function usedText(
+  used: number | null | undefined,
+  budgeted: number | null | undefined,
+): string {
+  if (used == null || budgeted == null) return '';
+  return `uitgeput ${formatEuro(used)} van ${formatEuro(budgeted)}`;
+}
+
+export const statusLabel = (status: string) => STATUS_LABELS[status] ?? status;
+
+const PROBLEM_REASONS: Record<ChildProblem, string> = {
+  unreachable: 'De instantie antwoordt niet.',
+  refused: 'De instantie kent deze instantie niet als moeder.',
+  bad_answer: 'Het antwoord was niet bruikbaar.',
+};
+
+export function childProblemText(name: string, problem: ChildProblem) {
+  return { text: `Niet op te halen bij ${name}`, reason: PROBLEM_REASONS[problem] };
+}
+
+export function assignmentRow(assignment: ChildAssignment): LinkRow {
+  const notice = [assignment.client_name, formatPeriod(assignment.start_date, assignment.end_date)]
+    .filter(Boolean)
+    .join(', ');
+  const end = usedText(assignment.used_cents, assignment.budgeted_cents);
+  return {
+    key: assignment.name,
+    text: assignment.name,
+    ...(notice ? { notice } : {}),
+    tag: {
+      text: statusLabel(assignment.status),
+      color: STATUS_COLORS[assignment.status] ?? 'neutral',
+    },
+    ...(end ? { end } : {}),
+  };
+}
+
+/** The row on Geld: absent when there are no children. */
+export function childrenRow(count: number | undefined): LinkRow | null {
+  if (!count) return null;
+  return { key: 'children', text: 'Onderdelen', href: PATHS.moneyChildren, end: String(count) };
+}
