@@ -33,35 +33,10 @@ async def _owner_exists(session: AsyncSession) -> bool:
     return False
 
 
-async def set_first_owner(
-    session: AsyncSession,
-    email: str,
-    title: str,
-    *,
-    start_date: date | None = None,
-    trust_title: bool = False,
+async def _establish(
+    session: AsyncSession, person: Person, key: str, start: date
 ) -> PersonFunctionTitle:
-    """Give the person the function that makes them the owner, once.
-
-    `trust_title` skips asking the engine whether the title may adopt and
-    whether an owner exists: for example data, which names its adopters.
-    """
-    if not await service.chosen(session):
-        raise DomainValidationError("Kies eerst een mandaatregeling.")
-    key = function_titles.normalise(title)
-    person = await session.scalar(
-        select(Person).where(func.lower(Person.email) == email.strip().lower())
-    )
-    if person is None:
-        raise DomainValidationError("Er is geen persoon met dit e-mailadres.")
-    if not trust_title:
-        if not await service.title_may_adopt(session, key):
-            raise DomainValidationError(
-                "Deze functie mag de mandaatregeling niet vaststellen."
-            )
-        if await _owner_exists(session):
-            raise DomainValidationError("Er is al een eigenaar van de organisatie.")
-    start = start_date or clock.today()
+    """Write the function of the first owner, recorded by the system."""
     repo = FunctionTitleRepository(session)
     if await repo.overlapping(person.id, start, None):
         raise DomainValidationError("Deze persoon heeft in die periode al een functie.")
@@ -91,6 +66,27 @@ async def set_first_owner(
         note="bootstrap",
     )
     return row
+
+
+async def set_first_owner(
+    session: AsyncSession, email: str, title: str
+) -> PersonFunctionTitle:
+    """Give the person the function that makes them the owner, once."""
+    if not await service.chosen(session):
+        raise DomainValidationError("Kies eerst een mandaatregeling.")
+    key = function_titles.normalise(title)
+    person = await session.scalar(
+        select(Person).where(func.lower(Person.email) == email.strip().lower())
+    )
+    if person is None:
+        raise DomainValidationError("Er is geen persoon met dit e-mailadres.")
+    if not await service.title_may_adopt(session, key):
+        raise DomainValidationError(
+            "Deze functie mag de mandaatregeling niet vaststellen."
+        )
+    if await _owner_exists(session):
+        raise DomainValidationError("Er is al een eigenaar van de organisatie.")
+    return await _establish(session, person, key, clock.today())
 
 
 async def _main(email: str, title: str) -> int:

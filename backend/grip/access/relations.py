@@ -79,7 +79,12 @@ class RelationSource(Protocol):
         ...
 
     async def is_organisation_owner(self, person_id: UUID) -> bool:
-        """The regulation says the function the person holds today may adopt it."""
+        """The person is the owner of the organisation: the chosen regulation lets
+        the function they hold today adopt it."""
+        ...
+
+    async def is_adopting_title(self, title: str) -> bool:
+        """Some available regulation lets the function title adopt it, or cannot say."""
         ...
 
     async def has_mandate_adoption(self) -> bool:
@@ -155,6 +160,7 @@ class InMemoryRelationSource:
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
     mandate_adopters: set[UUID] = field(default_factory=set)
     mandate_adopted: bool = False
+    adopting_titles: set[str] = field(default_factory=set)
     # (person_id, quote_id) -> outcome; absent means no regulation in force.
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
@@ -219,6 +225,9 @@ class InMemoryRelationSource:
 
     async def is_organisation_owner(self, person_id: UUID) -> bool:
         return person_id in self.mandate_adopters
+
+    async def is_adopting_title(self, title: str) -> bool:
+        return title in self.adopting_titles
 
     async def has_mandate_adoption(self) -> bool:
         return self.mandate_adopted

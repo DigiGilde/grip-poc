@@ -112,29 +112,70 @@ async def test_an_ended_owner_function_lets_a_new_first_owner_be_set(
     await owner.set_first_owner(db_session, "b@example.org", "directeur-generaal")
 
 
-async def test_hr_cannot_record_an_adopting_title_but_the_owner_can(
-    db_session, create_person
+async def test_first_owner_is_refused_when_the_engine_is_down(
+    db_session, create_person, monkeypatch
 ):
+    def down(*_args, **_kwargs):
+        raise regelrecht.RuleEngineUnavailable("down")
+
+    monkeypatch.setattr(regelrecht, "evaluate", down)
+    await _choose(db_session)
+    await create_person("a@example.org", name="A")
+    with pytest.raises(DomainValidationError):
+        await owner.set_first_owner(db_session, "a@example.org", "directeur-generaal")
+
+
+async def test_an_inactive_owner_does_not_count(db_session, create_person):
+    await _choose(db_session)
+    first = await create_person("a@example.org", name="A")
+    await create_person("b@example.org", name="B")
+    await owner.set_first_owner(db_session, "a@example.org", "directeur-generaal")
+    first.is_active = False
+    await db_session.flush()
+    await owner.set_first_owner(db_session, "b@example.org", "directeur-generaal")
+
+
+async def test_only_the_owner_records_and_ends_an_adopting_title(
+    client, db_session, create_person, as_person
+):
+    # Not even once the regulation that names the title is chosen.
+    hr = await create_person("hr@example.org", name="H", functions=["hr"])
+    beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
+    target = await create_person("t@example.org", name="T")
+    url = f"/api/people/{target.id}/function-titles"
+    adopting = {"title": "Directeur Agentschap", "start_date": "2026-01-01"}
+    for who in (hr, beheerder):
+        as_person(who)
+        assert (await client.post(url, json=adopting)).status_code == 403
     await _choose(db_session)
     boss = await _owner(db_session, create_person)
+    for who in (hr, beheerder):
+        as_person(who)
+        assert (await client.post(url, json=adopting)).status_code == 403
+    as_person(boss)
+    assert (await client.post(url, json=adopting)).status_code == 201
+    own = f"/api/people/{boss.id}/function-titles"
+    assert (await client.post(own, json=adopting)).status_code == 403
+    [row] = await function_titles.history(db_session, target.id)
+    end = f"{url}/{row.id}/end"
+    as_person(hr)
+    assert (await client.post(end, json={"end_date": "2026-06-30"})).status_code == 403
+    as_person(boss)
+    resp = await client.post(end, json={"end_date": "2026-06-30"})
+    assert resp.status_code == 204
+
+
+async def test_hr_still_records_an_ordinary_title(
+    client, db_session, create_person, as_person
+):
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     target = await create_person("t@example.org", name="T")
-    start = clock.today()
-    with pytest.raises(DomainValidationError) as error:
-        await function_titles.record(
-            db_session, target.id, "Directeur Agentschap", start, None, actor=hr
-        )
-    assert str(error.value) == NOT_OWNER
-    row = await function_titles.record(
-        db_session, target.id, "Directeur Agentschap", start, None, actor=boss
+    as_person(hr)
+    resp = await client.post(
+        f"/api/people/{target.id}/function-titles",
+        json={"title": "Jurist", "start_date": "2026-01-01"},
     )
-    with pytest.raises(DomainValidationError) as error:
-        await function_titles.end(db_session, target.id, row.id, start, actor=hr)
-    assert str(error.value) == NOT_OWNER
-    await function_titles.end(db_session, target.id, row.id, start, actor=boss)
-    await function_titles.record(
-        db_session, target.id, "Jurist", start + timedelta(days=1), None, actor=hr
-    )
+    assert resp.status_code == 201
 
 
 async def test_owner_grants_and_revokes_hr_beheerder_gets_403(
@@ -173,8 +214,15 @@ async def test_only_the_owner_switches_the_regulation_after_an_adoption(
         actor=boss,
     )
     clear = {"values": {key: ""}}
-    resp = await client.patch(SETTINGS, json=clear)
-    assert resp.status_code == 403
+    assert (await client.patch(SETTINGS, json=clear)).status_code == 403
     as_person(boss)
     resp = await client.patch(SETTINGS, json=clear)
-    assert resp.status_code == 200, resp.text
+    assert resp.status_code == 422
+    assert (
+        resp.json()["detail"]
+        == "Na een vaststelling blijft er een mandaatregeling gekozen."
+    )
+    both = {"values": {key: "", "quote.reference_prefix": "X"}}
+    assert (await client.patch(SETTINGS, json=both)).status_code == 403
+    same = {"values": {key: REGULATION}}
+    assert (await client.patch(SETTINGS, json=same)).status_code == 403

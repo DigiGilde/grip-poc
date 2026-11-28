@@ -306,6 +306,11 @@ class SqlRelationSource:
     async def is_organisation_owner(self, person_id: UUID) -> bool:
         return await self.may_adopt_mandate_regulation(person_id)
 
+    async def is_adopting_title(self, title: str) -> bool:
+        from grip.mandates import service
+
+        return await service.is_adopting_title(self._db, title)
+
     async def has_mandate_adoption(self) -> bool:
         from grip.mandates import service
 

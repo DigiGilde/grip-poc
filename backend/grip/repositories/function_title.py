@@ -7,6 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.models.function_title import PersonFunctionTitle
+from grip.models.person import Person
 
 
 class FunctionTitleRepository:
@@ -70,7 +71,9 @@ class FunctionTitleRepository:
     async def titles_held_on(self, day: date) -> list[str]:
         result = await self.db.execute(
             select(PersonFunctionTitle.title)
+            .join(Person, Person.id == PersonFunctionTitle.person_id)
             .where(
+                Person.is_active.is_(True),
                 PersonFunctionTitle.start_date <= day,
                 or_(
                     PersonFunctionTitle.end_date.is_(None),

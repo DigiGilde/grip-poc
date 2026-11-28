@@ -26,7 +26,7 @@ Mandaten zijn beslisregels. RegelRecht voert regels uit die een machine kan leze
 
 - Het recht tekenbevoegde blijft bestaan voor wat er verder op leunt (factuurinformatie bij een opdracht, het eindrapport), en voor een instantie zonder regeling.
 - Er is een zevende recht in grip: HR. Het geeft geen toegang tot opdrachten, wel tot de roosterweergave van een persoon, om de functie vast te leggen.
-- Tot de eigenaar is gebouwd, kent de beheerder HR toe; dat is een tussenstand.
+- Een functie die volgens enige beschikbare regeling mag vaststellen, legt alleen de eigenaar vast, ook voordat er een regeling is gekozen. Na een vaststelling blijft er een regeling gekozen; alleen de eigenaar kiest een andere.
 - Het bedrag is het totaal van de offerte. Grip kent geen btw; het mandaatbesluit rekent inclusief btw. Dat staat als vraag bij de juristen.
 - Het image en CI bouwen een Rust-programma. De eerste build duurt lang; CI bewaart het programma per commit. Een nieuwe commit van RegelRecht kies je bewust, en de vaste testgevallen van de regeling moeten dan blijven slagen.
 - Lokaal zonder het programma slaan de tests van de regeling over; in CI is het verplicht.

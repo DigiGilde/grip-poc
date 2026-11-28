@@ -220,6 +220,7 @@ async def test_a_hanging_engine_is_unavailable_and_not_remembered(
         "get_settings",
         lambda: SimpleNamespace(REGELRECHT_EVALUATE=str(slow)),
     )
+    monkeypatch.setattr(regelrecht, "evaluate", regelrecht.evaluate.real)
     monkeypatch.setitem(regelrecht.evaluate.__kwdefaults__, "timeout", 0.3)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason) == (False, "unavailable")

@@ -58,6 +58,7 @@ _NO_GRANT = "no_grant"
 # that says example data may live there.
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
 PROPERTY_EXAMPLE_DATA = "example_data"
+PROPERTY_FUNCTION_TITLE = "function_title"
 
 
 class Decider(Protocol):
@@ -253,15 +254,29 @@ class LocalDecider:
                 return allow("function:beheerder")
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
+            # A title the regulation lets adopt it is the owner's alone: HR
+            # records every other title. Nobody records their own.
             if (
-                HR not in functions
-                or req.resource.kind is not ResourceKind.PERSON
+                req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
             ):
                 return deny(_NO_GRANT)
-            if req.resource.person_id == person_id:
-                return deny("own_person")
-            return allow("function:hr")
+            title = req.resource.property(PROPERTY_FUNCTION_TITLE)
+            if title is not None and await self._relations.is_adopting_title(title):
+                if not await self._relations.is_organisation_owner(person_id):
+                    return deny(_NO_GRANT)
+                if req.resource.person_id == person_id:
+                    return deny("own_person")
+                return allow("organisation:owner")
+            if HR in functions:
+                if req.resource.person_id == person_id:
+                    return deny("own_person")
+                return allow("function:hr")
+            if title is None and await self._relations.is_organisation_owner(person_id):
+                if req.resource.person_id == person_id:
+                    return deny("own_person")
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
         if action is Action.ACCEPT_QUOTE:
             return await self._person_accepts_quote(req)
         if action is Action.GIVE_BILLING_DETAILS:

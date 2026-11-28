@@ -147,6 +147,32 @@ async def title_may_adopt(session: AsyncSession, title: str) -> bool:
         ) from None
 
 
+async def is_adopting_title(session: AsyncSession, title: str) -> bool:
+    """Whether any version of any available regulation lets the title adopt it.
+
+    Independent of the regulation that is chosen now, so a title cannot be given
+    before the regulation that names it is chosen. Fails closed: a regulation or
+    engine that cannot answer counts as adopting.
+    """
+    today = clock.today()
+    try:
+        for regulation_id in regulations.available():
+            for law in regulations.versions(regulation_id):
+                evaluation = await asyncio.to_thread(
+                    regelrecht.evaluate,
+                    law.yaml,
+                    ["mag_vaststellen"],
+                    {"functie": title, "handeling": ADOPT_HANDLING, "bedrag": 0},
+                    today,
+                )
+                if evaluation.outputs["mag_vaststellen"] is not False:
+                    return True
+    except _UNAVAILABLE:
+        logger.warning("adopting title check failed closed", exc_info=True)
+        return True
+    return False
+
+
 async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     """Whether the function the person holds today may adopt the regulation.
 

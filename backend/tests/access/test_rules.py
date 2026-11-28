@@ -1181,3 +1181,36 @@ async def test_grant_hr_and_choose_regulation_rules():
     first = LocalDecider(InMemoryRelationSource())
     assert (await decide(first, beheerder, choose, Resource.instance())).allowed
     assert not (await decide(first, boss, choose, Resource.instance())).allowed
+
+
+async def test_record_function_title_rule_for_an_adopting_title():
+    from dataclasses import replace
+
+    from grip.access import InMemoryRelationSource, LocalDecider
+    from grip.access.decider import PROPERTY_FUNCTION_TITLE
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    hr = Subject.for_person(uuid4(), frozenset({"hr"}))
+    relations = InMemoryRelationSource(
+        mandate_adopters={boss.person_id}, adopting_titles={"directeur-generaal"}
+    )
+    decider = LocalDecider(relations)
+    about = uuid4()
+
+    def titled(person_id, title):
+        return replace(
+            Resource.person(person_id), properties=((PROPERTY_FUNCTION_TITLE, title),)
+        )
+
+    record = Action.RECORD_FUNCTION_TITLE
+    got = await decide(decider, boss, record, titled(about, "directeur-generaal"))
+    assert got.allowed and got.reason == "organisation:owner"
+    own = await decide(
+        decider, boss, record, titled(boss.person_id, "directeur-generaal")
+    )
+    assert not own.allowed and own.reason == "own_person"
+    assert not (
+        await decide(decider, hr, record, titled(about, "directeur-generaal"))
+    ).allowed
+    assert (await decide(decider, hr, record, titled(about, "jurist"))).allowed
+    assert not (await decide(decider, boss, record, titled(about, "jurist"))).allowed

@@ -10,6 +10,7 @@ assignments; whether they grant anything is the decider's call.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -30,6 +31,7 @@ from grip.access import (
     permitted_classes,
     schema_classes,
 )
+from grip.access.decider import PROPERTY_FUNCTION_TITLE
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.assignment_support import DbSession, RequestAccess
 from grip.api.reference_support import may, period_or_today
@@ -600,6 +602,30 @@ async def _function_titles_out(
     return build_response(value, permitted)
 
 
+def _titled(person_id: UUID, title: str) -> Resource:
+    """The person, with the title the decision is about."""
+    return replace(
+        Resource.person(person_id),
+        properties=((PROPERTY_FUNCTION_TITLE, title),),
+    )
+
+
+async def _titles_after_change(
+    db: AsyncSession,
+    decider: Decider,
+    subject: Subject,
+    person_id: UUID,
+    unreadable: int,
+) -> Any:
+    """The titles as the asker may see them; nothing if they may not."""
+    try:
+        return await _function_titles_out(db, decider, subject, person_id)
+    except HTTPException as error:
+        if error.status_code != status.HTTP_404_NOT_FOUND:
+            raise
+        return Response(status_code=unreadable)
+
+
 @router.get("/{person_id}/function-titles", response_model=None)
 async def get_function_titles(
     person_id: UUID,
@@ -623,15 +649,18 @@ async def record_function_title(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """Record the function a person holds for a period."""
+    key = function_titles.normalise(body.title)
     await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
     )
     await function_titles.record(
-        db, person_id, body.title, body.start_date, body.end_date, actor=actor
+        db, person_id, key, body.start_date, body.end_date, actor=actor
     )
-    return await _function_titles_out(db, decider, subject, person_id)
+    return await _titles_after_change(
+        db, decider, subject, person_id, status.HTTP_201_CREATED
+    )
 
 
 @router.post("/{person_id}/function-titles/{title_id}/end", response_model=None)
@@ -643,10 +672,13 @@ async def end_function_title(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """End a function on a date; the end date still counts as held."""
+    key = await function_titles.title_of(db, person_id, title_id)
     await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
     )
     await function_titles.end(db, person_id, title_id, body.end_date, actor=actor)
-    return await _function_titles_out(db, decider, subject, person_id)
+    return await _titles_after_change(
+        db, decider, subject, person_id, status.HTTP_204_NO_CONTENT
+    )

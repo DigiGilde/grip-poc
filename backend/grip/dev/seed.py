@@ -373,11 +373,10 @@ def _first_owner(people: tuple[ExamplePerson, ...]) -> ExamplePerson | None:
 async def _function_titles(
     db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...]
 ) -> None:
-    first_owner = _first_owner(people)
     titled = [
         example
         for example in people
-        if example.function_title and example is not first_owner
+        if example.function_title and example.function_title not in MANDATE_ADOPTERS
     ]
     if not titled:
         return
@@ -404,7 +403,8 @@ async def _mandate_regulation(
     """Choose the example regulation, make its first adopter the owner and adopt it.
 
     The seed does not ask the engine whether the title may adopt:
-    `MANDATE_ADOPTERS` are the titles the regulation names as adopter.
+    `MANDATE_ADOPTERS` are the titles the regulation names as adopter. The
+    first of them is the owner; the owner records the other adopters.
     """
     await instance_settings.set_values(
         db, {mandates.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=beheerder
@@ -412,13 +412,21 @@ async def _mandate_regulation(
     adopter = _first_owner(people)
     if adopter is None:
         return
-    await mandate_owner.set_first_owner(
-        db,
-        adopter.email,
-        adopter.function_title or "",
-        start_date=date(2025, 1, 1),
-        trust_title=True,
+    first = result.people[adopter.key]
+    await mandate_owner._establish(
+        db, first, adopter.function_title or "", date(2025, 1, 1)
     )
+    # Only the owner records another adopting title.
+    for example in people:
+        if example is not adopter and example.function_title in MANDATE_ADOPTERS:
+            await function_titles.record(
+                db,
+                result.people[example.key].id,
+                example.function_title or "",
+                date(2025, 1, 1),
+                None,
+                actor=first,
+            )
     await mandates.adopt(
         db,
         MANDATE_VERSION,

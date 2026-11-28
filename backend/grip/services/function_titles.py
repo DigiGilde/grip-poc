@@ -37,19 +37,6 @@ def _values(row: PersonFunctionTitle) -> dict[str, str | None]:
     }
 
 
-async def _only_the_owner_for(session: AsyncSession, title: str, actor: Person) -> None:
-    """A title the regulation lets adopt it is recorded or ended by the owner."""
-    # The mandate service reads titles from this module.
-    from grip.mandates import service
-
-    if await service.title_may_adopt(session, title) and not await service.may_adopt(
-        session, actor.id
-    ):
-        raise DomainValidationError(
-            "Alleen de eigenaar van de organisatie legt deze functie vast."
-        )
-
-
 async def record(
     session: AsyncSession,
     person_id: UUID,
@@ -64,7 +51,6 @@ async def record(
         raise DomainValidationError("De einddatum ligt voor de begindatum.")
     if await session.get(Person, person_id) is None:
         raise NotFoundError("Persoon", person_id)
-    await _only_the_owner_for(session, key, actor)
     repo = FunctionTitleRepository(session)
     if await repo.overlapping(person_id, start_date, end_date):
         raise DomainValidationError("Deze persoon heeft in die periode al een functie.")
@@ -101,7 +87,6 @@ async def end(
     row = await repo.get(title_id)
     if row is None or row.person_id != person_id:
         raise NotFoundError("Functie", title_id)
-    await _only_the_owner_for(session, row.title, actor)
     if end_date < row.start_date:
         raise DomainValidationError("De einddatum ligt voor de begindatum.")
     if await repo.overlapping(person_id, row.start_date, end_date, except_id=row.id):
@@ -120,6 +105,13 @@ async def end(
         person_id=row.person_id,
     )
     return row
+
+
+async def title_of(session: AsyncSession, person_id: UUID, title_id: UUID) -> str:
+    row = await FunctionTitleRepository(session).get(title_id)
+    if row is None or row.person_id != person_id:
+        raise NotFoundError("Functie", title_id)
+    return row.title
 
 
 async def person_exists(session: AsyncSession, person_id: UUID) -> bool:
