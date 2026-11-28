@@ -83,7 +83,7 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Factuur | `outgoing_invoice` | De vastlegging dat een factuur aan de opdrachtgever is verstuurd, voor een of meer aanleveringen: nummer, datum, bedrag, wie het vastlegde en de bron (met de hand of het financiële systeem) |
 | Inhuur | `hire` | Kostprijs en marge van een ingehuurde persoon |
 | Stel vast | `settle`, status `active` | Een concept definitief maken: een tarievenkaart, een maand, een tekst. Op het scherm nooit "activeer" |
-| Recht in grip | `function` | Wat iemand in grip mag bovenop de eigen relaties: beheerder, planner, lezer, aanvrager, tekenbevoegde, interne goedkeurder van offertes. De code zegt functie, het scherm zegt recht |
+| Recht in grip | `function` | Wat iemand in grip mag bovenop de eigen relaties: beheerder, planner, lezer, aanvrager, tekenbevoegde, interne goedkeurder van offertes, HR. De code zegt functie, het scherm zegt recht |
 | Functie | `function_title` | De functie van iemand in de organisatie of op een vacature: de functietitel. Niet het recht in grip |
 | Functiegroep | `function_group` | De groep uit het Functiegebouw Rijk waar een functie onder valt |
 | Bijlage | `stored_document` | Een bestand dat bij precies een object hoort, zoals de ontvangen factuur bij een factuurregel of de getekende offerte bij een akkoord |
@@ -138,6 +138,7 @@ Tarieven en de koppeling van schaal naar categorie horen allebei bij een kaart, 
 | `billability_target` | `person_id`, `year`, `target_pct` | Team, KPI per persoon |
 | `hire` | `person_id`, `supplier`, `cost_monthly_rate_cents`, `valid_from`, `valid_to` (optioneel), `contract_reference`, `notes`; de marge is afgeleid | nieuw |
 | `person_standing` | per persoon de stand bij de organisatie: `stage` (`prospective`, `colleague`, `left`), `start_date`, `end_date`, `source` (`grip`, `wies`, `recruitment`, `personnel`), `source_ref`, `source_url`, `recorded_by_id`, `remove_after`; de geschiedenis staat in het auditlog | nieuw |
+| `person_function_title` | de functie van een persoon in de organisatie voor een periode: `person_id`, `title` (een sleutel: kleine letters, één spatie tussen woorden), `start_date`, `end_date` (optioneel, inclusief), `recorded_by_id`, `created_at`; perioden van één persoon overlappen niet; het recht HR legt vast, nooit bij de eigen persoon | nieuw |
 | `colleague_proposal` | per persoon het voorstel aan Wies om haar als collega op te nemen: `suborganization`, `state` (`open`, `confirmed`, `declined`, `withdrawn`), `withdrawn_reason`, `decided_at` | nieuw |
 
 De salarisschaal wordt niet opgeslagen. Een aanstaande collega bestaat al als persoon voordat er een account of adres is; tot dan kan ze niet inloggen.
@@ -148,7 +149,7 @@ De salarisschaal wordt niet opgeslagen. Een aanstaande collega bestaat al als pe
 |---|---|---|
 | `organisation` | `name`, `label`, `tooi_uri`, `unit_key`, `instance_uri` (de instantie van die organisatie, als ze er een heeft), `source` (`registry`, `manual`), `parent_id`, `abbreviations`, `organisation_types`, `main_type`, `related_ministry_tooi`, `registry_id`, `source_url`, `end_date`; uniek op (`tooi_uri`, `unit_key`) | nieuw |
 | `organisation_sync_run` | een run van het ophalen uit het register: `started_at`, `finished_at`, `status`, `source_url`, `result`, `error`, `started_by_id` | nieuw |
-| `role` | een functie in de instantie: `id` (`beheerder`, `planner`, `lezer`, `aanvrager`, `tekenbevoegde`, `offertegoedkeurder`), `label`, `description`; door een migratie gevuld | nieuw |
+| `role` | een functie in de instantie: `id` (`beheerder`, `planner`, `lezer`, `aanvrager`, `tekenbevoegde`, `offertegoedkeurder`, `hr`), `label`, `description`; door een migratie gevuld | nieuw |
 | `person_role` | `person_id`, `role_id`, `start_date`, `end_date` (optioneel), `granted_by_id` | nieuw |
 | `catalogue_role` | een rol uit de rollencatalogus waaruit een personeelsregel kiest: `name` (uniek op kleine letters), `description`, `source` (`wies`, `manual`), `wies_public_id`, `is_active`, `needs_review`, `created_by_id` | nieuw |
 | `catalogue_role_sync_run` | een run van het vullen uit Wies: `finished_at`, `status`, `result`, `error`, `started_by_id` | nieuw |
