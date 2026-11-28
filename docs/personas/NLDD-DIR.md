@@ -61,8 +61,13 @@ Zij gaat verplichtingen aan voor de dienst; het bedrag in het mandaatbesluit van
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De stand en de uitputting komen via de koppeling.
 
+Zij kan het eindrapport van een opdracht lezen op de pagina van de opdracht.
+
+Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
+
 ## Wat Grip nog niet kan
 
+- **Het eindrapport beoordelen.** Beoordelen is ontworpen, niet gebouwd: het is aan de eigenaar van de opdracht, en heeft de opdracht geen eigenaar aan de tekenbevoegde ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)).
 - **Volgen.** Grip kan niet inrichten dat NLDD de opdrachten van MOZa voorbeeld volgt.
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Verantwoording aan EZK.** NLDD legt geen verantwoording af aan het ministerie in grip.

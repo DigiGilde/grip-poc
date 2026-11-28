@@ -177,7 +177,7 @@
       "awaited": "Het eindrapport",
       "do": "De opdracht is afgerond. Maak het eindrapport voor {opdrachtgever} en lever het op.",
       "wait": "Je wacht op {wie}, die het eindrapport oplevert. Jij hoeft nu niets te doen.",
-      "action": "Maak het eindrapport",
+      "action": "Stel het eindrapport op",
       "why": "De opdracht is afgerond en het eindrapport is nog niet opgeleverd.",
       "destination": "assignment.report"
     },

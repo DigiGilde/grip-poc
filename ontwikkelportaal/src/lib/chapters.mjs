@@ -13,10 +13,14 @@ export const CHAPTERS = [
   {
     slug: 'functioneel-ontwerp',
     title: 'Functioneel ontwerp',
-    description: 'Wat grip doet: begrippen en rekenregels, rollen en toegang, taken, werkstromen, gebeurtenissen en meldingen.',
+    description: "Wat grip doet: begrippen en rekenregels, rollen en toegang, taken, werkstromen, gebeurtenissen en meldingen, en scenario's.",
     groups: [
       {
         docs: ['domein', 'rollen', 'toegang', 'taken', 'werkstromen', 'gebeurtenissen', 'meldingen', 'organisaties'],
+      },
+      {
+        title: "Scenario's",
+        docs: ['scenarios', 'scenarios/fundament-afronden'],
       },
     ],
   },

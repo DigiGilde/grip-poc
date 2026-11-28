@@ -89,6 +89,10 @@ Daarnaast `refs` op de gebeurtenis (hashes van bewijs dat elders ligt), en de va
 
 Een feit dat een andere instantie stuurde (een aanvraag, een offerte, een akkoord of afwijzing) draagt in `fields` ook `received`. Daarin staan het peer-id, het bericht-id en de naam van de afzender (`received_from`, de opdrachtgever bij een aanvraag, de opdrachtnemer bij een offerte). Titel en zin zeggen dan "ontvangen van ...". Een offerte, akkoord of afwijzing met een moment buiten de jaren 1900 tot en met 2199 wordt geweigerd (`federation/bridge/inbound.py`): aan de randen van de kalender loopt de dag op de kalender van de instantie over en komt een moment zonder tijdzone terug uit de database. Een inhaalronde legt die weigering vast bij het bericht en gaat door.
 
+### Het eindrapport: een feit zonder tekst
+
+`final_report_issued` (besluit, op het scherm "Eindrapport uitgegeven") legt vast dat de opdrachtnemer het eindrapport uitgaf. Het wijzigt geen rij. De velden zijn `assignment_id`, `report_id` en `report_hash`: het id is een uuid5 over de URI van de opdracht en de hash van het rapport, dus hetzelfde rapport krijgt altijd hetzelfde id en een herzien rapport een ander. De tekst van het rapport staat niet in het feit maar in de rij `final_report` van de audit; een stand leest daar alleen of het is uitgegeven. Periode en totale kosten komen uit de eigen cijfers van grip, niet uit wat de aanroeper stuurde. Uitgeven kan alleen als alle maanden met inzet zijn afgesloten.
+
 ### Oudere feiten en nieuwe kolommen
 
 Een feit wordt nooit herschreven, dus een feit van vóór een nieuwe kolom zegt er niets over. Dat betekent:

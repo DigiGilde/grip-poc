@@ -42,6 +42,10 @@ Elk verloop dient een hoofdgeval en de varianten die echt voorkomen. De rol is e
 | Variant | Wat het verloop toont | Wie is aan zet | Status |
 |---|---|---|---|
 | Hoofdgeval | Uitvoeren, met de eerstvolgende taak als zin; per periode Maanden afsluiten, Aanleveren, Factuur | eigenaar of manager, planner | nagelopen: de kop, het werk van de stap op zijn onderdeel en per periode wie aan zet is |
+| Het eindrapport opstellen en versturen | als de opdracht Afgerond is en het dossier open: op Eindrapport de knop "Stel het eindrapport op"; het formulier is voorgevuld met wat grip weet; de knop daarin is "Verstuur het eindrapport", of "Geef het eindrapport uit" als de opdrachtgever geen grip heeft | eigenaar of manager | werkt, getest |
+| Er staat nog een maand open | grip weigert met "Sluit eerst de maanden af: maart 2026 en april 2026." en noemt de maanden die nog open of heropend zijn; de eigenaar sluit ze en probeert het opnieuw | eigenaar of manager | werkt |
+| Een punt is niet geleverd | een regel onder Niet geleverd met omschrijving en reden; zonder omschrijving weigert grip: "Een regel onder Niet geleverd heeft een omschrijving nodig." De opdrachtgever leest de redenen bij het rapport | eigenaar of manager | werkt |
+| De opdrachtgever beoordeelt het eindrapport | taak "Beoordeel het eindrapport"; Aanvaard of Wijs af met een reden; aanvaarden maakt de opdracht Verantwoord | eigenaar van de opdracht bij de opdrachtgever, anders de tekenbevoegden | **ontwerp**, zie [het ontwerp](superpowers/specs/2026-11-28-afronden-met-akkoord-design.md) |
 | Een maand is te laat | de termijn staat rood onder de zin | eigenaar of manager | nagelopen, werkt |
 | Per kwartaal factureren, per maand afsluiten | aanleveren wordt pas gevraagd als de periode klaar is | eigenaar of manager | getest, niet in de browser |
 | Promotie of tarief met terugwerkende kracht, na aanleveren | de periode krijgt een vierde stap Naverrekening; de taak "Lever de naverrekening over <periode> aan" noemt het verschil en de oorzaak; aanleveren sluit haar. Wordt de wijziging teruggedraaid, dan verdwijnt alles. Twee wijzigingen voor aanleveren zijn een naverrekening met beide oorzaken | eigenaar of manager | nagelopen in de browser (rij, kop, taak, pdf) en getest |
@@ -156,7 +160,7 @@ Wie akkoord geeft, geeft daarbij de factuurinformatie op; heeft de offerte de bi
 |  | eigenaar of manager | Lever {periode} aan, binnen 5 werkdagen | Lever aan | Afsluiten en factureren | de periode is aangeleverd |
 |  | eigenaar of manager | Leg de factuur over {periode} vast, binnen 10 werkdagen | Leg factuur vast | Afsluiten en factureren | de factuur over de periode is vastgelegd |
 |  | eigenaar of manager | Lever de naverrekening van {maand} aan, binnen 5 werkdagen | Lever de naverrekening aan | Afsluiten en factureren | de naverrekening is aangeleverd |
-| Verantwoorden | eigenaar | Lever het eindrapport op | Maak het eindrapport | Eindrapport | het eindrapport is uitgegeven |
+| Verantwoorden | eigenaar | Lever het eindrapport op | Stel het eindrapport op | Eindrapport | het eindrapport is uitgegeven |
 
 ### Interne opdracht (de zaak zelf)
 

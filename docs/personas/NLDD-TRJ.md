@@ -61,10 +61,14 @@ Geen mandaat om te verplichten [aanname]. Zij vraagt aan; de directeur tekent.
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De offerte en de uitputting komen via de koppeling.
 
+Een eindrapport dat DigiGilde verstuurt, staat op de pagina van de opdracht onder "Eindrapport", met wat is geleverd en bij wat niet is geleverd de reden.
+
+Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
+
 ## Wat Grip nog niet kan
 
 - **Overleg.** Gepland: overleg met DigiGilde als taken die zij kan volgen.
-- **Prestatieverklaring.** Er is geen stap waarin de opdrachtgever bevestigt dat geleverd is.
+- **Prestatieverklaring.** Zij kan het eindrapport lezen, maar er is nog geen stap waarin de opdrachtgever het aanvaardt of afwijst. Dat is ontworpen, niet gebouwd ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)): de taak "Beoordeel het eindrapport" is van haar als eigenaar van de opdracht.
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Volgen.** Zij kan niet inrichten dat NLDD andere opdrachten volgt.
 
