@@ -4,7 +4,7 @@ import { errorMessage } from '@/api/client';
 import { assignmentKeys, fetchAssignment } from '@/features/assignments/api';
 import { TextInput } from '@/features/assignments/ui';
 import { formatEuro, formatPeriod } from '@/lib/format';
-import { Button, QuietButton } from '@/ui/Button';
+import { Button } from '@/ui/Button';
 import { ConflictPanel } from '@/ui/ConflictPanel';
 import { ErrorNotice, FormSheet, Loading, Stack } from '@/ui/layout';
 import { useStaleRecord } from '@/ui/stale';
@@ -193,8 +193,10 @@ export function FinalReportSheet({
                   onChange={(reason) => setLine(index, { reason })}
                 />
                 <nldd-button-group>
-                  <QuietButton
-                    text="Haal regel weg"
+                  <Button
+                    size="sm"
+                    text="Verwijder"
+                    accessibleLabel={`Verwijder regel ${index + 1}`}
                     onClick={() =>
                       set({ notDelivered: form.notDelivered.filter((_, at) => at !== index) })
                     }
