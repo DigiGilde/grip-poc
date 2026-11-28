@@ -62,6 +62,7 @@ import {
   ScaleForm,
   TargetForm,
 } from './PersonForms';
+import { FunctionSection } from './FunctionSection';
 import { useSave } from './useSave';
 import {
   KPI_STANDING_TEXT,
@@ -347,6 +348,7 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
           {kpi.data ? (
             <KpiSection kpi={kpi.data} mayManage={mayManage} onSet={() => setOpen('target')} />
           ) : null}
+          <FunctionSection personId={person.id} name={person.name} />
           {'scales' in person ? (
             <ScaleSection
               person={person}
