@@ -112,7 +112,7 @@ async def test_no_inzet_no_open_months(db_session, assignment_with_only_costs):
 
 Bestaande tests van `overdue_months` blijven groen.
 
-- [ ] **Step 2: Run and see them fail** — `just test-backend tests/domain/test_final_reports.py -q`, Expected: FAIL (`open_months` bestaat niet)
+- [ ] **Step 2: Run and see them fail**: `just test-backend tests/domain/test_final_reports.py -q`, Expected: FAIL (`open_months` bestaat niet)
 - [ ] **Step 3: Implement** `months_with_inzet` (uit de lus in `overdue_months`) en `open_months` (allocaties van de opdracht via `AssignmentRepository`, `MonthClose` met `reopened_at IS NULL`, zoals `services/start.py:months_to_close`)
 - [ ] **Step 4: Run** `just test-backend tests/domain/test_final_reports.py tests/domain -q -k "month or final_report"`, Expected: PASS
 - [ ] **Step 5: Commit** "Eindrapport: welke maanden nog open staan"
@@ -149,10 +149,10 @@ async def test_a_not_delivered_item_queues_a_valid_message(db_session, make_peer
 
 `last_fact` en de fixtures volgen de bestaande tests in `tests/chronicle/` en `tests/federation/test_events.py`.
 
-- [ ] **Step 2: Run and see them fail** — `just test-backend tests/domain/test_lifecycle.py tests/federation/test_events.py tests/chronicle -q -k final_report`, Expected: FAIL
+- [ ] **Step 2: Run and see them fail**: `just test-backend tests/domain/test_lifecycle.py tests/federation/test_events.py tests/chronicle -q -k final_report`, Expected: FAIL
 - [ ] **Step 3: Implement** de voorwaarden (status, `open_months`, dossier open), `issued_at = clock.now()` in het rapport, id en hash, `establish(...)`, de audit-rij en het event, de builder en het feit. Melding bij open maanden: "Sluit eerst de maanden af: {maanden}." met maandnamen zoals elders in grip.
 - [ ] **Step 4: Run** dezelfde tests plus `just kroniek-check` op de testdatabase; Expected: PASS, geen verschil
-- [ ] **Step 5: Run the whole backend suite** — `just test-backend -q`, Expected: PASS (de seeds laden nog)
+- [ ] **Step 5: Run the whole backend suite**: `just test-backend -q`, Expected: PASS (de seeds laden nog)
 - [ ] **Step 6: Commit** "Eindrapport: uitgeven is een feit, met afgesloten maanden"
 
 ### Task 4: De routes en wat het scherm mag
@@ -180,7 +180,7 @@ async def test_permission_flag_follows_decide(...):                  # deliver_r
 async def test_not_delivered_reason_reaches_the_client_view(...):    # inspection FinalReportOut has reason
 ```
 
-- [ ] **Step 2: Run and see them fail** — `just test-backend tests/api/assignments/test_final_report_api.py -q`
+- [ ] **Step 2: Run and see them fail**: `just test-backend tests/api/assignments/test_final_report_api.py -q`
 - [ ] **Step 3: Implement** de schema's (velden in klasse A en B zoals `classification.py` voor `final_report` zegt), de routes, het veld `deliver_report`
 - [ ] **Step 4: Run** de nieuwe tests en de inventaris- en lektests: `just test-backend tests/api -q`, Expected: PASS
 - [ ] **Step 5: Commit** "Eindrapport: opstellen en uitgeven via de API"
