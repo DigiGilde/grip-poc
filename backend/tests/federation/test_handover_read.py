@@ -237,16 +237,21 @@ async def test_children_are_read_at_the_same_time_and_a_slow_one_does_not_hold_t
     await _knows_child(parent, "Achterblijvende dienst", "00000000000000000090", "$h")
     loop = asyncio.get_running_loop()
     forward = _forward_to(parent, child)
-    asked_at: list[float] = []
+    timeout = 1.0
+    asked_at: dict[str, float] = {}
 
     async def answer(request: httpx.Request) -> httpx.Response:
-        asked_at.append(loop.time())
+        asked_at["answering"] = loop.time()
         return await forward(request)
 
-    outway = _outway(parent, {child.grant: answer, "$h": _hang})
+    async def hang(request: httpx.Request) -> httpx.Response:
+        asked_at["slow"] = loop.time()
+        return await _hang(request)
+
+    outway = _outway(parent, {child.grant: answer, "$h": hang})
 
     started = loop.time()
-    readings = await _read(parent, outway, timeout=0.2)
+    readings = await _read(parent, outway, timeout=timeout)
     elapsed = loop.time() - started
 
     # Sorted by name, so the slow one comes first; the other is asked before
@@ -259,8 +264,10 @@ async def test_children_are_read_at_the_same_time_and_a_slow_one_does_not_hold_t
     assert slow.problem == "unreachable"
     assert slow.assignments == () and slow.as_of is None
     assert answered.problem is None and len(answered.assignments) == 2
-    assert asked_at[0] - started < 0.2
-    assert 0.2 <= elapsed < 2
+    # The second child is asked while the slow one is still pending.
+    assert set(asked_at) == {"answering", "slow"}
+    assert max(asked_at.values()) < min(asked_at.values()) + timeout
+    assert timeout <= elapsed < 2 * timeout + 1
 
 
 async def test_a_child_that_does_not_know_us_as_parent_is_refused(family):
