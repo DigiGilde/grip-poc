@@ -19,18 +19,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.core.config import Settings
 from grip.dev.datasets import chain
 from grip.dev.seed import RATES, SCALES, ExamplePerson, SeedResult, _people
-from grip.models.role import AANVRAGER, BEHEERDER, LEZER, TEKENBEVOEGDE
+from grip.models.role import AANVRAGER, BEHEERDER, HR, LEZER, TEKENBEVOEGDE
 
 OWN = "ministerie"
 
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("berend.beheer", "Berend Beheer", None, functions=(BEHEERDER,)),
     ExamplePerson(
+        "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
         "dorien.digitalisering",
         "Dorien Digitalisering",
         None,
         functions=(LEZER,),
         note="directeur-generaal; aanvaardt het opdrachtgeverschap van GDI",
+        function_title="directeur-generaal",
     ),
     ExamplePerson(
         "tess.teken",
@@ -38,6 +42,7 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         None,
         functions=(TEKENBEVOEGDE,),
         note="directeur, budgethouder",
+        function_title="directeur",
     ),
     ExamplePerson(
         "anouk.aanvraag",

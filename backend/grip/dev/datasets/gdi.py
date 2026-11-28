@@ -16,12 +16,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.core.config import Settings
 from grip.dev.datasets import chain
 from grip.dev.seed import RATES, SCALES, ExamplePerson, SeedResult, _people
-from grip.models.role import AANVRAGER, BEHEERDER, LEZER, TEKENBEVOEGDE
+from grip.models.role import AANVRAGER, BEHEERDER, HR, LEZER, TEKENBEVOEGDE
 
 OWN = "gdi"
 
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("britt.beheer", "Britt Beheer", None, functions=(BEHEERDER,)),
+    ExamplePerson(
+        "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
     ExamplePerson(
         "petra.programmering",
         "Petra Programmering",

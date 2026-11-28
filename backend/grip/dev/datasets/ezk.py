@@ -14,18 +14,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.core.config import Settings
 from grip.dev.datasets import chain
 from grip.dev.seed import ExamplePerson, SeedResult, _people
-from grip.models.role import BEHEERDER, LEZER
+from grip.models.role import BEHEERDER, HR, LEZER
 
 OWN = "ezk"
 
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("babette.beheer", "Babette Beheer", None, functions=(BEHEERDER,)),
     ExamplePerson(
+        "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
         "sabine.samenleving",
         "Sabine Samenleving",
         None,
         functions=(LEZER,),
         note="directeur-generaal Digitaliseringsbeleid Samenleving en Overheid",
+        function_title="directeur-generaal",
     ),
     ExamplePerson(
         "mirjam.middelen",
