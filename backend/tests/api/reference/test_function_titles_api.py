@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+
+def _url(person) -> str:
+    return f"/api/people/{person.id}/function-titles"
+
+
+async def _hr(create_person):
+    return await create_person("hr@example.org", name="Hanna HR", functions=["hr"])
+
+
+async def test_hr_records_and_ends_a_function_for_someone_else(
+    client, world, as_person, create_person
+):
+    hr = await _hr(create_person)
+    as_person(hr)
+    resp = await client.post(
+        _url(world.report),
+        json={"title": " Afdelings  Hoofd ", "start_date": "2026-01-01"},
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["may_record"] is True
+    assert [i["title"] for i in body["items"]] == ["afdelings hoofd"]
+
+    title_id = body["items"][0]["id"]
+    resp = await client.post(
+        f"{_url(world.report)}/{title_id}/end", json={"end_date": "2026-06-30"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["items"][0]["end_date"] == "2026-06-30"
+
+
+async def test_overlap_gives_the_dutch_message(client, world, as_person, create_person):
+    hr = await _hr(create_person)
+    as_person(hr)
+    payload = {"title": "jurist", "start_date": "2026-01-01"}
+    assert (await client.post(_url(world.report), json=payload)).status_code == 201
+    resp = await client.post(_url(world.report), json=payload)
+    assert resp.status_code == 422
+    assert "al een functie" in resp.json()["detail"]
+
+
+async def test_hr_cannot_record_for_self(client, as_person, create_person):
+    hr = await _hr(create_person)
+    as_person(hr)
+    resp = await client.post(
+        _url(hr), json={"title": "jurist", "start_date": "2026-01-01"}
+    )
+    assert resp.status_code == 403
+
+
+async def test_ordinary_employee_cannot_record(client, world, as_person):
+    for person in (world.report, world.lead, world.planner, world.outsider):
+        as_person(person)
+        resp = await client.post(
+            _url(world.hired), json={"title": "jurist", "start_date": "2026-01-01"}
+        )
+        assert resp.status_code == 403, person.name
+
+
+async def test_end_of_a_title_of_another_person_is_not_found(
+    client, world, as_person, create_person
+):
+    hr = await _hr(create_person)
+    as_person(hr)
+    body = (
+        await client.post(
+            _url(world.report), json={"title": "jurist", "start_date": "2026-01-01"}
+        )
+    ).json()
+    resp = await client.post(
+        f"{_url(world.hired)}/{body['items'][0]['id']}/end",
+        json={"end_date": "2026-02-01"},
+    )
+    assert resp.status_code == 404
+
+
+async def test_function_titles_follow_the_access_to_the_person(
+    client, world, as_person, create_person
+):
+    """Same refusal as the person route; fields follow the class of the name."""
+    hr = await _hr(create_person)
+    as_person(hr)
+    await client.post(
+        _url(world.report), json={"title": "jurist", "start_date": "2026-01-01"}
+    )
+
+    as_person(world.beheerder)
+    body = (await client.get(_url(world.report))).json()
+    assert set(body) == {"items", "may_record"}
+    assert set(body["items"][0]) == {"id", "title", "start_date", "end_date"}
+
+    as_person(world.report)
+    own = await client.get(_url(world.report))
+    assert own.status_code == 200
+    assert own.json()["may_record"] is False
+
+    # Whoever the person route refuses is refused here alike.
+    for person in (world.outsider, world.lead, world.lezer, world.owner):
+        as_person(person)
+        detail = await client.get(f"/api/people/{world.hired.id}")
+        titles = await client.get(_url(world.hired))
+        assert titles.status_code == detail.status_code, person.name
+        if detail.status_code != 200:
+            assert titles.json() == detail.json()
+
+
+async def test_a_reader_without_access_is_refused_like_the_person_route(
+    client, world, as_person, create_person
+):
+    outsider = await create_person("buiten@example.org", name="Bas Buiten")
+    as_person(outsider)
+    detail = await client.get(f"/api/people/{world.hired.id}")
+    titles = await client.get(_url(world.hired))
+    assert detail.status_code == 404
+    assert (titles.status_code, titles.json()) == (404, detail.json())
