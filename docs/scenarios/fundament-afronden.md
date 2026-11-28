@@ -2,9 +2,9 @@
 
 **Personas:**
 
-- [GLD-EIG](../personas/GLD-EIG.md)
-- [NLDD-TRJ](../personas/NLDD-TRJ.md)
-- [NLDD-DIR](../personas/NLDD-DIR.md)
+- Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
+- Floor Fundament: trajectleider, opdrachtgever namens NLDD ([NLDD-TRJ](../personas/NLDD-TRJ.md))
+- Daphne Dienst: directeur NLDD ([NLDD-DIR](../personas/NLDD-DIR.md))
 
 **Instanties:**
 

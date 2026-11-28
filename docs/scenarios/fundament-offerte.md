@@ -2,12 +2,12 @@
 
 **Personas:**
 
-- [NLDD-TRJ](../personas/NLDD-TRJ.md)
-- [NLDD-DIR](../personas/NLDD-DIR.md)
-- [GLD-EIG](../personas/GLD-EIG.md)
-- [GLD-GOED](../personas/GLD-GOED.md)
-- [GLD-ACC](../personas/GLD-ACC.md)
-- [GLD-BEH](../personas/GLD-BEH.md)
+- Floor Fundament: trajectleider, opdrachtgever namens NLDD ([NLDD-TRJ](../personas/NLDD-TRJ.md))
+- Daphne Dienst: directeur NLDD ([NLDD-DIR](../personas/NLDD-DIR.md))
+- Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
+- Sem Senior: senior adviseur, interne goedkeurder van offertes ([GLD-GOED](../personas/GLD-GOED.md))
+- Lars Lezer: accountmanager ([GLD-ACC](../personas/GLD-ACC.md))
+- Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
 
 **Instanties:**
 

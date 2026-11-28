@@ -2,10 +2,10 @@
 
 **Personas:**
 
-- [PRG-CTRL](../personas/PRG-CTRL.md)
-- [GLD-EIG](../personas/GLD-EIG.md)
-- [PRG-BEH](../personas/PRG-BEH.md)
-- [GLD-BEH](../personas/GLD-BEH.md)
+- Fenna Financien: programmacontroller, ondersteunt de budgethouder ([PRG-CTRL](../personas/PRG-CTRL.md))
+- Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
+- Bram Beheer: beheerder van de grip van het programma ([PRG-BEH](../personas/PRG-BEH.md))
+- Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
 
 **Instanties:**
 

@@ -2,8 +2,8 @@
 
 **Personas:**
 
-- [GLD-BEH](../personas/GLD-BEH.md)
-- [PRG-BEH](../personas/PRG-BEH.md)
+- Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
+- Bram Beheer: beheerder van de grip van het programma ([PRG-BEH](../personas/PRG-BEH.md))
 
 **Instanties:**
 
