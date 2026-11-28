@@ -84,7 +84,7 @@ Een wijziging begint in het contract (ADR 0060). Twee nieuwe operaties, aanroepe
 - `POST /opdrachten/{opdrachtId}/eindrapport/akkoorden` (`sendFinalReportApproval`), schema `eindrapport-akkoord`: `id`, `opdracht_uri`, `eindrapport_id`, `eindrapport_hash`, `beoordelaar` (naam, functie), `organisatie`, `aanvaard_op`.
 - `POST /opdrachten/{opdrachtId}/eindrapport/afwijzingen` (`sendFinalReportRejection`), schema `eindrapport-afwijzing`: dezelfde velden met `afgewezen_op` en een verplichte `reden`.
 - Antwoorden zoals bij `sendAcceptance`: 201, 200 bij een herhaling, 404 als de opdracht niet gedeeld is, 409 als het rapport niet het laatste is of al beoordeeld.
-- De hash is de canonieke JSON (RFC 8785) van het rapport zoals het binnenkwam. Zo hoort een oordeel bij precies één versie.
+- De hash is sha256 over de canonieke JSON (RFC 8785) van het bericht zonder zijn `id`: in contracttermen, met `opdracht_uri` en `uitgegeven_op`, zonder lege optionele velden. De opdrachtgever rekent hem na uit het bericht zoals het binnenkwam. Het id is een uuid5 over de URI van de opdracht en die hash. Zo hoort een oordeel bij precies één versie.
 - Met voorbeelden, een regel in de CHANGELOG en de termen in `docs/termen.md`. `just contract-check` moet slagen.
 
 ### 5.3 De opdrachtgever

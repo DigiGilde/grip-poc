@@ -8,13 +8,14 @@ import pytest
 
 from grip.calc import Month
 from grip.core import clock
-from grip.federation.signing import payload_hash
-from grip.services import assignments, month_close, quotes
+from grip.services import assignments, month_close, quotes, terms
+from grip.services.canonical import canonical_json, hash_of
 from grip.services.errors import DomainValidationError
 from grip.services.final_reports import (
     NotDelivered,
     draft,
     identity,
+    message,
     normalise,
     not_delivered_items,
     open_months,
@@ -215,17 +216,27 @@ async def test_no_inzet_no_open_months(db_session, assignment_with_only_costs):
     assert await open_months(db_session, assignment_with_only_costs.id) == ()
 
 
-def test_the_report_id_is_the_one_the_message_had():
+def test_the_report_hash_covers_the_message_without_its_id():
     report = {
         **normalise(
             {
                 "delivered": ["Koppeling met register Bèta"],
-                "not_delivered": [{"description": "Handleiding", "reason": "Té laat"}],
+                "not_delivered": [
+                    {"description": "Handleiding", "reason": "Té laat"},
+                    {"description": "Training", "reason": None},
+                ],
                 "summary": 'Opgeleverd: é, ü, € en "meer".',
             }
         ),
         "issued_at": "2026-11-28T10:00:00+00:00",
     }
     uri = "https://grip.opdrachtgever.example/id/opdracht/3f2a8c54"
-    digest = payload_hash(report)
+    sent = terms.to_contract(message(uri, report))
+    assert sent[terms.term("assignment_uri")] == uri
+    assert sent[terms.term("issued_at")] == report["issued_at"]
+    assert terms.term("period") not in sent and "id" not in sent
+    assert sent[terms.term("not_delivered")][1] == {
+        terms.term("description"): "Training"
+    }
+    digest = hash_of(canonical_json(sent))
     assert identity(uri, report) == (uuid5(NAMESPACE_URL, f"{uri}#{digest}"), digest)

@@ -36,8 +36,8 @@ from grip.models.vacancy_text_flow import VacancyPublication
 from grip.repositories.domain import AssignmentRepository
 from grip.repositories.vacancy import VacancyRepository
 from grip.services import billing_details as client_billing
+from grip.services import final_reports
 from grip.services.assignments import is_shared_with, mint_uri
-from grip.services.final_reports import not_delivered_items
 
 Built = dict[str, Any] | None
 
@@ -259,24 +259,12 @@ async def final_report(db: AsyncSession, payload: dict[str, Any]) -> Built:
     client = await _shared_party(db, assignment, assignment.client_organisation_id)
     if client is None:
         return None
-    report = payload["report"]
-    message: dict[str, Any] = {
-        # The same report gives the same id, so issuing it twice is one message.
+    message = {
+        # The id names this issuing: issuing again is a new id. The hash in the
+        # fact covers the rest of this message.
         "id": payload["report_id"],
-        "assignment_uri": assignment.uri,
-        "agreed": list(report.get("agreed") or []),
-        "delivered": list(report.get("delivered") or []),
-        # The contract has no null for a reason: one without is left out.
-        "not_delivered": [
-            {"description": item.description}
-            | ({"reason": item.reason} if item.reason else {})
-            for item in not_delivered_items(report.get("not_delivered"))
-        ],
-        "issued_at": report["issued_at"],
+        **final_reports.message(assignment.uri, payload["report"]),
     }
-    for optional in ("period", "total_cost", "summary"):
-        if report.get(optional) is not None:
-            message[optional] = report[optional]
     return {"message": message, "recipient": client}
 
 

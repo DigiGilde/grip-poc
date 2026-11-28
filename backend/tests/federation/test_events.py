@@ -1,8 +1,11 @@
 """From a domain event to a queued message for the right peer."""
 
+import hashlib
 from datetime import UTC, date, datetime
+from uuid import NAMESPACE_URL, uuid5
 
 import pytest
+import rfc8785
 from sqlalchemy import select
 
 from grip.core import clock
@@ -12,6 +15,7 @@ from grip.federation.contract_loader import operation, validation_errors
 from grip.federation.models import PEER_ROLE_CORPUS, PEER_ROLE_PARENT, FederationOutbox
 from grip.federation.outbox import OutboundMessageInvalidError
 from grip.federation.registry import register_message_builder
+from grip.repositories.chronicle import ChronicleRepository
 from grip.services import assignments, final_reports
 from grip.services import events as domain_events
 from grip.services.errors import DomainValidationError
@@ -263,9 +267,7 @@ CLIENT = {
 REASON = 'Register was niet op tijd "beschikbaar".'
 
 
-@pytest.fixture
-async def shared_completed(db_session, make_peer):
-    """A completed assignment that the client's grip shares."""
+async def _shared_completed(db_session, make_peer, **dates):
     client = await from_reference(db_session, CLIENT)
     assignment = await assignments.create_assignment(
         db_session,
@@ -273,6 +275,7 @@ async def shared_completed(db_session, make_peer):
         actor=None,
         client_organisation_id=client.id,
         uri=ASSIGNMENT_URI,
+        **dates,
     )
     await assignments.share_with_instance(db_session, assignment, CLIENT_BASE)
     await accept(db_session, assignment.id)
@@ -283,11 +286,29 @@ async def shared_completed(db_session, make_peer):
     await make_peer(CLIENT_PEER_ID, base_uri=CLIENT_BASE)
     domain_events.clear_handlers()
     events.register_event_handlers()
-    yield assignment
+    return assignment
+
+
+@pytest.fixture
+async def shared_completed(db_session, make_peer):
+    """A completed assignment that the client's grip shares."""
+    yield await _shared_completed(db_session, make_peer)
     domain_events.clear_handlers()
 
 
-async def test_the_same_report_twice_is_one_message(db_session, shared_completed):
+@pytest.fixture
+async def shared_completed_with_period(db_session, make_peer):
+    """The same, with a period, so the report has a period and a total cost."""
+    yield await _shared_completed(
+        db_session,
+        make_peer,
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 6, 30),
+    )
+    domain_events.clear_handlers()
+
+
+async def test_the_outbox_queues_one_report_id_once(db_session, shared_completed):
     body = {"delivered": ["Voorbeeldproduct"]}
     with clock.at(datetime(2026, 11, 28, 10, 0, tzinfo=UTC)):
         first = await assignments.issue_final_report(
@@ -335,16 +356,13 @@ async def test_a_not_delivered_item_queues_a_valid_message(
 
 
 async def test_period_and_total_cost_queue_a_valid_message(
-    db_session, shared_completed
+    db_session, shared_completed_with_period
 ):
-    shared_completed.start_date = date(2026, 1, 1)
-    shared_completed.end_date = date(2026, 6, 30)
-    await db_session.flush()
-    draft = await final_reports.draft(db_session, shared_completed.id)
+    draft = await final_reports.draft(db_session, shared_completed_with_period.id)
     assert draft["period"] and draft["total_cost"]
     await assignments.issue_final_report(
         db_session,
-        shared_completed.id,
+        shared_completed_with_period.id,
         {"delivered": ["Voorbeeldproduct"]},
         actor=None,
     )
@@ -360,3 +378,32 @@ async def test_period_and_total_cost_queue_a_valid_message(
     }
     schema = operation("sendFinalReport").request_schema
     assert validation_errors(schema, row.payload) == []
+
+
+async def test_the_queued_message_without_its_id_hashes_to_the_fact(
+    db_session, shared_completed_with_period
+):
+    issued = await assignments.issue_final_report(
+        db_session,
+        shared_completed_with_period.id,
+        {
+            "delivered": ["Voorbeeldproduct"],
+            "not_delivered": [
+                {"description": "Koppeling met register Bèta", "reason": REASON},
+                {"description": "Handleiding", "reason": None},
+            ],
+            "summary": "Opgeleverd: é, ü en €.",
+        },
+        actor=None,
+    )
+
+    (row,) = await _outbox(db_session)
+    received = {name: value for name, value in row.payload.items() if name != "id"}
+    assert received[t("assignment_uri")] == ASSIGNMENT_URI
+    assert t("issued_at") in received and t("period") in received
+    digest = hashlib.sha256(rfc8785.dumps(received)).hexdigest()
+    assert digest == issued.report_hash
+    fact = (await ChronicleRepository(db_session).grams(issued.assignment.id))[-1]
+    assert fact.fact == "final_report_issued"
+    assert fact.fields["report_hash"] == digest
+    assert row.message_id == uuid5(NAMESPACE_URL, f"{ASSIGNMENT_URI}#{digest}")

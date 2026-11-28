@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.models.assignment import Assignment
 from grip.models.month_close import MonthClose
 from grip.repositories.domain import AssignmentRepository
+from grip.services import terms
 from grip.services.assignment_finance import months_with_inzet
 from grip.services.canonical import canonical_json, hash_of
 from grip.services.errors import DomainValidationError
@@ -139,9 +140,34 @@ async def open_months(session: AsyncSession, assignment_id: UUID) -> tuple[date,
     return tuple(sorted(with_inzet - closed))
 
 
+def message(assignment_uri: str, report: Mapping[str, Any]) -> dict[str, Any]:
+    """The contract message of an issued report, in code names, without its ``id``."""
+    body: dict[str, Any] = {
+        "assignment_uri": assignment_uri,
+        "agreed": list(report.get("agreed") or []),
+        "delivered": list(report.get("delivered") or []),
+        # The contract has no null for a reason: one without is left out.
+        "not_delivered": [
+            {"description": item.description}
+            | ({"reason": item.reason} if item.reason else {})
+            for item in not_delivered_items(report.get("not_delivered"))
+        ],
+        "issued_at": report["issued_at"],
+    }
+    for optional in ("period", "total_cost", "summary"):
+        if report.get(optional) is not None:
+            body[optional] = report[optional]
+    return body
+
+
 def identity(assignment_uri: str, report: Mapping[str, Any]) -> tuple[UUID, str]:
-    """The id and hash of a report: the same report gives the same id."""
-    digest = hash_of(canonical_json(report))
+    """The id and hash of one issuing of a report.
+
+    The hash covers the message as the client receives it, in contract terms
+    and without its ``id``, so the client can compute it again from what came
+    in. The id names this issuing; a later issuing is a new id.
+    """
+    digest = hash_of(canonical_json(terms.to_contract(message(assignment_uri, report))))
     return uuid5(NAMESPACE_URL, f"{assignment_uri}#{digest}"), digest
 
 
