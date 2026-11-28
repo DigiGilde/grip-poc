@@ -201,6 +201,16 @@ install-frontend:
 contract-check:
     cd backend/grip/federation/contract && npm ci && npm run lint && npm run validate && npm run docs
 
+# Draw the ER diagrams in docs/datamodel/ from the SQLAlchemy models (see docs/datamodel.md)
+datamodel:
+    cd ontwikkelportaal && npm ci --ignore-scripts
+    cd backend && uv run python -m grip.dev.datamodel | node ../ontwikkelportaal/scripts/datamodel.mjs
+
+# Fail when docs/datamodel/ no longer matches the models
+datamodel-check:
+    cd ontwikkelportaal && npm ci --ignore-scripts
+    cd backend && uv run python -m grip.dev.datamodel | node ../ontwikkelportaal/scripts/datamodel.mjs --check
+
 # ---------------------------------------------------------------------------
 # The example FSC group on ZAD (deploy/zad/fsc; see docs/uitrol-zad.md)
 # ---------------------------------------------------------------------------

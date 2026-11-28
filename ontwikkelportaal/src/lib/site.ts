@@ -53,3 +53,5 @@ export const STATUS_COLOR: Record<string, string> = {
   vervangen: 'neutral',
   afgewezen: 'critical',
 };
+
+export const REVISED_COLOR = 'neutral';

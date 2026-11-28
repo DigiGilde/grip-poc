@@ -57,7 +57,7 @@ Zij gaat verplichtingen aan voor de dienst; het bedrag in het mandaatbesluit van
 
 ## In Grip
 
-**NLDD voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Daphne Dienst in de dataset `nldd`). Zij landt op Start en ziet Start, Taken, Opdrachten en Aanvragen. Onder Aanvragen staan de opdrachten van NLDD bij DigiGilde: Fundament 2026-2027 en RegelRecht 2026-2027, beide in uitvoering, als ontvangen offerte met het akkoord erbij. Zij tekent een nieuwe offerte in de eigen grip en vraagt de uitputting op, als DigiGilde dat in de koppeling toestaat. Wie aan een opdracht werkt, ziet NLDD niet.
+**NLDD voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Daphne Dienst in de dataset `nldd`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Onder Aanvragen staan de opdrachten van NLDD bij DigiGilde: Fundament 2026-2027 en RegelRecht 2026-2027, beide in uitvoering, als ontvangen offerte met het akkoord erbij. Zij tekent een nieuwe offerte in de eigen grip en vraagt de uitputting op, als DigiGilde dat in de koppeling toestaat. Wie aan een opdracht werkt, ziet NLDD niet.
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De stand en de uitputting komen via de koppeling.
 

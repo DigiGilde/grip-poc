@@ -65,7 +65,7 @@ Ministerie van EZK voorbeeld                              grip: Ministerie van E
 | [GDI-BEH](GDI-BEH.md) | Britt Beheer | GDI voorbeeld | Beheerder van de grip van GDI | GDI voorbeeld |
 | [MIN-DG](MIN-DG.md) | Dorien Digitalisering | Ministerie van BZK voorbeeld | Directeur-generaal, beleidsverantwoordelijke | Ministerie van BZK voorbeeld |
 | [MIN-DIR](MIN-DIR.md) | Tess Teken | Ministerie van BZK voorbeeld | Directeur, budgethouder | Ministerie van BZK voorbeeld; DigiGilde voorbeeld als gast |
-| [MIN-BEL](MIN-BEL.md) | Anouk Aanvraag | Ministerie van BZK voorbeeld | Senior beleidsmedewerker, opdrachtgever namens de directie | Ministerie van BZK voorbeeld; MOZa voorbeeld en DigiGilde voorbeeld via federatie |
+| [MIN-BEL](MIN-BEL.md) | Anouk Aanvraag | Ministerie van BZK voorbeeld | Senior beleidsmedewerker, opdrachtgever namens de directie | Ministerie van BZK voorbeeld; MOZa voorbeeld en ODI voorbeeld via federatie |
 | [MIN-FEZ](MIN-FEZ.md) | Coen Controle | Ministerie van BZK voorbeeld | Controller FEZ | Ministerie van BZK voorbeeld |
 | [MIN-ADM](MIN-ADM.md) | Astrid Administratie | Ministerie van BZK voorbeeld | Medewerker financiële administratie, prestatieverklaarder | Ministerie van BZK voorbeeld |
 | [MIN-CIO](MIN-CIO.md) | Ivo Informatie | Ministerie van BZK voorbeeld | Adviseur CIO-office | Ministerie van BZK voorbeeld |
@@ -161,7 +161,7 @@ Een persona kan op drie manieren met een grip te maken hebben. Met een **account
 | GDI-VZ | GDI voorbeeld, tekenbevoegde en lezer | Ministerie van BZK voorbeeld | Via federatie: de opdracht van GDI aan BZK (gedelegeerd opdrachtgeverschap) loopt via de koppeling |
 | GDI-SEC | GDI voorbeeld, aanvrager en eigenaar | Ministerie van BZK voorbeeld | Via federatie: zij volgt de stand van de opdracht en vraagt de uitputting op |
 | MIN-DIR | Ministerie van BZK voorbeeld, tekenbevoegde | DigiGilde voorbeeld | Als gast: een offerte die het gilde met een tekenlink aanbiedt, zoals Opdracht Delta 2026-2027 in de dataset `voorbeeld` |
-| MIN-BEL | Ministerie van BZK voorbeeld, aanvrager | MOZa voorbeeld, DigiGilde voorbeeld | Via federatie: zij volgt de stand en vraagt de uitputting op |
+| MIN-BEL | Ministerie van BZK voorbeeld, aanvrager | MOZa voorbeeld, ODI voorbeeld | Via federatie: zij volgt de stand en vraagt de uitputting op |
 | PRG-DIR | MOZa voorbeeld, aanvrager en tekenbevoegde | DigiGilde voorbeeld, Ministerie van BZK voorbeeld | Via federatie: aanvraag en akkoord naar het gilde, de jaarofferte van het programma naar het ministerie |
 | PRG-CTRL | MOZa voorbeeld, planner en lezer | DigiGilde voorbeeld | Via federatie: een kostenpost die het gilde uitvoert; het programma houdt een verwijzing en leest omschrijving, bedrag en factuurregels bij het gilde (ADR 0052, 0053) |
 | GLD-ACC | DigiGilde voorbeeld, lezer | MOZa voorbeeld | Via federatie: de aanvraag van het programma komt binnen als potentiële opdracht. Zij tekent niets |
@@ -224,11 +224,11 @@ Per gat de personas die het raken. Geplande onderdelen staan bovenaan. Een insta
 | Tertaalrapportage | ODI rapporteert per tertaal aan het ministerie. Rapportage in grip staat per jaar (steering, jaarverantwoording); een stand per tertaal ontbreekt | ODI-AD, ODI-DIG, ODI-BV, ODI-BC, GLD-MGR |
 | Afstemmen met bedrijfsvoering | De financiële cijfers voor de rapportage worden buiten grip naast de administratie van ODI gelegd. Grip kent geen vastgestelde stand per moment, geen gedeeld overzicht voor het gilde en bedrijfsvoering en geen plek voor een verschil met de reden | ODI-DIG, ODI-BV, ODI-BC, GLD-MGR |
 | Volgen | Een opdrachtgever of moeder volgt opdrachten van een andere instantie, bijvoorbeeld NLDD die MOZa volgt, of GDI en BZK die meelezen op het programma. Het is niet gebouwd | NLDD-DIR, NLDD-TRJ, GDI-VZ, GDI-SEC, MIN-BEL, MIN-DG |
-| Namen naar een opdrachtgever | Wie aan een opdracht werkt, gaat alleen mee naar de opdrachtgever als de opdrachtnemer dat per koppeling aanzet. NLDD ziet nu de stand en de uitputting, niet wie eraan werkt | NLDD-DIR, NLDD-TRJ, GLD-BEH, GLD-EIG |
+| Namen naar een opdrachtgever | Wie aan een opdracht werkt, gaat nooit mee naar een opdrachtgever; alleen een moederinstantie kan namen krijgen, en alleen als de dochter dat aanzet. NLDD ziet nu de stand en de uitputting, niet wie eraan werkt | NLDD-DIR, NLDD-TRJ, GLD-BEH, GLD-EIG |
 | Verantwoording aan EZK | NLDD legt in grip geen verantwoording af aan het directoraat-generaal of het ministerie, en er is geen budget van de dienst | NLDD-DIR, EZK-DG, EZK-FEZ, EZK-BEH |
 | Een goedgekeurd programma | GDI keurt een programma goed en delegeert het opdrachtgeverschap. Grip kent dat begrip niet; een opdracht van GDI aan BZK staat ervoor | GDI-VZ, GDI-SEC |
 | Verrekenen tussen onderdelen van het Rijk | Factuur, interne doorbelasting of budgetoverboeking: de vraag aan de financiële administratie staat open ([openstaand.md](../openstaand.md), ADR 0039) | MIN-ADM, MIN-FEZ, PRG-CTRL, GLD-EIG, GLD-BEH |
-| Meekijken bij de opdrachtgever | Aanvragen staat alleen in de balk van een aanvrager en een tekenbevoegde. Voor leiding, controller en CIO-office is er geen overzicht van wat het ministerie heeft gevraagd, getekend en uitgegeven | MIN-DG, MIN-FEZ, MIN-CIO, MIN-ADM |
+| Meekijken bij de opdrachtgever | Aanvragen staat alleen in de balk van een aanvrager en een tekenbevoegde. Leiding, controller en CIO-office (recht lezer) zien de opdrachten die het ministerie gaf wel onder Opdrachten en openen ze onder Aanvragen; een overzicht van wat het ministerie heeft gevraagd, getekend en uitgegeven is er niet | MIN-DG, MIN-FEZ, MIN-CIO, MIN-ADM |
 | Een uitvoerder zonder grip | Alleen een organisatie met een actieve koppeling kan een kostenpost uitvoeren; het programma leest haar daar (ADR 0052). Facturen van de beheerorganisatie legt het programma zelf vast | BHO-SVC, BHO-PM, PRG-CTRL |
 | Verlengen of groeien na akkoord | Een aanvullende offerte op een lopende opdracht is ontworpen, niet gebouwd ([werkstromen.md](../werkstromen.md)) | GLD-EIG, GLD-ACC, PRG-DIR, MIN-DIR |
 | Begrotingsmomenten van het Rijk | Geen stand per moment van de begrotingscyclus (ontwerpbegroting, Voorjaarsnota, Najaarsnota, jaarverslag), geen kasschuif | MIN-FEZ, PRG-CTRL, MIN-DIR |

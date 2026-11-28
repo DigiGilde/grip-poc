@@ -69,7 +69,7 @@ Het Functiegebouw Rijk zegt dat een programmadirecteur werkt "binnen geldende af
 
 - Als eigenaar loopt ze "Een opdracht winnen" voor het jaarbudget: begroting, offerte, aanbieden aan het ministerie, akkoord, starten.
 - In "Een opdracht uitvoeren en factureren" kan zij maanden afsluiten en aanleveren; in de dataset doet de controller dat.
-- Als aanvrager stuurt ze een aanvraag naar het gilde onder Aanvragen; als tekenbevoegde beoordeelt ze de ontvangen offerte ("Ontvangen offerte bij de opdrachtgever").
+- Als aanvrager stuurt ze een aanvraag naar het gilde onder Aanvragen; als tekenbevoegde beoordeelt ze de ontvangen offerte ("Ontvangen offerte bij de opdrachtgever") en geeft ze bij het akkoord de factuurinformatie op (ADR 0058).
 - Als eigenaar van een opdracht kan ze een vacature openen ("Iemand werven").
 
 **DigiGilde voorbeeld** (via federatie). De aanvraag gaat naar het gilde, de offerte komt terug, haar akkoord gaat ondertekend terug. De uitputting vraagt ze op als het gilde dat toestaat.

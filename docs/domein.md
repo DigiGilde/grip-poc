@@ -110,6 +110,8 @@ Grip verstuurt geen facturen. Het kent drie feiten met elk een eigen woord: aang
 
 ## Datamodel
 
+De tabellen en hun verwijzingen staan als diagram in [Datamodel](datamodel.md).
+
 Afspraken:
 
 - Geld in hele centen, nooit floating point.
@@ -131,37 +133,81 @@ Tarieven en de koppeling van schaal naar categorie horen allebei bij een kaart, 
 
 | Entiteit | Velden | Bron in Grist |
 |---|---|---|
-| `person` | `name`, `manager_id` naar person, `digi_gilde` (bool), `active` | Team |
+| `person` | `name`, `email` (optioneel: een aanstaande collega heeft nog geen adres), `uri`, `wies_public_id`, `identity_source` (`grip`, `wies`), `oidc_subject` (bij de eerste inlog gebonden), `manager_id` naar person, `is_active` | Team |
 | `person_scale` | `person_id`, `valid_from`, `valid_to` (optioneel), `billing_scale` | Team.Notitie (vrije tekst) |
 | `billability_target` | `person_id`, `year`, `target_pct` | Team, KPI per persoon |
-| `hire` | kostprijs en marge bij een ingehuurde persoon | nieuw |
+| `hire` | `person_id`, `supplier`, `cost_monthly_rate_cents`, `valid_from`, `valid_to` (optioneel), `contract_reference`, `notes`; de marge is afgeleid | nieuw |
+| `person_standing` | per persoon de stand bij de organisatie: `stage` (`prospective`, `colleague`, `left`), `start_date`, `end_date`, `source` (`grip`, `wies`, `recruitment`, `personnel`), `source_ref`, `source_url`, `recorded_by_id`, `remove_after`; de geschiedenis staat in het auditlog | nieuw |
+| `colleague_proposal` | per persoon het voorstel aan Wies om haar als collega op te nemen: `suborganization`, `state` (`open`, `confirmed`, `declined`, `withdrawn`), `withdrawn_reason`, `decided_at` | nieuw |
 
-De salarisschaal wordt niet opgeslagen. Het kenmerk `digi_gilde` heeft voor zover bekend geen invloed op een berekening.
+De salarisschaal wordt niet opgeslagen. Een aanstaande collega bestaat al als persoon voordat er een account of adres is; tot dan kan ze niet inloggen.
+
+### Organisaties en rollen
+
+| Entiteit | Velden | Bron in Grist |
+|---|---|---|
+| `organisation` | `name`, `label`, `tooi_uri`, `unit_key`, `instance_uri` (de instantie van die organisatie, als ze er een heeft), `source` (`registry`, `manual`), `parent_id`, `abbreviations`, `organisation_types`, `main_type`, `related_ministry_tooi`, `registry_id`, `source_url`, `end_date`; uniek op (`tooi_uri`, `unit_key`) | nieuw |
+| `organisation_sync_run` | een run van het ophalen uit het register: `started_at`, `finished_at`, `status`, `source_url`, `result`, `error`, `started_by_id` | nieuw |
+| `role` | een functie in de instantie: `id` (`beheerder`, `planner`, `lezer`, `aanvrager`, `tekenbevoegde`, `offertegoedkeurder`), `label`, `description`; door een migratie gevuld | nieuw |
+| `person_role` | `person_id`, `role_id`, `start_date`, `end_date` (optioneel), `granted_by_id` | nieuw |
+| `catalogue_role` | een rol uit de rollencatalogus waaruit een personeelsregel kiest: `name` (uniek op kleine letters), `description`, `source` (`wies`, `manual`), `wies_public_id`, `is_active`, `needs_review`, `created_by_id` | nieuw |
+| `catalogue_role_sync_run` | een run van het vullen uit Wies: `finished_at`, `status`, `result`, `error`, `started_by_id` | nieuw |
+| `person_catalogue_role` | `person_id`, `role_id` naar de catalogus, `source`; uniek op (persoon, rol) | nieuw |
+| `function_family` | functiefamilie uit het Functiegebouw Rijk: `key`, `name`, `position`, `source` (`reference`, `manual`), `source_url`, `valid_from`, `valid_to` | nieuw |
+| `function_group` | functiegroep: `family_id`, `name`, `scales` (de schalen die bij de groep horen), `position`, `source`, `source_id`, `source_url`, `valid_from`, `valid_to` | nieuw |
+
+Een functie in de instantie (`role`) is iets anders dan de rol waarin iemand wordt ingezet (`catalogue_role`). De relaties met een opdracht of persoon volgen uit de gegevens en zijn geen functie. Een functiegroep die niet meer geldt krijgt een einddatum en wordt niet verwijderd.
 
 ### Opdrachten en begroting
 
 | Entiteit | Velden | Bron in Grist |
 |---|---|---|
 | `assignment` | `name`, `status`, `quote_date`, `client_contact`, `quoted_amount`, `start_date`, `end_date`, `notes` | Opdracht |
-| | URI, soort (extern, intern), opdrachtgever en opdrachtnemer als organisatie, URI van de bovenliggende opdracht, `context_refs` (node-URI's), en met welke instantie de opdracht is gedeeld (ontstaat uit een uitwisseling, wordt niet ingesteld) | nieuw |
-| `assignment_role` | persoon, opdracht, eigenaar of manager | Opdracht (eigenaar) |
-| `budget_line` | `assignment_id`, `description`, `kind` (`personnel`, `fixed`), `position` | Begroting |
-| | personeel: `role`, `fte`, `rate_category`, `start_date`, `end_date`; `budgeted` afgeleid | uit de omschrijving gehaald |
+| | `verbal_agreement_note`, `verbal_agreement_at` (wie waar mondeling akkoord ging, blijft na het akkoord staan), `dossier_closed_on` (vanaf deze dag loopt de bewaartermijn, ADR 0057) | nieuw |
+| | `uri`, `kind` (`external`, `internal`), `client_organisation_id` en `contractor_organisation_id`, `parent_assignment_uri`, `context_refs` (node-URI's), en met welke instantie de opdracht is gedeeld (`shared_with_instance_uri`, `shared_at`; ontstaat uit een uitwisseling, wordt niet ingesteld) | nieuw |
+| `assignment_role` | `assignment_id`, `person_id`, `role` (`owner`, `manager`); één eigenaar per opdracht, een persoon heeft één rol per opdracht | Opdracht (eigenaar) |
+| `budget_line` | `assignment_id`, `description` (de toelichting die de regel onderscheidt, bij een gekozen rol optioneel), `kind` (`personnel`, `fixed`), `position` | Begroting |
+| | personeel: `role_id` naar `catalogue_role` en `role` (de naam, altijd gelijk aan die van de catalogus), `fte`, `rate_category`, `period_source` (de periode van de opdracht of een eigen), `start_date`, `end_date`, `intended_person_id` (de collega voor wie de rol bedoeld is; komt nooit in een offerte); `budgeted` afgeleid | uit de omschrijving gehaald |
 | | vast: `amount`, `year`; `budgeted` = `amount` | Begroot |
-| `allocation` | `person_id`, `budget_line_id` (alleen personeelsregels), `start_date`, `end_date`, `fte_pct` | Inzet |
-| `quote` | `assignment_id`, `issued_at`, `issued_by`, `canonical` (de canonieke vorm als bytes: regels, tarieven en totalen zoals uitgegeven), de hash daarover, `total` | nieuw |
+| `allocation` | `person_id`, `budget_line_id` (alleen personeelsregels), `period_source` (de periode van de regel of een eigen), `start_date`, `end_date`, `fte_pct`, `from_budget` (de reservering die het noemen van een beoogde persoon op de regel maakte) | Inzet |
+| `quote` | `assignment_id`, `uri`, `reference` (bijvoorbeeld "DG-2026-0007"), `status` (`issued`, `accepted`, `rejected`, `superseded`), `request_id`, `issued_at`, `issued_by`, `canonical` (de canonieke vorm als bytes: regels, tarieven en totalen zoals uitgegeven), de hash daarover, `total`, de PDF als bewaard document (`document_ref`, `document_sha256`, `document_origin`), `prose_provenance` (waar elke tekst vandaan kwam; staat buiten de inhoud) | nieuw |
+| `quote_reference_counter` | per `year` het laatst uitgegeven volgnummer voor offertereferenties; een nummer wordt niet hergebruikt | nieuw |
+| `quote_invitation` | `quote_id`, `email`, `person_id` (gebonden bij de eerste inlog), `invited_by_id`, `expires_at`, `used_at`, `opened_at`, `withdrawn_at`, `withdrawn_by_id` | nieuw |
+| `quote_approval` | `quote_id`, `quote_hash`, `status`, `requested_by_id`, `requested_at`, `request_note`, `decided_by_id`, `decided_at`, `decision_note`, `self_approved`, `withdrawn_at`, `withdrawn_by_id`, `evidence_id` | nieuw |
 | `quote_offer` | offerte, kanaal (grip van de opdrachtgever, tekenlink, document), wanneer, door wie, aan wie | nieuw |
-| `quote_acceptance` | hash van de offerte, ondertekenaar, organisatie, tijdstip, vorm, handtekening of bestand | nieuw |
-| `month_close` | opdracht, maand, vastgestelde inzet per persoon, vastgesteld door | nieuw |
-| `billing_export` | periode, regels, exportrun | nieuw |
-| `billing_terms` | per opdracht: het ritme van factureren (maand of kwartaal), de factuurgegevens van de opdrachtgever, en of de specificatie namen noemt | nieuw |
-| `billing_delivery` | per factuurperiode: de aanlevering met haar factuurverzoek als bewaard document, hoe en aan wie | nieuw |
-| `billing_correction` | per factuurperiode: een openstaande naverrekening met bedrag, oorzaak en de aanlevering waarop ze volgt | nieuw |
-| `outgoing_invoice` | de vastlegging van een verstuurde factuur, op een aanlevering | nieuw |
-| `quote_draft` | per opdracht: de tekst van de offerte in wording | nieuw |
-| `vacancy` | begrotingsregel, profiel, status, kanaal (intern, federatief, werving), stappen | nieuw |
+| `quote_acceptance` | `quote_id`, `quote_hash`, ondertekenaar (`signer_name`, `signer_email`, `signer_function`, `signer_person_id`), `organisation` (zoals getekend), `signed_at`, `form`, `jws` of `document_ref`, `recorded_by_id`, `evidence_id` | nieuw |
+| `quote_rejection` | `quote_id`, `quote_hash`, `organisation`, `reason`, `rejected_at`, `recorded_by_id`, `evidence_id` | nieuw |
+| `month_close` | `assignment_id`, `month` (eerste dag), `closed_by_id`, `closed_at`, bij heropenen `reopened_by_id`, `reopened_at`, `reopen_reason`; per opdracht en maand geldt één afsluiting | nieuw |
+| `month_close_line` | `month_close_id`, `allocation_id`, `planned_fte_pct` (het geplande percentage bij het afsluiten) en `established_fte_pct` (vastgesteld) | nieuw |
+| `billing_export` | `assignment_id`, `month`, `month_close_id`, `total`, `kind` (`original`, `correction`; een naverrekening bevat verschillen en kan negatief zijn, het origineel wordt nooit herschreven), `reason`, `exported_by_id`, `delivery_id` | nieuw |
+| `billing_export_line` | `billing_export_id`, `budget_line_id`, `allocation_id`, `person_id`, `description` (de rol, het enige dat de grens over mag), `fte_pct`, `category`, `monthly_rate`, `amount` | nieuw |
+| `billing_terms` | per opdracht: `rhythm` (`month`, `quarter`), `details` (de factuurgegevens van de opdrachtgever), `names_on_specification` (standaard uit), `details_given_at` | nieuw |
+| `client_billing_details` | per opdracht, aan de kant van de opdrachtgever: de `details` die deze instantie de opdrachtnemer gaf voor de factuur (dezelfde sleutels als bij `billing_terms`), `given_at`, `given_by_id` | nieuw |
+| `billing_delivery` | per factuurperiode (`period_key`, `period_start`, `period_end`, `rhythm`): de aanlevering met `reference`, `total`, `via` (`mail`, `self`), `recipient`, `note`, het factuurverzoek als bewaard document (`document_ref`), `delivered_by_id`, `delivered_at` | nieuw |
+| `billing_correction` | per factuurperiode (`period_key`): een naverrekening met `amount` (positief of negatief), `months` (hetzelfde verschil per maand), `causes`, `follows_delivery_id` (de aanlevering waarop ze volgt), `arose_at`, `arose_by_id`, en zodra ze is meegegaan `delivered_delivery_id` en `delivered_at`; open zolang die leeg zijn | nieuw |
+| `outgoing_invoice` | de vastlegging van een verstuurde factuur: `assignment_id`, `invoice_number`, `invoice_date`, `amount` (kan afwijken van de aanlevering; negatief bij een creditnota), `source` (standaard `manual`), `external_ref`, `note`, `recorded_by_id`, en bij intrekken `withdrawn_at`, `withdrawn_by_id`, `withdrawn_reason` | nieuw |
+| `outgoing_invoice_delivery` | welke aanlevering (`billing_export_id`) een factuur dekt; een aanlevering staat op hooguit één factuur | nieuw |
+| `quote_draft` | per opdracht: de offerte in wording als `content` (onderwerp, aanhef, secties met de herkomst van elke tekst), `updated_at`, `updated_by_id` | nieuw |
 
-Statussen van een opdracht: concept, aangevraagd, offerte gemaakt, akkoord, in uitvoering, afgerond, verantwoord. Daarnaast offerte afgewezen en geannuleerd. Een afgewezen offerte sluit de opdracht niet: ze blijft potentieel tot er een nieuwe offerte is of iemand haar afsluit zonder opdracht (ADR 0045).
+Statussen van een opdracht: concept, aangevraagd, offerte gemaakt, mondeling akkoord, akkoord, in uitvoering, afgerond, verantwoord. Daarnaast offerte afgewezen en geannuleerd. Een afgewezen offerte sluit de opdracht niet: ze blijft potentieel tot er een nieuwe offerte is of iemand haar afsluit zonder opdracht (ADR 0045).
+
+### Vacatures
+
+| Entiteit | Velden | Bron in Grist |
+|---|---|---|
+| `vacancy` | `budget_line_id` (optioneel), `function_title`, `fgr_function_name`, `function_group_id`, `scale`, `scale_deviation_reason` (nodig als de schaal buiten die van de functiegroep valt), `fte`, `declarable`, `vacancy_type` (`regulier`, `specialistisch`, `beoogd`, `gerede`), `contract_type`, `status` (`draft`, `requested`, `approved`, `rejected`, `open`, `filled`, `withdrawn`), `channels` (`internal`, `federated`, `recruitment`), `start_date`, `end_date`, `wants_text`, `requester_id`, `addressee_name`, `addressee_id`, `requested_on`, `published_at` | nieuw |
+| `vacancy_step` | een stap van de werving: `vacancy_id`, `kind` (`request`, `hr_advice`, `control_advice`, `approval`, `internal_opening`, `priority_candidates`, `government_wide_opening`, `external_market`), `position`, `started_on`, `ended_on`, `note` | nieuw |
+| `vacancy_decision` | een advies of de goedkeuring: `vacancy_id`, `kind` (`hr_advice`, `control_advice`, `approval`), `person_id`, `person_name`, `agreed` (leeg zolang er niet is besloten), `note`, `decided_at`, `recorded_by_id` | nieuw |
+| `vacancy_text` | een versie van een tekst: `vacancy_id`, `kind` (`vacancy_text`, `motivation`), `body`, `keyed_body`, `facts`, `source` (`human`, `model`, `template`), `model_id`, `prompt_version`, `based_on_id`, `template_label`, `created_by_id`, `established_by_id`, `established_at`; een versie wordt niet gewijzigd, een wijziging is een nieuwe versie | nieuw |
+| `vacancy_text_template` | de standaardtekst van een rol: `catalogue_role_id`, `role_name`, `aliases`, `scale_min`, `scale_max`, `function_group`, `origin` (`example`, `derived`, `manual`), `sections`, `reviewed_by_id`, `reviewed_at`, `shipped_version`, `is_active` | nieuw |
+| `vacancy_text_shared_section` | een onderdeel dat elke standaardtekst deelt, zoals wat we bieden: `key`, `heading`, `body`, `position`, `shipped_version` | nieuw |
+| `vacancy_text_review` | een toetsronde: `vacancy_id`, `kind`, `round`, `text_id`, `offered_by_id`, `offered_at`, `note`, `withdrawn_at` | nieuw |
+| `vacancy_text_verdict` | wat een beoordelaar in een ronde zei: `review_id`, `reviewer_id`, `verdict`, `note`, `decided_at`; leeg tot die persoon antwoordt | nieuw |
+| `vacancy_text_remark` | een opmerking bij een onderdeel van een tekst, met antwoorden: `vacancy_id`, `kind`, `text_id`, `section`, `body`, `author_id`, `parent_id`, `resolved_by_id`, `resolved_at` | nieuw |
+| `vacancy_publication` | waar een gepubliceerde vacature te lezen is: `vacancy_id`, `place`, `url`, `published_on`, `recorded_by_id` | nieuw |
+| `vacancy_recruitment_ref` | waar de vacature in het wervingssysteem staat, met de hand ingevuld: `vacancy_id`, `system`, `reference`, `url` | nieuw |
+| `vacancy_hire` | wie de vacature vervulde, vanaf de aanstelling: `vacancy_id`, `person_id`, `start_date`, `recorded_by_id`, `recorded_at` | nieuw |
+| `form_template` | het lege aanvraagformulier van deze instantie met de toewijzing van velden: `kind`, `name`, `file_name`, `content`, `mapping`, `uploaded_by_id`, `is_active` | nieuw |
 
 ### Kosten
 
@@ -187,8 +233,15 @@ Grip leest omschrijving, bedrag en factuurregels bij de uitvoerder, met één ve
 | `federation_inbox` | Inkomende berichten, idempotent op bericht-UUID, met de parameters uit het pad. Een bericht dat in de inhaalronde onverwacht faalt, blijft staan; de berichten erna gaan door |
 | `stream_event` | De stroom van gebeurtenissen: wie, wanneer, oude en nieuwe waarde, de gegevensklasse per veld en de keten van hashes. Het auditlog is een weergave hiervan (ADR 0028) |
 | `task`, `task_case` | Taken en de zaken waar ze bij horen: een opdracht, een vacature of de instantie zelf (ADR 0024, 0061) |
+| `task_note` | Een opmerking bij een taak: `task_id`, `body`, `created_by_id` |
+| `task_engine_run` | Eén rij: wanneer de taakmotor het laatst alle open zaken bekeek (`last_run_at`) |
 | `signing_intent`, `decision_evidence` | Het voornemen tot een besluit en het bewijs erbij (ADR 0029) |
 | `passkey_credential`, `push_subscription`, `notification_preference` | Sleutels en apparaten van een persoon, en wat die persoon gemeld wil krijgen |
+| `push_notice` | Dat een persoon over een taak is bericht (`kind`, `notified`), zodat dat één keer gebeurt |
+| `push_cursor` | Hoe ver een lezer van de gebeurtenissenstroom is (`name`, `seq`) |
+| `update_feed_marker` | Per persoon tot waar in de stroom ze de updates heeft gezien (`seen_seq`, `seen_at`) |
+| `http_session` | Een sessie aan de serverkant: `session_id`, versleutelde `data`, `expires_at`; de cookie bevat alleen het getekende id |
+| `grist_import_ref` | Waar een rij uit Grist in grip terechtkwam: `document_key`, `grist_table`, `grist_row_id`, `entity`, `entity_id`; een nieuwe run vindt de rij terug en werkt die bij |
 | `mail_outbox`, `push_outbox` | De wachtrijen voor mail en meldingen |
 | `instance_setting` | Een regel van de organisatie die de beheerder wijzigt |
 

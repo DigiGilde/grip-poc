@@ -42,6 +42,7 @@ export const CHAPTERS = [
         docs: [
           'architectuur',
           'kroniek',
+          'datamodel',
           'beveiliging',
           'bewijs',
           'snelheid',

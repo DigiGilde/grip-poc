@@ -3,21 +3,29 @@ import { getCollection, render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import Outline from '../../components/Outline.astro';
 import PrevNext from '../../components/PrevNext.astro';
-import { ROUTES, STATUS_COLOR } from '../../lib/site';
+import { REVISED_COLOR, ROUTES, STATUS_COLOR } from '../../lib/site';
 
 export async function getStaticPaths() {
   const adrs = (await getCollection('adr')).sort((a, b) => a.id.localeCompare(b.id));
   const link = (e?: (typeof adrs)[number]) =>
     e && { href: `${ROUTES.adr}${e.id}/`, text: `ADR ${e.data.number} ${e.data.title}` };
+  const byNumber = new Map(adrs.map((e) => [e.data.number, e]));
+  const revisions = (entry: (typeof adrs)[number]) =>
+    (entry.data.revisedBy ?? []).map((n) => {
+      const by = byNumber.get(n);
+      if (!by) throw new Error(`ADR ${entry.data.number} is volgens docs/adr/README.md bijgesteld door ADR ${n}, die niet bestaat`);
+      return { href: `${ROUTES.adr}${by.id}/`, text: `ADR ${n}` };
+    });
   return adrs.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, prev: link(adrs[i - 1]), next: link(adrs[i + 1]) },
+    props: { entry, revisions: revisions(entry), prev: link(adrs[i - 1]), next: link(adrs[i + 1]) },
   }));
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry, revisions, prev, next } = Astro.props;
 const { Content, headings } = await render(entry);
-const { number, title, status, date } = entry.data;
+const { number, title, status, date, revisedBy } = entry.data;
+const revised = revisedBy !== undefined && status !== 'vervangen';
 ---
 
 <Article
@@ -32,8 +40,27 @@ const { number, title, status, date } = entry.data;
   <Fragment slot="meta">
     <nldd-container layout="wrap" gap="8" vertical-alignment="center">
       <nldd-tag color={STATUS_COLOR[status]} text={status}></nldd-tag>
+      {revised && <nldd-tag color={REVISED_COLOR} text="bijgesteld"></nldd-tag>}
       {date && <nldd-text size="sm" color="secondary"><span>{date}</span></nldd-text>}
     </nldd-container>
+    {
+      revised && revisions.length > 0 && (
+        <Fragment>
+          <nldd-spacer size="8" />
+          <nldd-text size="sm" color="secondary">
+            <p>
+              Later bijgesteld door{' '}
+              {revisions.map((r, i) => (
+                <Fragment>
+                  {i > 0 && (i === revisions.length - 1 ? ' en ' : ', ')}
+                  <nldd-link href={r.href} text={r.text} />
+                </Fragment>
+              ))}.
+            </p>
+          </nldd-text>
+        </Fragment>
+      )
+    }
   </Fragment>
   <Outline slot="sidebar" headings={headings} />
   <nldd-rich-text>

@@ -57,6 +57,8 @@ UI-termen blijven Nederlands; code en schema gebruiken de Engelse naam.
 
 ## 5. Datamodel
 
+Dit is het datamodel uit het oorspronkelijke plan. Het huidige staat in [Domein](domein.md#datamodel) en als diagram in [Datamodel](datamodel.md).
+
 ```mermaid
 erDiagram
   RATE_CARD ||--o{ RATE_BAND : "has"

@@ -1,7 +1,7 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { ROUTES, STATUS_COLOR } from '../../lib/site';
+import { REVISED_COLOR, ROUTES, STATUS_COLOR } from '../../lib/site';
 
 const intro = await getEntry('intros', 'adr/README');
 if (!intro) throw new Error('docs/adr/README.md ontbreekt');
@@ -57,6 +57,14 @@ const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
               <nldd-cell>
                 <nldd-tag color={STATUS_COLOR[a.data.status]} text={a.data.status} />
               </nldd-cell>
+              {a.data.revisedBy && a.data.status !== 'vervangen' && (
+                <Fragment>
+                  <nldd-spacer-cell size="8" hide-below="md" />
+                  <nldd-cell hide-below="md">
+                    <nldd-tag color={REVISED_COLOR} text="bijgesteld" />
+                  </nldd-cell>
+                </Fragment>
+              )}
               <nldd-spacer-cell />
               <nldd-text-cell width="96px" color="secondary" text={a.data.date ?? ''} hide-below="md" />
               <nldd-spacer-cell />
