@@ -81,53 +81,79 @@ Nog niet.
 
 ## Open vragen
 
+De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan; de eigenaar van grip valideert ze.
+
 1. Wat ziet BZK van MOZa: de totalen van het programma, elke opdracht met status en bedragen, of ook wie er werkt?
 
    Dat bepaalt welke doorgifte BZK vraagt, en of namen uit klasse C over de lijn gaan.
+
+   **Keuze voor nu (te valideren):** Elke opdracht van MOZa met status, periode en bedragen (begroot en uitgeput), en de totalen daarvan. Geen namen: wie er werkt blijft bij MOZa, tot er een reden is om het te delen.
 
 2. Wie bij BZK zet het meelezen aan en voor wie, en wie bij MOZa stemt in?
 
    Nu geeft de verhouding moeder de klassen A, B en C zonder dat iemand iets beslist, en BZK heeft veel lezers die niets met MOZa te maken hebben.
 
+   **Keuze voor nu (te valideren):** De beheerder van MOZa stemt in door BZK in het register als moeder te zetten; dat is nu al zo. Bij BZK leest wie onder Geld de cijfers over alle opdrachten mag lezen: de lezers met financiële inzage, niet iedereen.
+
 3. Leest GDI via BZK mee of direct bij MOZa, en ziet GDI dan het programma als totaal of dezelfde opdrachten als BZK?
 
    GDI is opdrachtgever van BZK en geen moeder van MOZa; via BZK moet de grip van BZK doorgeven wat ze ophaalt, direct vraagt een verhouding die grip niet kent.
+
+   **Keuze voor nu (te valideren):** Via BZK, als totaal per programma. GDI ziet niet dezelfde opdrachten als BZK. Dat komt in een volgende stap; nu leest alleen BZK mee.
 
 4. Hoever kijkt ODI in de opdrachten van DigiGilde: alleen in het werk dat op naam van ODI loopt, of ook in de opdrachten van NLDD?
 
    De doorgifte geeft nu alle opdrachten van een dochter tegelijk.
 
+   **Keuze voor nu (te valideren):** Alles van DigiGilde. ODI is volgens de route de opdrachtnemer op papier van al het werk van zijn merk, dus ook van de opdrachten voor NLDD.
+
 5. Mogen NLDD en EZK de voortgang van MOZa volgen, en wie staat dat toe: MOZa, BZK of GDI?
 
    Volgen is geen moeder en geen opdrachtgever, dus de matrix van toegang heeft er geen rij voor.
+
+   **Keuze voor nu (te valideren):** Ja, als MOZa het toestaat: wie de gegevens heeft, besluit erover, zoals DigiGilde dat doet bij een gevolgde opdracht. Dat komt in een volgende stap.
 
 6. Hoe veranderen de voorbeelddata: verdwijnt de regel Programmamanager (1 FTE) uit de begroting van MOZa voorbeeld 2026, en verhuist Uitvoering MOZa voorbeeld 2026 van de grip van ODI naar die van DigiGilde?
 
    Met Mark bij DigiGilde staat dezelfde functie anders op twee plekken begroot, en volgens de route heeft ODI geen eigen opdracht voor dit werk.
 
+   **Keuze voor nu (te valideren):** Ja voor beide. De regel Programmamanager verdwijnt uit MOZa voorbeeld 2026, en de uitvoering verhuist naar de grip van DigiGilde met ODI als opdrachtnemer op papier. Dat komt in een volgende stap met de route zelf.
+
 7. Hangt de opdracht voor de uitvoering onder het programma MOZa voorbeeld 2026 of naast het programma onder de opdracht van GDI?
 
    In de data verwijst ze naar het programma, op de pagina van BZK staat ze onder de opdracht van GDI; dat bepaalt of BZK en GDI haar bij MOZa meetellen.
+
+   **Keuze voor nu (te valideren):** Onder het programma MOZa voorbeeld 2026: het werk dient het programma, en zo telt BZK het bij MOZa mee.
 
 8. Hoe komt ODI als opdrachtnemer op de offerte: een veld per offerte, of een instelling voor alle offertes van DigiGilde?
 
    Een instelling verandert ook de offertes aan NLDD; een veld vraagt een keuze bij elke offerte.
 
+   **Keuze voor nu (te valideren):** Een instelling voor de hele instantie van DigiGilde: alle offertes noemen ODI als opdrachtnemer en DigiGilde als merk, ook die aan NLDD. Juridisch is al het werk van het merk werk van ODI.
+
 9. Krijgt BZK een koppeling met DigiGilde, en wie zet daarop de financiële inzage aan: de beheerder van DigiGilde of ODI?
 
    BZK kent nu alleen ODI, en ODI is de partij die de administratie voert.
+
+   **Keuze voor nu (te valideren):** Ja. De beheerder van DigiGilde legt de koppeling en zet de financiële inzage aan, zoals nu voor NLDD; ODI ziet het als moeder.
 
 10. Wie is bij DigiGilde de eigenaar van de opdracht voor MOZa?
 
     Een aanvraag uit een andere grip komt zonder eigenaar binnen, en de eigenaar sluit de maanden af en schrijft het eindrapport.
 
+    **Keuze voor nu (te valideren):** Priya Product ([GLD-EIG](../personas/GLD-EIG.md)), als eigenaar van opdrachten van DigiGilde; Mark Manager is lid van het team.
+
 11. Krijgen BZK en MOZa naast moeder en dochter ook de verhouding opdrachtgever en opdrachtnemer?
 
     Zonder die verhouding gaan aanvraag, offerte en akkoord voor het programmabudget niet over de lijn.
 
+    **Keuze voor nu (te valideren):** Nog niet. Om mee te lezen is moeder genoeg; het programmabudget blijft aan beide kanten een opdracht die als document is vastgelegd. Een koppeling met twee verhoudingen tegelijk is een eigen stap.
+
 12. Ziet MOZa wat de programmamanager via DigiGilde kost, terwijl BZK de opdrachtgever is?
 
     Het programma stuurt op zijn eigen uitputting, maar is geen partij in de opdracht aan DigiGilde.
+
+    **Keuze voor nu (te valideren):** Ja, als kostenpost bij DigiGilde die naar de opdracht van BZK verwijst, met het mechanisme van ADR 0052. Dat komt in een volgende stap.
 
 ## Zie ook
 
