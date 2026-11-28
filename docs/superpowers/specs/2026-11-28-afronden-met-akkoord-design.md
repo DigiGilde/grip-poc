@@ -94,6 +94,7 @@ Een wijziging begint in het contract (ADR 0060). Twee nieuwe operaties, aanroepe
 - Op de pagina van de opdracht, bij "Eindrapport": de knoppen "Aanvaard" en "Wijs af", afwijzen met een verplichte reden.
 - Aanvaarden is één feit (`final_report_approved`) dat ook de opdracht bij de opdrachtgever op Afgerond zet. Afwijzen is `final_report_rejected`; de opdracht blijft lopen.
 - Bij een opdracht die van een opdrachtnemer met grip komt, vervalt de knop om de opdracht zelf op Afgerond te zetten: afgerond volgt uit het aanvaarden. Zo kan de opdrachtgever zijn dossier niet sluiten voordat het rapport beoordeeld is. Een opdracht zonder opdrachtnemer in grip houdt de knop.
+- **Een uitweg: afronden zonder eindrapport, met een reden.** Komt het rapport niet (de opdrachtnemer stopt, of stuurt het buiten grip), dan kan de eigenaar of een tekenbevoegde de opdracht toch afronden. De reden is verplicht. Het is één feit (`completed_without_report`, met de reden in de rij en niet in het feit) dat de opdracht op Afgerond zet; daarna mag het dossier dicht, zoals elk geëindigd dossier. Er gaat niets over de lijn. Komt het rapport daarna toch, dan weigert grip het zoals nu bij een gesloten dossier, of, met een open dossier, neemt het het op zonder taak, zodat het in de geschiedenis staat (eigenaar van grip, 28 november 2026).
 - Het traject `ontvangen` krijgt in takenplan 2026.6: Uitvoering (klaar als het rapport binnen is) en Eindrapport (klaar als het aanvaard is), dan Dossier sluiten.
 
 ### 5.4 De opdrachtnemer
@@ -137,7 +138,7 @@ Elk deel is een eigen PR met tests en de documentatie die erbij hoort.
 - **Geen termijn op het oordeel.** Blijft het uit, dan legt de opdrachtnemer het oordeel vast zoals het buiten grip kwam. Een herinnering of termijn kan later, als het in de praktijk blijft hangen.
 - **Eerst alle maanden afsluiten, dan het rapport.** Het rapport noemt de totale kosten; die zijn pas definitief als de laatste maand dicht is.
 - **Geen nieuwe versie en niet terug naar In uitvoering terwijl een oordeel uitstaat.** Een afwijzing opent beide weer.
-- **Bij de opdrachtgever volgt Afgerond uit het aanvaarden** als de opdrachtnemer grip heeft. De handmatige knop blijft voor een opdracht zonder opdrachtnemer in grip.
+- **Bij de opdrachtgever volgt Afgerond uit het aanvaarden** als de opdrachtnemer grip heeft. De handmatige knop blijft voor een opdracht zonder opdrachtnemer in grip. Blijft het rapport uit, dan rondt de opdrachtgever af met een reden (5.3); dat vroeg de eigenaar van grip, zodat geen opdracht en geen dossier blijft hangen.
 - **Beoordelen: de eigenaar, en zonder eigenaar de tekenbevoegden.** Niet de manager, en niemand kan het overnemen.
 
 ## 9. Wat aan de bouwer is
