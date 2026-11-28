@@ -20,8 +20,8 @@ Bedragen en data komen uit de voorbeeldgegevens, zoals bij de offerte van 6 juli
 
 **Instanties:**
 
-- DigiGilde voorbeeld (opdrachtnemer)
-- NLDD voorbeeld (opdrachtgever)
+- [DigiGilde voorbeeld](../instanties/digigilde.md) (opdrachtnemer)
+- [NLDD voorbeeld](../instanties/nldd.md) (opdrachtgever)
 
 ## Stap voor stap
 

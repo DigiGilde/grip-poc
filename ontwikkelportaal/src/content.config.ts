@@ -32,10 +32,10 @@ const titleFrom = (filePath: string) => ({ title: firstHeading(readFileSync(file
 
 const titled = z.object({ title: z.string().min(1, 'de eerste kop (# ...) ontbreekt') });
 
-/** docs/*.md, the rounds under docs/hierarchie and the scenarios, with docs/README.md as overview. */
+/** docs/*.md, the rounds under docs/hierarchie, the scenarios and the instances, with docs/README.md as overview. */
 const docs = defineCollection({
   loader: withDerived(
-    glob({ base: '../docs', pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md'], generateId: keepId }),
+    glob({ base: '../docs', pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md', 'instanties/*.md'], generateId: keepId }),
     titleFrom,
   ),
   schema: titled,

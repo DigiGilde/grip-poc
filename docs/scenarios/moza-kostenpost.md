@@ -19,8 +19,8 @@ Bij het gilde ontstaat de kostenpost zonder dat iemand iets hoeft te doen. Priya
 
 **Instanties:**
 
-- MOZa voorbeeld (dataset `programma`)
-- DigiGilde voorbeeld
+- [MOZa voorbeeld](../instanties/moza.md) (dataset `programma`)
+- [DigiGilde voorbeeld](../instanties/digigilde.md)
 
 ## Stap voor stap
 

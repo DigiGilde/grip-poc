@@ -23,8 +23,8 @@ Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdrach
 
 **Instanties:**
 
-- NLDD voorbeeld (opdrachtgever)
-- DigiGilde voorbeeld (opdrachtnemer)
+- [NLDD voorbeeld](../instanties/nldd.md) (opdrachtgever)
+- [DigiGilde voorbeeld](../instanties/digigilde.md) (opdrachtnemer)
 
 ## Stap voor stap
 

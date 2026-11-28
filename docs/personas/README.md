@@ -17,6 +17,8 @@ Elk bestand begint met vaste gegevens (front matter): code, naam, rol, organisat
 
 De boom volgt het patroon van een echt ministerie met een directoraat-generaal voor digitalisering, een directie die programma's uitvoert, een CIO-directie, een agentschap met een gilde van experts en een agentschap voor beheer. Het patroon komt uit het register [organisaties.overheid.nl](https://organisaties.overheid.nl). MOZa voorbeeld wordt, zoals het echte programma, gefinancierd uit de middelen voor de GDI; de Centrale Financiering GDI staat op de begroting van BZK. GDI voorbeeld spiegelt de Programmeringsraad GDI, die het programmeringsplan opstelt. Waar ODI, het gilde en de beheerorganisatie in de boom hangen, is een aanname. Naast BZK staat het Ministerie van EZK voorbeeld met de NLDD, de dienst die DigiGilde projecten laat doen.
 
+Wat elke instantie in de keten doet, met haar koppelingen en voorbeelddata, staat in het [instantieboek](../instanties.md).
+
 ```
 GDI voorbeeld                                             grip: GDI voorbeeld (instantie G)
 └── Programmeringsraad GDI voorbeeld                      keurt het programma goed

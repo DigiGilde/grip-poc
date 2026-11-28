@@ -1,0 +1,103 @@
+# DigiGilde voorbeeld
+
+*Merk van ODI voorbeeld, een gilde van experts. Spiegelt DigiGilde.*
+
+## Rol in het stelsel
+
+DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maanden af en levert aan voor de factuur. Het is een merk van ODI voorbeeld; in grip is ODI de moeder. Voor NLDD voorbeeld voert het de projecten Fundament en RegelRecht uit, als opdrachtnemer. Voor MOZa voorbeeld voert het kosten uit, zoals de zaalhuur voor een bijeenkomst, en ODI laat het werk voor de uitvoering van MOZa door DigiGilde doen. De programmamanager van MOZa werkt vanuit DigiGilde. Het gilde heeft ook opdrachtgevers zonder eigen grip; daarmee gaat het verkeer per document.
+
+## Hoort bij
+
+- **Moeder:** [ODI voorbeeld](odi.md)
+- **Dochters:** geen
+
+## Koppelingen
+
+**[ODI voorbeeld](odi.md): moeder (`parent`)**
+
+- De moeder mag de klassen A, B en C van de opdrachten van DigiGilde lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen gaan alleen mee als de beheerder dat aanzet.
+- Er gaat nu niets over de lijn: ODI heeft geen scherm dat het ophaalt.
+
+**[NLDD voorbeeld](nldd.md): opdrachtgever of opdrachtnemer (`counterpart`), met financiële inzage**
+
+- Aanvraag, offerte en akkoord: `sendAssignmentRequest`, `sendQuote`, `sendAcceptance`.
+- De stand van Fundament en RegelRecht, als iemand bij NLDD de opdracht opent.
+- De uitputting, als iemand bij NLDD erom vraagt (`getBudgetUsage`). De bootstrap zet de financiële inzage alleen voor deze koppeling aan.
+- Het eindrapport: `sendFinalReport`.
+
+**[MOZa voorbeeld](moza.md): opdrachtgever of opdrachtnemer (`counterpart`)**
+
+- Een kostenpost die MOZa vraagt: `requestCostItem`. Het gilde maakt hem aan met "Gevraagd door MOZa voorbeeld".
+- MOZa haalt de kostenpost op als iemand daar hem opent: `getCostItems`.
+
+## Wie werkt er
+
+- Dana Directie: hoofd DigiGilde ([GLD-MGR](../personas/GLD-MGR.md))
+- Lars Lezer: accountmanager ([GLD-ACC](../personas/GLD-ACC.md))
+- Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
+- Pim Planner: planner en teamleider ([GLD-PLAN](../personas/GLD-PLAN.md))
+- Lotte Leiding: vakgroepleider, leidinggevende ([GLD-VAK](../personas/GLD-VAK.md))
+- Daan Developer: ontwikkelaar ([GLD-DEV](../personas/GLD-DEV.md))
+- Sem Senior: senior adviseur, interne goedkeurder van offertes ([GLD-GOED](../personas/GLD-GOED.md))
+- Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
+
+**Als gast, om een offerte te tekenen:** Tess Teken ([MIN-DIR](../personas/MIN-DIR.md)) en Pepijn Portfolio ([BHO-PM](../personas/BHO-PM.md)).
+
+**Via de koppeling, vanuit de eigen grip:** Mila Programma ([PRG-DIR](../personas/PRG-DIR.md)) en Fenna Financien ([PRG-CTRL](../personas/PRG-CTRL.md)) van MOZa, Daphne Dienst ([NLDD-DIR](../personas/NLDD-DIR.md)) en Floor Fundament ([NLDD-TRJ](../personas/NLDD-TRJ.md)) van NLDD, en de vier personas van ODI ([ODI-AD](../personas/ODI-AD.md), [ODI-DIG](../personas/ODI-DIG.md), [ODI-BV](../personas/ODI-BV.md), [ODI-BC](../personas/ODI-BC.md)).
+
+## In de voorbeelddata
+
+Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorbeeldgilde; het is hetzelfde onderdeel.
+
+**Mensen**
+
+- Bente Beheer (beheerder), Pim Planner (planner), Lotte Leiding, Dana Directie, Lars Lezer (lezer), Priya Product en Sem Senior (offertegoedkeurder).
+- Ontwikkelaars, een ontwerper en een analist: Daan Developer, Dewi Developer, Olaf Ontwerp en Anna Analist. Ilse Inhuur is ingehuurd.
+- Voor de opdrachten van NLDD: Cas Cloud, Pleun Platform, Joost Jurist, Kim Kode en Erik Extern (ingehuurd).
+- Anouk Aanvraag (aanvrager) en Tess Teken (tekenbevoegde).
+
+**Opdrachten van NLDD voorbeeld**, via de koppeling binnengekomen, beide van 1 augustus 2026 tot en met 31 juli 2027
+
+- Fundament 2026-2027. Eigenaar Priya, manager Pim. Priya (20%), Cas en Pleun (100%) zijn ingezet. In september werkte Pleun 80%.
+- RegelRecht 2026-2027. Eigenaar Lotte, manager Pim. Joost, Kim en Erik zijn ingezet.
+- Offerte van 6 juli 2026, akkoord op 20 juli 2026. Augustus en september zijn afgesloten.
+
+**Opdrachten van opdrachtgevers zonder grip**, met de offerte als document
+
+- Opdracht Gamma 2025, van Voorbeelddienst Uitvoering, 1 juli tot en met 31 december 2025. Afgerond, met een eindrapport.
+- Opdracht Alfa 2026, van het Ministerie van BZK voorbeeld, heel 2026. In uitvoering.
+- Opdracht Beta 2026, van Voorbeelddienst Uitvoering, 1 maart tot en met 31 december 2026. In uitvoering.
+- Opdracht Delta 2026-2027, van het Ministerie van BZK voorbeeld, 1 juli 2026 tot en met 30 juni 2027. In uitvoering, met een rol zonder inzet die een vacature werd.
+- Opdracht Epsilon 2027, van Voorbeelddienst Uitvoering, heel 2027. De offerte ligt bij de opdrachtgever.
+- Interne opdracht Kennisdeling 2026, uit eigen middelen.
+
+**Kostenposten:** Hostingcontract (€ 15.000) en Licenties ontwerptooling (€ 6.000).
+
+**Organisaties:** Voorbeeldgilde met ODI voorbeeld als moeder, NLDD voorbeeld, het Ministerie van BZK voorbeeld en Voorbeelddienst Uitvoering.
+
+## Op de demo-omgeving
+
+- **Uitrol:** `gilde`, in het project `gv-ukr`
+- **Peer in FSC:** `a`
+- **Adres:** `https://component-1-gilde-<project>.<basisdomein>/`
+- **Op de startpagina:** rol "Opdrachtnemer", met de zin "Maakt offertes, voert opdrachten uit, sluit maanden af en factureert."
+
+## Scenario's
+
+- [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md)
+- [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md)
+- [Twee instanties raken gekoppeld](../scenarios/koppeling.md)
+- [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md)
+
+## Wat grip hier nog niet kan
+
+- **De opdracht van ODI.** Dat ODI het werk voor MOZa door DigiGilde laat doen, staat niet in grip.
+- **Facturen bij ODI.** Dat ODI de administratie voert en facturen daar liggen, is een ontwerp.
+- **Een melding bij een kostenpost.** Een verzoek van MOZa maakt geen taak; Priya ziet de kostenpost pas onder Geld, Kosten.
+- **Eigenaar bij binnenkomst.** Een aanvraag uit een andere grip komt zonder eigenaar binnen; de beheerder wijst die aan.
+- **De handtekening van het gilde.** Die is een naam op de offerte, geen handeling met een bewijs.
+- **Verrekenen.** Factuur, doorbelasting of budgetoverboeking tussen onderdelen van het Rijk staat open.
+
+## Bronnen
+
+Geen: wat hier staat, is de opzet van de demo.

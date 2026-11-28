@@ -53,7 +53,7 @@ export function routeFor(rel, absolute) {
   if (adr) return `${ROUTES.adr}${adr[1]}/`;
   const persona = PERSONA_FILE.exec(path);
   if (persona) return `${ROUTES.book}${persona[1]}/`;
-  if (/^[^/]+\.md$/.test(path) || /^(hierarchie|scenarios)\/[^/]+\.md$/.test(path)) {
+  if (/^[^/]+\.md$/.test(path) || /^(hierarchie|scenarios|instanties)\/[^/]+\.md$/.test(path)) {
     return `${ROUTES.docs}${path.replace(/\.md$/, '')}/`;
   }
   return null;

@@ -17,8 +17,8 @@ Op de voorbeeldomgeving zet de bootstrap beide lagen. Voor echt werk doen Bram e
 
 **Instanties:**
 
-- DigiGilde voorbeeld
-- MOZa voorbeeld
+- [DigiGilde voorbeeld](../instanties/digigilde.md)
+- [MOZa voorbeeld](../instanties/moza.md)
 
 ## Stap voor stap
 
