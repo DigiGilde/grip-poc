@@ -6,7 +6,7 @@ import { currentReportYear } from '@/features/reports/years';
 import { useInstance } from '@/layout/useInstance';
 import { LinkRows } from '@/ui/LinkRows';
 import { EmptyNotice, LoadError, Loading, Page } from '@/ui/layout';
-import { childCountKey, fetchChildCount } from './children';
+import { childCountKey, countsChildren, fetchChildCount } from './children';
 import { moneyRows } from './moneyRows';
 
 /**
@@ -34,8 +34,13 @@ export function MoneyPage() {
     queryFn: () => fetchCostItems(Number(year)),
     enabled: steering.isSuccess && !steering.data.costs,
   });
-  // Only a reader with all the figures gets an answer; for the others the row is simply absent.
-  const children = useQuery({ queryKey: childCountKey, queryFn: fetchChildCount, retry: false });
+  // A failed count leaves the row out.
+  const children = useQuery({
+    queryKey: childCountKey,
+    queryFn: fetchChildCount,
+    retry: false,
+    enabled: countsChildren(steering.data),
+  });
   const queries = [steering, investment, overview, costs];
   const failed = queries.find((query) => query.isError);
   const rows = moneyRows({

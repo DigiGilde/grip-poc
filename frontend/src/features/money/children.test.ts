@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { Steering } from '@/features/reports/api';
 import {
   assignmentRow,
   childProblemText,
   childrenRow,
+  countsChildren,
   statusLabel,
   usedText,
   type ChildAssignment,
@@ -78,6 +80,17 @@ describe('assignmentRow', () => {
     );
     expect(row.notice).toBeUndefined();
     expect(row.end).toBeUndefined();
+  });
+});
+
+describe('countsChildren', () => {
+  const steering = (scope: 'all' | 'own') => ({ year: 2026, turnover: { scope } }) as Steering;
+
+  it('counts only for a reader with all the figures', () => {
+    expect(countsChildren(steering('all'))).toBe(true);
+    expect(countsChildren(steering('own'))).toBe(false);
+    expect(countsChildren({ year: 2026 })).toBe(false);
+    expect(countsChildren(undefined)).toBe(false);
   });
 });
 
