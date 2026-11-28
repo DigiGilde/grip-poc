@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from grip.models.audit_log import AuditLog
 from grip.services import function_titles as service
-from grip.services.errors import DomainValidationError
+from grip.services.errors import DomainValidationError, NotFoundError
 
 
 @pytest.fixture
@@ -81,14 +81,14 @@ async def test_end_date_before_start_is_refused(db_session, hr, worker):
         db_session, worker.id, "Jurist", date(2026, 2, 1), None, actor=hr
     )
     with pytest.raises(DomainValidationError):
-        await service.end(db_session, row.id, date(2026, 1, 31), actor=hr)
+        await service.end(db_session, worker.id, row.id, date(2026, 1, 31), actor=hr)
 
 
 async def test_held_on_includes_the_end_date(db_session, hr, worker):
     row = await service.record(
         db_session, worker.id, "Jurist", date(2026, 1, 1), None, actor=hr
     )
-    await service.end(db_session, row.id, date(2026, 6, 30), actor=hr)
+    await service.end(db_session, worker.id, row.id, date(2026, 6, 30), actor=hr)
     assert await service.held_on(db_session, worker.id, date(2025, 12, 31)) is None
     held = await service.held_on(db_session, worker.id, date(2026, 1, 1))
     assert held is not None and held.id == row.id
@@ -103,7 +103,7 @@ async def test_record_and_end_write_audit_lines(db_session, hr, worker):
     )
     assert row.title == "jurist"
     assert row.recorded_by_id == hr.id
-    await service.end(db_session, row.id, date(2026, 3, 1), actor=hr)
+    await service.end(db_session, worker.id, row.id, date(2026, 3, 1), actor=hr)
     await db_session.flush()
     rows = (
         (
@@ -116,3 +116,27 @@ async def test_record_and_end_write_audit_lines(db_session, hr, worker):
     )
     assert sorted(r.action for r in rows) == ["create", "update"]
     assert len(await service.history(db_session, worker.id)) == 1
+
+
+async def test_end_cannot_create_an_overlap(db_session, hr, worker):
+    first = await service.record(
+        db_session, worker.id, "Jurist", date(2026, 1, 1), date(2026, 3, 31), actor=hr
+    )
+    await service.record(
+        db_session, worker.id, "Senior", date(2026, 6, 1), None, actor=hr
+    )
+    with pytest.raises(DomainValidationError) as error:
+        await service.end(db_session, worker.id, first.id, date(2026, 6, 1), actor=hr)
+    assert str(error.value) == "Deze persoon heeft in die periode al een functie."
+    await service.end(db_session, worker.id, first.id, date(2026, 5, 31), actor=hr)
+
+
+async def test_end_of_a_title_of_someone_else_is_not_found(
+    db_session, hr, worker, create_person
+):
+    other = await create_person("ander@example.org", name="Anna Ander")
+    row = await service.record(
+        db_session, worker.id, "Jurist", date(2026, 1, 1), None, actor=hr
+    )
+    with pytest.raises(NotFoundError):
+        await service.end(db_session, other.id, row.id, date(2026, 2, 1), actor=hr)

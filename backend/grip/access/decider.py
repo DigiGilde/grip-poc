@@ -465,6 +465,12 @@ class LocalDecider:
                 return allow("relation:line_manager")
 
         if data_class is DataClass.STAFFING_ROSTER:
+            if (
+                HR in functions
+                and res.kind is ResourceKind.PERSON
+                and res.person_id is not None
+            ):
+                return allow("function:hr")
             # Names and roles only: for the team itself, and for whoever has to
             # pick a person to staff.
             if (

@@ -46,7 +46,12 @@ class FunctionTitleRepository:
         return list(result.scalars())
 
     async def overlapping(
-        self, person_id: UUID, start_date: date, end_date: date | None
+        self,
+        person_id: UUID,
+        start_date: date,
+        end_date: date | None,
+        *,
+        except_id: UUID | None = None,
     ) -> bool:
         """Whether a period of the person overlaps [start_date, end_date]."""
         query = select(PersonFunctionTitle.id).where(
@@ -58,4 +63,6 @@ class FunctionTitleRepository:
         )
         if end_date is not None:
             query = query.where(PersonFunctionTitle.start_date <= end_date)
+        if except_id is not None:
+            query = query.where(PersonFunctionTitle.id != except_id)
         return (await self.db.execute(query.limit(1))).first() is not None

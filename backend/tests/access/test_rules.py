@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 
 from grip.access import (
+    CORE_DATA_CLASSES,
     AccessRequest,
     Action,
     Context,
@@ -263,6 +264,24 @@ async def test_names_are_readable_by_whoever_staffs(world) -> None:
         assert await _read(world, name, anyone, DataClass.STAFFING_ROSTER), name
     for name in ("lezer", "colleague", "outsider", "aanvrager", "tekenbevoegde"):
         assert not await _read(world, name, anyone, DataClass.STAFFING_ROSTER), name
+
+
+async def test_hr_reads_the_roster_view_of_a_person_and_nothing_else(world) -> None:
+    person = Resource.person(world.member)
+    assert await _read(world, "hr", person, DataClass.STAFFING_ROSTER)
+    decision = await decide(
+        world.decider,
+        world.subject("hr"),
+        Action.READ,
+        person,
+        DataClass.STAFFING_ROSTER,
+        world.context,
+    )
+    assert decision.reason == "function:hr"
+    for data_class in CORE_DATA_CLASSES:
+        assert not await _read(world, "hr", person, data_class), data_class
+    for data_class in (DataClass.STAFFING_COUNTS, DataClass.PERSON_RATE):
+        assert not await _read(world, "hr", person, data_class), data_class
 
 
 async def test_cost_items(world) -> None:

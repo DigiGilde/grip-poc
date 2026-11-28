@@ -76,13 +76,21 @@ async def record(
 
 
 async def end(
-    session: AsyncSession, title_id: UUID, end_date: date, *, actor: Person
+    session: AsyncSession,
+    person_id: UUID,
+    title_id: UUID,
+    end_date: date,
+    *,
+    actor: Person,
 ) -> PersonFunctionTitle:
-    row = await FunctionTitleRepository(session).get(title_id)
-    if row is None:
+    repo = FunctionTitleRepository(session)
+    row = await repo.get(title_id)
+    if row is None or row.person_id != person_id:
         raise NotFoundError("Functie", title_id)
     if end_date < row.start_date:
         raise DomainValidationError("De einddatum ligt voor de begindatum.")
+    if await repo.overlapping(person_id, row.start_date, end_date, except_id=row.id):
+        raise DomainValidationError("Deze persoon heeft in die periode al een functie.")
     old = _values(row)
     row.end_date = end_date
     await session.flush()
@@ -97,6 +105,10 @@ async def end(
         person_id=row.person_id,
     )
     return row
+
+
+async def person_exists(session: AsyncSession, person_id: UUID) -> bool:
+    return await session.get(Person, person_id) is not None
 
 
 async def held_on(

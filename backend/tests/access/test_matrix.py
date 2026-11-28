@@ -41,6 +41,7 @@ MATRIX: dict[str, tuple[str, str]] = {
     "outsider": ("", ""),
     "aanvrager": ("", ""),
     "tekenbevoegde": ("", ""),
+    # HR reads the roster view of a person, which is not a column here.
     "hr": ("", ""),
     "guest": ("", ""),
     "uninvited_guest": ("", ""),

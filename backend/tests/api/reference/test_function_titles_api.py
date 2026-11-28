@@ -104,6 +104,8 @@ async def test_function_titles_follow_the_access_to_the_person(
         assert titles.status_code == detail.status_code, person.name
         if detail.status_code != 200:
             assert titles.json() == detail.json()
+        else:
+            assert set(titles.json()) == {"items", "may_record"}, person.name
 
 
 async def test_a_reader_without_access_is_refused_like_the_person_route(
@@ -115,3 +117,59 @@ async def test_a_reader_without_access_is_refused_like_the_person_route(
     titles = await client.get(_url(world.hired))
     assert detail.status_code == 404
     assert (titles.status_code, titles.json()) == (404, detail.json())
+
+
+async def test_hr_alone_reads_titles_and_only_the_roster_of_the_person(
+    client, world, as_person, create_person
+):
+    hr = await _hr(create_person)
+    as_person(hr)
+    await client.post(
+        _url(world.hired), json={"title": "jurist", "start_date": "2026-01-01"}
+    )
+    resp = await client.get(_url(world.hired))
+    assert resp.status_code == 200
+    assert resp.json()["items"][0]["title"] == "jurist"
+    assert resp.json()["may_record"] is True
+
+    detail = await client.get(f"/api/people/{world.hired.id}")
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["name"] == world.hired.name
+    # Nothing of the other classes: staffing, rate and cost.
+    for field in (
+        "functions",
+        "is_hired",
+        "current_fte_pct",
+        "billing_scale",
+        "monthly_rate_cents",
+        "cost_monthly_rate_cents",
+        "margin_monthly_cents",
+        "hires",
+        "scales",
+    ):
+        assert field not in body, field
+
+
+async def test_end_cannot_create_an_overlap(client, world, as_person, create_person):
+    hr = await _hr(create_person)
+    as_person(hr)
+    first = (
+        await client.post(
+            _url(world.report),
+            json={
+                "title": "jurist",
+                "start_date": "2026-01-01",
+                "end_date": "2026-03-31",
+            },
+        )
+    ).json()
+    await client.post(
+        _url(world.report), json={"title": "senior", "start_date": "2026-06-01"}
+    )
+    title_id = next(i["id"] for i in first["items"] if i["title"] == "jurist")
+    resp = await client.post(
+        f"{_url(world.report)}/{title_id}/end", json={"end_date": "2026-06-01"}
+    )
+    assert resp.status_code == 422
+    assert "al een functie" in resp.json()["detail"]

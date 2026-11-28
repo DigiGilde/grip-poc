@@ -37,7 +37,6 @@ from grip.api.routes.rates import _impact_out as impact_out
 from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
-from grip.models.function_title import PersonFunctionTitle
 from grip.models.person import Person
 from grip.models.person_details import Hire, PersonScale
 from grip.schema.function_titles import (
@@ -546,29 +545,20 @@ async def _function_titles_out(
     """The titles of a person, as the asker may see them.
 
     A person the asker may read nothing of answers like one who does not
-    exist, as on the person route; whoever may record titles also reads them.
+    exist, as on the person route.
     """
     today = clock.today()
-    classes = schema_classes(FunctionTitlesOut)
-    may_record = await may(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
-    )
-    staffed_on = await team.assignments_by_person(db, (today, today))
-    permitted = (
-        await permitted_for_person(
+    permitted: frozenset[DataClass] = frozenset()
+    if await function_titles.person_exists(db, person_id):
+        staffed_on = await team.assignments_by_person(db, (today, today))
+        permitted = await permitted_for_person(
             decider,
             subject,
             person_id,
             staffed_on.get(person_id, ()),
             Context(period=(today, today)),
-            classes,
+            schema_classes(FunctionTitlesOut),
         )
-        if await db.get(Person, person_id) is not None
-        else frozenset()
-    )
-    if may_record and await db.get(Person, person_id) is not None:
-        # Whoever records the titles sees what was recorded.
-        permitted = classes
     if not permitted:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Niet gevonden")
     value = FunctionTitlesOut(
@@ -581,7 +571,9 @@ async def _function_titles_out(
             )
             for row in await function_titles.history(db, person_id)
         ],
-        may_record=may_record,
+        may_record=await may(
+            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        ),
     )
     return build_response(value, permitted)
 
@@ -634,8 +626,5 @@ async def end_function_title(
     await require(
         decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
     )
-    row = await db.get(PersonFunctionTitle, title_id)
-    if row is None or row.person_id != person_id:
-        raise NotFoundError("Functie", title_id)
-    await function_titles.end(db, title_id, body.end_date, actor=actor)
+    await function_titles.end(db, person_id, title_id, body.end_date, actor=actor)
     return await _function_titles_out(db, decider, subject, person_id)
