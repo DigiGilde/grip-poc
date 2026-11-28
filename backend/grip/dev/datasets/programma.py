@@ -62,7 +62,7 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "Mila Programma",
         16,
         functions=(AANVRAGER, TEKENBEVOEGDE),
-        note="programmamanager",
+        note="programmadirecteur",
     ),
     ExamplePerson(
         "fenna.financien",

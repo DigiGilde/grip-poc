@@ -4,7 +4,13 @@
 
 ## Rol in het stelsel
 
-DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maanden af en levert aan voor de factuur. Het is een merk van ODI voorbeeld; in grip is ODI de moeder. Voor NLDD voorbeeld voert het de projecten Fundament en RegelRecht uit, als opdrachtnemer. Voor MOZa voorbeeld voert het kosten uit, zoals de zaalhuur voor een bijeenkomst, en ODI laat het werk voor de uitvoering van MOZa door DigiGilde doen. De programmamanager van MOZa werkt vanuit DigiGilde. Het gilde heeft ook opdrachtgevers zonder eigen grip; daarmee gaat het verkeer per document.
+DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maanden af en levert aan voor de factuur. Het is een merk van ODI voorbeeld; in grip is ODI de moeder. Voor NLDD voorbeeld voert het de projecten Fundament en RegelRecht uit, als opdrachtnemer. Voor MOZa voorbeeld voert het kosten uit, zoals de zaalhuur voor een bijeenkomst, en ODI laat het werk voor de uitvoering van MOZa door DigiGilde doen. De programmamanager van MOZa komt uit een team van DigiGilde en werkt elke dag in het programma. Het gilde heeft ook opdrachtgevers zonder eigen grip; daarmee gaat het verkeer per document.
+
+**De afgesproken route voor het werk van BZK (ontwerp, niet gebouwd)**
+
+- BZK stuurt de aanvraag naar DigiGilde, als merk van ODI. Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet; iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van DigiGilde tot een grens.
+- De grip van DigiGilde doet het werk: begroting, team, maanden en eindrapport. In dat team zit de programmamanager van MOZa ([GLD-PGM](../personas/GLD-PGM.md)). Er is geen tweede opdracht van ODI aan DigiGilde.
+- ODI is de moeder en houdt de facturen, de goedkeuringen en het betaalbaar stellen.
 
 ## Hoort bij
 
@@ -37,6 +43,7 @@ DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maan
 - Priya Product: opdrachteigenaar en opdrachtmanager ([GLD-EIG](../personas/GLD-EIG.md))
 - Pim Planner: planner en teamleider ([GLD-PLAN](../personas/GLD-PLAN.md))
 - Lotte Leiding: vakgroepleider, leidinggevende ([GLD-VAK](../personas/GLD-VAK.md))
+- Mark Manager: programmamanager van MOZa voorbeeld, in het team voor MOZa ([GLD-PGM](../personas/GLD-PGM.md))
 - Daan Developer: ontwikkelaar ([GLD-DEV](../personas/GLD-DEV.md))
 - Sem Senior: senior adviseur, interne goedkeurder van offertes ([GLD-GOED](../personas/GLD-GOED.md))
 - Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
@@ -92,7 +99,7 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 
 ## Wat grip hier nog niet kan
 
-- **De opdracht van ODI.** Dat ODI het werk voor MOZa door DigiGilde laat doen, staat niet in grip.
+- **Het werk van BZK via ODI.** De route met ODI als opdrachtnemer en DigiGilde als merk is ontwerp. In de voorbeelddata van DigiGilde staat geen opdracht voor MOZa, en de programmamanager staat in geen dataset.
 - **Facturen bij ODI.** Dat ODI de administratie voert en facturen daar liggen, is een ontwerp.
 - **Een melding bij een kostenpost.** Een verzoek van MOZa maakt geen taak; Priya ziet de kostenpost pas onder Geld, Kosten.
 - **Eigenaar bij binnenkomst.** Een aanvraag uit een andere grip komt zonder eigenaar binnen; de beheerder wijst die aan.

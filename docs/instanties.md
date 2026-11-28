@@ -20,7 +20,7 @@ Ministerie van EZK voorbeeld                   peer z   moeder van NLDD
 ```
 
 - DigiGilde voorbeeld staat drie keer in de boom. Het is één instantie, met drie verhoudingen.
-- Dat ODI het werk voor MOZa door DigiGilde laat doen, staat nog niet in grip: er is geen opdracht van ODI aan DigiGilde.
+- Dat ODI het werk voor MOZa door DigiGilde laat doen, staat nog niet in grip. De afgesproken route is ontwerp: BZK vraagt DigiGilde als merk van ODI, ODI is de opdrachtnemer op de offerte, en het werk staat in de grip van DigiGilde, zonder tweede opdracht van ODI aan DigiGilde ([ODI voorbeeld](instanties/odi.md)).
 
 ## De zeven
 
@@ -30,9 +30,9 @@ Ministerie van EZK voorbeeld                   peer z   moeder van NLDD
 | [Ministerie van EZK voorbeeld](instanties/ezk.md) | Ministerie | Moeder van NLDD | geen | [EZK-DG](personas/EZK-DG.md), [EZK-FEZ](personas/EZK-FEZ.md), [EZK-BEH](personas/EZK-BEH.md) |
 | [Ministerie van BZK voorbeeld](instanties/bzk.md) | Ministerie | Gedelegeerd opdrachtgever namens GDI, opdrachtgever van MOZa en ODI, moeder van MOZa | geen | [MIN-DG](personas/MIN-DG.md), [MIN-DIR](personas/MIN-DIR.md), [MIN-BEL](personas/MIN-BEL.md), [MIN-FEZ](personas/MIN-FEZ.md), [MIN-ADM](personas/MIN-ADM.md), [MIN-CIO](personas/MIN-CIO.md), [MIN-BEH](personas/MIN-BEH.md) |
 | [GDI voorbeeld](instanties/gdi.md) | Programmeringsraad | Keurt het programma goed, legt het opdrachtgeverschap bij BZK | geen | [GDI-VZ](personas/GDI-VZ.md), [GDI-SEC](personas/GDI-SEC.md), [GDI-BEH](personas/GDI-BEH.md) |
-| [MOZa voorbeeld](instanties/moza.md) | Programma | Opdrachtnemer van BZK, opdrachtgever van leveranciers | [Ministerie van BZK voorbeeld](instanties/bzk.md) | [PRG-DIR](personas/PRG-DIR.md), [PRG-MGR](personas/PRG-MGR.md), [PRG-CTRL](personas/PRG-CTRL.md), [PRG-SEC](personas/PRG-SEC.md), [PRG-PO](personas/PRG-PO.md), [PRG-TEAM](personas/PRG-TEAM.md), [PRG-BEH](personas/PRG-BEH.md) |
+| [MOZa voorbeeld](instanties/moza.md) | Programma | Opdrachtnemer van BZK, opdrachtgever van leveranciers | [Ministerie van BZK voorbeeld](instanties/bzk.md) | [PRG-DIR](personas/PRG-DIR.md), [PRG-CTRL](personas/PRG-CTRL.md), [PRG-SEC](personas/PRG-SEC.md), [PRG-PO](personas/PRG-PO.md), [PRG-TEAM](personas/PRG-TEAM.md), [PRG-BEH](personas/PRG-BEH.md) |
 | [ODI voorbeeld](instanties/odi.md) | Agentschap | Opdrachtnemer van BZK voor de uitvoering van MOZa | geen | [ODI-AD](personas/ODI-AD.md), [ODI-DIG](personas/ODI-DIG.md), [ODI-BV](personas/ODI-BV.md), [ODI-BC](personas/ODI-BC.md), [ODI-BEH](personas/ODI-BEH.md) |
-| [DigiGilde voorbeeld](instanties/digigilde.md) | Merk van ODI | Opdrachtnemer van NLDD, uitvoerder voor MOZa | [ODI voorbeeld](instanties/odi.md) | [GLD-MGR](personas/GLD-MGR.md), [GLD-ACC](personas/GLD-ACC.md), [GLD-EIG](personas/GLD-EIG.md), [GLD-PLAN](personas/GLD-PLAN.md), [GLD-VAK](personas/GLD-VAK.md), [GLD-DEV](personas/GLD-DEV.md), [GLD-GOED](personas/GLD-GOED.md), [GLD-BEH](personas/GLD-BEH.md) |
+| [DigiGilde voorbeeld](instanties/digigilde.md) | Merk van ODI | Opdrachtnemer van NLDD, uitvoerder voor MOZa | [ODI voorbeeld](instanties/odi.md) | [GLD-MGR](personas/GLD-MGR.md), [GLD-PGM](personas/GLD-PGM.md), [GLD-ACC](personas/GLD-ACC.md), [GLD-EIG](personas/GLD-EIG.md), [GLD-PLAN](personas/GLD-PLAN.md), [GLD-VAK](personas/GLD-VAK.md), [GLD-DEV](personas/GLD-DEV.md), [GLD-GOED](personas/GLD-GOED.md), [GLD-BEH](personas/GLD-BEH.md) |
 
 De Voorbeeldbeheerorganisatie ([BHO-SVC](personas/BHO-SVC.md), [BHO-PM](personas/BHO-PM.md)) heeft geen eigen grip en staat daarom niet in dit boek.
 

@@ -6,6 +6,11 @@
 
 Het Ministerie van BZK voorbeeld is gedelegeerd opdrachtgever namens GDI voorbeeld: GDI keurt het programma MOZa goed en legt het opdrachtgeverschap bij het ministerie. Het ministerie is opdrachtgever en moeder van MOZa voorbeeld en geeft het programma zijn jaarbudget. Binnen dat budget geeft het ODI voorbeeld de opdracht voor de uitvoering. Het ministerie doet veel meer dan dit programma; in de demo staat alleen dit deel. De generieke digitale infrastructuur wordt sinds 2023 betaald uit een centraal budget dat BZK beheert ([Logius, financiering](https://www.logius.nl/financiering)). Dat de minister van BZK stelselverantwoordelijk is voor de GDI, is in de demo een aanname.
 
+**De afgesproken route voor de uitvoering (ontwerp, niet gebouwd)**
+
+- BZK stuurt de aanvraag naar DigiGilde, als merk van ODI. Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet; iemand met mandaat binnen ODI tekent.
+- Het werk, ook de programmamanager van MOZa, staat in de grip van DigiGilde. ODI is daar de moeder van en houdt de facturen, de goedkeuringen en het betaalbaar stellen.
+
 ## Hoort bij
 
 - **Moeder:** geen moeder in de demo
@@ -84,6 +89,7 @@ Nog geen.
 - **Een budget van een programma.** Het jaarbudget van MOZa is een opdracht met een offerte en een akkoord. In het echt is het een toedeling uit de begroting.
 - **GDI laten meelezen.** Dat GDI via het ministerie meeleest op MOZa, is niet gebouwd.
 - **Een overzicht als opdrachtgever.** Wat het ministerie vroeg, tekende en uitgaf, staat niet bij elkaar.
+- **De route via het merk van ODI.** Dat de aanvraag naar DigiGilde als merk van ODI gaat en de offerte ODI als opdrachtnemer noemt, is ontwerp. In de voorbeelddata gaat de opdracht naar ODI en ligt het werk niet bij DigiGilde.
 - **Prestatieverklaring en verrekenen.** Grip legt niet vast dat geleverd is wat gefactureerd wordt, en kent geen doorbelasting tussen onderdelen van het Rijk.
 
 ## Bronnen

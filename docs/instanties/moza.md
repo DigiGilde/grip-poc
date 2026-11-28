@@ -4,7 +4,7 @@
 
 ## Rol in het stelsel
 
-MOZa voorbeeld is een programma en heeft een eigen instantie. GDI voorbeeld keurt het programma goed, en het Ministerie van BZK voorbeeld is opdrachtgever namens GDI: het geeft het programma zijn jaarbudget en is ook de moeder. Het programma geeft zelf werk aan leveranciers, zoals DigiGilde voorbeeld en de Voorbeeldbeheerorganisatie, en boekt kosten die een leverancier voor het programma maakt. De uitvoering loopt via ODI voorbeeld, dat het werk door DigiGilde laat doen. De programmamanager werkt vanuit DigiGilde aan dit programma; het personaboek zet Mark Manager nog bij MOZa voorbeeld. Op de site van de echte NLDD staat MijnOverheid Zakelijk als een van de drie trajecten waarmee de NLDD begon ([Digitale Dienst](https://digitaledienst.overheid.nl/)); in de demo hangt MOZa onder BZK.
+MOZa voorbeeld is een programma en heeft een eigen instantie. GDI voorbeeld keurt het programma goed, en het Ministerie van BZK voorbeeld is opdrachtgever namens GDI: het geeft het programma zijn jaarbudget en is ook de moeder. Het programma geeft zelf werk aan leveranciers, zoals DigiGilde voorbeeld en de Voorbeeldbeheerorganisatie, en boekt kosten die een leverancier voor het programma maakt. De uitvoering loopt via ODI voorbeeld, dat het werk door DigiGilde laat doen. De programmamanager komt uit het team van DigiGilde dat voor het programma werkt ([GLD-PGM](../personas/GLD-PGM.md)); hij werkt elke dag in het programma, als ingehuurde. Op de site van de echte NLDD staat MijnOverheid Zakelijk als een van de drie trajecten waarmee de NLDD begon ([Digitale Dienst](https://digitaledienst.overheid.nl/)); in de demo hangt MOZa onder BZK.
 
 ## Hoort bij
 
@@ -26,12 +26,13 @@ MOZa voorbeeld is een programma en heeft een eigen instantie. GDI voorbeeld keur
 ## Wie werkt er
 
 - Mila Programma: programmadirecteur ([PRG-DIR](../personas/PRG-DIR.md))
-- Mark Manager: programmamanager ([PRG-MGR](../personas/PRG-MGR.md))
 - Fenna Financien: programmacontroller, ondersteunt de budgethouder ([PRG-CTRL](../personas/PRG-CTRL.md))
 - Sanne Secretariaat: secretaris en PMO ([PRG-SEC](../personas/PRG-SEC.md))
 - Pieter Product: product owner van een dienst ([PRG-PO](../personas/PRG-PO.md))
 - Dirk Dienstverlening: teamlid van een dienst ([PRG-TEAM](../personas/PRG-TEAM.md))
 - Bram Beheer: beheerder van de grip van het programma ([PRG-BEH](../personas/PRG-BEH.md))
+
+**Ingehuurd, met een account:** Mark Manager, programmamanager uit het team van DigiGilde ([GLD-PGM](../personas/GLD-PGM.md)), lezer.
 
 **Via de koppeling, vanuit de eigen grip:** Lars Lezer ([GLD-ACC](../personas/GLD-ACC.md)) en Priya Product ([GLD-EIG](../personas/GLD-EIG.md)) van DigiGilde, Anouk Aanvraag ([MIN-BEL](../personas/MIN-BEL.md)) van BZK.
 
@@ -42,7 +43,7 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 **Mensen**
 
 - Bram Beheer, beheerder.
-- Mila Programma, aanvrager en tekenbevoegde. De dataset noemt haar programmamanager.
+- Mila Programma, aanvrager en tekenbevoegde, programmadirecteur.
 - Fenna Financien, planner en lezer, financieel adviseur en budgethouder.
 - Pieter Product, productowner.
 - Dirk Dienstverlening, adviseur dienstverlening.
@@ -88,6 +89,7 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 - **Berichten met BZK.** MOZa kent het ministerie als moeder, niet als opdrachtgever of opdrachtnemer. Een aanvraag of akkoord tussen de twee gaat dus niet over de lijn.
 - **Een uitvoerder zonder grip.** Alleen een organisatie met een actieve koppeling kan een kostenpost uitvoeren. Facturen van de Voorbeeldbeheerorganisatie legt het programma zelf vast.
 - **Overleg.** Besluiten en acties van het programmaoverleg staan nergens in grip.
+- **De programmamanager via DigiGilde.** Dat hij uit het team van DigiGilde komt, staat niet in grip: zijn account bij MOZa en zijn inzet bij DigiGilde zijn niet gekoppeld.
 
 ## Bronnen
 

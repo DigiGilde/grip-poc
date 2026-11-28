@@ -6,6 +6,13 @@
 
 ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het Ministerie van BZK voorbeeld geeft ODI de opdracht voor de uitvoering, en ODI laat het werk doen door DigiGilde voorbeeld. DigiGilde is een merk van ODI; in grip is ODI de moeder van DigiGilde. ODI voert de administratie: facturen en kosten horen daar. Hoe dat in grip gaat, met goedkeuring vooraf en achteraf, is een ontwerp en nog niet gebouwd. De echte Rijksorganisatie ODI hoort bij BZK en biedt tijdelijke versterking bij complexe vraagstukken ([Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl)).
 
+**De afgesproken route voor het werk van BZK (ontwerp, niet gebouwd)**
+
+- BZK stuurt de aanvraag naar DigiGilde, als merk van ODI.
+- Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet. Iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van het merk tot een grens.
+- Het werk staat in de grip van DigiGilde: begroting, team met de programmamanager van MOZa, maanden en eindrapport. Er komt geen tweede opdracht van ODI aan DigiGilde.
+- De grip van ODI is de moeder. ODI ziet wat al zijn merken doen, en houdt volgens het ontwerp van de administratie de facturen, de goedkeuringen en het betaalbaar stellen.
+
 ## Hoort bij
 
 - **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld; in grip is het ministerie opdrachtgever, geen moeder.
@@ -63,7 +70,7 @@ Nog geen.
 ## Wat grip hier nog niet kan
 
 - **Een scherm voor een moeder.** ODI ziet niet wat DigiGilde doorgeeft; de doorgifte bestaat alleen als route.
-- **De opdracht aan DigiGilde.** Dat ODI het werk voor MOZa door DigiGilde laat doen, staat niet in grip.
+- **De route via het merk.** Dat ODI opdrachtnemer is en DigiGilde als merk het werk doet, is ontwerp. In de voorbeelddata staat Uitvoering MOZa voorbeeld 2026 in de grip van ODI, niet in die van DigiGilde.
 - **De administratie bij ODI.** Inkoop, factuur en betaalbaar stellen, met goedkeuring op mandaat vooraf en achteraf: ontwerp.
 - **Tertaalrapportage.** Rapportage staat per jaar; een stand per tertaal ontbreekt.
 - **Afstemmen met bedrijfsvoering.** De cijfers van het gilde worden buiten grip naast de administratie van ODI gelegd.

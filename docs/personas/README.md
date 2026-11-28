@@ -52,6 +52,7 @@ Ministerie van EZK voorbeeld                              grip: Ministerie van E
 ```
 
 - GDI voorbeeld heeft in de boom geen moeder. BZK is gedelegeerd opdrachtgever namens GDI, ODI is opdrachtnemer van BZK en laat het uitvoeren door DigiGilde.
+- De programmamanager van MOZa ([GLD-PGM](GLD-PGM.md)) hoort bij een team van DigiGilde, niet bij het programma of BZK. Hij werkt elke dag in het programma, als ingehuurde.
 - NLDD hangt direct onder het directoraat-generaal. Geen officiële tekst zegt waar de NLDD hangt; de plaats is een aanname.
 - Een dienst bestaat nog niet als begrip in grip. De drie diensten staan hier omdat het werk van een programma zo is ingedeeld.
 - In de dataset `voorbeeld` heet de eigen organisatie van DigiGilde "Voorbeeldgilde". Het is hetzelfde onderdeel. Het gilde is een merk van ODI voorbeeld.
@@ -73,13 +74,13 @@ Ministerie van EZK voorbeeld                              grip: Ministerie van E
 | [MIN-CIO](MIN-CIO.md) | Ivo Informatie | Ministerie van BZK voorbeeld | Adviseur CIO-office | Ministerie van BZK voorbeeld |
 | [MIN-BEH](MIN-BEH.md) | Berend Beheer | Ministerie van BZK voorbeeld | Beheerder van de grip van het ministerie | Ministerie van BZK voorbeeld |
 | [PRG-DIR](PRG-DIR.md) | Mila Programma | MOZa voorbeeld | Programmadirecteur | MOZa voorbeeld; DigiGilde voorbeeld en Ministerie van BZK voorbeeld via federatie |
-| [PRG-MGR](PRG-MGR.md) | Mark Manager | MOZa voorbeeld | Programmamanager | MOZa voorbeeld |
 | [PRG-CTRL](PRG-CTRL.md) | Fenna Financien | MOZa voorbeeld | Programmacontroller, ondersteunt de budgethouder | MOZa voorbeeld; DigiGilde voorbeeld via federatie |
 | [PRG-SEC](PRG-SEC.md) | Sanne Secretariaat | MOZa voorbeeld | Secretaris en PMO | MOZa voorbeeld |
 | [PRG-PO](PRG-PO.md) | Pieter Product | MOZa voorbeeld | Product owner van een dienst | MOZa voorbeeld |
 | [PRG-TEAM](PRG-TEAM.md) | Dirk Dienstverlening | MOZa voorbeeld | Teamlid van een dienst | MOZa voorbeeld |
 | [PRG-BEH](PRG-BEH.md) | Bram Beheer | MOZa voorbeeld | Beheerder van de grip van het programma | MOZa voorbeeld |
 | [GLD-MGR](GLD-MGR.md) | Dana Directie | DigiGilde voorbeeld | Hoofd DigiGilde | DigiGilde voorbeeld |
+| [GLD-PGM](GLD-PGM.md) | Mark Manager | DigiGilde voorbeeld | Programmamanager van MOZa voorbeeld | DigiGilde voorbeeld; MOZa voorbeeld als ingehuurde |
 | [GLD-ACC](GLD-ACC.md) | Lars Lezer | DigiGilde voorbeeld | Accountmanager | DigiGilde voorbeeld; MOZa voorbeeld via federatie |
 | [GLD-EIG](GLD-EIG.md) | Priya Product | DigiGilde voorbeeld | Opdrachteigenaar en opdrachtmanager | DigiGilde voorbeeld; MOZa voorbeeld en NLDD voorbeeld via federatie |
 | [GLD-PLAN](GLD-PLAN.md) | Pim Planner | DigiGilde voorbeeld | Planner en teamleider | DigiGilde voorbeeld |
@@ -118,13 +119,13 @@ Per persona wat die met de eigen rechten en relaties in grip doet. "nog niet" be
 | MIN-CIO | nee | nee | nee | nee | nee | nee | nee | nee | nee | nog niet | nog niet | nee | nee |
 | MIN-BEH | nee | nee | nee | nee | nee | nee | ja | heropenen | factuur vastleggen | ja | ja | nee | ja |
 | PRG-DIR | ja | eigen opdrachten | eigen opdrachten | nee | ja | eigen opdrachten | eigen opdrachten | eigen opdrachten | eigen opdrachten | ja, en via tegenpartij | ja | nog niet | nee |
-| PRG-MGR | nee | nee | nee | nee | nee | nee | nee | nee | nee | ja | ja | nog niet | nee |
 | PRG-CTRL | nee | eigen opdrachten | eigen opdrachten | nee | nee | ja | ja | eigen opdrachten | eigen opdrachten | ja | ja | nog niet | nee |
 | PRG-SEC | nee | nee | nee | nee | nee | nee | nee | nee | nee | ja | ja | nog niet | nee |
 | PRG-PO | nee | nee | nee | nee | nee | nee | nee | nee | nee | nog niet | nog niet | nog niet | nee |
 | PRG-TEAM | nee | nee | nee | nee | nee | nee | nee | nee | nee | nee | nee | nog niet | nee |
 | PRG-BEH | nee | nee | nee | nee | nee | nee | ja | heropenen | factuur vastleggen | ja | ja | nee | ja |
 | GLD-MGR | nee | nee | nee | ja | nee | nee | akkoord | nee | nee | ja | ja | nog niet | nee |
+| GLD-PGM | nee | nee | nee | nee | nee | nee | nee | nee | nee | ja | ja | nog niet | nee |
 | GLD-ACC | ziet ze binnenkomen | nee | nee | nee | nee | nee | nee | nee | nee | ja | ja | nog niet | nee |
 | GLD-EIG | nee | eigen opdrachten | eigen opdrachten | nee | nee | eigen opdrachten | eigen opdrachten | eigen opdrachten | eigen opdrachten | eigen opdrachten | eigen opdrachten | nog niet | nee |
 | GLD-PLAN | nee | eigen opdrachten | eigen opdrachten | nee | nee | ja | ja | eigen opdrachten | eigen opdrachten | eigen opdrachten | eigen opdrachten | nee | nee |
@@ -166,6 +167,7 @@ Een persona kan op drie manieren met een grip te maken hebben. Met een **account
 | MIN-BEL | Ministerie van BZK voorbeeld, aanvrager | MOZa voorbeeld, ODI voorbeeld | Via federatie: zij volgt de stand en vraagt de uitputting op |
 | PRG-DIR | MOZa voorbeeld, aanvrager en tekenbevoegde | DigiGilde voorbeeld, Ministerie van BZK voorbeeld | Via federatie: aanvraag en akkoord naar het gilde, de jaarofferte van het programma naar het ministerie |
 | PRG-CTRL | MOZa voorbeeld, planner en lezer | DigiGilde voorbeeld | Via federatie: een kostenpost die het gilde uitvoert; het programma houdt een verwijzing en leest omschrijving, bedrag en factuurregels bij het gilde (ADR 0052, 0053) |
+| GLD-PGM | DigiGilde voorbeeld, lid van de opdracht voor MOZa | MOZa voorbeeld | Met een account als ingehuurde, lezer: hij werkt elke dag in het programma |
 | GLD-ACC | DigiGilde voorbeeld, lezer | MOZa voorbeeld | Via federatie: de aanvraag van het programma komt binnen als potentiële opdracht. Zij tekent niets |
 | GLD-EIG | DigiGilde voorbeeld, eigenaar | MOZa voorbeeld, NLDD voorbeeld | Via federatie: de offerte gaat via de grip van de opdrachtgever, het akkoord komt terug; Fundament 2026-2027 is van NLDD |
 | GLD-VAK | DigiGilde voorbeeld, eigenaar en leidinggevende | NLDD voorbeeld | Via federatie: RegelRecht 2026-2027 is van NLDD; offerte en akkoord lopen via de koppeling |
@@ -199,8 +201,7 @@ Waar de persona afwijkt van de dataset:
 | NLDD-TRJ | Floor Fundament | De persona heeft twee voorbeeldpersonen: Floor Fundament voor Fundament en Romy Recht voor RegelRecht |
 | GLD-MGR | Dana Directie | De naam wijst op een directie, de rol is hoofd van het gilde en geen directeur. In de dataset heeft zij geen recht in grip en geeft zij akkoord op vacatures. De persona heeft ook lezer en interne goedkeurder van offertes |
 | GLD-ACC | Lars Lezer | In de dataset schaal 11; een accountmanager zit hoger. Het recht lezer klopt |
-| PRG-DIR | Mila Programma | In de dataset heet haar functie programmamanager. De persona is programmadirecteur; haar rechten zijn dezelfde |
-| PRG-MGR | geen | Het programma heeft in de dataset geen programmamanager; Mila Programma heeft daar die functienaam |
+| GLD-PGM | geen | Staat in geen dataset: niet bij het gilde en niet bij het programma |
 | PRG-SEC | geen | Het programma heeft in de dataset geen secretaris |
 
 ## Andere keuzes
@@ -216,8 +217,8 @@ Per gat de personas die het raken. Geplande onderdelen staan bovenaan. Een insta
 
 | Gat | Wat het is | Personas |
 |---|---|---|
-| Diensten | Een programma deelt zijn werk in naar diensten. Gepland: een dienst als begrip, kosten naar rato over diensten verdeeld, standaard naar het aandeel directe kosten en met de hand aan te passen, en een aandeel per lidmaatschap van een persoon. Wie bij een dienst hoort zonder bekend aandeel (de programmamanager), draagt via de algemene verdeelsleutel bij. Er is ook geen rol tussen de programmadirecteur en de dienst | PRG-PO, PRG-TEAM, PRG-DIR, PRG-MGR, PRG-CTRL, MIN-BEL, BHO-SVC |
-| Overleg | Gepland: reeksen van overleggen, besluiten en acties als taken die op één plek leven en die de opdrachtgever via federatie kan zien en volgen, een verslag vaststellen, een export naar het DMS, en wat de Woo en de Archiefwet vragen | PRG-SEC, PRG-DIR, PRG-MGR, PRG-PO, PRG-TEAM, MIN-DG, MIN-DIR, MIN-BEL, GLD-MGR, GLD-ACC, GLD-EIG, BHO-SVC, BHO-PM |
+| Diensten | Een programma deelt zijn werk in naar diensten. Gepland: een dienst als begrip, kosten naar rato over diensten verdeeld, standaard naar het aandeel directe kosten en met de hand aan te passen, en een aandeel per lidmaatschap van een persoon. Wie bij een dienst hoort zonder bekend aandeel (de programmamanager), draagt via de algemene verdeelsleutel bij. Er is ook geen rol tussen de programmadirecteur en de dienst | PRG-PO, PRG-TEAM, PRG-DIR, PRG-CTRL, GLD-PGM, MIN-BEL, BHO-SVC |
+| Overleg | Gepland: reeksen van overleggen, besluiten en acties als taken die op één plek leven en die de opdrachtgever via federatie kan zien en volgen, een verslag vaststellen, een export naar het DMS, en wat de Woo en de Archiefwet vragen | PRG-SEC, PRG-DIR, PRG-PO, PRG-TEAM, MIN-DG, MIN-DIR, MIN-BEL, GLD-MGR, GLD-PGM, GLD-ACC, GLD-EIG, BHO-SVC, BHO-PM |
 | Prestatieverklaring | Aan de kant van de opdrachtgever bevestigt iemand dat geleverd is wat gefactureerd wordt (hoeveelheid, prijs, kwaliteit), met naam, functie, datum en bewijs, en in principe niet wie de opdracht gaf | MIN-ADM, MIN-FEZ, MIN-BEL, PRG-CTRL, PRG-DIR |
 | Mandaatgrenzen | Een tekenbevoegdheid is ja of nee per eenheid. Grip kent geen bedrag per ondertekenaar en brengt een grote offerte niet naar wie hoger mandaat heeft. Ook de interne goedkeuring kent geen grens | MIN-DG, MIN-DIR, MIN-FEZ, PRG-DIR, GLD-MGR, GLD-GOED, BHO-PM |
 | Verplichtingen met kasprognose | Een verplichting met einddatum en een kasprognose per jaar, vastgelegd voor de eerste betaling (art. 20 RFB 2026) | MIN-FEZ, MIN-ADM, MIN-DIR, PRG-CTRL |
