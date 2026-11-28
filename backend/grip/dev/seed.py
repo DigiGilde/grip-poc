@@ -69,6 +69,7 @@ from grip.dev import corpus_standin, datasets
 from grip.dev.datasets import chain
 from grip.federation.contract_loader import SERVICE_CORPUS_CONTEXT
 from grip.federation.models import PEER_ROLE_CORPUS, Peer
+from grip.mandates import service as mandates
 from grip.models.assignment import Assignment
 from grip.models.person import Person
 from grip.models.role import (
@@ -85,6 +86,7 @@ from grip.services import (
     assignments,
     costs,
     function_titles,
+    instance_settings,
     month_close,
     quotes,
     rates,
@@ -117,6 +119,10 @@ SCALES: dict[int, str] = {
 }
 DRAFT_YEAR = 2028
 DEFAULT_DATASET = "voorbeeld"
+MANDATE_REGULATION = "mandaatregeling_voorbeeld"
+MANDATE_VERSION = date(2026, 1, 1)
+# The functions `mag_vaststellen` names in that version.
+MANDATE_ADOPTERS = frozenset({"directeur-generaal", "directeur agentschap"})
 
 
 @dataclass(frozen=True)
@@ -344,6 +350,7 @@ async def _people(
             )
     await db.flush()
     await _function_titles(db, result, people)
+    await _mandate_regulation(db, result, people, beheerder)
     return beheerder
 
 
@@ -365,6 +372,36 @@ async def _function_titles(
             None,
             actor=hr,
         )
+
+
+async def _mandate_regulation(
+    db: AsyncSession,
+    result: SeedResult,
+    people: tuple[ExamplePerson, ...],
+    beheerder: Person,
+) -> None:
+    """Choose the example regulation, and adopt it where someone may.
+
+    The seed acts as the system, like the first owner, so it does not ask
+    the engine whether the adopter may: `MANDATE_ADOPTERS` are the titles the
+    regulation names as adopter. Without such a person the regulation is
+    only chosen, and the right tekenbevoegde keeps deciding acceptances.
+    """
+    await instance_settings.set_values(
+        db, {mandates.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=beheerder
+    )
+    adopter = next(
+        (example for example in people if example.function_title in MANDATE_ADOPTERS),
+        None,
+    )
+    if adopter is None:
+        return
+    await mandates.adopt(
+        db,
+        MANDATE_VERSION,
+        MANDATE_VERSION,
+        actor=result.people[adopter.key],
+    )
 
 
 async def _person_details(db: AsyncSession, result: SeedResult, actor: Person) -> None:

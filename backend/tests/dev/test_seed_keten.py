@@ -75,6 +75,52 @@ async def test_the_people_and_their_rights(db_session: AsyncSession, name: str):
         assert str(result.people[example.key].id) in listing
 
 
+# Who adopts the example regulation; the others only choose it.
+ADOPTERS = {
+    "bzk": "dorien.digitalisering",
+    "odi": "arjan.agentschap",
+    "ezk": "sabine.samenleving",
+}
+
+
+@pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
+async def test_the_example_regulation_is_chosen_and_adopted_where_someone_may(
+    db_session: AsyncSession, name: str
+):
+    from grip.dev.seed import MANDATE_ADOPTERS
+    from grip.mandates import service as mandates
+
+    result = await seed(db_session, dataset=name)
+    assert await mandates.chosen(db_session) == "mandaatregeling_voorbeeld"
+    adoptions = await mandates.adoptions(db_session)
+    if name not in ADOPTERS:
+        assert adoptions == []
+        assert await mandates.in_force(db_session, date(2026, 10, 1)) is None
+        return
+    (adoption,) = adoptions
+    assert adoption.adopted_by_id == result.people[ADOPTERS[name]].id
+    assert adoption.function_title in MANDATE_ADOPTERS
+    assert adoption.version == adoption.effective_from == date(2026, 1, 1)
+    assert await mandates.in_force(db_session, date(2026, 10, 1)) is not None
+
+
+@pytest.mark.needs_regelrecht
+async def test_the_adopters_of_the_seed_are_the_ones_the_regulation_names():
+    from grip.dev.seed import MANDATE_ADOPTERS, MANDATE_REGULATION, MANDATE_VERSION
+    from grip.integrations.regelrecht import evaluate
+    from grip.mandates import regulations
+
+    law = regulations.version(MANDATE_REGULATION, MANDATE_VERSION)
+    for title in (*MANDATE_ADOPTERS, "directeur", "programmadirecteur"):
+        outputs = evaluate(
+            law.yaml,
+            ["mag_vaststellen"],
+            {"functie": title, "handeling": "offerte_aanvaarden", "bedrag": 0},
+            MANDATE_VERSION,
+        ).outputs
+        assert outputs["mag_vaststellen"] is (title in MANDATE_ADOPTERS), title
+
+
 @pytest.mark.parametrize("name", list(MODULES))
 async def test_no_rate_card_and_nobody_staffed(db_session: AsyncSession, name: str):
     """Only DigiGilde and MOZa price people; the others hold a fixed amount at

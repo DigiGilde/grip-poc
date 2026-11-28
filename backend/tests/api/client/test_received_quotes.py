@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from sqlalchemy import select
 
 from grip.federation.events import register_event_handlers
@@ -236,3 +237,33 @@ async def test_why_not_is_only_for_who_reads_the_amounts(
     hidden = await client.get(f"/api/received-quotes/{received.quote.id}")
     assert hidden.status_code == 404
     assert "5000000" not in hidden.text
+
+
+@pytest.mark.needs_regelrecht
+async def test_the_real_engine_decides_at_the_boundary(db_session, cast, received):
+    from grip.access import Action, LocalDecider, Resource, Subject, decide
+    from grip.access.sql import SqlRelationSource
+    from grip.core.config import get_settings
+    from grip.mandates import service
+
+    service.clear_covers_cache()
+    await adopt_mandate(db_session, cast, [(cast.requester, "afdelingshoofd")])
+    decider = LocalDecider(
+        SqlRelationSource(
+            db_session, instance_base_uri=get_settings().INSTANCE_BASE_URI
+        )
+    )
+    subject = Subject.for_person(cast.requester.id, frozenset({"aanvrager"}))
+    resource = Resource.quote(received.quote.id, received.assignment.id)
+
+    received.quote.total_cents = 3_000_000
+    await db_session.flush()
+    decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
+    assert decision.allowed
+    assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+
+    received.quote.total_cents = 3_000_001
+    await db_session.flush()
+    decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    service.clear_covers_cache()
