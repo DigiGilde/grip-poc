@@ -8,7 +8,7 @@ De personas zijn verzonnen. De organisaties zijn een spiegel van hoe de Rijksove
 
 - Gebruik de code als linktekst: `[PRG-PO](personas/PRG-PO.md)` vanuit `docs/`, `[PRG-PO](../personas/PRG-PO.md)` vanuit `docs/adr/`.
 - In code, tests en issues noem je alleen de code: "persona PRG-PO".
-- Een code wordt nooit hergebruikt of hernoemd. Valt een persona af, dan blijft het bestand staan met bovenaan waarom.
+- Een code wordt nooit hergebruikt of hernoemd. Valt een persona af, dan blijft het bestand staan met bovenaan waarom. Zolang grip een proefopzet is, mag een code met akkoord van de eigenaar nog veranderen; de voorbeelddatabases gaan elke nacht terug naar de beginstand. Zo werd PRG-MGR op 28 november 2026 GLD-PGM, toen bleek dat de programmamanager van MOZa uit het team van DigiGilde komt.
 - De code bestaat uit de plek en de rol: `MIN` het Ministerie van BZK voorbeeld (ook voor de beheerder: MIN-BEH, geen BZK-), `GDI` GDI voorbeeld, `PRG` MOZa voorbeeld, `ODI` ODI voorbeeld, het agentschap waar DigiGilde onder valt, `GLD` DigiGilde voorbeeld, `EZK` het Ministerie van EZK voorbeeld, `NLDD` NLDD voorbeeld, `BHO` de Voorbeeldbeheerorganisatie.
 
 Elk bestand begint met vaste gegevens (front matter): code, naam, rol, organisatie, eenheid, de functiegroep uit het Functiegebouw Rijk, het mandaat en per grip de toegang, de rechten in grip, de relaties en de persoon uit een voorbeelddataset. Daarna volgen dezelfde koppen in dezelfde volgorde: Wie, Verantwoordelijk voor, Mandaat en handtekening, Wat die nodig heeft, Ritme, In Grip, Wat Grip nog niet kan, Bronnen.
