@@ -26,7 +26,7 @@ Bedragen en data komen uit de voorbeeldgegevens, zoals bij de offerte van 6 juli
 | Daarna | Floor ([NLDD-TRJ](../personas/NLDD-TRJ.md)) | NLDD, de opdracht | Op de pagina van de opdracht staat een kop "Eindrapport": Ontvangen op, Periode, Afgesproken, Geleverd, Kosten en de samenvatting. Is er iets niet geleverd, dan staat het in een tabel "Niet geleverd" met de kolom "Reden". Ze leest het | niets |
 | Daarna | Daphne ([NLDD-DIR](../personas/NLDD-DIR.md)) | NLDD, de opdracht | Ze kan hetzelfde lezen. Ze hoeft nu niets te doen | niets |
 | Ontwerp | Floor | NLDD, Taken; de opdracht | Taak "Beoordeel het eindrapport", met "Aanvaard" en "Wijs af". Floor is de eigenaar van de opdracht bij NLDD, dus de taak is van haar. Heeft de opdracht daar geen eigenaar, dan krijgen de tekenbevoegden de taak, zoals Daphne | `sendFinalReportApproval` of `sendFinalReportRejection` |
-| Ontwerp | grip DigiGilde | automatisch | Bij aanvaarden wordt de opdracht bij DigiGilde Verantwoord. Pas daarna kan Priya later het dossier sluiten ([ADR 0057](../adr/0057-bewaren-en-vernietigen-per-zaak.md)) | antwoord 201 |
+| Ontwerp | grip DigiGilde | automatisch | Bij aanvaarden wordt de opdracht bij DigiGilde Verantwoord. Pas daarna kan Priya het dossier sluiten ([ADR 0057](../adr/0057-bewaren-en-vernietigen-per-zaak.md)) | antwoord 201 |
 
 ## Varianten
 
@@ -34,13 +34,13 @@ Bedragen en data komen uit de voorbeeldgegevens, zoals bij de offerte van 6 juli
 
 **Floor wijst af.** Ontwerp. Floor kiest "Wijs af" en geeft een reden. Het oordeel gaat terug naar DigiGilde. Priya krijgt de taak "Herzie het eindrapport", met de reden erbij. Ze past het rapport aan en geeft het opnieuw uit; het nieuwe rapport heeft een nieuw id en begint weer bij het oordeel van Floor. Zolang een rapport op een oordeel wacht, kan Priya het niet vervangen. Dat is nog niet gebouwd: nu kan ze een rapport opnieuw uitgeven, ook als Floor het nog niet las, en elke versie krijgt een nieuw id.
 
-**De opdrachtgever rondt af zonder rapport.** Ontwerp. Komt er geen rapport, bijvoorbeeld omdat de opdrachtnemer stopt, dan kan de eigenaar van de opdracht bij NLDD of een tekenbevoegde de opdracht toch afronden. De reden is verplicht en staat in de geschiedenis.
+**De opdrachtgever rondt af zonder rapport.** Ontwerp. Komt er geen rapport, bijvoorbeeld omdat de opdrachtnemer stopt, dan kan de eigenaar van de opdracht bij NLDD of een tekenbevoegde de opdracht toch afronden. De reden is verplicht en staat bij de opdracht.
 
 ## Wat grip nog niet kan
 
 - **Het oordeel van de opdrachtgever.** Floor kan het rapport lezen, niet aanvaarden of afwijzen. Priya hoort van grip niet of NLDD tevreden is.
 - **Verantwoorden na een oordeel.** De opdracht wordt nu niet Verantwoord doordat de opdrachtgever het rapport aanvaardt. Wat Priya nu kan, is de status zelf zetten. Verantwoorden na een aanvaard rapport is ontwerp.
-- **Boekhouding en dossier sluiten.** Dat de boekhouding en het sluiten van het dossier wachten op het aanvaarde rapport, is ontwerp. ADR 0063 komt er nog bij.
+- **Verantwoorden en dossier sluiten.** Dat de opdracht pas Verantwoord wordt als het rapport is aanvaard, en het dossier pas daarna dicht kan, is ontwerp. ADR 0063 komt er nog bij.
 - **Een rapport niet vervangen terwijl het wacht.** Priya kan nu een nieuwe versie uitgeven, ook als Floor nog moet beoordelen.
 - **Het oordeel vastleggen voor een opdrachtgever zonder grip.** Ontwerp.
 

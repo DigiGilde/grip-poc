@@ -58,7 +58,7 @@ Met de voorbeeldopdracht Fundament 2026-2027 (NLDD voorbeeld en DigiGilde voorbe
 | Stap | Wie | Waar | Wat | Over de lijn |
 |---|---|---|---|---|
 | 1 | Priya ([GLD-EIG](../../personas/GLD-EIG.md)) | DigiGilde, de opdracht | Zet de opdracht op Afgerond. Taak "Lever het eindrapport op" | niets |
-| 2 | Priya | DigiGilde, Eindrapport | Vult aan wat grip voorinvult (afgesproken, geleverd, niet geleverd met reden, samenvatting, periode, totale kosten) en kiest "Stuur het eindrapport". Het traject staat op Verantwoorden: "Je wacht op het oordeel van NLDD voorbeeld" | `sendFinalReport` |
+| 2 | Priya | DigiGilde, Eindrapport | Vult aan wat grip voorinvult (afgesproken, geleverd, niet geleverd met reden, samenvatting, periode, totale kosten) en kiest "Verstuur het eindrapport". Het traject staat op Verantwoorden: "Je wacht op het oordeel van NLDD voorbeeld" | `sendFinalReport` |
 | 3 | grip NLDD | automatisch | Het rapport komt binnen als feit. Het traject van de opdrachtgever gaat van Uitvoering naar Eindrapport | antwoord 201 |
 | 4 | Floor ([NLDD-TRJ](../../personas/NLDD-TRJ.md)) | NLDD, Taken; de opdracht, Eindrapport | Taak "Beoordeel het eindrapport". Kiest "Aanvaard" of "Wijs af" met een reden | `sendFinalReportApproval` of `sendFinalReportRejection` |
 | 5a | grip DigiGilde | automatisch, bij aanvaarden | Het akkoord komt binnen als feit; de opdracht wordt verantwoord. Bij NLDD staat de opdracht op Afgerond | antwoord 201 |

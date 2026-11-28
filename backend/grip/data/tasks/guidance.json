@@ -175,7 +175,7 @@
     "uitvoering.eindrapport": {
       "title": "Lever het eindrapport op",
       "awaited": "Het eindrapport",
-      "do": "De opdracht is afgerond. Maak het eindrapport voor {opdrachtgever} en lever het op.",
+      "do": "De opdracht is afgerond. Stel het eindrapport op voor {opdrachtgever} en lever het op.",
       "wait": "Je wacht op {wie}, die het eindrapport oplevert. Jij hoeft nu niets te doen.",
       "action": "Stel het eindrapport op",
       "why": "De opdracht is afgerond en het eindrapport is nog niet opgeleverd.",
