@@ -77,6 +77,7 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `gilde`, in het project `gv-ukr`
 - **Peer in FSC:** `a`
 - **Adres:** `https://component-1-gilde-<project>.<basisdomein>/`

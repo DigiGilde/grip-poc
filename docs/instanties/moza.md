@@ -69,6 +69,7 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `programma`, in het project `gv-ukr`
 - **Peer in FSC:** `d`
 - **Adres:** `https://component-1-programma-<project>.<basisdomein>/`

@@ -273,7 +273,7 @@ zadctl deployment create portaal --domain-format subdomain \
 
 ## Hoe het project van de voorbeelden staat na de uitrol
 
-Zo staat het project sinds de [stappen](#stappen) van de voorbeeldgroep op 28 november 2026 zijn gedaan.
+Zo staat het project sinds de [stappen](#stappen) van de voorbeeldgroep en de vensters van [de keten van zeven](#de-keten-van-zeven) op 28 november 2026 zijn gedaan.
 
 Het project `gv-ukr` heeft een uitrol per organisatie, een voor de directory van de voorbeeldgroep en een voor de startpagina. Een database hoort bij een uitrol; de voorbeelden mogen worden weggegooid en opnieuw opgebouwd.
 
@@ -283,13 +283,18 @@ Het project `gv-ukr` heeft een uitrol per organisatie, een voor de directory van
 | `directory` | De directory van de FSC-groep `grip-voorbeeld` (`dirmgr`) en haar overzicht (`dirui`) | `dirui-directory-gv-ukr.<cluster>` |
 | `gilde` | DigiGilde voorbeeld, peer a, met FSC | `component-1-gilde-gv-ukr.<cluster>` |
 | `programma` | MOZa voorbeeld, peer d, met FSC | `component-1-programma-gv-ukr.<cluster>` |
+| `bzk` | Ministerie van BZK voorbeeld, peer b, met FSC | `component-1-bzk-gv-ukr.<cluster>` |
+| `nldd` | NLDD voorbeeld, peer e, met FSC | `component-1-nldd-gv-ukr.<cluster>` |
+| `gdi` | GDI voorbeeld, peer g, met FSC | `component-1-gdi-gv-ukr.<cluster>` |
+| `odi` | ODI voorbeeld, peer o, met FSC | `component-1-odi-gv-ukr.<cluster>` |
+| `ezk` | Ministerie van EZK voorbeeld, peer z, met FSC | `component-1-ezk-gv-ukr.<cluster>` |
 
-- **De workflow rolt grip uit naar `gilde` en `programma`** (`ZAD_DEPLOYMENTS`), met de listener in beide (`ZAD_FSC_DEPLOYMENTS`, dat ook de directory noemt), en de startpagina naar `portaal`. De onderdelen van FSC gaan alleen mee als hun images veranderen.
+- **De workflow rolt grip uit naar alle zeven instanties** (`ZAD_DEPLOYMENTS`), met de listener in elk (`ZAD_FSC_DEPLOYMENTS`, dat ook de directory noemt), en de startpagina naar `portaal`. De onderdelen van FSC gaan alleen mee als hun images veranderen.
 - **Wat per instantie verschilt, staat op het onderdeel in de uitrol**, niet op het onderdeel zelf: `BACKEND_URL` op `component-1` (`http://gilde-component-2:8080`), en `INSTANCE_NAME`, `INSTANCE_KEY`, `INSTANCE_BASE_URI` en `ORGANISATION_NAME` op `component-2`. Zo: `zadctl env add -c component-2 --deployment <uitrol> --env-file <bestand>`, of `env set` voor een naam die daar al staat. Wat voor alle voorbeelden gelijk is, zoals `INSTANCE_MODE` en `EXAMPLE_VISITORS`, staat op het onderdeel: MOZa voorbeeld laat dezelfde bezoekers binnen als DigiGilde voorbeeld.
-- **Keycloak maakt per uitrol een eigen client** (`gv-ukr-gilde`, `gv-ukr-programma`) in de realm van het project, `gv-ukr-odcn-production`. Het adres van elke frontend staat in `additional_redirect_uris` van de dienst `keycloak` op projectniveau; `service config set` schrijft het hele document, dus geef de volledige lijst mee.
+- **Keycloak maakt per uitrol een eigen client** (`gv-ukr-gilde`, `gv-ukr-programma`, enzovoort) in de realm van het project, `gv-ukr-odcn-production`. Het adres van elke frontend staat in `additional_redirect_uris` van de dienst `keycloak` op projectniveau; `service config set` schrijft het hele document, dus geef de volledige lijst mee.
 - **Elke instantie heeft een eigen sleutel** (`FEDERATION_SIGNING_KEY`), per uitrol op `component-2` en `federation`; de bijlage `instance-signing-key` hangt niet meer aan `component-2`.
 - **DigiGilde voorbeeld heet ook zo in de instantie** (`INSTANCE_NAME`, met `INSTANCE_KEY` `digigilde-voorbeeld`), zoals op de startpagina en in de sjablonen.
-- **De databasegebruiker van `gilde` en `programma` mag 50 verbindingen**, in plaats van de standaard 20: backend, listener, manager, controller en transactielog delen hem.
+- **De databasegebruiker van elke instantie mag 50 verbindingen**, in plaats van de standaard 20: backend, listener, manager, controller en transactielog delen hem.
 
 ## Voorbeeldinstanties met federatie
 
@@ -464,12 +469,12 @@ De eerste keer gaat in deze volgorde. Het image van de bootstrap bestaat pas na 
 
 ### De keten van zeven
 
-De voorbeeldketen heeft zeven instanties: GDI voorbeeld, het Ministerie van BZK voorbeeld, MOZa voorbeeld, ODI voorbeeld, DigiGilde voorbeeld, het Ministerie van EZK voorbeeld en NLDD voorbeeld. `gilde` en `programma` draaien al; de andere vijf komen erbij, elk met de onderdelen van de tabel hierboven, en elk in een eigen venster.
+De voorbeeldketen heeft zeven instanties: GDI voorbeeld, het Ministerie van BZK voorbeeld, MOZa voorbeeld, ODI voorbeeld, DigiGilde voorbeeld, het Ministerie van EZK voorbeeld en NLDD voorbeeld. Alle zeven draaien sinds 28 november 2026. `gilde` en `programma` kwamen eerst; de andere vijf kwamen erbij, elk met de onderdelen van de tabel hierboven, en elk in een eigen venster.
 
 | Uitrol | Peer | Instantie | Dataset | Frontend |
 |---|---|---|---|---|
-| `gilde` | a | DigiGilde voorbeeld | `voorbeeld` | `component-1-gilde-<project>.<basisdomein>` (draait) |
-| `programma` | d | MOZa voorbeeld | `programma` | `component-1-programma-<project>.<basisdomein>` (draait) |
+| `gilde` | a | DigiGilde voorbeeld | `voorbeeld` | `component-1-gilde-<project>.<basisdomein>` |
+| `programma` | d | MOZa voorbeeld | `programma` | `component-1-programma-<project>.<basisdomein>` |
 | `bzk` | b | Ministerie van BZK voorbeeld | `bzk` | `component-1-bzk-<project>.<basisdomein>` |
 | `nldd` | e | NLDD voorbeeld | `nldd` | `component-1-nldd-<project>.<basisdomein>` |
 | `gdi` | g | GDI voorbeeld | `gdi` | `component-1-gdi-<project>.<basisdomein>` |

@@ -50,6 +50,7 @@ Dataset `odi`.
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `odi`, in het project `gv-ukr`
 - **Peer in FSC:** `o`
 - **Adres:** `https://component-1-odi-<project>.<basisdomein>/`

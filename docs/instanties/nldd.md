@@ -54,6 +54,7 @@ Dataset `nldd`.
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `nldd`, in het project `gv-ukr`
 - **Peer in FSC:** `e`
 - **Adres:** `https://component-1-nldd-<project>.<basisdomein>/`

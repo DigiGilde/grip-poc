@@ -67,6 +67,7 @@ Het ministerie heeft geen tariefkaart en zet niemand in.
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `bzk`, in het project `gv-ukr`
 - **Peer in FSC:** `b`
 - **Adres:** `https://component-1-bzk-<project>.<basisdomein>/`

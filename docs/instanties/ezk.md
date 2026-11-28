@@ -40,6 +40,7 @@ Dataset `ezk`.
 
 ## Op de demo-omgeving
 
+- **Draait:** sinds 28 november 2026; open de instantie via de startpagina https://grip-voorbeeld.rijks.app/
 - **Uitrol:** `ezk`, in het project `gv-ukr`
 - **Peer in FSC:** `z`
 - **Adres:** `https://component-1-ezk-<project>.<basisdomein>/`
