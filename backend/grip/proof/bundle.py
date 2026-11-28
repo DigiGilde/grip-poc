@@ -188,7 +188,13 @@ def render_page(statement: dict[str, Any], findings: list[tuple[str, str]]) -> s
     if authority.get("sinds"):
         basis += f", sinds {authority['sinds']}"
     if authority.get("toegekend_door"):
-        basis += f", toegekend door {authority['toegekend_door']}"
+        verb = "vastgelegd" if authority.get("regeling") else "toegekend"
+        basis += f", {verb} door {authority['toegekend_door']}"
+    if authority.get("regeling"):
+        basis += (
+            f"; regeling {authority['regeling']} versie "
+            f"{authority.get('regeling_versie') or 'onbekend'}"
+        )
 
     rows = [
         _row("Wie", f"{who.get('naam') or ''} ({who.get('email') or ''})"),

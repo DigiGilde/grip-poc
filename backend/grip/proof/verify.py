@@ -28,7 +28,7 @@ from grip.proof.bundle import BUNDLE_TYPE, BUNDLE_VERSION
 from grip.proof.idtoken import FRESH_SECONDS, IdTokenError, check_id_token
 from grip.proof.jose import find_key, sha256_hex
 from grip.proof.nonce import compute_nonce
-from grip.proof.statement import StatementError, read_statement
+from grip.proof.statement import BASIS_MANDATE, StatementError, read_statement
 
 PROVEN = "bewezen"
 NOT_PROVEN = "niet_bewezen"
@@ -575,6 +575,19 @@ def verify_bundle(
     basis = authority.get("grondslag") or "onbekend"
     if authority.get("recht"):
         basis += f" ({authority['recht']})"
+    if authority.get("grondslag") == BASIS_MANDATE:
+        report.not_proven(
+            f"Grip baseerde zich op: {basis}, volgens de regeling "
+            f"{authority.get('regeling') or 'onbekend'} versie "
+            f"{authority.get('regeling_versie') or 'onbekend'} (sha256 "
+            f"{authority.get('regeling_sha256') or 'onbekend'}), uitgevoerd door "
+            f"de engine van RegelRecht versie {authority.get('engine') or 'onbekend'}. "
+            "De vaststelling van de regeling en de functie van deze persoon "
+            "zijn door de instantie zelf vastgelegd; dat die kloppen is hiermee "
+            "niet bewezen. Dat de regeling met deze hash dit bedrag voor deze "
+            "functie dekt, is na te rekenen met het regelingbestand."
+        )
+        return report
     report.not_proven(
         f"Grip baseerde zich op: {basis}. Dat deze persoon namens de "
         "organisatie mocht beslissen (het mandaat) ligt buiten grip vast en is "
