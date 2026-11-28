@@ -65,6 +65,7 @@ class StatusChange:
 class FinalReport:
     issued_at: datetime
     summary: str | None
+    agreed: tuple[str, ...]
     delivered: tuple[str, ...]
     not_delivered: tuple[NotDelivered, ...]
 
@@ -259,7 +260,8 @@ async def final_report(
             AuditLog.entity == "final_report",
             AuditLog.entity_id == str(assignment_id),
         )
-        .order_by(AuditLog.occurred_at.desc())
+        # Two issuings in one transaction share a moment; the stream order decides.
+        .order_by(AuditLog.occurred_at.desc(), AuditLog.seq.desc())
         .limit(1)
     )
     row = result.scalar_one_or_none()
@@ -269,6 +271,7 @@ async def final_report(
     return FinalReport(
         issued_at=row.occurred_at,
         summary=_text(body.get("summary")),
+        agreed=_strings(body.get("agreed")),
         delivered=_strings(body.get("delivered")),
         not_delivered=not_delivered_items(body.get("not_delivered")),
     )

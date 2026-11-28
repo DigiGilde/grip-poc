@@ -139,6 +139,52 @@ async def test_draft_fills_agreed_period_and_cost(db_session, completed_assignme
     assert d["total_cost"]["amount_cents"] == 6 * 18_000_00
     assert d["delivered"] == [] and d["not_delivered"] == []
     assert d["summary"] is None
+    assert d["open_months"] == []
+
+
+async def test_draft_names_the_open_months(db_session, completed_assignment, reopen):
+    await reopen(completed_assignment, date(2026, 3, 1))
+    d = await draft(db_session, completed_assignment.id)
+    assert d["open_months"] == ["2026-03-01"]
+
+
+async def test_a_revision_starts_from_the_last_issued_report(
+    db_session, completed_assignment
+):
+    issued = {
+        "agreed": ["Productmanager", "Advies"],
+        "delivered": ["Productvisie"],
+        "not_delivered": [{"description": "Advies", "reason": "Niet gevraagd"}],
+        "summary": "Eerste versie.",
+    }
+    await assignments.issue_final_report(
+        db_session, completed_assignment.id, issued, actor=None
+    )
+    await assignments.issue_final_report(
+        db_session,
+        completed_assignment.id,
+        {**issued, "summary": "Tweede versie."},
+        actor=None,
+    )
+
+    d = await draft(db_session, completed_assignment.id)
+    assert d["agreed"] == ["Productmanager", "Advies"]
+    assert d["delivered"] == ["Productvisie"]
+    assert d["not_delivered"] == [{"description": "Advies", "reason": "Niet gevraagd"}]
+    assert d["summary"] == "Tweede versie."
+    assert d["period"] == {"start_date": "2026-01-01", "end_date": "2026-06-30"}
+    assert d["total_cost"]["amount_cents"] == 6 * 18_000_00
+
+
+async def test_a_report_that_names_nothing_is_refused(db_session, completed_assignment):
+    with pytest.raises(DomainValidationError) as refused:
+        await assignments.issue_final_report(
+            db_session,
+            completed_assignment.id,
+            {"agreed": ["Productmanager"], "delivered": [" "], "summary": "Klaar."},
+            actor=None,
+        )
+    assert str(refused.value) == "Noem wat is geleverd of wat niet is geleverd."
 
 
 @pytest.fixture

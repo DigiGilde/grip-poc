@@ -431,7 +431,10 @@ async def test_a_completed_assignment_still_owes_its_report(
     assert "report" not in _said(await _body(as_person, running, running.planner))
 
     await assignments.issue_final_report(
-        db_session, running.assignment.id, {"summary": "Klaar"}, actor=running.owner
+        db_session,
+        running.assignment.id,
+        {"delivered": ["Voorbeeldproduct"], "summary": "Klaar"},
+        actor=running.owner,
     )
     assert _said(await _body(as_person, running, running.owner))["report"] is None
 

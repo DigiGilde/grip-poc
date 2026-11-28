@@ -819,6 +819,8 @@ async def issue_final_report(
         ),
         "issued_at": issued_at.isoformat(),
     }
+    if not body["delivered"] and not body["not_delivered"]:
+        raise DomainValidationError("Noem wat is geleverd of wat niet is geleverd.")
     report_id, report_hash = final_reports.identity(assignment.uri, body)
     await establish(
         session,

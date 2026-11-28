@@ -98,7 +98,12 @@ def normalise(body: Mapping[str, Any]) -> dict[str, Any]:
 
 
 async def draft(session: AsyncSession, assignment_id: UUID) -> dict[str, Any]:
-    """A report prefilled with what was agreed, the period and the total cost."""
+    """A report to start from, with the months that still have to be closed.
+
+    The first report is prefilled with what was agreed; a revision starts
+    from the last issued report. Period and total cost are always the
+    server's own figures.
+    """
     report = await assignment_report(session, assignment_id)
     assignment = report.view.row.assignment
     period = None
@@ -113,14 +118,25 @@ async def draft(session: AsyncSession, assignment_id: UUID) -> dict[str, Any]:
         if totals is not None
         else None
     )
-    agreed = report.agreed
-    return normalise(
-        {
-            "agreed": [line.description for line in agreed.lines] if agreed else [],
-            "period": period,
-            "total_cost": total_cost,
+    last = report.final_report
+    if last is not None:
+        text: dict[str, Any] = {
+            "agreed": list(last.agreed),
+            "delivered": list(last.delivered),
+            "not_delivered": [
+                {"description": item.description, "reason": item.reason}
+                for item in last.not_delivered
+            ],
+            "summary": last.summary,
         }
-    )
+    else:
+        agreed = report.agreed
+        text = {"agreed": [line.description for line in agreed.lines] if agreed else []}
+    months = await open_months(session, assignment_id)
+    return {
+        **normalise({**text, "period": period, "total_cost": total_cost}),
+        "open_months": [month.isoformat() for month in months],
+    }
 
 
 async def open_months(session: AsyncSession, assignment_id: UUID) -> tuple[date, ...]:

@@ -125,6 +125,28 @@ async def test_the_draft_prefills_the_report(closed, as_person):
     assert body["total_cost"]["currency"] == "EUR"
 
 
+async def test_the_draft_names_the_open_months(completed, as_person, db_session):
+    months = await final_reports.open_months(db_session, completed.assignment.id)
+    assert months
+    response = await as_person(completed.owner).get(_url(completed, "/draft"))
+    assert response.status_code == 200, response.text
+    assert response.json()["open_months"] == [month.isoformat() for month in months]
+
+
+async def test_the_draft_of_a_closed_assignment_has_no_open_months(closed, as_person):
+    response = await as_person(closed.owner).get(_url(closed, "/draft"))
+    assert response.json()["open_months"] == []
+
+
+async def test_a_report_that_names_nothing_answers_422(closed, as_person, db_session):
+    response = await as_person(closed.owner).post(
+        _url(closed), json={"agreed": ["Werkende voorziening"], "summary": "Klaar."}
+    )
+    assert response.status_code == 422, response.text
+    assert "Noem wat is geleverd of wat niet is geleverd." in response.text
+    assert await _issued_rows(db_session) == []
+
+
 async def test_a_team_member_may_not(closed, as_person, db_session):
     draft = await as_person(closed.member).get(_url(closed, "/draft"))
     assert draft.status_code == 403
@@ -209,6 +231,7 @@ def test_a_draft_without_class_b_has_no_total_cost():
         {
             **final_reports.normalise({}),
             "total_cost": {"amount_cents": 123, "currency": "EUR"},
+            "open_months": [],
         }
     )
     body = build_response(value, {DataClass.ASSIGNMENT_BASIC})

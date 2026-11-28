@@ -55,6 +55,8 @@ class FinalReportDraftOut(BaseModel):
     summary: Annotated[str | None, A]
     period: Annotated[PeriodOut | None, nested()]
     total_cost: Annotated[TotalCostOut | None, nested()]
+    # The first day of each month that is still open; issuing waits for them.
+    open_months: Annotated[list[date], A]
 
 
 class FinalReportIssuedOut(BaseModel):
