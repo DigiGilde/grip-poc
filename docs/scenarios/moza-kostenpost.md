@@ -1,14 +1,18 @@
 # MOZa vraagt DigiGilde om een kostenpost
 
-- **Personas:**
-  - [PRG-CTRL](../personas/PRG-CTRL.md)
-  - [GLD-EIG](../personas/GLD-EIG.md)
-  - [PRG-BEH](../personas/PRG-BEH.md)
-  - [GLD-BEH](../personas/GLD-BEH.md)
-- **Instanties:**
-  - MOZa voorbeeld (dataset `programma`)
-  - DigiGilde voorbeeld
-- **Stand:** deels
+**Personas:**
+
+- [PRG-CTRL](../personas/PRG-CTRL.md)
+- [GLD-EIG](../personas/GLD-EIG.md)
+- [PRG-BEH](../personas/PRG-BEH.md)
+- [GLD-BEH](../personas/GLD-BEH.md)
+
+**Instanties:**
+
+- MOZa voorbeeld (dataset `programma`)
+- DigiGilde voorbeeld
+
+**Stand:** deels
 
 ## Het verhaal
 

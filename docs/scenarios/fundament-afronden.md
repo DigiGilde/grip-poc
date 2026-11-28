@@ -1,15 +1,20 @@
 # DigiGilde rondt Fundament af en levert het eindrapport
 
-- **Personas:**
-  - [GLD-EIG](../personas/GLD-EIG.md)
-  - [NLDD-TRJ](../personas/NLDD-TRJ.md)
-  - [NLDD-DIR](../personas/NLDD-DIR.md)
-- **Instanties:**
-  - DigiGilde voorbeeld (opdrachtnemer)
-  - NLDD voorbeeld (opdrachtgever)
-- **Stand:** deels
-  - **Werkt:** het eindrapport opstellen en versturen.
-  - **Ontwerp:** het oordeel van de opdrachtgever en het verantwoorden ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)). Wat ontwerp is, staat hieronder zo genoemd.
+**Personas:**
+
+- [GLD-EIG](../personas/GLD-EIG.md)
+- [NLDD-TRJ](../personas/NLDD-TRJ.md)
+- [NLDD-DIR](../personas/NLDD-DIR.md)
+
+**Instanties:**
+
+- DigiGilde voorbeeld (opdrachtnemer)
+- NLDD voorbeeld (opdrachtgever)
+
+**Stand:** deels
+
+- **Werkt:** het eindrapport opstellen en versturen.
+- **Ontwerp:** het oordeel van de opdrachtgever en het verantwoorden ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)). Wat ontwerp is, staat hieronder zo genoemd.
 
 ## Het verhaal
 

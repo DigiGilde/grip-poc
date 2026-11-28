@@ -1,14 +1,19 @@
 # Twee instanties raken gekoppeld
 
-- **Personas:**
-  - [GLD-BEH](../personas/GLD-BEH.md)
-  - [PRG-BEH](../personas/PRG-BEH.md)
-- **Instanties:**
-  - DigiGilde voorbeeld
-  - MOZa voorbeeld
-- **Stand:** deels
-  - **Werkt:** de koppeling in grip.
-  - **Buiten grip:** het FSC-deel; voor echt werk is dat handwerk.
+**Personas:**
+
+- [GLD-BEH](../personas/GLD-BEH.md)
+- [PRG-BEH](../personas/PRG-BEH.md)
+
+**Instanties:**
+
+- DigiGilde voorbeeld
+- MOZa voorbeeld
+
+**Stand:** deels
+
+- **Werkt:** de koppeling in grip.
+- **Buiten grip:** het FSC-deel; voor echt werk is dat handwerk.
 
 ## Het verhaal
 
