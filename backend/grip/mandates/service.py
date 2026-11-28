@@ -71,16 +71,6 @@ async def _adoption_in_force(
     return await MandateAdoptionRepository(session).latest_effective(regulation_id, day)
 
 
-async def in_force(session: AsyncSession, day: date) -> InForce | None:
-    """The latest adoption of the chosen regulation that applies on the day."""
-    adoption = await _adoption_in_force(session, day)
-    if adoption is None:
-        return None
-    return InForce(
-        regulations.version(adoption.regulation_id, adoption.version), adoption
-    )
-
-
 def verified(adoption: MandateAdoption) -> InForce:
     """The adopted version, only while its file still has the adopted hash."""
     found = regulations.version(adoption.regulation_id, adoption.version)
@@ -89,8 +79,11 @@ def verified(adoption: MandateAdoption) -> InForce:
     return InForce(found, adoption)
 
 
-async def intact(session: AsyncSession, day: date) -> InForce | None:
-    """`in_force`, but raises `RegulationChanged` when the file was edited."""
+async def in_force(session: AsyncSession, day: date) -> InForce | None:
+    """The latest adoption of the chosen regulation that applies on the day.
+
+    Raises `RegulationChanged` when the file was edited after the adoption.
+    """
     adoption = await _adoption_in_force(session, day)
     if adoption is None:
         return None
@@ -110,7 +103,7 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     if held is None:
         return False
     try:
-        current = await intact(session, today)
+        current = await in_force(session, today)
         if current is not None:
             law = current.regulation
         else:
@@ -199,7 +192,7 @@ class MandateOutcome:
     engine_version: str
 
 
-_COVERS_CACHE: OrderedDict[tuple[str, str, str, int], tuple[bool, int, str]] = (
+_COVERS_CACHE: OrderedDict[tuple[str, str, str, int, date], tuple[bool, int, str]] = (
     OrderedDict()
 )
 
@@ -208,7 +201,9 @@ def clear_covers_cache() -> None:
     _COVERS_CACHE.clear()
 
 
-def _remember(key: tuple[str, str, str, int], value: tuple[bool, int, str]) -> None:
+def _remember(
+    key: tuple[str, str, str, int, date], value: tuple[bool, int, str]
+) -> None:
     _COVERS_CACHE[key] = value
     _COVERS_CACHE.move_to_end(key)
     while len(_COVERS_CACHE) > COVERS_CACHE_SIZE:
@@ -261,10 +256,14 @@ async def covers(
         return outcome(False, "unavailable", 0, adoption.regulation_sha256, "")
 
     try:
+        if isinstance(amount_cents, bool) or not isinstance(amount_cents, int):
+            raise ValueError("the amount is not a whole number of cents")
+        if amount_cents <= 0:
+            raise ValueError("the amount is not positive")
         law = verified(adoption).regulation
         if held is None:
             return outcome(False, "no_function_title", 0, law.sha256, "")
-        key = (law.sha256, held.title, act, amount_cents)
+        key = (law.sha256, held.title, act, amount_cents, day)
         remembered = _COVERS_CACHE.get(key)
         if remembered is None:
             evaluation = await asyncio.to_thread(

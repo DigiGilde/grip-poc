@@ -246,3 +246,12 @@ def _fresh_session_starts():
     """Every test opens the application anew from one address; the limit on
     sessions without a login is not what is being tested."""
     _csrf_starts.reset()
+
+
+@pytest.fixture(autouse=True)
+def fresh_covers_cache():
+    from grip.mandates import service
+
+    service.clear_covers_cache()
+    yield
+    service.clear_covers_cache()

@@ -30,13 +30,6 @@ def _evaluation(outputs, engine_version="test-engine"):
     )
 
 
-@pytest.fixture(autouse=True)
-def fresh_cache():
-    service.clear_covers_cache()
-    yield
-    service.clear_covers_cache()
-
-
 @pytest.fixture
 def calls(monkeypatch):
     """Stub engine: afdelingshoofd may sign up to 3 000 000; counts its calls."""
@@ -195,6 +188,42 @@ async def test_outcomes_are_remembered_per_hash_title_act_amount(
     await service.covers(db_session, person.id, ACT, 5, today)
     await service.covers(db_session, person.id, ACT, 6, today)
     assert calls == [("afdelingshoofd", ACT, 5), ("afdelingshoofd", ACT, 6)]
+
+
+@pytest.mark.parametrize("amount", [0, -5, True, 1.5, "7"])
+async def test_a_bad_amount_is_unavailable_and_never_reaches_the_engine(
+    db_session, create_person, calls, amount
+):
+    person = await _adopted(db_session, create_person)
+    out = await service.covers(db_session, person.id, ACT, amount, clock.today())
+    assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
+    assert calls == [] and len(service._COVERS_CACHE) == 0
+
+
+async def test_the_day_is_part_of_what_is_remembered(db_session, create_person, calls):
+    person = await _adopted(db_session, create_person)
+    today = clock.today()
+    await service.covers(db_session, person.id, ACT, 5, today)
+    await service.covers(db_session, person.id, ACT, 5, today + timedelta(days=1))
+    assert len(calls) == 2
+
+
+async def test_a_hanging_engine_is_unavailable_and_not_remembered(
+    db_session, create_person, monkeypatch, tmp_path
+):
+    person = await _adopted(db_session, create_person)
+    slow = tmp_path / "evaluate"
+    slow.write_text("#!/bin/sh\nsleep 5\n")
+    slow.chmod(0o755)
+    monkeypatch.setattr(
+        regelrecht,
+        "get_settings",
+        lambda: SimpleNamespace(REGELRECHT_EVALUATE=str(slow)),
+    )
+    monkeypatch.setitem(regelrecht.evaluate.__kwdefaults__, "timeout", 0.3)
+    out = await service.covers(db_session, person.id, ACT, 1, clock.today())
+    assert (out.covered, out.reason) == (False, "unavailable")
+    assert len(service._COVERS_CACHE) == 0
 
 
 @pytest.mark.needs_regelrecht
