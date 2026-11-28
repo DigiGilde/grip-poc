@@ -16,7 +16,7 @@ Het Ministerie van EZK voorbeeld is de moeder van NLDD voorbeeld. Onder het mini
 **[NLDD voorbeeld](nldd.md): dochter (`child`)**
 
 - Als moeder mag het ministerie de klassen A, B en C van de opdrachten van NLDD lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen van wie aan een opdracht werkt komen alleen mee als de beheerder van NLDD dat aanzet.
-- Er gaat nu niets over de lijn: grip heeft geen scherm dat het ophaalt.
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van NLDD met status, periode, begroot en uitgeput. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wie werkt er
 
@@ -36,7 +36,7 @@ Dataset `ezk`.
 
 **Organisaties:** het Ministerie van EZK voorbeeld en NLDD voorbeeld.
 
-**Opdrachten:** geen. Een moeder heeft in grip nog geen scherm, dus de instantie bevat alleen de mensen en de organisaties.
+**Opdrachten:** geen. De instantie bevat alleen de mensen en de organisaties; onder Geld staat bij Onderdelen wat NLDD voorbeeld doet.
 
 ## Op de demo-omgeving
 
@@ -52,7 +52,7 @@ Nog geen.
 
 ## Wat grip hier nog niet kan
 
-- **Een scherm voor een moeder.** Het ministerie ziet niet wat NLDD doorgeeft; de doorgifte bestaat alleen als route.
+- **Meer van NLDD dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van NLDD haalt grip niet op. Een opdracht die NLDD niet kan prijzen, ontbreekt onder Onderdelen zonder melding.
 - **Verantwoording van NLDD.** Er is geen budget van de dienst en geen stand op een vast moment.
 - **Mandaatgrenzen.** Grip kent geen bedrag per ondertekenaar.
 

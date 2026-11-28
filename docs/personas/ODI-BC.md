@@ -57,17 +57,17 @@ Geen mandaat [aanname]. Zij adviseert en toetst; de directeur bedrijfsvoering st
 
 ## In Grip
 
-**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Ze ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Een scherm dat doorgifte van het gilde toont, bestaat nog niet. Wat hieronder staat, is wat de bestaande doorgifte van DigiGilde aan de moeder oplevert.
+**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Ze ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
 
 **DigiGilde voorbeeld** (via federatie). Ze leest factuurgegevens en kosten met overhead en dekking van de opdrachten. Ze legt zelf niets vast.
 
-De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, `docs/architectuur.md`). Klasse D t/m F blijven in het gilde. De routes bestaan met tests en worden nog niet gebruikt.
+De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, `docs/architectuur.md`). Klasse D t/m F blijven in het gilde. Alleen de opdrachten haalt grip nu op; de andere routes bestaan met tests en worden nog niet gebruikt.
 
 Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 
-- **Een scherm voor een moederinstantie.** ODI voorbeeld is een instantie met personen en opdrachten, maar toont de doorgifte van het gilde nog niet; die bestaat als route.
+- **Meer van DigiGilde voorbeeld.** Onderdelen toont de opdrachten; bezetting, capaciteit, factuurgegevens en kosten van het gilde haalt grip niet op.
 - **Tertaalrapportage.** Rapportage staat per jaar, niet per tertaal.
 - **Afstemmen met bedrijfsvoering.** Geen gedeelde stand per tertaal waarop zij en het gilde dezelfde cijfers zien, en geen plek voor het verschil.
 

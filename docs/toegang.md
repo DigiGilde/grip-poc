@@ -72,6 +72,8 @@ b = bewerken, l = lezen, leeg = geen toegang.
 
 De beheerder bewerkt daarnaast de stamgegevens uit de tabel hierboven: tarievenkaarten, gebruikers en rechten in grip.
 
+Onder Geld, Onderdelen leest een moeder van haar dochters alleen de klassen A en B: opdrachten met status, periode, organisaties en bedragen. Geen namen van mensen, en alleen voor wie de cijfers over alle opdrachten leest ([ADR 0064](adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
 Functies en relaties tellen op. Wie planner is en ook leidinggevende, heeft de rechten van beide.
 
 ## Hoe gangbare rollen hierop passen

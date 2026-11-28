@@ -27,7 +27,7 @@ ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het
 **[DigiGilde voorbeeld](digigilde.md): dochter (`child`)**
 
 - Als moeder mag ODI de klassen A, B en C van de opdrachten van DigiGilde lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen komen alleen mee als de beheerder van DigiGilde dat aanzet.
-- Er gaat nu niets over de lijn: grip heeft geen scherm dat het ophaalt.
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van DigiGilde met status, periode, begroot en uitgeput. ODI haalt ze op als iemand de pagina opent en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wie werkt er
 
@@ -69,7 +69,7 @@ Dataset `odi`.
 
 ## Wat grip hier nog niet kan
 
-- **Een scherm voor een moeder.** ODI ziet niet wat DigiGilde doorgeeft; de doorgifte bestaat alleen als route.
+- **Meer van DigiGilde dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van DigiGilde haalt grip niet op. Een opdracht die DigiGilde niet kan prijzen, ontbreekt onder Onderdelen zonder melding.
 - **De route via het merk.** Dat ODI opdrachtnemer is en DigiGilde als merk het werk doet, is ontwerp. In de voorbeelddata staat Uitvoering MOZa voorbeeld 2026 in de grip van ODI, niet in die van DigiGilde.
 - **De administratie bij ODI.** Inkoop, factuur en betaalbaar stellen, met goedkeuring op mandaat vooraf en achteraf: ontwerp.
 - **Tertaalrapportage.** Rapportage staat per jaar; een stand per tertaal ontbreekt.

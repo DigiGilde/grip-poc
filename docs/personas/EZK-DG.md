@@ -51,11 +51,13 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Wat NLDD doorgeeft, ziet zij nog niet.
+**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 
-- **Een scherm voor een moederinstantie.** Het ministerie is moeder van NLDD voorbeeld, maar er is geen scherm dat toont wat NLDD doorgeeft.
+- **Meer van NLDD voorbeeld.** Onderdelen toont de opdrachten; bezetting, capaciteit, factuurgegevens en kosten van NLDD haalt grip niet op.
 - **Verantwoording aan EZK.** NLDD legt in grip geen verantwoording af aan het ministerie.
 - **Mandaatgrenzen.** Grip kent haar grens niet.
 - **Verrekenen tussen onderdelen.** Factuur, doorbelasting of overboeking tussen ministeries staat open.

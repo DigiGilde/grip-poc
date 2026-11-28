@@ -16,6 +16,7 @@ MOZa voorbeeld is een programma en heeft een eigen instantie. GDI voorbeeld keur
 **[Ministerie van BZK voorbeeld](bzk.md): moeder (`parent`)**
 
 - De moeder mag de klassen A, B en C van de opdrachten van MOZa lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)).
+- Het ministerie leest de opdrachten van MOZa mee onder Geld, Onderdelen, en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en vraagt de stand op als iemand daar de opdracht opent.
 
 **[DigiGilde voorbeeld](digigilde.md): opdrachtgever of opdrachtnemer (`counterpart`)**
