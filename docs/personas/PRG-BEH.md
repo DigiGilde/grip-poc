@@ -54,10 +54,13 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting, inzet o
 
 **MOZa voorbeeld** (account, beheerder). Hij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Hij leest alle gegevensklassen. De koppelingen die hij onderhoudt zijn die met het gilde en met het Ministerie van BZK voorbeeld, dat nu de moederinstantie van MOZa voorbeeld is. "De dag van de beheerder" uit de rondgang is zijn reis: opdracht aanmaken, persoon toevoegen, rechten toekennen, eigenaar aanwijzen, koppelingen, "Bekijk als". Komen berichten aan een koppeling niet aan, dan krijgt hij de taak "Kijk waarom berichten aan {koppeling} niet aankomen"; onder Beheer, Koppelingen zet hij ze opnieuw in de wachtrij of zet ze opzij (ADR 0061). In "Een opdracht uitvoeren en factureren" is hij de enige die een maand heropent; in "Iemand werven" kan hij een vacature maken en een advies vastleggen van iemand zonder account. Een offerte maken en een maand afsluiten kan hij niet, ook als beheerder niet.
 
+Scenario's: [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [Twee instanties raken gekoppeld](../scenarios/koppeling.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Hij kan iemand tekenbevoegd maken, maar geen bedrag bij dat recht zetten.
 - **Diensten.** Hij kan geen diensten inrichten.
+- **Het FSC-contract.** Certificaten, directory en contract staan buiten grip; het peer-id en de grant hash van de andere kant tikt hij over.
 
 ## Bronnen
 

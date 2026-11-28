@@ -61,6 +61,8 @@ Zij gaat verplichtingen aan voor de dienst; het bedrag in het mandaatbesluit van
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De stand en de uitputting komen via de koppeling.
 
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md).
+
 ## Wat Grip nog niet kan
 
 - **Volgen.** Grip kan niet inrichten dat NLDD de opdrachten van MOZa voorbeeld volgt.

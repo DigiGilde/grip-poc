@@ -75,12 +75,15 @@ Geen mandaat om te verplichten [aanname]. Zij maakt de offerte; de handtekening 
 
 **NLDD voorbeeld** (via federatie). Zij is eigenaar van Fundament 2026-2027, de opdracht van NLDD voorbeeld, en Pim Planner is manager van haar en van RegelRecht 2026-2027. De offerte gaat via de grip van NLDD, het akkoord komt terug. NLDD volgt de stand en de uitputting van de opdracht, niet wie eraan werkt.
 
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md).
+
 ## Wat Grip nog niet kan
 
 - **Verlengen of groeien na akkoord.** Een aanvullende offerte is ontworpen, niet gebouwd.
 - **Verrekenen tussen onderdelen.** Of haar aanlevering een factuur of een doorbelasting wordt, staat open.
 - **Overleg.** Het voortgangsoverleg met de opdrachtgever leeft buiten grip.
 - **Eigenaar bij binnenkomst.** Een binnengekomen aanvraag krijgt pas een eigenaar als de beheerder haar aanwijst.
+- **Melding bij een gevraagde kostenpost.** Vraagt een programma om een kostenpost, dan maakt grip die aan zonder taak of melding; zij ziet hem pas onder Geld, Kosten.
 
 ## Bronnen
 

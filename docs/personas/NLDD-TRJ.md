@@ -61,12 +61,15 @@ Geen mandaat om te verplichten [aanname]. Zij vraagt aan; de directeur tekent.
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De offerte en de uitputting komen via de koppeling.
 
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md).
+
 ## Wat Grip nog niet kan
 
 - **Overleg.** Gepland: overleg met DigiGilde als taken die zij kan volgen.
 - **Prestatieverklaring.** Er is geen stap waarin de opdrachtgever bevestigt dat geleverd is.
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Volgen.** Zij kan niet inrichten dat NLDD andere opdrachten volgt.
+- **Het akkoord voorbereiden.** Tussen de ontvangen offerte en het besluit van de directeur heeft grip geen stap voor haar: zij kan de offerte lezen, de taak is van de tekenbevoegde.
 
 ## Bronnen
 
