@@ -28,6 +28,9 @@ from grip.api.routes.assignment_finance import figures_out
 from grip.calc import Month
 from grip.core import clock
 from grip.core.config import Settings, get_settings
+from grip.federation.outway import OutwayClient
+from grip.federation.routes import get_outway_client
+from grip.schema.children import ChildAssignmentOut, ChildOut, ChildrenOut
 from grip.schema.kpi import KpiOut
 from grip.schema.overview import TotalsOut
 from grip.schema.reports import (
@@ -67,6 +70,7 @@ from grip.schema.reports import (
     YearAmountOut,
 )
 from grip.services import assignment_views as views
+from grip.services import children
 from grip.services.pricing import incomplete_names
 from grip.services.reports import assignment_report as assignment_reports
 from grip.services.reports import investment, steering, year_account
@@ -85,6 +89,7 @@ _CLIENT_CLASSES = frozenset({A, B})
 _STAFFING_CLASSES = schema_classes(ReportStaffingOut)
 _REPORT_CLASSES = schema_classes(AssignmentReportOut) - _STAFFING_CLASSES
 _KPI_CLASSES = schema_classes(KpiOut)
+_CHILDREN_CLASSES = schema_classes(ChildrenOut)
 
 # The printable report is a page of its own: it gets a policy that allows its
 # inline stylesheet and nothing else, and it is never cached.
@@ -122,9 +127,12 @@ def _totals(totals: views.Totals | None) -> TotalsOut | None:
     )
 
 
+_ALL_FINANCIAL = (Action.READ, Resource.assignment(), B)
+
+
 async def _sees_all_financial(access: RequestAccess) -> bool:
     """Whether the reader reads class B of every assignment, through a function."""
-    return await access.may(Action.READ, Resource.assignment(), B)
+    return await access.may(*_ALL_FINANCIAL)
 
 
 async def _financial_scope(
@@ -700,6 +708,53 @@ async def get_steering(
     }
     result.update({name: block for name, block in blocks.items() if block is not None})
     return result
+
+
+# -- onderdelen ---------------------------------------------------------------
+
+
+def _child_assignment_out(item: children.ChildAssignment) -> ChildAssignmentOut:
+    return ChildAssignmentOut(
+        name=item.name,
+        status=item.status,
+        start_date=item.start_date,
+        end_date=item.end_date,
+        client_name=item.client_name,
+        budgeted_cents=item.budgeted_cents,
+        used_cents=item.used_cents,
+        quoted_cents=item.quoted_cents,
+    )
+
+
+def _child_out(child: children.ChildOverview) -> ChildOut:
+    return ChildOut(
+        name=child.name,
+        as_of=child.as_of,
+        problem=child.problem,
+        running=[_child_assignment_out(item) for item in child.running],
+        potential=[_child_assignment_out(item) for item in child.potential],
+        done=[_child_assignment_out(item) for item in child.done],
+        budgeted_cents=child.budgeted_cents,
+        used_cents=child.used_cents,
+    )
+
+
+@router.get("/children", response_model=None)
+async def get_children(
+    access: RequestAccess,
+    db: DbSession,
+    outway: Annotated[OutwayClient, Depends(get_outway_client)],
+) -> dict[str, Any]:
+    """The assignments of this instance's children, read from each child now.
+
+    Only for who reads the amounts of every assignment here.
+    """
+    await access.require(*_ALL_FINANCIAL)
+    overviews = await children.children_overview(db, outway)
+    permitted = await access.classes(Resource.assignment(), _CHILDREN_CLASSES)
+    return build_response(
+        ChildrenOut(children=[_child_out(child) for child in overviews]), permitted
+    )
 
 
 # -- investeerruimte ----------------------------------------------------------
