@@ -1,0 +1,86 @@
+$schema: https://raw.githubusercontent.com/NederlandseDigitaleDienst/regelrecht/refs/tags/schema-v0.8.24/schema/v0.8.24/schema.json
+$id: mandaatregeling_voorbeeld
+regulatory_layer: BELEIDSREGEL
+publication_date: '2026-01-01'
+valid_from: '2026-01-01'
+url: https://example.org/voorbeeld/mandaatregeling
+name: Mandaatregeling (voorbeeld)
+articles:
+  - number: '1'
+    text: >-
+      Fictieve voorbeeldregeling, naar het voorbeeld van het Mandaatbesluit BZK 2020.
+      De functionaris met een van de volgende functies is gemandateerd om een offerte te
+      aanvaarden tot ten hoogste het bedrag dat bij zijn functie staat: directeur-generaal
+      EUR 10.000.000; directeur agentschap EUR 5.000.000; directeur EUR 2.000.000;
+      manager organisatie-eenheid EUR 500.000; productmanager EUR 145.000;
+      programmadirecteur EUR 50.000; afdelingshoofd EUR 30.000; teamleider EUR 15.000.
+      De directeur-generaal en de directeur agentschap mogen de regeling vaststellen.
+    url: https://example.org/voorbeeld/mandaatregeling#artikel-1
+    machine_readable:
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            required: true
+          - name: handeling
+            type: string
+            required: true
+          - name: bedrag
+            type: amount
+            required: true
+            type_spec:
+              unit: eurocent
+        output:
+          - name: maximum
+            type: amount
+            type_spec:
+              unit: eurocent
+          - name: mandaat_dekt
+            type: boolean
+          - name: mag_vaststellen
+            type: boolean
+        actions:
+          - output: maximum
+            value:
+              operation: IF
+              cases:
+                - when:
+                    operation: EQUALS
+                    subject: $handeling
+                    value: offerte_aanvaarden
+                  then:
+                    operation: IF
+                    cases:
+                      - when: {operation: EQUALS, subject: $functie, value: directeur-generaal}
+                        then: 1000000000
+                      - when: {operation: EQUALS, subject: $functie, value: directeur agentschap}
+                        then: 500000000
+                      - when: {operation: EQUALS, subject: $functie, value: directeur}
+                        then: 200000000
+                      - when: {operation: EQUALS, subject: $functie, value: manager organisatie-eenheid}
+                        then: 50000000
+                      - when: {operation: EQUALS, subject: $functie, value: productmanager}
+                        then: 14500000
+                      - when: {operation: EQUALS, subject: $functie, value: programmadirecteur}
+                        then: 5000000
+                      - when: {operation: EQUALS, subject: $functie, value: afdelingshoofd}
+                        then: 3000000
+                      - when: {operation: EQUALS, subject: $functie, value: teamleider}
+                        then: 1500000
+                    default: 0
+              default: 0
+          - output: mandaat_dekt
+            value:
+              operation: LESS_THAN_OR_EQUAL
+              subject: $bedrag
+              value: $maximum
+          - output: mag_vaststellen
+            value:
+              operation: OR
+              conditions:
+                - operation: EQUALS
+                  subject: $functie
+                  value: directeur-generaal
+                - operation: EQUALS
+                  subject: $functie
+                  value: directeur agentschap
