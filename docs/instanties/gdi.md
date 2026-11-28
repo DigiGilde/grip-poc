@@ -4,7 +4,7 @@
 
 ## Rol in het stelsel
 
-GDI voorbeeld staat voor de partij die beslist welk werk aan de generieke digitale infrastructuur wordt gedaan. De echte Programmeringsraad GDI stelt elk jaar het programmeringsplan op en adviseert over de ontwikkeling van de GDI; de staatssecretaris van BZK besluit erover ([instellingsbesluit](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf)). In de demo keurt GDI voorbeeld het voorstel en het programma MOZa goed; dat is een aanname. GDI geeft het programma niet zelf op: het legt het opdrachtgeverschap bij het Ministerie van BZK voorbeeld, als gedelegeerd opdrachtgever. GDI wil op het programma kunnen meelezen, waarschijnlijk via BZK; dat is niet gebouwd.
+GDI voorbeeld staat voor de partij die beslist welk werk aan de generieke digitale infrastructuur wordt gedaan. De echte Programmeringsraad GDI stelt elk jaar het programmeringsplan op en adviseert over de ontwikkeling van de GDI; de staatssecretaris van BZK besluit erover ([instellingsbesluit](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf)). In de demo keurt GDI voorbeeld het voorstel en het programma MOZa goed. Dat is een bewuste vereenvoudiging: de raad en het besluit van de staatssecretaris zijn hier één stap, omdat de demo laat zien hoe informatie door de keten gaat en niet hoe de raad vergadert. GDI geeft het programma niet zelf op: het legt het opdrachtgeverschap bij het Ministerie van BZK voorbeeld, als gedelegeerd opdrachtgever. GDI wil op het programma kunnen meelezen, waarschijnlijk via BZK; dat is niet gebouwd.
 
 ## Hoort bij
 
