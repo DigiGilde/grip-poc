@@ -53,6 +53,7 @@ WORKDIR /src
 RUN git init -q . \
     && git fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$REGELRECHT_COMMIT" \
     && git checkout -q FETCH_HEAD \
+    # rm, not trash: a container build has no Trash
     && rm -f packages/.cargo/config.toml
 WORKDIR /src/packages
 RUN --mount=type=cache,target=/usr/local/cargo/registry \

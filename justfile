@@ -150,7 +150,8 @@ regelrecht:
         git -C "$src" init -q
         git -C "$src" fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$commit"
         git -C "$src" checkout -q FETCH_HEAD
-        rm -f "$src/packages/.cargo/config.toml"
+        cfg="$src/packages/.cargo/config.toml"
+        if [ -e "$cfg" ]; then trash "$cfg"; fi
         (cd "$src/packages" && cargo build --release --locked -p regelrecht-engine --bin evaluate)
         cp "$src/packages/target/release/evaluate" "$out/evaluate"
     fi

@@ -108,6 +108,7 @@ jobs:
           cd "$RUNNER_TEMP/regelrecht-src"
           git fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$COMMIT"
           git checkout -q FETCH_HEAD
+          # rm, not trash: a CI runner has no Trash
           rm -f packages/.cargo/config.toml
           cd packages
           cargo +"$TOOLCHAIN" build --release --locked -p regelrecht-engine --bin evaluate
