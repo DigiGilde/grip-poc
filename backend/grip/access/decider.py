@@ -38,6 +38,7 @@ PLANNER = "planner"
 LEZER = "lezer"
 AANVRAGER = "aanvrager"
 TEKENBEVOEGDE = "tekenbevoegde"
+HR = "hr"
 
 _ASSIGNMENT_CLASSES = {DataClass.ASSIGNMENT_BASIC, DataClass.ASSIGNMENT_FINANCIAL}
 _STAFFING_CLASSES = {
@@ -227,6 +228,16 @@ class LocalDecider:
             return deny(_NO_GRANT)
         if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
             return await self._as_manager(req)
+        if action is Action.RECORD_FUNCTION_TITLE:
+            if (
+                HR not in functions
+                or req.resource.kind is not ResourceKind.PERSON
+                or req.resource.person_id is None
+            ):
+                return deny(_NO_GRANT)
+            if req.resource.person_id == person_id:
+                return deny("own_person")
+            return allow("function:hr")
         if action is Action.ACCEPT_QUOTE:
             return await self._person_accepts_quote(req)
         if action is Action.GIVE_BILLING_DETAILS:

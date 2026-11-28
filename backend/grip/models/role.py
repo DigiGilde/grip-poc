@@ -20,6 +20,9 @@ TEKENBEVOEGDE = "tekenbevoegde"
 # Approves a made quote internally before it goes to the client.
 OFFERTEGOEDKEURDER = "offertegoedkeurder"
 
+# Records the function title a person holds in the organisation.
+HR = "hr"
+
 FUNCTIONS = (
     BEHEERDER,
     PLANNER,
@@ -27,6 +30,7 @@ FUNCTIONS = (
     AANVRAGER,
     TEKENBEVOEGDE,
     OFFERTEGOEDKEURDER,
+    HR,
 )
 
 

@@ -39,7 +39,7 @@ async def _read(
 
 
 def test_function_ids_match_the_seeded_roles() -> None:
-    from grip.access import AANVRAGER, BEHEERDER, LEZER, PLANNER, TEKENBEVOEGDE
+    from grip.access import AANVRAGER, BEHEERDER, HR, LEZER, PLANNER, TEKENBEVOEGDE
     from grip.access.quote_approval import OFFERTEGOEDKEURDER
 
     assert {
@@ -48,6 +48,7 @@ def test_function_ids_match_the_seeded_roles() -> None:
         LEZER,
         AANVRAGER,
         TEKENBEVOEGDE,
+        HR,
         OFFERTEGOEDKEURDER,
     } == set(role_model.FUNCTIONS)
 
@@ -324,6 +325,7 @@ ALL_SUBJECTS = [
     "planner",
     "aanvrager",
     "tekenbevoegde",
+    "hr",
     "owner",
     "manager",
     "member",
@@ -491,6 +493,22 @@ async def test_accept_quote(world) -> None:
         )
         == set()
     )
+
+
+async def test_hr_records_a_function_title_for_someone_else(world) -> None:
+    other = Resource.person(world.member)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, other) == {"hr"}
+    own = Resource.person(world.subject("hr").person_id)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, own) == set()
+    decision = await decide(
+        world.decider,
+        world.subject("hr"),
+        Action.RECORD_FUNCTION_TITLE,
+        own,
+        None,
+        world.context,
+    )
+    assert decision.reason == "own_person"
 
 
 async def test_tekenbevoegde_reads_a_received_quote_in_full(world) -> None:

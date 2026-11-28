@@ -41,6 +41,7 @@ MATRIX: dict[str, tuple[str, str]] = {
     "outsider": ("", ""),
     "aanvrager": ("", ""),
     "tekenbevoegde": ("", ""),
+    "hr": ("", ""),
     "guest": ("", ""),
     "uninvited_guest": ("", ""),
     "peer_client": ("A", ""),
