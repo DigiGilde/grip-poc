@@ -52,7 +52,7 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting, inzet o
 
 ## In Grip
 
-**DigiGilde voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind, en leest alle gegevensklassen. "De dag van de beheerder" uit de rondgang is haar reis. In "Een opdracht uitvoeren en factureren" is zij de enige die een maand heropent. In "Iemand werven" kan zij een vacature maken en een advies vastleggen. Onder Beheer zet zij per koppeling of de tegenpartij de uitputting mag opvragen, en per koppeling of die tegenpartij ook financiële inzage krijgt. Voor NLDD voorbeeld staat financiële inzage aan.
+**DigiGilde voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind, en leest alle gegevensklassen. "De dag van de beheerder" uit de rondgang is haar reis. In "Een opdracht uitvoeren en factureren" is zij de enige die een maand heropent. In "Iemand werven" kan zij een vacature maken en een advies vastleggen. Onder Beheer, Koppelingen zet zij per koppeling aan of de tegenpartij als opdrachtgever uitputting en factuurgegevens mag opvragen. Voor NLDD voorbeeld staat dat aan. Komen berichten aan een koppeling niet aan, dan krijgt zij de taak "Kijk waarom berichten aan {koppeling} niet aankomen"; bij de koppeling zet zij ze opnieuw in de wachtrij of zet ze opzij (ADR 0061).
 
 ## Wat Grip nog niet kan
 

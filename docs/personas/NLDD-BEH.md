@@ -51,7 +51,7 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting of opdra
 
 ## In Grip
 
-**NLDD voorbeeld** (account, beheerder). Hij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Hij leest alle gegevensklassen. Hij maakt personen aan, kent rechten toe, wijst eigenaren aan en regelt de koppelingen. Een offerte maken of een maand afsluiten kan hij niet, ook als beheerder niet. Per koppeling zet hij aan of de tegenpartij de uitputting mag opvragen; de financiële inzage zet de beheerder van DigiGilde aan. Als eerste beheerder is hij de persoon waarmee een bezoeker van het voorbeeld binnenkomt.
+**NLDD voorbeeld** (account, beheerder). Hij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Hij leest alle gegevensklassen. Hij maakt personen aan, kent rechten toe, wijst eigenaren aan en regelt de koppelingen. In de voorbeeldketen zet de bootstrap ze al. Berichten die niet aankomen ziet hij onder Beheer, Koppelingen en als taak per koppeling; hij zet ze opnieuw in de wachtrij of legt ze opzij. Een offerte maken of een maand afsluiten kan hij niet, ook als beheerder niet. Per koppeling zet hij aan of de tegenpartij de uitputting mag opvragen; de financiële inzage zet de beheerder van DigiGilde aan. Als eerste beheerder is hij de persoon waarmee een bezoeker van het voorbeeld binnenkomt.
 
 ## Wat Grip nog niet kan
 

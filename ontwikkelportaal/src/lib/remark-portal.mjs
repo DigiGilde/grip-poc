@@ -4,7 +4,8 @@
 // - raw HTML is shown as text;
 // - a link to another document becomes a link to its page, fragment kept;
 //   a link to anything else in or outside the repository becomes plain text;
-// - an image outside docs/ becomes its alt text;
+// - an image outside docs/ becomes its alt text; an SVG image on its own line
+//   becomes a diagram (see .diagram in site.css);
 // - in docs/adr/README.md the index table goes and what follows it is handed
 //   to the page separately, so the page can put the filterable list between.
 import { existsSync } from 'node:fs';
@@ -109,6 +110,13 @@ export function remarkPortal() {
         const absolute = resolve(fileDir, decodeURI(splitHref(node.url)[0]));
         if (docsRelative(absolute) === null || !existsSync(absolute)) {
           parent.children[index] = { type: 'text', value: node.alt ?? '' };
+        } else if (/\.svg$/i.test(absolute) && parent.type === 'paragraph' && parent.children.length === 1) {
+          // Focusable, so a keyboard can scroll it too. As a paragraph it would
+          // stay in the reading column; a diagram takes the full width instead.
+          parent.data = {
+            ...parent.data,
+            hProperties: { className: ['diagram'], tabIndex: 0, dataRichTextWidth: 'full' },
+          };
         }
       }
       return undefined;

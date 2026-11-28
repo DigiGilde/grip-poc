@@ -2,7 +2,7 @@
 // content collections, the remark plugin and the pages, so a link and the
 // page it points at cannot disagree.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join, posix, relative, resolve, sep } from 'node:path';
+import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 
 // The npm scripts run in ontwikkelportaal/; the Markdown sits next to it. Resolved from
 // the working directory because the build bundles this module elsewhere.
@@ -68,7 +68,34 @@ export function firstHeading(text) {
 const STATUS_LINE = /^Status:\s*(.+)$/m;
 const STATUS_PARTS = /^([^(.]+?)\s*(?:\((\d{4}-\d{2}-\d{2})\))?\s*(?:\.\s*(.*))?$/;
 
-/** What a decision record says about itself: number, title, status, date. */
+const REVISIONS_HEADING = '## Welke besluiten later zijn bijgesteld';
+const NOT_REVISED = new Set(['geen', 'open']);
+const revisionsByReadme = new Map();
+
+/**
+ * Which decisions were revised later, from the table in docs/adr/README.md:
+ * decision number to the numbers of the decisions that revised it. A row
+ * whose second cell is "geen" or "open" does not count as revised; a row that
+ * names no decision (revised in practice) maps to an empty list.
+ */
+export function adrRevisions(readmePath) {
+  if (revisionsByReadme.has(readmePath)) return revisionsByReadme.get(readmePath);
+  const text = readFileSync(readmePath, 'utf8');
+  const start = text.indexOf(REVISIONS_HEADING);
+  if (start === -1) throw new Error(`${readmePath}: de kop "${REVISIONS_HEADING.slice(3)}" ontbreekt`);
+  const revisions = new Map();
+  for (const line of text.slice(start + REVISIONS_HEADING.length).split('\n')) {
+    if (line.startsWith('#')) break;
+    const row = /^\|\s*(\d{4})\b[^|]*\|([^|]*)\|/.exec(line);
+    if (!row) continue;
+    const by = row[2].trim();
+    if (!NOT_REVISED.has(by)) revisions.set(row[1], by.match(/\b\d{4}\b/g) ?? []);
+  }
+  revisionsByReadme.set(readmePath, revisions);
+  return revisions;
+}
+
+/** What a decision record says about itself: number, title, status, date, and what revised it later. */
 export function adrMeta(filePath) {
   const text = readFileSync(filePath, 'utf8');
   const name = posix.basename(filePath.split(sep).join('/'));
@@ -82,5 +109,7 @@ export function adrMeta(filePath) {
     status: parts?.[1]?.trim(),
   };
   if (parts?.[2]) meta.date = parts[2];
+  const revisedBy = adrRevisions(join(dirname(filePath), 'README.md')).get(meta.number);
+  if (revisedBy) meta.revisedBy = revisedBy;
   return meta;
 }

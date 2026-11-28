@@ -22,5 +22,8 @@
     "mdast-util-to-hast": "13.2.1",
     "pagefind": "1.5.2",
     "unist-util-visit": "5.1.0"
+  },
+  "devDependencies": {
+    "@hpcc-js/wasm-graphviz": "1.30.0"
   }
 }

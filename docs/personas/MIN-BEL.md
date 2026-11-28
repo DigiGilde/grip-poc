@@ -26,7 +26,7 @@ grips:
     relaties: []
     voorbeeldpersoon: null
     dataset: null
-  - instantie: DigiGilde voorbeeld
+  - instantie: ODI voorbeeld
     toegang: via-federatie
     rechten: []
     relaties: []
@@ -64,9 +64,9 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Zij vraagt aan; de d
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, aanvrager). Ze landt op Start en ziet Start, Taken, Aanvragen en Vacatures. Onder Aanvragen stuurt ze een aanvraag naar een gekoppelde grip en wordt ze eigenaar van die aanvraag in de eigen grip. Ze volgt de werkstroom "Ontvangen offerte bij de opdrachtgever": aanvraag, offerte ontvangen, besluit door de tekenbevoegde. Daarna vraagt ze de uitputting op, als de opdrachtnemer dat in de koppeling toestaat.
+**Ministerie van BZK voorbeeld** (account, aanvrager). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. De opdrachten die het ministerie geeft staan ook onder Opdrachten en op Start, en openen onder Aanvragen. Onder Aanvragen stuurt ze een aanvraag naar een gekoppelde grip en wordt ze eigenaar van die aanvraag in de eigen grip. Ze volgt de werkstroom "Ontvangen offerte bij de opdrachtgever": aanvraag, offerte ontvangen, besluit door de tekenbevoegde. Daarna vraagt ze de uitputting op, als de opdrachtnemer dat in de koppeling toestaat.
 
-**MOZa voorbeeld en DigiGilde voorbeeld** (via federatie). Ze komt daar nooit binnen. Haar grip haalt de stand en, op verzoek, de uitputting en de factuurgegevens op; namen van mensen gaan alleen mee als de opdrachtnemer dat voor de koppeling aanzet.
+**MOZa voorbeeld en ODI voorbeeld** (via federatie). Ze komt daar nooit binnen. Haar grip haalt de stand en, op verzoek, de uitputting en de factuurgegevens op; namen van mensen gaan nooit mee naar een opdrachtgever.
 
 In de dataset `bzk` is Anouk Aanvraag de eigenaar van de opdrachten die het ministerie geeft (MOZa voorbeeld 2026 en Uitvoering MOZa voorbeeld 2026). Ze staat ook in de dataset `voorbeeld`, waar ze deze rol binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
 

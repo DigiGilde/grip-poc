@@ -64,6 +64,7 @@ const adr = defineCollection({
         error: 'de regel "Status: ..." ontbreekt of heeft een onbekende status',
       }),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      revisedBy: z.array(z.string().regex(/^\d{4}$/)).optional(),
     })
     .refine((d) => d.headingNumber === d.number, {
       message: 'het nummer in de kop verschilt van dat in de bestandsnaam',

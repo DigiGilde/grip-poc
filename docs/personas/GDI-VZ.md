@@ -57,7 +57,7 @@ De raad adviseert en programmeert; zij gaat zelf geen verplichtingen aan. In het
 
 ## In Grip
 
-**GDI voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Petra Programmering in de dataset `gdi`). Zij landt op Start en ziet Start, Taken, Opdrachten en Aanvragen. Als tekenbevoegde geeft zij akkoord op wat haar wordt aangeboden; als lezer leest zij de basis en de bedragen van de opdrachten van GDI voorbeeld. In de dataset is dat de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 van GDI voorbeeld aan het Ministerie van BZK voorbeeld, in uitvoering. Grip kent geen "goedgekeurd programma"; die opdracht is de manier om het goedkeuren en delegeren vast te leggen.
+**GDI voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Petra Programmering in de dataset `gdi`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Als tekenbevoegde geeft zij akkoord op wat haar wordt aangeboden; als lezer leest zij de basis en de bedragen van de opdrachten van GDI voorbeeld. In de dataset is dat de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 van GDI voorbeeld aan het Ministerie van BZK voorbeeld, in uitvoering. Grip kent geen "goedgekeurd programma"; die opdracht is de manier om het goedkeuren en delegeren vast te leggen.
 
 **Ministerie van BZK voorbeeld** (via federatie). Zij komt daar nooit binnen. De opdracht loopt via de koppeling tussen de twee grips.
 

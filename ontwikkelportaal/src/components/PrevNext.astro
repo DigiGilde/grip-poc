@@ -1,7 +1,9 @@
 ---
 // The page before and after this one, at the end of the content. Placed inside
 // nldd-rich-text so it keeps the width of the text. Left out of the search
-// index, so a result never matches on a neighbour's title.
+// index, so a result never matches on a neighbour's title. Without a previous
+// page an empty cell keeps "Volgende" in the right-hand column; on one column
+// it would add a gap above, hence no gap there.
 interface Link {
   href: string;
   text: string;
@@ -18,24 +20,30 @@ const { label, prev, next } = Astro.props;
 
 {
   (prev || next) && (
-    <div data-pagefind-ignore>
+    <div role="navigation" data-pagefind-ignore aria-label={label}>
       <nldd-spacer size="24" />
-      <nldd-list type="navigation" appearance="box-tinted" aria-label={label}>
-        {prev && (
-          <nldd-list-item href={prev.href}>
-            <nldd-text-cell overline="Vorige" text={prev.text} />
-            <nldd-spacer-cell size="8" />
-            <nldd-icon-cell size="20" icon="chevron-right" />
-          </nldd-list-item>
+      <nldd-container layout="grid" column-count="2" sm-column-count="1" gap="16" sm-gap={prev ? undefined : "0"}>
+        {prev ? (
+          <nldd-list appearance="box-tinted">
+            <nldd-list-item href={prev.href}>
+              <nldd-icon-cell size="20" icon="chevron-left" />
+              <nldd-spacer-cell size="8" />
+              <nldd-text-cell overline="Vorige" text={prev.text} />
+            </nldd-list-item>
+          </nldd-list>
+        ) : (
+          <div />
         )}
         {next && (
-          <nldd-list-item href={next.href}>
-            <nldd-text-cell overline="Volgende" text={next.text} />
-            <nldd-spacer-cell size="8" />
-            <nldd-icon-cell size="20" icon="chevron-right" />
-          </nldd-list-item>
+          <nldd-list appearance="box-tinted">
+            <nldd-list-item href={next.href}>
+              <nldd-text-cell overline="Volgende" text={next.text} horizontal-alignment="right" />
+              <nldd-spacer-cell size="8" />
+              <nldd-icon-cell size="20" icon="chevron-right" />
+            </nldd-list-item>
+          </nldd-list>
         )}
-      </nldd-list>
+      </nldd-container>
     </div>
   )
 }

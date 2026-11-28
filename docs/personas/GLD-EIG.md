@@ -68,6 +68,7 @@ Geen mandaat om te verplichten [aanname]. Zij maakt de offerte; de handtekening 
 - "Een opdracht winnen": begroting, offerte, interne goedkeuring vragen, aanbieden (via de grip van de opdrachtgever, met een tekenlink of als document), het akkoord vastleggen, in uitvoering zetten.
 - "Een opdracht uitvoeren en factureren": maanden afsluiten, aanleveren, factuur vastleggen, naverrekening, eindrapport.
 - "Iemand werven": een vacature voor een rol op haar opdracht.
+- De factuurinformatie die de opdrachtgever bij het akkoord opgaf staat in de factuurafspraken van de opdracht (ADR 0058); een opdrachtgever die met een tekenlink tekende, kan het adres daarna niet zelf wijzigen, zij doet dat met de hand.
 - Onder Geld, Kosten dekt zij een kostenpost die het programma bij het gilde vraagt, met "Gevraagd door" erbij, met een begrotingsregel van haar opdracht (ADR 0052).
 
 **MOZa voorbeeld** (via federatie). De offerte gaat via de grip van het programma; het akkoord, en het verzoek om een kostenpost, komen terug. Het programma leest die kostenpost bij het gilde.

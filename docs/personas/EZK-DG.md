@@ -17,7 +17,7 @@ grips:
   - instantie: Ministerie van EZK voorbeeld
     toegang: account
     rechten: [lezer]
-    relaties: [eigenaar]
+    relaties: []
     voorbeeldpersoon: Sabine Samenleving
     dataset: ezk
 ---
@@ -51,7 +51,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van EZK voorbeeld** (account, lezer en eigenaar; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Wat NLDD doorgeeft, ziet zij nog niet.
+**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Wat NLDD doorgeeft, ziet zij nog niet.
 
 ## Wat Grip nog niet kan
 

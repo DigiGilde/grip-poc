@@ -1,6 +1,6 @@
 # Besluiten
 
-Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, besluit en gevolgen. Een nieuw besluit krijgt het volgende nummer. Wie een besluit herziet schrijft een nieuwe ADR en zet de oude op "vervangen door".
+Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, besluit en gevolgen. Een nieuw besluit krijgt het volgende nummer. Wie een besluit herziet schrijft een nieuwe ADR. Vervangt die het oude helemaal, dan krijgt het oude de status "vervangen". Verandert die een deel, dan blijft het oude staan met het label "bijgesteld", en de tabel onderaan zegt door welk besluit.
 
 | Nr | Besluit | Status |
 |---|---|---|

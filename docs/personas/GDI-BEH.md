@@ -51,7 +51,7 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting of opdra
 
 ## In Grip
 
-**GDI voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Zij leest alle gegevensklassen. Zij maakt personen aan, kent rechten toe, wijst eigenaren aan en regelt de koppelingen. Een offerte maken of een maand afsluiten kan zij niet, ook als beheerder niet. Als eerste beheerder is zij de persoon waarmee een bezoeker van het voorbeeld binnenkomt.
+**GDI voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Zij leest alle gegevensklassen. Zij maakt personen aan, kent rechten toe, wijst eigenaren aan en regelt de koppelingen. In de voorbeeldketen zet de bootstrap ze al. Berichten die niet aankomen ziet zij onder Beheer, Koppelingen en als taak per koppeling; zij zet ze opnieuw in de wachtrij of legt ze opzij. Een offerte maken of een maand afsluiten kan zij niet, ook als beheerder niet. Als eerste beheerder is zij de persoon waarmee een bezoeker van het voorbeeld binnenkomt.
 
 ## Wat Grip nog niet kan
 
