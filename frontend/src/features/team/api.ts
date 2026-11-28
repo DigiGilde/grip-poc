@@ -144,6 +144,12 @@ export const FUNCTIONS = [
     farReaching: false,
   },
   {
+    id: 'hr',
+    label: 'HR',
+    description: 'Legt vast welke functie iemand in de organisatie heeft',
+    farReaching: false,
+  },
+  {
     id: 'tekenbevoegde',
     label: 'Tekenbevoegde',
     description: 'Tekent offertes namens de organisatie en bindt haar daarmee',
@@ -250,6 +256,42 @@ export function fetchLoginState(id: string): Promise<{ bound: boolean }> {
 /** Forget the binding, so the next login with the verified email binds again. */
 export function unbindLogin(id: string): Promise<{ bound: boolean }> {
   return apiDelete<{ bound: boolean }>(`/api/people/${id}/login`);
+}
+
+export interface FunctionTitle {
+  id: string;
+  title: string;
+  start_date: string;
+  end_date: string | null;
+}
+
+export interface FunctionTitles {
+  items: FunctionTitle[];
+  may_record: boolean;
+}
+
+export const functionTitlesKey = (id: string) => ['team', 'person', id, 'function-titles'] as const;
+
+/** The functions a person held, newest first; 404 when the asker may see nothing of the person. */
+export function fetchFunctionTitles(id: string): Promise<FunctionTitles> {
+  return apiGet<FunctionTitles>(`/api/people/${id}/function-titles`);
+}
+
+export function recordFunctionTitle(
+  id: string,
+  body: { title: string; start_date: string; end_date: string | null },
+): Promise<FunctionTitles> {
+  return apiPost<FunctionTitles>(`/api/people/${id}/function-titles`, body);
+}
+
+export function endFunctionTitle(
+  id: string,
+  titleId: string,
+  endDate: string,
+): Promise<FunctionTitles> {
+  return apiPost<FunctionTitles>(`/api/people/${id}/function-titles/${titleId}/end`, {
+    end_date: endDate,
+  });
 }
 
 export function setFunction(id: string, fn: string, held: boolean): Promise<Person> {

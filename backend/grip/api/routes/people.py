@@ -34,10 +34,17 @@ from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.assignment_support import DbSession, RequestAccess
 from grip.api.reference_support import may, period_or_today
 from grip.api.routes.rates import _impact_out as impact_out
+from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.models.person import Person
 from grip.models.person_details import Hire, PersonScale
+from grip.schema.function_titles import (
+    FunctionTitleEndIn,
+    FunctionTitleIn,
+    FunctionTitleOut,
+    FunctionTitlesOut,
+)
 from grip.schema.people import (
     FunctionGrantOut,
     HireCreate,
@@ -50,7 +57,7 @@ from grip.schema.people import (
     ScaleOut,
     StartDateUpdate,
 )
-from grip.services import people_views, rates, standing, team
+from grip.services import function_titles, people_views, rates, standing, team
 from grip.services.errors import NotFoundError
 
 router = APIRouter(prefix="/people", tags=["people"])
@@ -530,3 +537,94 @@ async def revoke_function(
     await require(decider, subject, Action.MANAGE_USERS, Resource.person(person_id))
     await team.revoke_function(db, person_id, function, actor=actor)
     return await _one(db, decider, subject, person_id, period_or_today(None, None))
+
+
+async def _function_titles_out(
+    db: AsyncSession, decider: Decider, subject: Subject, person_id: UUID
+) -> dict[str, Any]:
+    """The titles of a person, as the asker may see them.
+
+    A person the asker may read nothing of answers like one who does not
+    exist, as on the person route.
+    """
+    today = clock.today()
+    permitted: frozenset[DataClass] = frozenset()
+    if await function_titles.person_exists(db, person_id):
+        staffed_on = await team.assignments_by_person(db, (today, today))
+        permitted = await permitted_for_person(
+            decider,
+            subject,
+            person_id,
+            staffed_on.get(person_id, ()),
+            Context(period=(today, today)),
+            schema_classes(FunctionTitlesOut),
+        )
+    if not permitted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Niet gevonden")
+    value = FunctionTitlesOut(
+        items=[
+            FunctionTitleOut(
+                id=row.id,
+                title=row.title,
+                start_date=row.start_date,
+                end_date=row.end_date,
+            )
+            for row in await function_titles.history(db, person_id)
+        ],
+        may_record=await may(
+            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        ),
+    )
+    return build_response(value, permitted)
+
+
+@router.get("/{person_id}/function-titles", response_model=None)
+async def get_function_titles(
+    person_id: UUID,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """The functions a person held, newest first."""
+    return await _function_titles_out(db, decider, subject, person_id)
+
+
+@router.post(
+    "/{person_id}/function-titles",
+    response_model=None,
+    status_code=status.HTTP_201_CREATED,
+)
+async def record_function_title(
+    person_id: UUID,
+    body: FunctionTitleIn,
+    actor: CurrentPerson,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Record the function a person holds for a period."""
+    await require(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+    )
+    await function_titles.record(
+        db, person_id, body.title, body.start_date, body.end_date, actor=actor
+    )
+    return await _function_titles_out(db, decider, subject, person_id)
+
+
+@router.post("/{person_id}/function-titles/{title_id}/end", response_model=None)
+async def end_function_title(
+    person_id: UUID,
+    title_id: UUID,
+    body: FunctionTitleEndIn,
+    actor: CurrentPerson,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """End a function on a date; the end date still counts as held."""
+    await require(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+    )
+    await function_titles.end(db, person_id, title_id, body.end_date, actor=actor)
+    return await _function_titles_out(db, decider, subject, person_id)

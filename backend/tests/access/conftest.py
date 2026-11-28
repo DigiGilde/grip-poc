@@ -9,6 +9,7 @@ import pytest
 from grip.access import (
     AANVRAGER,
     BEHEERDER,
+    HR,
     LEZER,
     PLANNER,
     TEKENBEVOEGDE,
@@ -68,6 +69,7 @@ def world() -> World:
         "planner": _person(PLANNER),
         "aanvrager": _person(AANVRAGER),
         "tekenbevoegde": _person(TEKENBEVOEGDE),
+        "hr": _person(HR),
         "owner": _person(),
         "manager": _person(),
         "member": _person(),

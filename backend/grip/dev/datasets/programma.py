@@ -41,7 +41,7 @@ from grip.dev.seed import (
 from grip.models.assignment import Assignment
 from grip.models.organisation import Organisation
 from grip.models.person import Person
-from grip.models.role import AANVRAGER, BEHEERDER, LEZER, PLANNER, TEKENBEVOEGDE
+from grip.models.role import AANVRAGER, BEHEERDER, HR, LEZER, PLANNER, TEKENBEVOEGDE
 from grip.services import assignments, costs, month_close, quote_sender, quotes, rates
 from grip.services.canonical import snapshot_hash
 
@@ -58,11 +58,15 @@ YEARS = (2026, 2027)
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("bram.beheer", "Bram Beheer", None, functions=(BEHEERDER,)),
     ExamplePerson(
+        "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
         "mila.programma",
         "Mila Programma",
         16,
         functions=(AANVRAGER, TEKENBEVOEGDE),
         note="programmamanager",
+        function_title="programmadirecteur",
     ),
     ExamplePerson(
         "fenna.financien",

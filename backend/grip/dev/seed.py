@@ -74,13 +74,21 @@ from grip.models.person import Person
 from grip.models.role import (
     AANVRAGER,
     BEHEERDER,
+    HR,
     LEZER,
     OFFERTEGOEDKEURDER,
     PLANNER,
     TEKENBEVOEGDE,
     PersonRole,
 )
-from grip.services import assignments, costs, month_close, quotes, rates
+from grip.services import (
+    assignments,
+    costs,
+    function_titles,
+    month_close,
+    quotes,
+    rates,
+)
 from grip.services.vacancies import service as vacancies
 
 EMAIL_DOMAIN = "voorbeeld.example"
@@ -122,6 +130,8 @@ class ExamplePerson:
     functions: tuple[str, ...] = ()
     target_pct: int | None = None
     note: str = ""
+    # Held from 2025-01-01, recorded by the HR person of the same instance.
+    function_title: str | None = None
 
     @property
     def email(self) -> str:
@@ -131,17 +141,22 @@ class ExamplePerson:
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("bente.beheer", "Bente Beheer", 13, functions=(BEHEERDER,)),
     ExamplePerson(
+        "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
         "pim.planner",
         "Pim Planner",
         13,
         functions=(PLANNER,),
         target_pct=50,
+        function_title="teamleider",
     ),
     ExamplePerson(
         "lotte.leiding",
         "Lotte Leiding",
         14,
         target_pct=50,
+        function_title="afdelingshoofd",
     ),
     # Approves requests for vacancies; holds no right in grip of her own.
     ExamplePerson(
@@ -149,6 +164,7 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "Dana Directie",
         16,
         note="directeur; geeft akkoord op vacatures",
+        function_title="manager organisatie-eenheid",
     ),
     ExamplePerson("lars.lezer", "Lars Lezer", 11, functions=(LEZER,)),
     ExamplePerson("anouk.aanvraag", "Anouk Aanvraag", None, functions=(AANVRAGER,)),
@@ -327,7 +343,28 @@ async def _people(
                 },
             )
     await db.flush()
+    await _function_titles(db, result, people)
     return beheerder
+
+
+async def _function_titles(
+    db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...]
+) -> None:
+    titled = [example for example in people if example.function_title]
+    if not titled:
+        return
+    hr = result.people[
+        next(example.key for example in people if HR in example.functions)
+    ]
+    for example in titled:
+        await function_titles.record(
+            db,
+            result.people[example.key].id,
+            example.function_title or "",
+            date(2025, 1, 1),
+            None,
+            actor=hr,
+        )
 
 
 async def _person_details(db: AsyncSession, result: SeedResult, actor: Person) -> None:
