@@ -128,11 +128,17 @@ async def test_no_email_address_uses_a_real_domain(db_session, seeded):
 
 
 async def test_function_titles_are_recorded_by_the_hr_person(db_session, seeded):
-    expected = {e.key: e.function_title for e in PEOPLE if e.function_title}
+    expected = {
+        e.key: e.function_title
+        for e in PEOPLE
+        if e.function_title and e.key != "gwen.generaal"
+    }
     rows = (await db_session.execute(select(PersonFunctionTitle))).scalars().all()
     by_person = {row.person_id: row for row in rows}
     assert expected
-    assert len(rows) == len(expected)
+    # The first owner is set by the platform, not recorded by HR.
+    assert len(rows) == len(expected) + 1
+    assert by_person[seeded.people["gwen.generaal"].id].recorded_by_id is None
     hr = seeded.people["hedy.personeelszaken"]
     for key, title in expected.items():
         row = by_person[seeded.people[key].id]

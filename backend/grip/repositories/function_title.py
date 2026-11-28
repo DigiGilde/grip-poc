@@ -66,3 +66,17 @@ class FunctionTitleRepository:
         if except_id is not None:
             query = query.where(PersonFunctionTitle.id != except_id)
         return (await self.db.execute(query.limit(1))).first() is not None
+
+    async def titles_held_on(self, day: date) -> list[str]:
+        result = await self.db.execute(
+            select(PersonFunctionTitle.title)
+            .where(
+                PersonFunctionTitle.start_date <= day,
+                or_(
+                    PersonFunctionTitle.end_date.is_(None),
+                    PersonFunctionTitle.end_date >= day,
+                ),
+            )
+            .distinct()
+        )
+        return list(result.scalars())

@@ -232,6 +232,26 @@ class LocalDecider:
             if await self._relations.may_adopt_mandate_regulation(person_id):
                 return allow("mandate:adopter")
             return deny(_NO_GRANT)
+        if action is Action.GRANT_HR:
+            if (
+                req.resource.kind is not ResourceKind.PERSON
+                or req.resource.person_id is None
+            ):
+                return deny("not_applicable")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
+        if action is Action.CHOOSE_MANDATE_REGULATION:
+            # The beheerder picks the first regulation; once a version was
+            # adopted only the owner switches (ADR 0063).
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            if (
+                BEHEERDER in functions
+                and not await self._relations.has_mandate_adoption()
+            ):
+                return allow("function:beheerder")
+            return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
             if (
                 HR not in functions

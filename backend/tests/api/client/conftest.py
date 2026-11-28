@@ -257,9 +257,6 @@ async def adopt_mandate(
     from grip.repositories.mandate_adoption import MandateAdoptionRepository
     from grip.services import function_titles, instance_settings
 
-    await instance_settings.set_values(
-        db_session, {service.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=None
-    )
     for person, title in titles:
         await function_titles.record(
             db_session,
@@ -269,6 +266,9 @@ async def adopt_mandate(
             None,
             actor=cast.beheerder,
         )
+    await instance_settings.set_values(
+        db_session, {service.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=None
+    )
     found = regulations.version(MANDATE_REGULATION, date(2026, 1, 1))
     await MandateAdoptionRepository(db_session).add(
         MandateAdoption(

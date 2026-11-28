@@ -1159,3 +1159,25 @@ async def test_billing_details_are_given_by_the_client(world) -> None:
     assert not await decide(
         decider, world.subject("peer_contractor"), gives, commissioned
     )
+
+
+async def test_grant_hr_and_choose_regulation_rules():
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
+    relations = InMemoryRelationSource(
+        mandate_adopters={boss.person_id}, mandate_adopted=True
+    )
+    decider = LocalDecider(relations)
+    target = Resource.person(uuid4())
+    for resource in (target, Resource.person(boss.person_id)):
+        got = await decide(decider, boss, Action.GRANT_HR, resource)
+        assert got.allowed and got.reason == "organisation:owner"
+    assert not (await decide(decider, beheerder, Action.GRANT_HR, target)).allowed
+    choose = Action.CHOOSE_MANDATE_REGULATION
+    assert (await decide(decider, boss, choose, Resource.instance())).allowed
+    assert not (await decide(decider, beheerder, choose, Resource.instance())).allowed
+    first = LocalDecider(InMemoryRelationSource())
+    assert (await decide(first, beheerder, choose, Resource.instance())).allowed
+    assert not (await decide(first, boss, choose, Resource.instance())).allowed

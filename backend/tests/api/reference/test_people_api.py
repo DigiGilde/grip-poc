@@ -427,3 +427,10 @@ async def test_the_internal_approver_of_quotes_is_a_right_that_can_be_granted(
     assert resp.json()["functions"] == ["offertegoedkeurder"]
     resp = await client.delete(url)
     assert resp.status_code == 200 and resp.json()["functions"] == []
+
+
+async def test_beheerder_does_not_grant_hr(client, world, as_person):
+    as_person(world.beheerder)
+    url = f"/api/people/{world.report.id}/functions/hr"
+    assert (await client.put(url)).status_code == 403
+    assert (await client.delete(url)).status_code == 403

@@ -71,6 +71,16 @@ Het backend-image kan vier processen draaien. `GRIP_PROCESS` of het eerste argum
 
 De worker voert ook eens per dag de bewaartermijnen uit, op het uur `RETENTION_HOUR` in de zone van de instantie (standaard 4, leeg zet het uit). Lokaal draai je die ronde met de hand met `just retention-run`; hij schrijft per regel een logregel met wat hij deed. Wat elke termijn betekent staat in [gebeurtenissen.md](gebeurtenissen.md#bewaren-en-wissen).
 
+### De eerste eigenaar
+
+De voorbeeldgegevens zetten per voorbeeldinstantie zelf een eerste eigenaar en laten die de voorbeeldregeling vaststellen. In een lege instantie doe je dat met de hand: kies als beheerder de mandaatregeling in de instellingen (`mandate.regulation`), en zet de eerste eigenaar met
+
+```
+just eigenaar <e-mailadres> directeur-generaal
+```
+
+De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe en stelt een versie van de regeling vast. Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
+
 ## Inloggen via de lokale Keycloak
 
 `just local-up keycloak` zet er een Keycloak bij met een realm, een client en twee fictieve mensen. Het script `setup.sh` maakt die realm en de wachtwoorden aan; ze staan in `deploy/local/state/secrets.env`.

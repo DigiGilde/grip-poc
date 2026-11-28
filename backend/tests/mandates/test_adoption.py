@@ -16,6 +16,7 @@ from grip.core import clock
 from grip.core.auth import DEV_PERSON_COOKIE
 from grip.integrations import regelrecht
 from grip.mandates import regulations, service
+from grip.models.function_title import PersonFunctionTitle
 from grip.models.mandate_adoption import MandateAdoption
 from grip.services import function_titles, instance_settings
 from grip.services.errors import DomainValidationError
@@ -51,9 +52,14 @@ async def _choose(db, regulation: str = REGULATION) -> None:
 
 async def _holding(db, create_person, email: str, title: str):
     person = await create_person(email, name=email, functions=[])
-    await function_titles.record(
-        db, person.id, title, clock.today() - timedelta(days=30), None, actor=person
+    db.add(
+        PersonFunctionTitle(
+            person_id=person.id,
+            title=function_titles.normalise(title),
+            start_date=clock.today() - timedelta(days=30),
+        )
     )
+    await db.flush()
     return person
 
 

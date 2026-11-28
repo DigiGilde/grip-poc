@@ -78,6 +78,14 @@ class RelationSource(Protocol):
         """The regulation says the function the person holds today may adopt it."""
         ...
 
+    async def is_organisation_owner(self, person_id: UUID) -> bool:
+        """The regulation says the function the person holds today may adopt it."""
+        ...
+
+    async def has_mandate_adoption(self) -> bool:
+        """A version of a regulation has been adopted."""
+        ...
+
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID
     ) -> MandateOutcome | None:
@@ -146,6 +154,7 @@ class InMemoryRelationSource:
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
     mandate_adopters: set[UUID] = field(default_factory=set)
+    mandate_adopted: bool = False
     # (person_id, quote_id) -> outcome; absent means no regulation in force.
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
@@ -207,6 +216,12 @@ class InMemoryRelationSource:
 
     async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
         return person_id in self.mandate_adopters
+
+    async def is_organisation_owner(self, person_id: UUID) -> bool:
+        return person_id in self.mandate_adopters
+
+    async def has_mandate_adoption(self) -> bool:
+        return self.mandate_adopted
 
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID

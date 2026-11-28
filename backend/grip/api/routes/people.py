@@ -39,6 +39,7 @@ from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.models.person import Person
 from grip.models.person_details import Hire, PersonScale
+from grip.models.role import HR
 from grip.schema.function_titles import (
     FunctionTitleEndIn,
     FunctionTitleIn,
@@ -509,6 +510,23 @@ async def remove_hire(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+async def _after_function_change(
+    db: AsyncSession, decider: Decider, subject: Subject, person_id: UUID
+) -> Any:
+    """The person as the asker may see them; nothing if they may not."""
+    try:
+        return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    except HTTPException as error:
+        if error.status_code != status.HTTP_404_NOT_FOUND:
+            raise
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _function_action(function: str) -> Action:
+    """The right HR is the owner's to give; every other right is the beheerder's."""
+    return Action.GRANT_HR if function == HR else Action.MANAGE_USERS
+
+
 @router.put("/{person_id}/functions/{function}", response_model=None)
 async def grant_function(
     person_id: UUID,
@@ -517,11 +535,13 @@ async def grant_function(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """Let a person hold a function from today."""
-    await require(decider, subject, Action.MANAGE_USERS, Resource.person(person_id))
+    await require(
+        decider, subject, _function_action(function), Resource.person(person_id)
+    )
     await team.grant_function(db, person_id, function, actor=actor)
-    return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    return await _after_function_change(db, decider, subject, person_id)
 
 
 @router.delete("/{person_id}/functions/{function}", response_model=None)
@@ -532,11 +552,13 @@ async def revoke_function(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """End a function a person holds."""
-    await require(decider, subject, Action.MANAGE_USERS, Resource.person(person_id))
+    await require(
+        decider, subject, _function_action(function), Resource.person(person_id)
+    )
     await team.revoke_function(db, person_id, function, actor=actor)
-    return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    return await _after_function_change(db, decider, subject, person_id)
 
 
 async def _function_titles_out(

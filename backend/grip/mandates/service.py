@@ -91,6 +91,62 @@ async def in_force(session: AsyncSession, day: date) -> InForce | None:
     return verified(adoption)
 
 
+async def has_adoption(session: AsyncSession) -> bool:
+    return await MandateAdoptionRepository(session).any()
+
+
+async def _title_may_adopt(
+    session: AsyncSession, regulation_id: str, title: str
+) -> bool:
+    """Whether the regulation lets the title adopt it today; raises if it cannot say."""
+    today = clock.today()
+    current = await in_force(session, today)
+    if current is not None:
+        law = current.regulation
+    else:
+        found = regulations.versions(regulation_id)
+        if not found:
+            return False
+        law = found[-1]
+    evaluation = await asyncio.to_thread(
+        regelrecht.evaluate,
+        law.yaml,
+        ["mag_vaststellen"],
+        {"functie": title, "handeling": ADOPT_HANDLING, "bedrag": 0},
+        today,
+    )
+    return evaluation.outputs["mag_vaststellen"] is True
+
+
+_UNAVAILABLE = (
+    regelrecht.RuleEngineError,
+    RegulationChanged,
+    KeyError,
+    ValueError,
+    OSError,
+    TypeError,
+)
+
+
+async def title_may_adopt(session: AsyncSession, title: str) -> bool:
+    """Whether the chosen regulation lets the function title adopt it.
+
+    False when no regulation is chosen. Raises `DomainValidationError` when the
+    regulation cannot be read: a caller that gates on the answer must not
+    guess.
+    """
+    regulation_id = await chosen(session)
+    if not regulation_id:
+        return False
+    try:
+        return await _title_may_adopt(session, regulation_id, title)
+    except _UNAVAILABLE:
+        logger.warning("mandate title check failed", exc_info=True)
+        raise DomainValidationError(
+            "De mandaatregeling kan nu niet worden gelezen. Probeer het later opnieuw."
+        ) from None
+
+
 async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     """Whether the function the person holds today may adopt the regulation.
 
@@ -99,35 +155,12 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     regulation_id = await chosen(session)
     if not regulation_id:
         return False
-    today = clock.today()
-    held = await function_titles.held_on(session, person_id, today)
+    held = await function_titles.held_on(session, person_id, clock.today())
     if held is None:
         return False
     try:
-        current = await in_force(session, today)
-        if current is not None:
-            law = current.regulation
-        else:
-            found = regulations.versions(regulation_id)
-            if not found:
-                return False
-            law = found[-1]
-        evaluation = await asyncio.to_thread(
-            regelrecht.evaluate,
-            law.yaml,
-            ["mag_vaststellen"],
-            {"functie": held.title, "handeling": ADOPT_HANDLING, "bedrag": 0},
-            today,
-        )
-        return evaluation.outputs["mag_vaststellen"] is True
-    except (
-        regelrecht.RuleEngineError,
-        RegulationChanged,
-        KeyError,
-        ValueError,
-        OSError,
-        TypeError,
-    ):
+        return await _title_may_adopt(session, regulation_id, held.title)
+    except _UNAVAILABLE:
         # UnicodeDecodeError is a ValueError.
         logger.warning("mandate adoption check failed closed", exc_info=True)
         return False

@@ -69,6 +69,7 @@ from grip.dev import corpus_standin, datasets
 from grip.dev.datasets import chain
 from grip.federation.contract_loader import SERVICE_CORPUS_CONTEXT
 from grip.federation.models import PEER_ROLE_CORPUS, Peer
+from grip.mandates import owner as mandate_owner
 from grip.mandates import service as mandates
 from grip.models.assignment import Assignment
 from grip.models.person import Person
@@ -171,6 +172,14 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         16,
         note="directeur; geeft akkoord op vacatures",
         function_title="manager organisatie-eenheid",
+    ),
+    ExamplePerson(
+        "gwen.generaal",
+        "Gwen Generaal",
+        None,
+        functions=(LEZER,),
+        note="directeur-generaal; eigenaar van de organisatie",
+        function_title="directeur-generaal",
     ),
     ExamplePerson("lars.lezer", "Lars Lezer", 11, functions=(LEZER,)),
     ExamplePerson("anouk.aanvraag", "Anouk Aanvraag", None, functions=(AANVRAGER,)),
@@ -354,10 +363,22 @@ async def _people(
     return beheerder
 
 
+def _first_owner(people: tuple[ExamplePerson, ...]) -> ExamplePerson | None:
+    return next(
+        (example for example in people if example.function_title in MANDATE_ADOPTERS),
+        None,
+    )
+
+
 async def _function_titles(
     db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...]
 ) -> None:
-    titled = [example for example in people if example.function_title]
+    first_owner = _first_owner(people)
+    titled = [
+        example
+        for example in people
+        if example.function_title and example is not first_owner
+    ]
     if not titled:
         return
     hr = result.people[
@@ -380,22 +401,24 @@ async def _mandate_regulation(
     people: tuple[ExamplePerson, ...],
     beheerder: Person,
 ) -> None:
-    """Choose the example regulation, and adopt it where someone may.
+    """Choose the example regulation, make its first adopter the owner and adopt it.
 
-    The seed acts as the system, like the first owner, so it does not ask
-    the engine whether the adopter may: `MANDATE_ADOPTERS` are the titles the
-    regulation names as adopter. Without such a person the regulation is
-    only chosen, and the right tekenbevoegde keeps deciding acceptances.
+    The seed does not ask the engine whether the title may adopt:
+    `MANDATE_ADOPTERS` are the titles the regulation names as adopter.
     """
     await instance_settings.set_values(
         db, {mandates.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=beheerder
     )
-    adopter = next(
-        (example for example in people if example.function_title in MANDATE_ADOPTERS),
-        None,
-    )
+    adopter = _first_owner(people)
     if adopter is None:
         return
+    await mandate_owner.set_first_owner(
+        db,
+        adopter.email,
+        adopter.function_title or "",
+        start_date=date(2025, 1, 1),
+        trust_title=True,
+    )
     await mandates.adopt(
         db,
         MANDATE_VERSION,

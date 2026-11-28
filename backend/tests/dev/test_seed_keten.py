@@ -20,7 +20,7 @@ from grip.models.person_details import Hire, PersonScale
 from grip.models.quote import Quote
 from grip.models.rates import RateCard
 from grip.models.role import PersonRole
-from grip.services import events
+from grip.services import events, function_titles
 
 MODULES = {"bzk": bzk, "gdi": gdi, "odi": odi, "ezk": ezk, "nldd": nldd}
 # The assignments each instance is party to, and on which side.
@@ -75,16 +75,20 @@ async def test_the_people_and_their_rights(db_session: AsyncSession, name: str):
         assert str(result.people[example.key].id) in listing
 
 
-# Who adopts the example regulation; the others only choose it.
+# Who is the first owner and adopts the example regulation.
 ADOPTERS = {
     "bzk": "dorien.digitalisering",
     "odi": "arjan.agentschap",
     "ezk": "sabine.samenleving",
+    "programma": "dora.directie",
+    "gdi": "gijs.generaal",
+    "nldd": "nina.directie",
+    "voorbeeld": "gwen.generaal",
 }
 
 
 @pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
-async def test_the_example_regulation_is_chosen_and_adopted_where_someone_may(
+async def test_every_example_has_a_first_owner_who_adopted_the_regulation(
     db_session: AsyncSession, name: str
 ):
     from grip.dev.seed import MANDATE_ADOPTERS
@@ -93,12 +97,12 @@ async def test_the_example_regulation_is_chosen_and_adopted_where_someone_may(
     result = await seed(db_session, dataset=name)
     assert await mandates.chosen(db_session) == "mandaatregeling_voorbeeld"
     adoptions = await mandates.adoptions(db_session)
-    if name not in ADOPTERS:
-        assert adoptions == []
-        assert await mandates.in_force(db_session, date(2026, 10, 1)) is None
-        return
     (adoption,) = adoptions
     assert adoption.adopted_by_id == result.people[ADOPTERS[name]].id
+    held = await function_titles.held_on(
+        db_session, adoption.adopted_by_id, date(2026, 10, 1)
+    )
+    assert held is not None and held.recorded_by_id is None
     assert adoption.function_title in MANDATE_ADOPTERS
     assert adoption.version == adoption.effective_from == date(2026, 1, 1)
     assert await mandates.in_force(db_session, date(2026, 10, 1)) is not None
@@ -206,7 +210,7 @@ async def test_moza_names_bzk_as_parent_and_client(db_session: AsyncSession):
 
 async def test_the_gilde_runs_the_work_of_nldd(db_session: AsyncSession):
     result = await seed(db_session)
-    assert result.counts["people"] == 20
+    assert result.counts["people"] == 21
     assert result.counts["assignments"] == 8
     assert result.counts["organisations"] == 5
     assert result.counts["hires"] == 2

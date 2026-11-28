@@ -84,6 +84,11 @@ kroniek-nieuw *ARGS:
 kroniek-stap ID *ARGS:
     cd backend && uv run python -m grip.dev.chronicle_walk next {{ ID }} {{ ARGS }}
 
+# Zet de eerste eigenaar van de organisatie: `just eigenaar <e-mailadres> <functie>`.
+# De functie moet de gekozen mandaatregeling laten vaststellen; weigert als er al een eigenaar is.
+eigenaar EMAIL FUNCTIE:
+    cd backend && uv run python -m grip.mandates.owner "{{ EMAIL }}" "{{ FUNCTIE }}"
+
 # Compare the tables of every assignment with its chronicle
 kroniek-check:
     cd backend && uv run python -m grip.chronicle.check

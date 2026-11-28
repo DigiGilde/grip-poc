@@ -99,6 +99,12 @@ class Action(StrEnum):
     # Adopt a version of the mandate regulation of the instance, for whoever
     # holds the function the regulation names as its adopter (ADR 0063).
     ADOPT_MANDATE_REGULATION = "adopt_mandate_regulation"
+    # Let a person hold the right HR, or end it: the owner of the organisation
+    # only (ADR 0063).
+    GRANT_HR = "grant_hr"
+    # Choose the mandate regulation of the instance: the beheerder until a
+    # version was adopted, the owner of the organisation after.
+    CHOOSE_MANDATE_REGULATION = "choose_mandate_regulation"
     DELIVER_REPORT = "deliver_report"
     # Ask the organisation that makes an expense to make or change the cost
     # item for it (ADR 0052). Only peers do this.

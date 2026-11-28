@@ -47,9 +47,6 @@ def calls(monkeypatch):
 
 
 async def _adopted(db, create_person, title="afdelingshoofd", start=None, end=None):
-    await instance_settings.set_values(
-        db, {service.MANDATE_REGULATION.key: REGULATION}, actor=None
-    )
     person = await create_person("p@example.org", name="P", functions=[])
     if title:
         await function_titles.record(
@@ -60,6 +57,9 @@ async def _adopted(db, create_person, title="afdelingshoofd", start=None, end=No
             end,
             actor=person,
         )
+    await instance_settings.set_values(
+        db, {service.MANDATE_REGULATION.key: REGULATION}, actor=None
+    )
     found = regulations.version(REGULATION, VALID_FROM)
     await MandateAdoptionRepository(db).add(
         MandateAdoption(

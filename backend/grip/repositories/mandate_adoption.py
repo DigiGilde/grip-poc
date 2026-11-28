@@ -42,3 +42,7 @@ class MandateAdoptionRepository:
             .order_by(MandateAdoption.effective_from.desc(), MandateAdoption.id)
         )
         return list(result.scalars())
+
+    async def any(self) -> bool:
+        result = await self.db.execute(select(MandateAdoption.id).limit(1))
+        return result.first() is not None

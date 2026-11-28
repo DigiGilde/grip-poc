@@ -14,12 +14,13 @@ Toekennen en intrekken zijn elk een eigen handeling, nooit het gevolg van het aa
 
 | Recht | Mag |
 |---|---|
-| Beheerder | Tarievenkaarten, gebruikers, rechten toekennen, gesloten jaren wijzigen met auditregel |
+| Beheerder | Tarievenkaarten, gebruikers, rechten toekennen (behalve HR), gesloten jaren wijzigen met auditregel. Kiest de eerste mandaatregeling, niet een andere zodra een versie is vastgesteld |
 | Planner | Inzet en open rollen bewerken over alle opdrachten |
 | Lezer | Opdrachten en totalen inzien |
 | Aanvrager | Aanvragen doen als opdrachtgever |
 | Tekenbevoegde | Offertes accepteren namens de eenheid, zolang de instantie geen mandaatregeling heeft vastgesteld (zie Nadere regels) |
-| HR | Vastleggen welke functie iemand in de organisatie heeft, en de functie beëindigen. Leest het rosterbeeld van een andere persoon. Nooit de eigen functie |
+| HR | Vastleggen welke functie iemand in de organisatie heeft, en de functie beëindigen, behalve een functie die de regeling laat vaststellen. Leest het rosterbeeld van een andere persoon. Nooit de eigen functie |
+| Eigenaar van de organisatie | Geen recht maar een functie: wie vandaag een functie heeft waarvoor de gekozen mandaatregeling `mag_vaststellen` geeft. Kent het recht HR toe en trekt het in (`grant_hr`, ook bij zichzelf), legt functies vast die de regeling laat vaststellen, vervangt de regeling zodra een versie is vastgesteld (`choose_mandate_regulation`) en stelt een versie vast. De beheerder heeft hierin geen uitzondering |
 | Interne goedkeurder van offertes | Een gemaakte offerte goedkeuren of terugsturen voordat ze wordt aangeboden. Alleen van belang als de instantie interne goedkeuring heeft aangezet |
 
 ### Relatie tot een object
@@ -240,6 +241,8 @@ Zoeken legt geen inzage vast: het antwoord bevat niets van D, E of F.
 - De matrix geeft de moeder klasse C. Of bezetting met namen of alleen als aantallen naar de moeder gaat, is niet beslist.
 
 ## Nadere regels
+
+**De eigenaar van de organisatie (ADR 0063).** Het recht HR geeft alleen de eigenaar (`grant_hr`); alle andere rechten geeft de beheerder (`manage_users`). Een functie die de regeling laat vaststellen legt alleen de eigenaar vast of beëindigt hij: HR weigert met "Alleen de eigenaar van de organisatie legt deze functie vast." Zonder vaststelling kiest de beheerder de eerste regeling; zodra er een vaststelling is, weigert het wijzigen van de instelling `mandate.regulation` voor ieder ander met 403. Wie de eigenaar is volgt uit de regeling: kan de engine niet draaien of is er geen regeling gekozen, dan is er niemand (fail closed). De eerste eigenaar zet het platform met `just eigenaar <e-mailadres> <functie>`; dat weigert als er al een eigenaar is en laat een auditregel met bron `bootstrap` na. Wie HR toekent, ziet de persoon niet terug: het antwoord is leeg (204) als de eigenaar de persoon niet mag lezen.
 
 **Kostprijs en marge (klasse E).** Deze gegevens hangen aan een persoon, niet aan een opdracht. Een eigenaar of manager ziet ze alleen van personen die in de getoonde periode een inzet hebben op de eigen opdracht.
 
