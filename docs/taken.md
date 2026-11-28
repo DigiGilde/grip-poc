@@ -168,7 +168,7 @@ De takenlaag luistert naar alle bestaande domeingebeurtenissen en doet bij elk h
 
 ## Het meegeleverde plan
 
-Versie 2026.4, in `backend/grip/data/tasks/plan.json`; 34 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
+Versie 2026.5, in `backend/grip/data/tasks/plan.json`; 34 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
 
 ### Opdracht
 
@@ -230,7 +230,7 @@ De instantie is een zaak zonder pagina en zonder verloop (ADR 0061). Haar enige 
 
 ### Een nieuwe versie van het plan
 
-Een zaak houdt de versie waarmee ze begon. Een plan kan onder `replaces` oudere versies noemen waarvan het de lopende zaken overneemt; dat is voor een versie waarin het werk verkeerd was ingedeeld, niet voor elke wijziging. Versie 2026.3 nam de zaken van 2026.2 over; versie 2026.4 neemt die van 2026.2 en 2026.3 over, zodat ook een lopende zaak het voorstel krijgt om haar dossier te sluiten. Bij de eerstvolgende evaluatie krijgt zo'n zaak de taken van het nieuwe plan. Een open taak die het nieuwe plan niet meer vraagt, vervalt; een taak die beide plannen vragen, blijft dezelfde taak.
+Een zaak houdt de versie waarmee ze begon. Een plan kan onder `replaces` oudere versies noemen waarvan het de lopende zaken overneemt; dat is voor een versie waarin het werk verkeerd was ingedeeld, niet voor elke wijziging. Versie 2026.3 nam de zaken van 2026.2 over; versie 2026.4 neemt die van 2026.2 en 2026.3 over, zodat ook een lopende zaak het voorstel krijgt om haar dossier te sluiten. Versie 2026.5 neemt die van 2026.2 tot en met 2026.4 over: de opdrachtgever kreeg na het besluit geen stap meer, zodat een lopende opdracht in de lijst "Afgerond" heette; nu volgt de stap Uitvoering. Bij de eerstvolgende evaluatie krijgt zo'n zaak de taken van het nieuwe plan. Een open taak die het nieuwe plan niet meer vraagt, vervalt; een taak die beide plannen vragen, blijft dezelfde taak.
 
 Een taak vervalt als haar voorwaarden niet meer gelden voordat haar feit geldt, of als haar onderwerp verdwijnt. Geldt een feit later niet meer (een heropende maand), dan gaat de taak weer open.
 

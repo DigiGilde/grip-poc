@@ -31,6 +31,7 @@ from tests.tasks.conftest import NOW, TODAY
 _NO_ACTOR = {
     ("ontvangen", "aanvraag"),
     ("ontvangen", "offerte"),
+    ("ontvangen", "uitvoering"),
     ("uitvoering", "akkoord"),
     ("intern", "begroting"),
     ("intern", "starten"),

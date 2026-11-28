@@ -1,8 +1,9 @@
 {
-  "version": "2026.4",
+  "version": "2026.5",
   "replaces": [
     "2026.2",
-    "2026.3"
+    "2026.3",
+    "2026.4"
   ],
   "description": "Het meegeleverde plan. Een taak ontstaat als alles onder 'when' waar is en sluit zodra het feit onder 'done_when' waar is. Namen van onderwerpen ('for'), feiten en rollen komen uit de catalogus in grip/tasks/catalogue.py; het plan kan er geen bedenken. Onder 'courses' staat per soort zaak het verloop: de stappen, het feit dat een stap afrondt en de taken die bij de stap horen.",
   "case_kinds": {
@@ -376,6 +377,14 @@
               "tasks": [
                 "offerte.beoordelen_en_tekenen"
               ]
+            },
+            {
+              "key": "uitvoering",
+              "label": "Uitvoering",
+              "done_when": [
+                "completed"
+              ],
+              "idle": "De opdrachtnemer voert de opdracht uit."
             },
             {
               "key": "dossier",
