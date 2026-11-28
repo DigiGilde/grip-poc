@@ -1,0 +1,105 @@
+"""The final report of an assignment: its internal shape and a draft to start from."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from grip.services.errors import DomainValidationError
+from grip.services.reports.assignment_report import assignment_report
+
+
+@dataclass(frozen=True)
+class NotDelivered:
+    description: str
+    reason: str | None
+
+
+def _clean(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    return value.strip() or None
+
+
+def _lines(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [text for item in value if (text := _clean(item)) is not None]
+
+
+def not_delivered_items(value: Any) -> tuple[NotDelivered, ...]:
+    """Read ``not_delivered`` in both forms: older reports hold plain strings."""
+    if not isinstance(value, list):
+        return ()
+    items: list[NotDelivered] = []
+    for entry in value:
+        if isinstance(entry, str):
+            description, reason = _clean(entry), None
+        elif isinstance(entry, Mapping):
+            description = _clean(entry.get("description"))
+            reason = _clean(entry.get("reason"))
+        else:
+            continue
+        if description is not None:
+            items.append(NotDelivered(description, reason))
+    return tuple(items)
+
+
+def normalise(body: Mapping[str, Any]) -> dict[str, Any]:
+    """The internal shape of a final report, without ``issued_at``."""
+    not_delivered: list[dict[str, str | None]] = []
+    raw = body.get("not_delivered")
+    for entry in raw if isinstance(raw, list) else []:
+        if isinstance(entry, str):
+            entry = {"description": entry}
+        if not isinstance(entry, Mapping):
+            continue
+        description = _clean(entry.get("description"))
+        reason = _clean(entry.get("reason"))
+        if description is None:
+            if reason is None:
+                continue
+            raise DomainValidationError(
+                "Een regel onder Niet geleverd heeft een omschrijving nodig."
+            )
+        not_delivered.append({"description": description, "reason": reason})
+    period = body.get("period")
+    total_cost = body.get("total_cost")
+    return {
+        "agreed": _lines(body.get("agreed")),
+        "delivered": _lines(body.get("delivered")),
+        "not_delivered": not_delivered,
+        "summary": _clean(body.get("summary")),
+        "period": dict(period) if isinstance(period, Mapping) else None,
+        "total_cost": dict(total_cost) if isinstance(total_cost, Mapping) else None,
+    }
+
+
+async def draft(session: AsyncSession, assignment_id: UUID) -> dict[str, Any]:
+    """A report prefilled with what was agreed, the period and the total cost."""
+    report = await assignment_report(session, assignment_id)
+    assignment = report.view.row.assignment
+    period = None
+    if assignment.start_date is not None and assignment.end_date is not None:
+        period = {
+            "start_date": assignment.start_date.isoformat(),
+            "end_date": assignment.end_date.isoformat(),
+        }
+    totals = report.view.totals
+    total_cost = (
+        {"amount_cents": totals.used_cents, "currency": "EUR"}
+        if totals is not None
+        else None
+    )
+    agreed = report.agreed
+    return normalise(
+        {
+            "agreed": [line.description for line in agreed.lines] if agreed else [],
+            "period": period,
+            "total_cost": total_cost,
+        }
+    )
