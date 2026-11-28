@@ -1,6 +1,8 @@
 # NLDD geeft DigiGilde de opdracht Fundament
 
-Personas: [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md), [GLD-EIG](../personas/GLD-EIG.md), [GLD-GOED](../personas/GLD-GOED.md), [GLD-ACC](../personas/GLD-ACC.md), [GLD-BEH](../personas/GLD-BEH.md). Instanties: NLDD voorbeeld (opdrachtgever), DigiGilde voorbeeld (opdrachtnemer). Stand: deels.
+- **Personas:** [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md), [GLD-EIG](../personas/GLD-EIG.md), [GLD-GOED](../personas/GLD-GOED.md), [GLD-ACC](../personas/GLD-ACC.md), [GLD-BEH](../personas/GLD-BEH.md)
+- **Instanties:** NLDD voorbeeld (opdrachtgever), DigiGilde voorbeeld (opdrachtnemer)
+- **Stand:** deels
 
 ## Het verhaal
 
