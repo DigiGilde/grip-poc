@@ -196,6 +196,9 @@ jobs:
           project-id: ${{ vars.ZAD_PROJECT_ID }}
           deployment-name: ${{ matrix.deployment }}
           components: ${{ steps.components.outputs.value }}
+          # Seven deployments of one project at once take ZAD up to five and a
+          # half minutes each, past the default of 300s.
+          task-timeout: '900'
 
   # The FSC components of the example group. They follow a change to their
   # images or to this workflow, not every push: a new image restarts the
@@ -290,6 +293,7 @@ jobs:
           project-id: ${{ vars.ZAD_PROJECT_ID }}
           deployment-name: ${{ matrix.deployment }}
           components: ${{ steps.components.outputs.value }}
+          task-timeout: '900'
 
   # The ontwikkelportaal builds on its own, so a failure here never cancels or
   # holds up the images and the deploy of the instance.
