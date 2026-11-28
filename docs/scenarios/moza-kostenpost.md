@@ -1,5 +1,15 @@
 # MOZa vraagt DigiGilde om een kostenpost
 
+## Het verhaal
+
+MOZa voorbeeld houdt in november een bijeenkomst voor ondernemers. De zaal huurt en betaalt niet het programma zelf, maar DigiGilde voorbeeld, dat al werk voor het programma doet. De factuur komt dus bij het gilde binnen en staat in de administratie van het gilde. Het programma wil de uitgave toch in zijn eigen uitputting zien, vanaf het moment dat de zaal is geboekt.
+
+Fenna Financien ([PRG-CTRL](../personas/PRG-CTRL.md)) legt daarom in grip van het programma een kostenpost vast, "Zaalhuur bijeenkomst ondernemers november", begroot op € 12.000, en kiest bij "Uitgevoerd door" DigiGilde voorbeeld. Grip van het programma vraagt het gilde om de kostenpost aan te maken. Bij het programma blijft een verwijzing staan met de eigen dekking: de begrotingsregel "Bijeenkomsten en reizen". Omschrijving, bedrag en facturen zijn van het gilde ([ADR 0052](../adr/0052-een-kostenpost-bij-een-andere-partij.md), [ADR 0053](../adr/0053-een-gegeven-heeft-een-eigenaar-elders-een-verwijzing.md)).
+
+Bij het gilde ontstaat de kostenpost zonder dat iemand iets hoeft te doen. Priya Product ([GLD-EIG](../personas/GLD-EIG.md)) dekt hem met een begrotingsregel van een opdracht van het gilde en legt de factuur vast zodra die er is. Fenna ziet de kostenpost in grip van het programma, steeds zoals het gilde hem op dat moment heeft.
+
+## Wie doet mee
+
 **Personas:**
 
 - Fenna Financien: programmacontroller, ondersteunt de budgethouder ([PRG-CTRL](../personas/PRG-CTRL.md))
@@ -11,16 +21,6 @@
 
 - MOZa voorbeeld (dataset `programma`)
 - DigiGilde voorbeeld
-
-**Stand:** deels
-
-## Het verhaal
-
-MOZa voorbeeld houdt in november een bijeenkomst voor ondernemers. De zaal huurt en betaalt niet het programma zelf, maar DigiGilde voorbeeld, dat al werk voor het programma doet. De factuur komt dus bij het gilde binnen en staat in de administratie van het gilde. Het programma wil de uitgave toch in zijn eigen uitputting zien, vanaf het moment dat de zaal is geboekt.
-
-Fenna Financien ([PRG-CTRL](../personas/PRG-CTRL.md)) legt daarom in grip van het programma een kostenpost vast, "Zaalhuur bijeenkomst ondernemers november", begroot op € 12.000, en kiest bij "Uitgevoerd door" DigiGilde voorbeeld. Grip van het programma vraagt het gilde om de kostenpost aan te maken. Bij het programma blijft een verwijzing staan met de eigen dekking: de begrotingsregel "Bijeenkomsten en reizen". Omschrijving, bedrag en facturen zijn van het gilde ([ADR 0052](../adr/0052-een-kostenpost-bij-een-andere-partij.md), [ADR 0053](../adr/0053-een-gegeven-heeft-een-eigenaar-elders-een-verwijzing.md)).
-
-Bij het gilde ontstaat de kostenpost zonder dat iemand iets hoeft te doen. Priya Product ([GLD-EIG](../personas/GLD-EIG.md)) dekt hem met een begrotingsregel van een opdracht van het gilde en legt de factuur vast zodra die er is. Fenna ziet de kostenpost in grip van het programma, steeds zoals het gilde hem op dat moment heeft.
 
 ## Stap voor stap
 
@@ -41,6 +41,13 @@ Is het gilde niet te bereiken als Fenna de kostenpost opent, dan toont de verwij
 ### Als het gilde het programma nog niet kent
 
 Zo ging het op de voorbeeldomgeving. Het gilde antwoordt op het verzoek met 403, "Deze peer is niet bekend bij deze instantie". Dat is geen weigering: grip van het programma blijft het zeven dagen proberen, met een groeiende pauze tot vier uur ([ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)). De kostenpost blijft zolang op "Wacht op DigiGilde voorbeeld". Vanaf de derde mislukte poging krijgt de beheerder van het programma ([PRG-BEH](../personas/PRG-BEH.md)) de taak "Kijk waarom berichten aan DigiGilde voorbeeld niet aankomen", en toont Beheer, Koppelingen "Berichten komen niet aan". Legt de beheerder van het gilde ([GLD-BEH](../personas/GLD-BEH.md)) de koppeling, dan komt het verzoek bij de eerstvolgende poging aan. Is de week om, dan staat de kostenpost op "Niet aangekomen bij DigiGilde voorbeeld" en kiest de beheerder bij de peer "Opnieuw versturen" of "Niet meer versturen".
+
+## Werkt het al?
+
+Deels.
+
+- **Werkt:** de kostenpost vragen, aanmaken bij het gilde en ophalen bij het programma, ook na een 403.
+- **Nog niet:** wat in het volgende kopje staat, zoals een melding bij het gilde.
 
 ## Wat grip nog niet kan
 

@@ -1,5 +1,15 @@
 # Twee instanties raken gekoppeld
 
+## Het verhaal
+
+MOZa voorbeeld wil een kostenpost laten uitvoeren door DigiGilde voorbeeld. Beide kanten draaien een eigen grip. Ze praten pas met elkaar als beide beheerders de ander kennen: Bram Beheer ([PRG-BEH](../personas/PRG-BEH.md)) bij het programma en Bente Beheer ([GLD-BEH](../personas/GLD-BEH.md)) bij het gilde.
+
+Dat gaat in twee lagen. De eerste laag is FSC, het verkeersnet tussen organisaties: certificaten, de directory (het telefoonboek van de groep) en een contract waarin staat welke dienst de ander mag aanroepen. Die laag staat buiten grip. De tweede laag is het peerregister van grip zelf: onder Beheer, Koppelingen staat per andere partij wie het is, welke rol die heeft en met welk contract. Zonder rij daar accepteert grip niets van die partij en stuurt het niets naar die partij.
+
+Op de voorbeeldomgeving zet de bootstrap beide lagen. Voor echt werk doen Bram en Bente het met de hand, en ze doen het niet op hetzelfde moment. Daarom gaat een bericht soms eerder de deur uit dan de ander de afzender kent. Grip geeft dan niet op: het blijft het proberen, tot zeven dagen lang, en zegt het de beheerder.
+
+## Wie doet mee
+
 **Personas:**
 
 - Bente Beheer: beheerder van de grip van het gilde ([GLD-BEH](../personas/GLD-BEH.md))
@@ -9,19 +19,6 @@
 
 - DigiGilde voorbeeld
 - MOZa voorbeeld
-
-**Stand:** deels
-
-- **Werkt:** de koppeling in grip.
-- **Buiten grip:** het FSC-deel; voor echt werk is dat handwerk.
-
-## Het verhaal
-
-MOZa voorbeeld wil een kostenpost laten uitvoeren door DigiGilde voorbeeld. Beide kanten draaien een eigen grip. Ze praten pas met elkaar als beide beheerders de ander kennen: Bram Beheer ([PRG-BEH](../personas/PRG-BEH.md)) bij het programma en Bente Beheer ([GLD-BEH](../personas/GLD-BEH.md)) bij het gilde.
-
-Dat gaat in twee lagen. De eerste laag is FSC, het verkeersnet tussen organisaties: certificaten, de directory (het telefoonboek van de groep) en een contract waarin staat welke dienst de ander mag aanroepen. Die laag staat buiten grip. De tweede laag is het peerregister van grip zelf: onder Beheer, Koppelingen staat per andere partij wie het is, welke rol die heeft en met welk contract. Zonder rij daar accepteert grip niets van die partij en stuurt het niets naar die partij.
-
-Op de voorbeeldomgeving zet de bootstrap beide lagen. Voor echt werk doen Bram en Bente het met de hand, en ze doen het niet op hetzelfde moment. Daarom gaat een bericht soms eerder de deur uit dan de ander de afzender kent. Grip geeft dan niet op: het blijft het proberen, tot zeven dagen lang, en zegt het de beheerder.
 
 ## Stap voor stap
 
@@ -58,6 +55,13 @@ Op de voorbeeldomgeving legt niemand de koppelingen met de hand. Elke instantie 
 - Een instantie voor echt werk weigert deze route, ook met de sleutel. Daar vult de beheerder het register zoals in stap 2 en 9.
 - De volgorde maakt niet uit. Legt de bootstrap van het gilde de koppeling later dan die van het programma, dan lost [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md) het op met de pogingen uit stap 6.
 - Een voorbeeldinstantie leegt elke nacht de outbox en de taken. De zeven dagen spelen daar niet; het register blijft staan.
+
+## Werkt het al?
+
+Deels.
+
+- **Werkt:** de koppeling in grip.
+- **Buiten grip:** het FSC-deel; voor echt werk is dat handwerk.
 
 ## Wat grip nog niet kan
 

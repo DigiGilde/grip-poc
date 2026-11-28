@@ -1,5 +1,17 @@
 # NLDD geeft DigiGilde de opdracht Fundament
 
+## Het verhaal
+
+Floor Fundament leidt het traject Fundament van NLDD voorbeeld. Het traject heeft voor het komende jaar een productmanager, twee platformengineers en een testomgeving nodig. NLDD wil dat werk bij DigiGilde voorbeeld beleggen. Floor mag aanvragen, maar niet verplichten: de directeur, Daphne Dienst, tekent.
+
+Bij DigiGilde komt de vraag binnen als potentiële opdracht. Priya Product wordt eigenaar, begroot de rollen en maakt de offerte. DigiGilde heeft ingesteld dat een offerte eerst intern wordt nagekeken, dus Sem Senior kijkt mee voor ze de deur uit gaat. Lars Lezer volgt de aanvraag als accountmanager.
+
+De offerte gaat via de koppeling naar de grip van NLDD. Daphne leest haar, meldt zich opnieuw aan en geeft akkoord. Het akkoord gaat terug en Priya zet de opdracht in uitvoering. Daar eindigt het scenario. Daarna sluit Priya elke maand af en levert ze per factuurperiode aan ([werkstromen.md](../werkstromen.md#een-opdracht-uitvoeren-en-factureren)).
+
+Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdracht heet Fundament 2026-2027 en loopt van 1 augustus 2026 tot en met 31 juli 2027. De offerte is van 6 juli 2026, geldig tot en met 31 juli 2026, en telt € 426.960: € 173.000 in 2026 en € 253.960 in 2027. De voorbeeldgegevens zetten beide kanten klaar op de dag van het akkoord (20 juli 2026); hieronder staat wat er tussen de twee gebeurt als het werkelijk loopt.
+
+## Wie doet mee
+
 **Personas:**
 
 - Floor Fundament: trajectleider, opdrachtgever namens NLDD ([NLDD-TRJ](../personas/NLDD-TRJ.md))
@@ -13,18 +25,6 @@
 
 - NLDD voorbeeld (opdrachtgever)
 - DigiGilde voorbeeld (opdrachtnemer)
-
-**Stand:** deels
-
-## Het verhaal
-
-Floor Fundament leidt het traject Fundament van NLDD voorbeeld. Het traject heeft voor het komende jaar een productmanager, twee platformengineers en een testomgeving nodig. NLDD wil dat werk bij DigiGilde voorbeeld beleggen. Floor mag aanvragen, maar niet verplichten: de directeur, Daphne Dienst, tekent.
-
-Bij DigiGilde komt de vraag binnen als potentiële opdracht. Priya Product wordt eigenaar, begroot de rollen en maakt de offerte. DigiGilde heeft ingesteld dat een offerte eerst intern wordt nagekeken, dus Sem Senior kijkt mee voor ze de deur uit gaat. Lars Lezer volgt de aanvraag als accountmanager.
-
-De offerte gaat via de koppeling naar de grip van NLDD. Daphne leest haar, meldt zich opnieuw aan en geeft akkoord. Het akkoord gaat terug en Priya zet de opdracht in uitvoering. Daar eindigt het scenario. Daarna sluit Priya elke maand af en levert ze per factuurperiode aan ([werkstromen.md](../werkstromen.md#een-opdracht-uitvoeren-en-factureren)).
-
-Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdracht heet Fundament 2026-2027 en loopt van 1 augustus 2026 tot en met 31 juli 2027. De offerte is van 6 juli 2026, geldig tot en met 31 juli 2026, en telt € 426.960: € 173.000 in 2026 en € 253.960 in 2027. De voorbeeldgegevens zetten beide kanten klaar op de dag van het akkoord (20 juli 2026); hieronder staat wat er tussen de twee gebeurt als het werkelijk loopt.
 
 ## Stap voor stap
 
@@ -44,6 +44,13 @@ Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdrach
 | Daarna | Priya | DigiGilde, de opdracht | Kiest "Zet in uitvoering". Nu volgen Team en Afsluiten en factureren | niets |
 
 Komt een bericht niet aan, dan blijft grip het zeven dagen proberen en staat het als "Niet aangekomen" bij de verzending ([ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)).
+
+## Werkt het al?
+
+Deels.
+
+- **Werkt:** aanvragen, de offerte maken en goedkeuren, aanbieden via de koppeling, tekenen bij NLDD en de opdracht starten.
+- **Nog niet:** wat in het volgende kopje staat, zoals een eigenaar bij binnenkomst.
 
 ## Wat grip nog niet kan
 
