@@ -222,21 +222,57 @@ async def test_without_the_engine_the_mandate_is_unavailable(
 async def test_why_not_is_only_for_who_reads_the_amounts(
     client, db_session, cast, act_as, received, mandate_engine
 ):
-    # The planner reads the quote without its amounts. A refusal with a
-    # maximum would tell how large the quote is, so it is left out.
-    await adopt_mandate(
-        db_session,
-        cast,
-        [(cast.planner, "programmadirecteur"), (cast.outsider, "programmadirecteur")],
-    )
+    # The planner reads the quote without its amounts, and a function the
+    # regulation gives nothing reads no more. A refusal with a maximum would
+    # tell how large the quote is, so it is left out.
+    await adopt_mandate(db_session, cast, [(cast.planner, "medewerker")])
     act_as(cast.planner)
     body = await _detail(client, received)
     assert body["may_decide"] is False
     assert "accept_denied" not in body and "mandate_maximum_cents" not in body
+    assert "total_cents" not in body["quote"]
     act_as(cast.outsider)
     hidden = await client.get(f"/api/received-quotes/{received.quote.id}")
     assert hidden.status_code == 404
     assert "5000000" not in hidden.text
+
+
+def _shape(value):
+    """The keys of an answer, all the way down, without the values."""
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(item) for item in value[:1]]
+    return None
+
+
+async def test_a_mandate_reads_what_a_tekenbevoegde_reads_and_no_more(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    # The outsider holds no right in grip; only the function gives a mandate,
+    # which does not reach the total of 86 400 euro.
+    await adopt_mandate(db_session, cast, [(cast.outsider, "programmadirecteur")])
+    act_as(cast.signer)
+    signer = await _detail(client, received)
+    signer_list = (await client.get("/api/received-quotes")).json()
+    signer_request = await client.get(
+        f"/api/client/assignments/{received.assignment.id}/progress"
+    )
+
+    act_as(cast.outsider)
+    mandated = await _detail(client, received)
+    assert _shape(mandated) == _shape(signer)
+    assert mandated["quote"]["total_cents"] == received.quote.total_cents
+    assert mandated["may_decide"] is False
+    assert mandated["accept_denied"] == "mandate_insufficient"
+    assert mandated["mandate_maximum_cents"] == 5_000_000
+    assert _shape((await client.get("/api/received-quotes")).json()) == _shape(
+        signer_list
+    )
+    request = await client.get(
+        f"/api/client/assignments/{received.assignment.id}/progress"
+    )
+    assert request.status_code == signer_request.status_code
 
 
 @pytest.mark.needs_regelrecht

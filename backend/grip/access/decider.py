@@ -445,12 +445,26 @@ class LocalDecider:
 
         if res.kind is ResourceKind.QUOTE:
             # A quote is read in full by whoever must sign it.
-            if (
-                TEKENBEVOEGDE in functions
-                and assignment_id is not None
-                and await self._relations.instance_is_client(assignment_id)
+            if assignment_id is not None and await self._relations.instance_is_client(
+                assignment_id
             ):
-                return allow("function:tekenbevoegde")
+                if TEKENBEVOEGDE in functions:
+                    return allow("function:tekenbevoegde")
+                # A mandate that reaches some amount, to accept the quote or
+                # to see why not. One that cannot be checked gives nothing.
+                outcome = (
+                    await self._relations.quote_mandate(person_id, res.id)
+                    if res.id is not None
+                    else None
+                )
+                if (
+                    outcome is not None
+                    and outcome.reason in ("covered", "insufficient")
+                    and outcome.maximum_cents > 0
+                ):
+                    return allow(
+                        f"mandate:{outcome.regulation_id}@{outcome.version.isoformat()}"
+                    )
             if res.id is not None and await self._relations.is_invited_signer(
                 res.id, person_id=person_id
             ):

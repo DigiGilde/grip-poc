@@ -605,6 +605,51 @@ async def test_a_mandate_does_not_reach_a_quote_this_instance_issued(world) -> N
     assert not await _accepts(world, "owner", issued)
 
 
+async def test_a_mandate_reads_a_received_quote_as_a_tekenbevoegde_does(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("outsider").person_id
+    mandates = world.relations.quote_mandates
+    assert not await _read(world, "outsider", received, DataClass.ASSIGNMENT_BASIC)
+
+    for reason in ("covered", "insufficient"):
+        mandates[(person, world.commissioned_quote)] = _outcome(reason)
+        for data_class in CORE_DATA_CLASSES:
+            mandated = await _read(world, "outsider", received, data_class)
+            signer = await _read(world, "tekenbevoegde", received, data_class)
+            assert mandated.allowed is signer.allowed, (reason, data_class)
+        decision = await _read(world, "outsider", received, DataClass.ASSIGNMENT_BASIC)
+        assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+
+    # Nothing beyond the quote: not the assignment, not its people.
+    for data_class in CORE_DATA_CLASSES:
+        assert not await _read(
+            world, "outsider", Resource.assignment(world.commissioned), data_class
+        ), data_class
+
+
+async def test_no_read_on_a_mandate_that_reaches_nothing_or_cannot_be_checked(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("outsider").person_id
+    for reason, maximum in (
+        ("unavailable", 0),
+        ("unavailable", 3_000_000),
+        ("no_function_title", 0),
+        ("insufficient", 0),
+    ):
+        world.relations.quote_mandates[(person, world.commissioned_quote)] = _outcome(
+            reason, maximum=maximum
+        )
+        assert not await _read(
+            world, "outsider", received, DataClass.ASSIGNMENT_BASIC
+        ), reason
+    # A quote this instance issued is the client's to read, not the mandate's.
+    issued = Resource.quote(world.quote, world.own)
+    world.relations.quote_mandates[(person, world.quote)] = _outcome("covered")
+    assert not await _read(world, "outsider", issued, DataClass.ASSIGNMENT_BASIC)
+
+
 async def test_hr_records_a_function_title_for_someone_else(world) -> None:
     other = Resource.person(world.member)
     assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, other) == {"hr"}
