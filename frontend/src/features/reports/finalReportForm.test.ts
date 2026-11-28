@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeForm, formFromDraft, toInput } from './finalReportForm';
+import { describeForm, formFromDraft, openMonthsText, toInput } from './finalReportForm';
 import type { FinalReportDraft } from './api';
 
 const draft: FinalReportDraft = {
@@ -9,6 +9,7 @@ const draft: FinalReportDraft = {
   summary: null,
   period: { start_date: '2026-01-01', end_date: '2026-04-30' },
   total_cost: { amount_cents: 1250000, currency: 'EUR' },
+  open_months: [],
 };
 
 describe('final report form', () => {
@@ -53,5 +54,15 @@ describe('final report form', () => {
       label: 'Niet geleverd',
       value: 'Een advies',
     });
+  });
+
+  it('names the open months as the server does', () => {
+    expect(openMonthsText(['2027-07-01'])).toBe('Sluit eerst de maanden af: juli 2027.');
+    expect(openMonthsText(['2027-06-01', '2027-07-01'])).toBe(
+      'Sluit eerst de maanden af: juni 2027 en juli 2027.',
+    );
+    expect(openMonthsText(['2026-02-01', '2026-03-01', '2026-04-01'])).toBe(
+      'Sluit eerst de maanden af: februari 2026, maart 2026 en april 2026.',
+    );
   });
 });

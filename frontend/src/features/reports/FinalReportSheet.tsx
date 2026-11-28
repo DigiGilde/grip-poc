@@ -17,6 +17,7 @@ import {
 import {
   describeForm,
   formFromDraft,
+  openMonthsText,
   toInput,
   type FinalReportFormState,
 } from './finalReportForm';
@@ -117,14 +118,22 @@ export function FinalReportSheet({
   };
 
   const period = draft.data?.period ?? null;
-  const cost = draft.data?.total_cost ?? null;
+  // Absent for a reader without class B; null when grip cannot compute it.
+  const cost = draft.data?.total_cost;
+  const openMonths = draft.data?.open_months ?? [];
   const title = 'Eindrapport';
 
   return (
     <FormSheet
       open={open}
       title={title}
-      submitText={sharedWithClient ? 'Verstuur het eindrapport' : 'Geef het eindrapport uit'}
+      submitText={
+        openMonths.length > 0
+          ? null
+          : sharedWithClient
+            ? 'Verstuur het eindrapport'
+            : 'Geef het eindrapport uit'
+      }
       onSubmit={() => submit()}
       onClose={onClose}
       busy={save.isPending}
@@ -148,11 +157,15 @@ export function FinalReportSheet({
           busy={save.isPending}
         />
       ) : null}
-      {form ? (
+      {openMonths.length > 0 ? (
+        <nldd-banner variant="warning" size="sm" text={openMonthsText(openMonths)} />
+      ) : null}
+      {form && openMonths.length === 0 ? (
         <>
           <TextInput
             label="Afgesproken"
             hint="Een punt per regel."
+            optional
             multiline
             value={form.agreed}
             onChange={(agreed) => set({ agreed })}
@@ -214,9 +227,12 @@ export function FinalReportSheet({
                 />
               </nldd-list-item>
             ) : null}
-            {cost ? (
+            {cost !== undefined ? (
               <nldd-list-item>
-                <nldd-text-cell overline="Totale kosten" text={formatEuro(cost.amount_cents)} />
+                <nldd-text-cell
+                  overline="Totale kosten"
+                  text={cost ? formatEuro(cost.amount_cents) : 'niet te berekenen'}
+                />
               </nldd-list-item>
             ) : null}
           </nldd-list>

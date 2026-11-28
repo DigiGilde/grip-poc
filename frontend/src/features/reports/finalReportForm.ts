@@ -1,4 +1,5 @@
 /** The form behind the final report: what a person types, and the input it becomes. */
+import { formatMonth } from '@/lib/format';
 import type { FinalReportDraft, FinalReportInput } from './api';
 
 export interface NotDeliveredLine {
@@ -44,6 +45,14 @@ export function toInput(form: FinalReportFormState): FinalReportInput {
       .map((item) => ({ description: item.description, reason: item.reason || null })),
     summary: form.summary.trim() || null,
   };
+}
+
+/** Why the report cannot go out yet, in the words the server refuses with. */
+export function openMonthsText(months: string[]): string {
+  const words = months.map(formatMonth);
+  const last = words.pop() ?? '';
+  const named = words.length > 0 ? `${words.join(', ')} en ${last}` : last;
+  return `Sluit eerst de maanden af: ${named}.`;
 }
 
 /** The fields side by side in a conflict. */

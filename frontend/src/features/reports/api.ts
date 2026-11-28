@@ -365,7 +365,10 @@ export interface FinalReportDraft {
   not_delivered: NotDelivered[];
   summary: string | null;
   period: { start_date: string; end_date: string } | null;
+  /** Null when grip cannot compute it. */
   total_cost?: { amount_cents: number; currency: string } | null;
+  /** ISO dates of the months that are still open: until they close, nothing goes out. */
+  open_months: string[];
 }
 
 export interface FinalReportInput {
