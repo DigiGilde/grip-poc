@@ -32,6 +32,7 @@ MANDATE_REGULATION = instance_settings.declare(
 logger = logging.getLogger(__name__)
 
 ADOPT_HANDLING = "offerte_aanvaarden"
+ACCEPT_QUOTE = "offerte_aanvaarden"
 COVERS_CACHE_SIZE = 4096
 
 
@@ -299,3 +300,28 @@ async def covers(
     ):
         logger.warning("mandate check failed closed", exc_info=True)
         return unavailable()
+
+
+async def acceptance_refusal(
+    session: AsyncSession, person_id: UUID, reason: str, amount_cents: int
+) -> tuple[str | None, int | None]:
+    """What to tell a person whose acceptance was refused, given the decision's reason.
+
+    An insufficient mandate is told with the most it reaches. A mandate that
+    reaches no amount (no function, or a function the regulation gives
+    nothing) is not told.
+    """
+    if reason == "mandate_unavailable":
+        return reason, None
+    if reason != "mandate_insufficient":
+        return None, None
+    outcome = await covers(
+        session, person_id, ACCEPT_QUOTE, amount_cents, clock.today()
+    )
+    if (
+        outcome is None
+        or outcome.reason != "insufficient"
+        or outcome.maximum_cents <= 0
+    ):
+        return None, None
+    return reason, outcome.maximum_cents

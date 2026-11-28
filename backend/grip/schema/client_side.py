@@ -9,7 +9,7 @@ a quote, which the quote schemas already put in class B.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -164,6 +164,12 @@ class ReceivedQuoteDetailOut(BaseModel):
     assignment_name: Annotated[str, A]
     contractor_name: Annotated[str | None, A] = None
     may_decide: Annotated[bool, A] = False
+    # Why the person's mandate does not let them accept, and the most it
+    # reaches. Class B: with the maximum they tell how large the quote is.
+    accept_denied: Annotated[
+        Literal["mandate_insufficient", "mandate_unavailable"] | None, B
+    ] = None
+    mandate_maximum_cents: Annotated[int | None, B] = None
     # The quote as the contractor issued it: the frozen snapshot and its hash.
     quote: Annotated[QuoteDetailOut, nested()]
     # The decisions that were queued for the contractor, oldest first.

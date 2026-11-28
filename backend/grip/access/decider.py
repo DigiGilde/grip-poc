@@ -267,20 +267,39 @@ class LocalDecider:
         return allow(reason) if reason else deny(_NO_GRANT)
 
     async def _person_accepts_quote(self, req: AccessRequest) -> Decision:
+        """A received quote: on the mandate when a regulation is in force (ADR 0063).
+
+        Without one, the right tekenbevoegde. An invited signer signs on the
+        invitation either way.
+        """
         res = req.resource
         if res.kind is not ResourceKind.QUOTE or res.id is None:
             return deny("not_applicable")
-        if (
-            TEKENBEVOEGDE in req.subject.functions
-            and res.assignment_id is not None
-            and await self._relations.instance_is_client(res.assignment_id)
+        refused: Decision | None = None
+        if res.assignment_id is not None and await self._relations.instance_is_client(
+            res.assignment_id
         ):
-            return allow("function:tekenbevoegde")
+            person_id = req.subject.person_id
+            assert person_id is not None
+            outcome = await self._relations.quote_mandate(person_id, res.id)
+            if outcome is None:
+                if TEKENBEVOEGDE in req.subject.functions:
+                    return allow("function:tekenbevoegde")
+            elif outcome.covered:
+                return allow(
+                    f"mandate:{outcome.regulation_id}@{outcome.version.isoformat()}"
+                )
+            else:
+                refused = deny(
+                    "mandate_unavailable"
+                    if outcome.reason == "unavailable"
+                    else "mandate_insufficient"
+                )
         if await self._relations.is_invited_signer(
             res.id, person_id=req.subject.person_id
         ):
             return allow("relation:guest_signer")
-        return deny(_NO_GRANT)
+        return refused if refused is not None else deny(_NO_GRANT)
 
     async def _person_gives_billing_details(self, req: AccessRequest) -> Decision:
         """Where the invoice goes is the client's to say.

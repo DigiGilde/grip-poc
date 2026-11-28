@@ -19,6 +19,7 @@ from grip.api.assignment_support import DbSession, RequestAccess
 from grip.api.routes.client_requests import delivery_out
 from grip.api.routes.quotes import summary_fields
 from grip.core.config import Settings, get_settings
+from grip.mandates import service as mandates
 from grip.schema.client_side import (
     ReceivedQuoteDetailOut,
     ReceivedQuoteRowOut,
@@ -81,13 +82,21 @@ async def get_received_quote(
         rejection=row.rejection,
         issued_by_name=None,
     )
+    may_decide, denied, maximum = False, None, None
+    if row.quote.status == "issued" and row.assignment.dossier_closed_on is None:
+        decision = await access.decision(Action.ACCEPT_QUOTE, resource)
+        may_decide = decision.allowed
+        if not may_decide and access.subject.person_id is not None:
+            denied, maximum = await mandates.acceptance_refusal(
+                db, access.subject.person_id, decision.reason, row.quote.total_cents
+            )
     value = ReceivedQuoteDetailOut(
         assignment_id=row.assignment.id,
         assignment_name=row.assignment.name,
         contractor_name=row.contractor_name,
-        may_decide=row.quote.status == "issued"
-        and row.assignment.dossier_closed_on is None
-        and await access.may(Action.ACCEPT_QUOTE, resource),
+        may_decide=may_decide,
+        accept_denied=denied,
+        mandate_maximum_cents=maximum,
         quote=QuoteDetailOut(
             **summary_fields(bundle), content=content_from_snapshot(row.quote.snapshot)
         ),

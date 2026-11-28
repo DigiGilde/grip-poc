@@ -19,6 +19,7 @@ from grip.access import (
 )
 from grip.access.decider import PROPERTY_EXAMPLE_DATA
 from grip.access.types import ResourceKind
+from grip.mandates.service import MandateOutcome
 from grip.models import role as role_model
 
 
@@ -512,6 +513,96 @@ async def test_accept_quote(world) -> None:
         )
         == set()
     )
+
+
+def _outcome(reason: str, *, maximum: int = 3_000_000) -> MandateOutcome:
+    return MandateOutcome(
+        covered=reason == "covered",
+        reason=reason,
+        maximum_cents=maximum,
+        function_title="afdelingshoofd",
+        title_since=date(2025, 1, 1),
+        title_recorded_by_id=uuid4(),
+        regulation_id="mandaatregeling_voorbeeld",
+        version=date(2026, 1, 1),
+        regulation_sha256="0" * 64,
+        engine_version="" if reason == "unavailable" else "0.3.0",
+    )
+
+
+async def _accepts(world, name: str, resource: Resource) -> Decision:
+    return await decide(
+        world.decider, world.subject(name), Action.ACCEPT_QUOTE, resource
+    )
+
+
+async def test_a_mandate_in_force_decides_the_acceptance(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("owner").person_id
+    mandates = world.relations.quote_mandates
+
+    mandates[(person, world.commissioned_quote)] = _outcome("covered")
+    decision = await _accepts(world, "owner", received)
+    assert decision.allowed
+    assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    # The same mandate gives where the invoice goes with the acceptance.
+    assert await decide(
+        world.decider,
+        world.subject("owner"),
+        Action.GIVE_BILLING_DETAILS,
+        received,
+    )
+
+    mandates[(person, world.commissioned_quote)] = _outcome("insufficient")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+    mandates[(person, world.commissioned_quote)] = _outcome("no_function_title")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+    mandates[(person, world.commissioned_quote)] = _outcome("unavailable")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_unavailable"
+
+
+async def test_with_a_mandate_in_force_the_right_tekenbevoegde_does_not_sign(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    signer = world.subject("tekenbevoegde").person_id
+    world.relations.quote_mandates[(signer, world.commissioned_quote)] = _outcome(
+        "insufficient"
+    )
+    decision = await _accepts(world, "tekenbevoegde", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+
+async def test_without_a_regulation_in_force_the_right_tekenbevoegde_signs(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    decision = await _accepts(world, "tekenbevoegde", received)
+    assert decision.allowed and decision.reason == "function:tekenbevoegde"
+
+
+async def test_an_invited_signer_signs_whatever_the_mandate_says(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("owner").person_id
+    world.relations.invitations[world.commissioned_quote] = [(None, None, person)]
+    for reason in ("insufficient", "unavailable"):
+        world.relations.quote_mandates[(person, world.commissioned_quote)] = _outcome(
+            reason
+        )
+        decision = await _accepts(world, "owner", received)
+        assert decision.allowed and decision.reason == "relation:guest_signer"
+
+
+async def test_a_mandate_does_not_reach_a_quote_this_instance_issued(world) -> None:
+    issued = Resource.quote(world.quote, world.own)
+    person = world.subject("owner").person_id
+    world.relations.quote_mandates[(person, world.quote)] = _outcome("covered")
+    assert not await _accepts(world, "owner", issued)
 
 
 async def test_hr_records_a_function_title_for_someone_else(world) -> None:

@@ -19,6 +19,7 @@ from grip.access import (
     Context,
     DataClass,
     Decider,
+    Decision,
     Resource,
     Subject,
     decide,
@@ -44,7 +45,23 @@ class Access:
         self._db = db
         self._settings = settings
         self.subject = subject
-        self._memo: dict[tuple[Action, Resource, DataClass | None, Context], bool] = {}
+        self._memo: dict[
+            tuple[Action, Resource, DataClass | None, Context], Decision
+        ] = {}
+
+    async def decision(
+        self,
+        action: Action,
+        resource: Resource,
+        data_class: DataClass | None = None,
+        context: Context | None = None,
+    ) -> Decision:
+        key = (action, resource, data_class, context or Context())
+        if key not in self._memo:
+            self._memo[key] = await decide(
+                self._decider, self.subject, action, resource, data_class, context
+            )
+        return self._memo[key]
 
     async def may(
         self,
@@ -53,13 +70,7 @@ class Access:
         data_class: DataClass | None = None,
         context: Context | None = None,
     ) -> bool:
-        key = (action, resource, data_class, context or Context())
-        if key not in self._memo:
-            decision = await decide(
-                self._decider, self.subject, action, resource, data_class, context
-            )
-            self._memo[key] = decision.allowed
-        return self._memo[key]
+        return (await self.decision(action, resource, data_class, context)).allowed
 
     def forget(self) -> None:
         """Drop remembered answers. Call after a change that moves relations."""

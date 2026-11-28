@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from grip.access.types import AssignmentRole, PeerRole
+
+if TYPE_CHECKING:
+    from grip.mandates.service import MandateOutcome
 
 Period = tuple[date, date]
 
@@ -75,6 +78,15 @@ class RelationSource(Protocol):
         """The regulation says the function the person holds today may adopt it."""
         ...
 
+    async def quote_mandate(
+        self, person_id: UUID, quote_id: UUID
+    ) -> MandateOutcome | None:
+        """Whether the person's mandate today covers accepting the quote's total.
+
+        None when no mandate regulation is in force.
+        """
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -134,6 +146,10 @@ class InMemoryRelationSource:
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
     mandate_adopters: set[UUID] = field(default_factory=set)
+    # (person_id, quote_id) -> outcome; absent means no regulation in force.
+    quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
+        default_factory=dict
+    )
 
     async def assignment_role(
         self, person_id: UUID, assignment_id: UUID
@@ -191,6 +207,11 @@ class InMemoryRelationSource:
 
     async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
         return person_id in self.mandate_adopters
+
+    async def quote_mandate(
+        self, person_id: UUID, quote_id: UUID
+    ) -> MandateOutcome | None:
+        return self.quote_mandates.get((person_id, quote_id))
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

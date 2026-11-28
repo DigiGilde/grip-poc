@@ -8,7 +8,7 @@ cannot do that job, because two units of one registered organisation share it.
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, exists, func, or_, select
@@ -17,14 +17,17 @@ from sqlalchemy.orm import InstrumentedAttribute
 
 from grip.access.relations import Period, _overlaps
 from grip.access.types import AssignmentRole, PeerRole
-from grip.core import changes
+from grip.core import changes, clock
 from grip.federation.models import Peer
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.assignment import AssignmentRole as AssignmentRoleRow
 from grip.models.cost import CostCoverage, CostItem
 from grip.models.organisation import Organisation
 from grip.models.person import Person
-from grip.models.quote import QuoteInvitation
+from grip.models.quote import Quote, QuoteInvitation
+
+if TYPE_CHECKING:
+    from grip.mandates.service import MandateOutcome
 
 
 def _same_base(a: str | None, b: str | None) -> bool:
@@ -299,6 +302,20 @@ class SqlRelationSource:
         from grip.mandates import service
 
         return await service.may_adopt(self._db, person_id)
+
+    async def quote_mandate(
+        self, person_id: UUID, quote_id: UUID
+    ) -> MandateOutcome | None:
+        from grip.mandates import service
+
+        total = await self._db.scalar(
+            select(Quote.total_cents).where(Quote.id == quote_id)
+        )
+        if total is None:
+            return None
+        return await service.covers(
+            self._db, person_id, service.ACCEPT_QUOTE, total, clock.today()
+        )
 
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(
