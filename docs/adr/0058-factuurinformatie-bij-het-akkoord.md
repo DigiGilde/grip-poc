@@ -29,4 +29,4 @@ Bij het aanleveren van een factuurperiode vroeg grip de opdrachtnemer om het fac
 - Een nieuwe link per mail, zodat ook een gast het adres later zelf kan wijzigen.
 - Een bewaartermijn voor de contactpersoon.
 - Of de factuurinformatie in de kroniek hoort als opgegeven feit, met wie en wanneer.
-- Een handtekening van een tekenbevoegde in de pdf, als die er toch om vraagt (issue #24).
+- Een handtekening van een tekenbevoegde in de pdf: niet gebouwd (issue #24). Of wie tekende bevoegd was, loopt via het mandaat, niet via een afbeelding.
