@@ -483,12 +483,8 @@ def _month_rows(
     return tuple(rows)
 
 
-def overdue_months(
-    allocations: Iterable[calc.Allocation], closed: Iterable[date], today: date
-) -> tuple[date, ...]:
-    """Months before the current one with inzet that are not closed."""
-    this_month = date(today.year, today.month, 1)
-    closed = set(closed)
+def months_with_inzet(allocations: Iterable[calc.Allocation]) -> set[date]:
+    """The first day of every month in which an allocation has inzet."""
     with_inzet: set[date] = set()
     for allocation in allocations:
         month = Month.of(allocation.start_date)
@@ -496,6 +492,16 @@ def overdue_months(
         while month <= last:
             with_inzet.add(date(month.year, month.month, 1))
             month = month.next()
+    return with_inzet
+
+
+def overdue_months(
+    allocations: Iterable[calc.Allocation], closed: Iterable[date], today: date
+) -> tuple[date, ...]:
+    """Months before the current one with inzet that are not closed."""
+    this_month = date(today.year, today.month, 1)
+    closed = set(closed)
+    with_inzet = months_with_inzet(allocations)
     return tuple(sorted(m for m in with_inzet if m < this_month and m not in closed))
 
 

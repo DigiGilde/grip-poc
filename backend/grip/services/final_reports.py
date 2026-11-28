@@ -4,12 +4,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.models.month_close import MonthClose
+from grip.repositories.domain import AssignmentRepository
+from grip.services.assignment_finance import months_with_inzet
 from grip.services.errors import DomainValidationError
+from grip.services.pricing import to_calc_allocation
 from grip.services.reports.assignment_report import assignment_report
 
 
@@ -103,3 +109,20 @@ async def draft(session: AsyncSession, assignment_id: UUID) -> dict[str, Any]:
             "total_cost": total_cost,
         }
     )
+
+
+async def open_months(session: AsyncSession, assignment_id: UUID) -> tuple[date, ...]:
+    """Months with inzet that are not closed or were reopened, today or not."""
+    repo = AssignmentRepository(session)
+    lines = await repo.budget_lines({assignment_id})
+    allocations = await repo.allocations_on_lines([line.id for line in lines])
+    closed = set(
+        await session.scalars(
+            select(MonthClose.month).where(
+                MonthClose.assignment_id == assignment_id,
+                MonthClose.reopened_at.is_(None),
+            )
+        )
+    )
+    with_inzet = months_with_inzet(to_calc_allocation(a) for a in allocations)
+    return tuple(sorted(with_inzet - closed))

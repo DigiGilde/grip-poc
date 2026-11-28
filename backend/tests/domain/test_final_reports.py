@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from grip.calc import Month
+from grip.core import clock
 from grip.services import assignments, month_close, quotes
 from grip.services.errors import DomainValidationError
 from grip.services.final_reports import (
@@ -13,6 +14,7 @@ from grip.services.final_reports import (
     draft,
     normalise,
     not_delivered_items,
+    open_months,
 )
 
 
@@ -133,3 +135,78 @@ async def test_draft_fills_agreed_period_and_cost(db_session, completed_assignme
     assert d["total_cost"]["amount_cents"] == 6 * 18_000_00
     assert d["delivered"] == [] and d["not_delivered"] == []
     assert d["summary"] is None
+
+
+@pytest.fixture
+def reopen(db_session, beheerder):
+    async def _reopen(assignment, month: date):
+        await month_close.reopen_month(
+            db_session,
+            assignment.id,
+            Month(month.year, month.month),
+            actor=beheerder,
+            reason="Correctie",
+        )
+
+    return _reopen
+
+
+@pytest.fixture
+async def assignment_until_this_month(
+    db_session, rate_cards, beheerder, make_person, make_assignment, add_personnel_line
+):
+    person = await make_person(14)
+    first = clock.today().replace(day=1)
+    assignment = await make_assignment(start_date=first)
+    line = await add_personnel_line(assignment, fte="1", start=first, end=first)
+    await assignments.add_allocation(
+        db_session,
+        line.id,
+        person.id,
+        start_date=first,
+        end_date=first,
+        fte_pct=Decimal(100),
+        actor=beheerder,
+    )
+    return assignment
+
+
+@pytest.fixture
+async def assignment_with_only_costs(
+    db_session, rate_cards, beheerder, make_assignment
+):
+    assignment = await make_assignment()
+    await assignments.add_budget_line(
+        db_session,
+        assignment.id,
+        description="Hosting",
+        kind="fixed",
+        amount_cents=15_000_00,
+        year=2026,
+        actor=beheerder,
+    )
+    return assignment
+
+
+async def test_open_months_counts_a_reopened_month(
+    db_session, completed_assignment, reopen
+):
+    await reopen(completed_assignment, date(2026, 3, 1))
+    assert await open_months(db_session, completed_assignment.id) == (date(2026, 3, 1),)
+
+
+async def test_open_months_is_empty_when_all_are_closed(
+    db_session, completed_assignment
+):
+    assert await open_months(db_session, completed_assignment.id) == ()
+
+
+async def test_open_months_includes_the_current_month(
+    db_session, assignment_until_this_month
+):
+    first = clock.today().replace(day=1)
+    assert await open_months(db_session, assignment_until_this_month.id) == (first,)
+
+
+async def test_no_inzet_no_open_months(db_session, assignment_with_only_costs):
+    assert await open_months(db_session, assignment_with_only_costs.id) == ()
