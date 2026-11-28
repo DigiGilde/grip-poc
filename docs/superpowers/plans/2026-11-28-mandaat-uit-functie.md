@@ -29,6 +29,7 @@
 3. **Functie in de tijd.** Zonder functie, of met een functie die gisteren eindigde: geen mandaat. Een functie die vandaag eindigt, geldt vandaag nog (einde is inclusief). Test in taak B2 en C2.
 4. **Engine ontbreekt of hangt.** Geen programma, of geen antwoord binnen de tijd: `RuleEngineUnavailable`, en `decide` weigert met `mandate_unavailable`. Test in taak A2 en C3.
 5. **HR bij zichzelf.** HR legt geen eigen functie vast; de server weigert, ook als het scherm de knop niet toont. Test in taak B1.
+6. **Beheerder via HR naar gezag.** De beheerder kent geen HR toe, en HR legt geen vaststellende functie vast. Test in taak C4.
 
 ---
 
@@ -215,6 +216,26 @@
 - [ ] **Step 3:** speel het lokaal na met het programma en `just reset-db`: een programmadirecteur aanvaardt een offerte onder € 50.000 en ziet bij een grotere de melding; meet het scherm in een zichtbaar browservenster.
 - [ ] **Step 4:** commit, open PR C, merge na groene CI.
 
+### Task C4: de eigenaar van de organisatie geeft HR
+
+**Files:**
+- Modify: `backend/grip/access/types.py` (`Action.GRANT_HR = "grant_hr"`), `backend/grip/access/relations.py`, `backend/grip/access/sql.py`, `InMemoryRelationSource`, `backend/grip/access/decider.py`
+- Modify: `backend/grip/api/routes/people.py` (toekennen en intrekken van het recht `hr` via `GRANT_HR` in plaats van `MANAGE_USERS`), `backend/grip/services/function_titles.py` (een vaststellende functie alleen door de eigenaar)
+- Create: `backend/grip/mandates/owner.py` met de opdracht `python -m grip.mandates.owner <e-mailadres> <functie>`; recept `just eigenaar` in de `justfile`
+- Modify: de voorbeelddata (de eerste eigenaar per voorbeeldinstantie via dezelfde functie als de opdracht), `docs/toegang.md`, `docs/lokaal.md` en `docs/uitrol-zad.md` (de eerste eigenaar zetten)
+- Test: `backend/tests/access/test_rules.py`, `backend/tests/mandates/test_owner.py`, `backend/tests/api/reference/test_people_api.py`
+
+**Interfaces:**
+- Relatie: `async def is_organisation_owner(self, person_id: UUID) -> bool`: waar als de functie van de persoon vandaag volgens de ingestelde regeling (de versie in werking, of zonder vaststelling de nieuwste versie van de gekozen regeling) `mag_vaststellen` geeft. Zonder gekozen regeling of zonder engine: onwaar.
+- Regel: `GRANT_HR` op `Resource.person(pid)` is `allow("organisation:owner")` als de actor eigenaar is, ook als `pid` de eigenaar zelf is; anders `deny(_NO_GRANT)`. De beheerder heeft geen uitzondering.
+- `function_titles.record` en `end` weigeren met "Alleen de eigenaar van de organisatie legt deze functie vast." als de titel volgens de regeling `mag_vaststellen` geeft en de actor geen eigenaar is.
+- `async def set_first_owner(session, email: str, title: str) -> PersonFunctionTitle`: legt de functie vast met `recorded_by_id` leeg en een auditregel met bron `bootstrap`; weigert als er al een eigenaar is.
+
+- [ ] **Step 1:** tests: een eigenaar kent HR toe en trekt het in; een beheerder krijgt 403; HR legt `directeur-generaal` niet vast bij een ander; de eigenaar wel; `set_first_owner` werkt één keer en weigert daarna. Draai: faalt.
+- [ ] **Step 2:** implementeer. Draai `just test`, `just lint`: slaagt. Commit.
+
 ## Bekende tussenstand
+
+Tot taak C4 kent de beheerder het recht HR toe.
 
 Tot stap 3 van het mandatenplan (de keten) kan de grip van de opdrachtnemer het mandaat niet zelf narekenen. Nodigt een tekenlink later een hele organisatie uit (stap 2), dan kan in de demo tot stap 3 iedereen van die organisatie tekenen. Dat is bewust.

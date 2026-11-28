@@ -19,12 +19,14 @@ Mandaten zijn beslisregels. RegelRecht voert regels uit die een machine kan leze
 3. **Een instantie stelt een regeling vast.** In de instellingen staat welke regeling geldt. Een versie geldt pas als iemand met de functie die de regeling als vaststeller noemt haar vaststelt, met de datum vanaf wanneer. Grip legt vast wie, wanneer, welke versie en de hash van het bestand. Op een dag geldt de laatst vastgestelde versie met een datum op of voor die dag.
 4. **De engine van RegelRecht voert de regel uit.** Grip bouwt het programma `evaluate` uit de broncode op een vaste commit, in het image en in CI, en roept het aan met de regel, de functie, de handeling en het bedrag. De uitkomst draagt de versie van de engine en de hash van de regel. Grip rekent de regel niet zelf na.
 5. **`decide` laat een akkoord toe op het mandaat.** Heeft de instantie een vastgestelde regeling, dan mag een persoon een ontvangen offerte aanvaarden als de regeling van vandaag zegt dat haar functie `offerte_aanvaarden` dekt voor het totaal van de offerte. De reden is `mandate:<regeling>@<geldig-vanaf>`. Heeft de instantie geen regeling, dan geldt het recht tekenbevoegde zoals voorheen. Een uitgenodigde ondertekenaar blijft tekenen op de uitnodiging.
-6. **De verklaring noemt het mandaat.** Bij een akkoord op grond van een mandaat is de grondslag in de verklaring `mandaat`, met de functie, sinds wanneer en wie haar vastlegde, de regeling, haar versie en hash, en de versie van de engine.
+6. **De eigenaar van de organisatie geeft HR.** De eigenaar is wie de functie heeft die de vastgestelde of gekozen regeling als vaststeller noemt. Alleen de eigenaar kent het recht HR toe of trekt het in; de beheerder niet, ook niet bij zichzelf. Een functie die de regeling als vaststeller noemt, legt alleen de eigenaar vast, niet HR, zodat HR met een ander samen geen nieuwe eigenaar kan maken. De eerste eigenaar zet het platform met een opdracht buiten de applicatie (`just eigenaar`), zoals de eerste beheerder; die vastlegging heeft het systeem als bron.
+7. **De verklaring noemt het mandaat.** Bij een akkoord op grond van een mandaat is de grondslag in de verklaring `mandaat`, met de functie, sinds wanneer en wie haar vastlegde, de regeling, haar versie en hash, en de versie van de engine.
 
 ## Gevolgen
 
 - Het recht tekenbevoegde blijft bestaan voor wat er verder op leunt (factuurinformatie bij een opdracht, het eindrapport), en voor een instantie zonder regeling.
-- Er is een zevende recht in grip: HR. Het geeft geen toegang tot opdrachten.
+- Er is een zevende recht in grip: HR. Het geeft geen toegang tot opdrachten, wel tot de roosterweergave van een persoon, om de functie vast te leggen.
+- Tot de eigenaar is gebouwd, kent de beheerder HR toe; dat is een tussenstand.
 - Het bedrag is het totaal van de offerte. Grip kent geen btw; het mandaatbesluit rekent inclusief btw. Dat staat als vraag bij de juristen.
 - Het image en CI bouwen een Rust-programma. De eerste build duurt lang; CI bewaart het programma per commit. Een nieuwe commit van RegelRecht kies je bewust, en de vaste testgevallen van de regeling moeten dan blijven slagen.
 - Lokaal zonder het programma slaan de tests van de regeling over; in CI is het verplicht.
