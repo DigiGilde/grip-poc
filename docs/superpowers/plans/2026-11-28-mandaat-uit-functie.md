@@ -63,7 +63,7 @@
 **Interfaces:**
 - Produces:
   - `class RuleEngineError(Exception)`, `class RuleEngineUnavailable(RuleEngineError)`
-  - `@dataclass(frozen=True) class Evaluation: outputs: Mapping[str, Any]; law_id: str; article: str | None; engine_version: str; regulation_hash: str; receipt: Mapping[str, Any]`
+  - `@dataclass(frozen=True) class Evaluation: outputs: Mapping[str, Any]; law_id: str; article: str | None; engine_version: str; regulation_hash: str | None; receipt: Mapping[str, Any]`
   - `def evaluate(law_yaml: str, outputs: Sequence[str], params: Mapping[str, Any], on: date, *, binary: str | None = None, timeout: float = 5.0) -> Evaluation`
   - `def engine_available(binary: str | None = None) -> bool`
   - pytest-marker in `backend/tests/conftest.py`: `needs_regelrecht` slaat over als het programma ontbreekt, behalve als `REGELRECHT_REQUIRED` aan staat (dan faalt de test).
