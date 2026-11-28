@@ -121,7 +121,6 @@ Wat de herinrichting van november 2026 liet staan, gemeten of gelezen bij de ein
 | De hoofdknop op drie pagina's | Op `ClientPage`, `BillingPage` en `SecurityPage` staat de hoofdknop niet in de kop en niet in de balk. De regels van `CLAUDE.md` en [ontwerp.md](ontwerp.md) zeggen niet hetzelfde over waar de hoofdknop hoort; zolang dat open staat is niet te zeggen of deze drie afwijken | [ontwerp.md](ontwerp.md), "Regels" |
 | Het bord vult op breed zijn kader niet | De tabel is 1104 breed in een kader van 1168 (op 1280) en 1328 (op 1440): rechts blijft 63 en 223 px leeg. De breedte staat vast in `ui/timeline/timeline.css`. Team vult zijn kader wel. Bestond al op main | `ui/timeline/timeline.css` |
 | Het groepslabel "Open rollen" op 390 | Het label staat links -199 px over een tabelbreedte van 1016: `position: sticky` werkt niet omdat de cel de hele rij beslaat. Bestond al op main | `ui/timeline/timeline.css` |
-| axe-core in de controle is te oud | De controle draait axe-core 4.10.2. Die legt de tekst in een menu met een masker (`nldd-menu` sinds 0.24.0) achter het menu en meldt een overlap, zodat `check-a11y` het contrast van bijna elk item bij wat met de hand moet telt. Gemeten op 1280, donker, met `--open`: 926 in 0.19.0, 3271 in 0.29.0, waarvan 2708 in het accountmenu. Gerepareerd in axe-core 4.13.0; met 4.14.1 is het 1070. Bij die verhoging komt `label-content-name-mismatch` boven op twee pagina's, niet nagezocht | `frontend/package.json`, `frontend/scripts/check-a11y.mjs` |
 
 ## De makers van het designsysteem
 
