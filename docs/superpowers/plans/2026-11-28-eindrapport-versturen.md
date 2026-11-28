@@ -128,7 +128,7 @@ Bestaande tests van `overdue_months` blijven groen.
 
 **Interfaces:**
 - Consumes: `normalise`, `open_months` (Task 1 en 2).
-- Produces: `issue_final_report(session, assignment_id, report: Mapping[str, Any], *, actor: Person | None) -> IssuedReport` met `@dataclass(frozen=True) class IssuedReport: assignment: Assignment; report_id: UUID; report_hash: str` (in `final_reports`). Feit `final_report_issued`, soort `DECRETOGRAM`, titel "Eindrapport uitgegeven", effect `_nothing`, velden `{"assignment_id", "report_id", "report_hash"}`. De audit-rij `final_report` krijgt ook `report_id`. Het event `FINAL_REPORT_ISSUED` krijgt `report_id`; de builder gebruikt `payload["report_id"]` als bericht-id.
+- Produces: `issue_final_report(session, assignment_id, report: Mapping[str, Any], *, actor: Person | None) -> IssuedReport` met `@dataclass(frozen=True) class IssuedReport: assignment: Assignment; report_id: UUID; report_hash: str` (in `final_reports`). Feit `final_report_issued`, soort `DECRETOGRAM`, titel "Eindrapport uitgebracht", effect `_nothing`, velden `{"assignment_id", "report_id", "report_hash"}`. De audit-rij `final_report` krijgt ook `report_id`. Het event `FINAL_REPORT_ISSUED` krijgt `report_id`; de builder gebruikt `payload["report_id"]` als bericht-id.
 
 - [ ] **Step 1: Write the failing tests**
 

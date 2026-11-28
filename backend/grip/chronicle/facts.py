@@ -454,7 +454,7 @@ FACTS: dict[str, Fact] = {
         Fact("quote_rejected", _rejection_kind, "Offerte afgewezen", _rejected),
         # Changes no row: the text of the report stays in the audit row
         # ``final_report``; the fact names the report by its id and hash.
-        Fact("final_report_issued", DECRETOGRAM, "Eindrapport uitgegeven", _nothing),
+        Fact("final_report_issued", DECRETOGRAM, "Eindrapport uitgebracht", _nothing),
         # ADR 0057: the closing day starts the retention period of the case.
         Fact("dossier_closed", DECRETOGRAM, "Dossier gesloten", _dossier_closed),
         Fact("dossier_reopened", DECRETOGRAM, "Dossier heropend", _dossier_reopened),
