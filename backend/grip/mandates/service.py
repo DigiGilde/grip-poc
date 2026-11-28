@@ -71,15 +71,15 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     held = await function_titles.held_on(session, person_id, today)
     if held is None:
         return False
-    current = await in_force(session, today)
-    if current is not None:
-        law = current.regulation
-    else:
-        found = regulations.versions(regulation_id)
-        if not found:
-            return False
-        law = found[-1]
     try:
+        current = await in_force(session, today)
+        if current is not None:
+            law = current.regulation
+        else:
+            found = regulations.versions(regulation_id)
+            if not found:
+                return False
+            law = found[-1]
         evaluation = await asyncio.to_thread(
             regelrecht.evaluate,
             law.yaml,
@@ -87,9 +87,10 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
             {"functie": held.title, "handeling": ADOPT_HANDLING, "bedrag": 0},
             today,
         )
-    except regelrecht.RuleEngineError:
+        return evaluation.outputs["mag_vaststellen"] is True
+    except (regelrecht.RuleEngineError, KeyError, ValueError, OSError, TypeError):
+        # UnicodeDecodeError is a ValueError.
         return False
-    return evaluation.outputs.get("mag_vaststellen") is True
 
 
 async def adopt(

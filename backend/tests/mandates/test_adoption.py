@@ -248,3 +248,30 @@ def _uuid():
     from uuid import uuid4
 
     return uuid4()
+
+
+async def test_missing_or_broken_regulation_file_fails_closed(
+    client, db_session, create_person, as_person, stub_engine, monkeypatch, tmp_path
+):
+    import shutil
+
+    await _choose(db_session)
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+    copy = tmp_path / "regels"
+    shutil.copytree(regulations.REGULATIONS_DIR, copy)
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
+    folder = copy / REGULATION
+    (folder / "2026-01-01.yaml").rename(folder / "niet-een-datum.yaml")
+    assert not await service.may_adopt(db_session, director.id)
+    as_person(director)
+    assert (await client.get(URL)).status_code == 403
+    beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
+    as_person(beheerder)
+    assert (await client.get(URL)).status_code == 200
+    (folder / "niet-een-datum.yaml").unlink()
+    assert not await service.may_adopt(db_session, director.id)
+    as_person(director)
+    assert (await client.get(URL)).status_code == 403
