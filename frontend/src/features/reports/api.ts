@@ -4,7 +4,8 @@
  * so is a field of a class the reader lacks. Every amount arrives computed;
  * nothing is added up in the browser.
  */
-import { apiGet } from '@/api/client';
+import { apiGet, apiPost } from '@/api/client';
+import { ifMatch } from '@/ui/stale';
 
 /** all: everything, through a function. own: what follows from the reader's relations. */
 export type Scope = 'all' | 'own';
@@ -345,11 +346,33 @@ export interface StatusChange {
   reason: string | null;
 }
 
+export interface NotDelivered {
+  description: string;
+  reason: string | null;
+}
+
 export interface FinalReport {
   issued_at: string;
   summary: string | null;
   delivered: string[];
-  not_delivered: { description: string; reason: string | null }[];
+  not_delivered: NotDelivered[];
+}
+
+/** What grip fills in for the final report; the total cost only for readers of class B. */
+export interface FinalReportDraft {
+  agreed: string[];
+  delivered: string[];
+  not_delivered: NotDelivered[];
+  summary: string | null;
+  period: { start_date: string; end_date: string } | null;
+  total_cost?: { amount_cents: number; currency: string } | null;
+}
+
+export interface FinalReportInput {
+  agreed: string[];
+  delivered: string[];
+  not_delivered: NotDelivered[];
+  summary: string | null;
 }
 
 export interface ReportPeriod {
@@ -439,3 +462,14 @@ export const yearAccountCsvUrl = (year: string) =>
 /** The printable page of an assignment report. */
 export const assignmentReportDocumentUrl = (id: string, audience: Audience) =>
   `/api/reports/assignments/${id}/document?audience=${audience}`;
+
+export const fetchFinalReportDraft = (assignmentId: string) =>
+  apiGet<FinalReportDraft>(`/api/assignments/${assignmentId}/final-report/draft`);
+
+/** `version` is the version of the assignment the form started from. */
+export const issueFinalReport = (assignmentId: string, input: FinalReportInput, version?: number) =>
+  apiPost<{ report_id: string; issued_at: string }>(
+    `/api/assignments/${assignmentId}/final-report`,
+    input,
+    ifMatch(assignmentId, version),
+  );
