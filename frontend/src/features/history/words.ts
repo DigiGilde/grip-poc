@@ -38,6 +38,7 @@ export const KIND_LABELS: Record<string, string> = {
   person: 'Persoon',
   person_standing: 'Dienstverband',
   person_role: 'Recht in grip',
+  person_function_title: 'Functie in de organisatie',
   person_roles: 'Rollen',
   colleague_proposal: 'Voorstel voor een collega',
   person_scale: 'Schaal',
