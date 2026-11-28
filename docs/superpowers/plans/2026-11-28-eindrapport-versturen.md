@@ -219,13 +219,15 @@ it('starts from the draft', () => { /* draft.agreed joined by newlines; period a
 
 ### Task 6: Documentatie en scenario
 
+De eigenaar van grip vraagt (28 november 2026) dat dit goed beschreven staat in documentatie en personas, met verhalen vanuit de gebruiker: hoe het werkt voor wie achter het scherm zit.
+
 **Files:**
-- Modify: `docs/werkstromen.md` (praktijkgeval "Een opdracht uitvoeren en factureren": het eindrapport heeft een knop; de voorwaarde van afgesloten maanden)
+- Modify: `docs/werkstromen.md` (praktijkgeval "Een opdracht uitvoeren en factureren": het eindrapport heeft een knop; de voorwaarde van afgesloten maanden; een variant "Er staat nog een maand open")
 - Modify: `docs/kroniek.md` (het feit `final_report_issued`)
-- Modify: `docs/personas/GLD-EIG.md` (In Grip: zij stelt het eindrapport op en verstuurt het)
-- Create: `docs/scenarios/fundament-afronden.md` (stand: deels; stap 1 en 2 werken, de rest is ontwerp) en de regel in `docs/scenarios.md`, plus de groep in `ontwikkelportaal/src/lib/chapters.mjs`
+- Create: `docs/scenarios/fundament-afronden.md`, volgens de opbouw in `docs/scenarios.md`. Stand: deels (opstellen en versturen werken na deze PR; het oordeel van de opdrachtgever en verantwoorden zijn ontwerp, met een verwijzing naar het ontwerpdocument). Het verhaal vanuit twee mensen: Priya Product ([GLD-EIG](../personas/GLD-EIG.md)) rondt Fundament af in juli 2027, sluit de laatste maand, stelt het eindrapport op (wat grip voorinvult, wat zij aanvult, een punt dat niet is geleverd met de reden) en verstuurt het; Floor Fundament ([NLDD-TRJ](../personas/NLDD-TRJ.md)) ziet het binnenkomen bij NLDD en beoordeelt het (ontwerp). Daarbij een korte variant: de opdrachtgever zonder grip (het rapport gaat als document, de opdrachtnemer legt het oordeel vast), en de variant waarin Floor afwijst met een reden. Plus de regel in de tabel van `docs/scenarios.md` en het pad in `ontwikkelportaal/src/lib/chapters.mjs`
+- Modify: personas, onder In Grip, Wat Grip nog niet kan en de regel Scenario's: `GLD-EIG` (zij stelt het eindrapport op en verstuurt het, pas als de maanden dicht zijn), `NLDD-TRJ` (het rapport komt binnen; beoordelen is ontwerp; het punt Prestatieverklaring verwijst naar het ontwerp), `NLDD-DIR` (zij ziet het rapport; beoordelen is aan de eigenaar, zonder eigenaar aan de tekenbevoegde), `GLD-MGR` alleen als de persona over afronden of verantwoorden spreekt
 - Modify: `backend/grip/data/tasks/guidance.json` alleen als de taak "Lever het eindrapport op" een andere `action`-tekst moet krijgen dan "Stel het eindrapport op"
 
-- [ ] **Step 1: Write** de documenten
+- [ ] **Step 1: Write** de documenten. Elke schermtekst in het scenario bestaat in de code (zoek hem op); wat nog ontwerp is, heet zo.
 - [ ] **Step 2: Run** `cd ontwikkelportaal && npm ci --ignore-scripts && npm run build && npm run check`, Expected: "geen problemen"
 - [ ] **Step 3: Commit** "Eindrapport: werkstromen, kroniek, persona en scenario bijgewerkt"
