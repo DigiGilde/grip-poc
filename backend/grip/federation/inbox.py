@@ -53,6 +53,7 @@ async def process_pending(db: AsyncSession, *, limit: int = 50) -> int:
             contract_payload=row.payload,
             path_parameters=row.path_parameters,
             received_at=row.received_at,
+            verified_with_jwk=row.verified_with_jwk,
         )
         # As when it arrives: everything this message causes is the peer's
         # doing and shares one id.

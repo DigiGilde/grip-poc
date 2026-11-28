@@ -54,6 +54,8 @@ class InboundMessage:
     # The message exactly as it came in, in contract terms. A handler uses
     # it for what must be kept as received, such as the content of a quote.
     contract_payload: dict[str, Any] = field(default_factory=dict)
+    # The public key of the sender that verified the signature on receipt.
+    verified_with_jwk: dict[str, Any] | None = None
 
 
 # Runs inside the request transaction, after validation and before the

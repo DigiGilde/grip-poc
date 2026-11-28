@@ -68,3 +68,7 @@ Welke kwalificatie daarbij hoort, en welk niveau een afspraak tussen onderdelen 
 ## Later gewijzigd (2026-10-09)
 
 Wie een passkey heeft, bevestigt een besluit daarnaast met het eigen apparaat; die bevestiging is een extra, optioneel onderdeel van de bundel (ADR 0037). Het bestand van de offerte zit in de bundel (ADR 0030).
+
+## Later gewijzigd (2026-11-28)
+
+Bij een akkoord dat binnenkomt van de instantie van de opdrachtgever bewaart de opdrachtnemer ook de publieke sleutel waarmee de handtekening bij ontvangst klopte: bij het bericht, bij het akkoord en in het feit `quote_accepted`. Het akkoord blijft zo na te rekenen als de opdrachtgever later andere sleutels publiceert. Een akkoord van eerder heeft die sleutel niet.
