@@ -8,7 +8,7 @@ De [praktijkgevallen in werkstromen.md](werkstromen.md#praktijkgevallen) zeggen 
 
 Elk scenario heeft dezelfde koppen in dezelfde volgorde.
 
-- **Bovenaan** een lijstje met de personas (als code met link), de instanties en de stand: *werkt* (zo gaat het nu), *deels* (een deel is nog ontwerp) of *ontwerp*. Bij *deels* zegt een regel eronder wat werkt en wat ontwerp is.
+- **Bovenaan** een lijstje met de personas (elk als code met link), de instanties (elk op een eigen regel) en de stand: *werkt* (zo gaat het nu), *deels* (een deel is nog ontwerp) of *ontwerp*. Bij *deels* zeggen regels eronder wat werkt en wat ontwerp is.
 - **Het verhaal.** Een paar alinea's: wie wat wil en waarom, zoals een collega het zou vertellen.
 - **Stap voor stap.** Een tabel met per stap de dag, wie handelt, waar (instantie en scherm), wat er gebeurt, en wat er over de lijn gaat (het bericht uit het contract `grip-opdrachtverkeer`, of niets).
 - **Wat grip nog niet kan.** Waar het verhaal nu stokt of met de hand gaat.
