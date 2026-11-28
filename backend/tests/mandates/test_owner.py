@@ -15,7 +15,6 @@ from grip.services.errors import DomainValidationError
 
 REGULATION = "mandaatregeling_voorbeeld"
 SETTINGS = "/api/instance-settings"
-NOT_OWNER = "Alleen de eigenaar van de organisatie legt deze functie vast."
 
 
 @pytest.fixture(autouse=True)

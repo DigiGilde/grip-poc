@@ -262,7 +262,8 @@ class LocalDecider:
             ):
                 return deny(_NO_GRANT)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
-            if title is not None and await self._relations.is_adopting_title(title):
+            # Without a title the question is the strictest one: the owner's.
+            if title is None or await self._relations.is_adopting_title(title):
                 if not await self._relations.is_organisation_owner(person_id):
                     return deny(_NO_GRANT)
                 if req.resource.person_id == person_id:
@@ -272,10 +273,6 @@ class LocalDecider:
                 if req.resource.person_id == person_id:
                     return deny("own_person")
                 return allow("function:hr")
-            if title is None and await self._relations.is_organisation_owner(person_id):
-                if req.resource.person_id == person_id:
-                    return deny("own_person")
-                return allow("organisation:owner")
             return deny(_NO_GRANT)
         if action is Action.ACCEPT_QUOTE:
             return await self._person_accepts_quote(req)

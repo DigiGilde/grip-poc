@@ -59,7 +59,7 @@ async def test_ordinary_employee_cannot_record(client, world, as_person):
         assert resp.status_code == 403, person.name
 
 
-async def test_end_of_a_title_of_another_person_is_not_found(
+async def test_end_of_a_title_of_another_person_is_refused_before_it_is_known(
     client, world, as_person, create_person
 ):
     hr = await _hr(create_person)
@@ -73,7 +73,8 @@ async def test_end_of_a_title_of_another_person_is_not_found(
         f"{_url(world.hired)}/{body['items'][0]['id']}/end",
         json={"end_date": "2026-02-01"},
     )
-    assert resp.status_code == 404
+    # An unknown title is asked about with the strictest rule, the owner's.
+    assert resp.status_code == 403
 
 
 async def test_function_titles_follow_the_access_to_the_person(

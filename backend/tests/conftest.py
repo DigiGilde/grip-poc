@@ -72,13 +72,17 @@ def pytest_runtest_setup(item):
 
 @pytest.fixture(autouse=True)
 def _engine_answers_mag_vaststellen(request, monkeypatch):
-    """Without the real engine, it answers as the example regulation does for who
-    may adopt it (a test that needs another answer patches it again)."""
+    """The engine answers who may adopt as the example regulation does; every other
+    question goes to the real engine (a test that needs another answer patches it)."""
     if request.node.get_closest_marker("needs_regelrecht") is not None:
         return
     from grip.integrations import regelrecht
 
-    def evaluate(law_yaml, outputs, params, on, **_):
+    real = regelrecht.evaluate
+
+    def evaluate(law_yaml, outputs, params, on, **kwargs):
+        if list(outputs) != ["mag_vaststellen"]:
+            return real(law_yaml, outputs, params, on, **kwargs)
         allowed = params["functie"] in ("directeur-generaal", "directeur agentschap")
         return regelrecht.Evaluation(
             outputs={"mag_vaststellen": allowed},
@@ -89,7 +93,7 @@ def _engine_answers_mag_vaststellen(request, monkeypatch):
             receipt={},
         )
 
-    evaluate.real = regelrecht.evaluate
+    evaluate.real = real
     monkeypatch.setattr(regelrecht, "evaluate", evaluate)
 
 

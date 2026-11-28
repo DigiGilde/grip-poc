@@ -162,7 +162,10 @@ async def test_engine_missing_is_unavailable_logged_and_not_remembered(
         out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
     assert out.function_title == "afdelingshoofd"
-    assert any(r.exc_info for r in caplog.records)
+    assert any(
+        r.exc_info and r.exc_info[0] is regelrecht.RuleEngineUnavailable
+        for r in caplog.records
+    )
     assert len(service._COVERS_CACHE) == 0
 
 

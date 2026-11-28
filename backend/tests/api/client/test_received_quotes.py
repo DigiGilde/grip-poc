@@ -193,7 +193,7 @@ async def test_the_mandate_accepts_a_received_quote(
 
 
 async def test_without_the_engine_the_mandate_is_unavailable(
-    client, db_session, cast, act_as, received, monkeypatch
+    client, db_session, cast, act_as, received, monkeypatch, caplog
 ):
     from types import SimpleNamespace
 
@@ -212,6 +212,10 @@ async def test_without_the_engine_the_mandate_is_unavailable(
     assert body["may_decide"] is False
     assert body["accept_denied"] == "mandate_unavailable"
     assert body["mandate_maximum_cents"] is None
+    assert any(
+        r.exc_info and r.exc_info[0] is regelrecht.RuleEngineUnavailable
+        for r in caplog.records
+    )
     refused = await client.post(
         f"/api/received-quotes/{received.quote.id}/acceptance",
         json={"signer_function": "Directeur"},

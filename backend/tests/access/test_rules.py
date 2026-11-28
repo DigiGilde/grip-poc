@@ -651,9 +651,22 @@ async def test_no_read_on_a_mandate_that_reaches_nothing_or_cannot_be_checked(
 
 
 async def test_hr_records_a_function_title_for_someone_else(world) -> None:
-    other = Resource.person(world.member)
+    from dataclasses import replace
+
+    from grip.access.decider import PROPERTY_FUNCTION_TITLE
+
+    def titled(person_id):
+        return replace(
+            Resource.person(person_id),
+            properties=((PROPERTY_FUNCTION_TITLE, "jurist"),),
+        )
+
+    other = titled(world.member)
     assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, other) == {"hr"}
-    own = Resource.person(world.subject("hr").person_id)
+    # Without a title only the owner is asked: HR is not enough.
+    bare = Resource.person(world.member)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, bare) == set()
+    own = titled(world.subject("hr").person_id)
     assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, own) == set()
     decision = await decide(
         world.decider,

@@ -595,11 +595,19 @@ async def _function_titles_out(
             )
             for row in await function_titles.history(db, person_id)
         ],
-        may_record=await may(
-            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
-        ),
+        may_record=await _may_record_any(decider, subject, person_id),
     )
     return build_response(value, permitted)
+
+
+async def _may_record_any(decider: Decider, subject: Subject, person_id: UUID) -> bool:
+    """Whether the asker records some function for the person: an ordinary one
+    (a probe no regulation names) or, as the owner, an adopting one."""
+    return await may(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, "")
+    ) or await may(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+    )
 
 
 def _titled(person_id: UUID, title: str) -> Resource:
@@ -674,7 +682,14 @@ async def end_function_title(
     db: AsyncSession = Depends(get_db),
 ) -> Any:
     """End a function on a date; the end date still counts as held."""
-    key = await function_titles.title_of(db, person_id, title_id)
+    try:
+        key = await function_titles.title_of(db, person_id, title_id)
+    except NotFoundError:
+        # Unknown to the asker means the strictest rule applies before existence shows.
+        await require(
+            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        )
+        raise
     await require(
         decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
     )
