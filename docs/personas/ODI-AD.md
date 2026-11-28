@@ -62,8 +62,6 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 (bijlage 1) gaat een directeu
 
 De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, `docs/architectuur.md`). Klasse D t/m F blijven in het gilde. Alleen de opdrachten haalt grip nu op; de andere routes bestaan met tests en worden nog niet gebruikt.
 
-Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
-
 ## Wat Grip nog niet kan
 
 - **Meer van DigiGilde voorbeeld.** Onderdelen toont de opdrachten; bezetting, capaciteit, factuurgegevens en kosten van het gilde haalt grip niet op.

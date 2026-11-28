@@ -53,8 +53,6 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting of opdra
 
 **Ministerie van BZK voorbeeld** (account, beheerder). Hij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind. Hij leest alle gegevensklassen. Hij maakt personen aan, kent rechten toe, wijst eigenaren aan en regelt de koppelingen. In de voorbeeldketen zet de bootstrap ze al. Berichten die niet aankomen ziet hij onder Beheer, Koppelingen en als taak per koppeling; hij zet ze opnieuw in de wachtrij of legt ze opzij. Onder Geld staat de rij Onderdelen met de opdrachten van MOZa voorbeeld, live opgehaald ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). Een offerte maken of een maand afsluiten kan hij niet, ook als beheerder niet. Als eerste beheerder is hij de persoon waarmee een bezoeker van het voorbeeld binnenkomt.
 
-Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
-
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Hij kan iemand tekenbevoegd maken, maar geen bedrag bij dat recht zetten.

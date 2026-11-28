@@ -53,8 +53,6 @@ Geen financieel mandaat. Het oordeel is van de CIO; Ivo bereidt het voor.
 
 **Ministerie van BZK voorbeeld** (account, lezer; voorbeeldpersoon Ivo Informatie in de dataset `bzk`). Hij leest de basis en de bedragen van alle opdrachten in de grip van het ministerie, met de context-URI's die naar het corpus wijzen. Hij heeft geen stap in een werkstroom. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (MOZa voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
-Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
-
 ## Wat Grip nog niet kan
 
 - **Grote ICT-activiteit en CIO-oordeel.** Geen kenmerk voor een ICT-activiteit, geen drempel, geen plek voor het oordeel.

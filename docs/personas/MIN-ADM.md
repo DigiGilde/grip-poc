@@ -53,8 +53,6 @@ Geen mandaat om te verplichten. De prestatieverklaring tekent een budgethouder o
 
 **Ministerie van BZK voorbeeld** (account, lezer; voorbeeldpersoon Astrid Administratie in de dataset `bzk`). Ze ziet de opdrachten en hun bedragen. Er is geen werkstroom aan de kant van de opdrachtgever waar zij een stap in heeft. Het factuurverzoek dat de opdrachtnemer maakt bij "Een opdracht uitvoeren en factureren" gaat naar de financiële administratie van de opdrachtnemer, niet naar haar. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (MOZa voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
-Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
-
 ## Wat Grip nog niet kan
 
 - **Prestatieverklaring.** Geen stap waarin de opdrachtgever per factuurperiode verklaart dat geleverd is, met bewijs.

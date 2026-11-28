@@ -53,8 +53,6 @@ Zij verplicht niets zelf. Het mandaatbesluit van EZK is niet nagezocht; dat haar
 
 **Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Mirjam Middelen in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Zij doet geen stap in een werkstroom. De opdrachten van NLDD staan in de grip van NLDD voorbeeld, niet in die van het ministerie. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
-Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
-
 ## Wat Grip nog niet kan
 
 - **De uitputting bij DigiGilde.** Onderdelen toont de opdrachten van NLDD zelf; wat NLDD bij DigiGilde uitgeeft, ziet zij niet in de grip van het ministerie.
