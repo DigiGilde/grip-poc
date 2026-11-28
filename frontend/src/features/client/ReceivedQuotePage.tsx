@@ -26,7 +26,7 @@ import { BillingDetailsFields } from '@/features/month-close/BillingDetailFields
 import { filledDetails, missingText, startDetails } from '@/features/month-close/billingDetails';
 import { useInstance } from '@/layout/useInstance';
 import { RouterLinks } from '@/layout/RouterLinks';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatEuro } from '@/lib/format';
 import {
   EmptyNotice,
   LoadError,
@@ -88,6 +88,28 @@ function DecisionNotice({ detail }: { detail: ReceivedQuoteDetail }) {
   return null;
 }
 
+function MandateNotice({ detail }: { detail: ReceivedQuoteDetail }) {
+  if (detail.accept_denied === 'mandate_insufficient' && detail.mandate_maximum_cents) {
+    return (
+      <nldd-banner
+        variant="neutral"
+        text="Je mandaat dekt dit bedrag niet"
+        supporting-text={`Je mag offertes aanvaarden tot ${formatEuro(detail.mandate_maximum_cents)}.`}
+      />
+    );
+  }
+  if (detail.accept_denied === 'mandate_unavailable') {
+    return (
+      <nldd-banner
+        variant="warning"
+        text="Het mandaat is nu niet te controleren"
+        supporting-text="Probeer het later opnieuw."
+      />
+    );
+  }
+  return null;
+}
+
 function Standing({ detail }: { detail: ReceivedQuoteDetail }) {
   const { quote } = detail;
   return (
@@ -103,6 +125,7 @@ function Standing({ detail }: { detail: ReceivedQuoteDetail }) {
         de inhoud kan niet meer veranderen.
       </Quiet>
       <DecisionNotice detail={detail} />
+      <MandateNotice detail={detail} />
     </Stack>
   );
 }

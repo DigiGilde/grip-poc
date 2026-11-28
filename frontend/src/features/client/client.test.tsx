@@ -379,6 +379,49 @@ describe('ReceivedQuotePage', () => {
     ).toBe(clientAssignmentPath('a-1'));
   });
 
+  it('says to what amount the mandate reaches when it does not cover the quote', async () => {
+    mockApi({
+      '/api/received-quotes/q-1': {
+        ...DETAIL,
+        may_decide: false,
+        accept_denied: 'mandate_insufficient',
+        mandate_maximum_cents: 5_000_000,
+      },
+    });
+    const { container } = renderAt(
+      receivedQuotePath('q-1'),
+      PATHS.receivedQuote,
+      <ReceivedQuotePage />,
+    );
+    await waitFor(() => expect(container.querySelector('nldd-banner')).not.toBeNull());
+    const banner = container.querySelector('nldd-banner');
+    expect(banner?.getAttribute('text')).toBe('Je mandaat dekt dit bedrag niet');
+    expect(banner?.getAttribute('supporting-text')).toMatch(
+      /^Je mag offertes aanvaarden tot €\s50\.000\.$/,
+    );
+    expect(texts(container, 'nldd-button')).not.toContain('Geef akkoord');
+  });
+
+  it('says when the mandate cannot be checked now', async () => {
+    mockApi({
+      '/api/received-quotes/q-1': {
+        ...DETAIL,
+        may_decide: false,
+        accept_denied: 'mandate_unavailable',
+        mandate_maximum_cents: null,
+      },
+    });
+    const { container } = renderAt(
+      receivedQuotePath('q-1'),
+      PATHS.receivedQuote,
+      <ReceivedQuotePage />,
+    );
+    await waitFor(() => expect(container.querySelector('nldd-banner')).not.toBeNull());
+    const banner = container.querySelector('nldd-banner');
+    expect(banner?.getAttribute('text')).toBe('Het mandaat is nu niet te controleren');
+    expect(banner?.getAttribute('supporting-text')).toBe('Probeer het later opnieuw.');
+  });
+
   it('asks for the function in the sheet and sends it with the intent, deciding nothing yet', async () => {
     const go = vi.spyOn(navigation, 'go').mockImplementation(() => {});
     const { calls } = quoteTesting.mockApi({
