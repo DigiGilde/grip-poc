@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +20,8 @@ from grip.schema.mandates import (
     MandateVersionOut,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/instance-settings/mandate-regulation", tags=["mandates"])
 
 
@@ -26,6 +30,7 @@ async def _out(db: AsyncSession, may_adopt: bool) -> MandateRegulationOut:
     try:
         found = regulations.versions(regulation_id) if regulation_id else []
     except (ValueError, OSError):
+        logger.warning("mandate regulation versions unreadable", exc_info=True)
         found = []
     return MandateRegulationOut(
         regulation_id=regulation_id,

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import logging
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,7 +29,10 @@ MANDATE_REGULATION = instance_settings.declare(
     "Mandaatregeling",
 )
 
+logger = logging.getLogger(__name__)
+
 ADOPT_HANDLING = "offerte_aanvaarden"
+COVERS_CACHE_SIZE = 4096
 
 
 @dataclass(frozen=True)
@@ -46,17 +52,49 @@ async def adoptions(session: AsyncSession) -> list[MandateAdoption]:
     return await MandateAdoptionRepository(session).history(regulation_id)
 
 
-async def in_force(session: AsyncSession, day: date) -> InForce | None:
-    """The latest adoption of the chosen regulation that applies on the day."""
+class RegulationChanged(Exception):  # noqa: N818
+    """The regulation file no longer matches the hash that was adopted."""
+
+    def __init__(self, adoption: MandateAdoption) -> None:
+        super().__init__(
+            f"{adoption.regulation_id} {adoption.version} differs from its adoption"
+        )
+        self.adoption = adoption
+
+
+async def _adoption_in_force(
+    session: AsyncSession, day: date
+) -> MandateAdoption | None:
     regulation_id = await chosen(session)
     if not regulation_id:
         return None
-    adoption = await MandateAdoptionRepository(session).latest_effective(
-        regulation_id, day
-    )
+    return await MandateAdoptionRepository(session).latest_effective(regulation_id, day)
+
+
+async def in_force(session: AsyncSession, day: date) -> InForce | None:
+    """The latest adoption of the chosen regulation that applies on the day."""
+    adoption = await _adoption_in_force(session, day)
     if adoption is None:
         return None
-    return InForce(regulations.version(regulation_id, adoption.version), adoption)
+    return InForce(
+        regulations.version(adoption.regulation_id, adoption.version), adoption
+    )
+
+
+def verified(adoption: MandateAdoption) -> InForce:
+    """The adopted version, only while its file still has the adopted hash."""
+    found = regulations.version(adoption.regulation_id, adoption.version)
+    if found.sha256 != adoption.regulation_sha256:
+        raise RegulationChanged(adoption)
+    return InForce(found, adoption)
+
+
+async def intact(session: AsyncSession, day: date) -> InForce | None:
+    """`in_force`, but raises `RegulationChanged` when the file was edited."""
+    adoption = await _adoption_in_force(session, day)
+    if adoption is None:
+        return None
+    return verified(adoption)
 
 
 async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
@@ -72,7 +110,7 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
     if held is None:
         return False
     try:
-        current = await in_force(session, today)
+        current = await intact(session, today)
         if current is not None:
             law = current.regulation
         else:
@@ -88,8 +126,16 @@ async def may_adopt(session: AsyncSession, person_id: UUID) -> bool:
             today,
         )
         return evaluation.outputs["mag_vaststellen"] is True
-    except (regelrecht.RuleEngineError, KeyError, ValueError, OSError, TypeError):
+    except (
+        regelrecht.RuleEngineError,
+        RegulationChanged,
+        KeyError,
+        ValueError,
+        OSError,
+        TypeError,
+    ):
         # UnicodeDecodeError is a ValueError.
+        logger.warning("mandate adoption check failed closed", exc_info=True)
         return False
 
 
@@ -137,3 +183,120 @@ async def adopt(
         },
     )
     return row
+
+
+@dataclass(frozen=True)
+class MandateOutcome:
+    covered: bool
+    reason: str
+    maximum_cents: int
+    function_title: str | None
+    title_since: date | None
+    title_recorded_by_id: UUID | None
+    regulation_id: str
+    version: date
+    regulation_sha256: str
+    engine_version: str
+
+
+_COVERS_CACHE: OrderedDict[tuple[str, str, str, int], tuple[bool, int, str]] = (
+    OrderedDict()
+)
+
+
+def clear_covers_cache() -> None:
+    _COVERS_CACHE.clear()
+
+
+def _remember(key: tuple[str, str, str, int], value: tuple[bool, int, str]) -> None:
+    _COVERS_CACHE[key] = value
+    _COVERS_CACHE.move_to_end(key)
+    while len(_COVERS_CACHE) > COVERS_CACHE_SIZE:
+        _COVERS_CACHE.popitem(last=False)
+
+
+def _whole_cents(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int | Decimal):
+        raise ValueError("the maximum is not a number")
+    number = Decimal(value)
+    if number != number.to_integral_value():
+        raise ValueError("the maximum is not a whole number of cents")
+    return int(number)
+
+
+async def covers(
+    session: AsyncSession, person_id: UUID, act: str, amount_cents: int, day: date
+) -> MandateOutcome | None:
+    """Whether the mandate of the function the person holds covers the amount.
+
+    None only when no regulation is in force. A regulation that is in force but
+    cannot be used (file changed, engine gone, unreadable answer) is a refusal
+    with reason `unavailable`, never a grant.
+    """
+    adoption = await _adoption_in_force(session, day)
+    if adoption is None:
+        return None
+    held = await function_titles.held_on(session, person_id, day)
+    title = held.title if held else None
+    since = held.start_date if held else None
+    recorded_by = held.recorded_by_id if held else None
+
+    def outcome(
+        covered: bool, reason: str, maximum: int, sha: str, engine: str
+    ) -> MandateOutcome:
+        return MandateOutcome(
+            covered=covered,
+            reason=reason,
+            maximum_cents=maximum,
+            function_title=title,
+            title_since=since,
+            title_recorded_by_id=recorded_by,
+            regulation_id=adoption.regulation_id,
+            version=adoption.version,
+            regulation_sha256=sha,
+            engine_version=engine,
+        )
+
+    def unavailable() -> MandateOutcome:
+        return outcome(False, "unavailable", 0, adoption.regulation_sha256, "")
+
+    try:
+        law = verified(adoption).regulation
+        if held is None:
+            return outcome(False, "no_function_title", 0, law.sha256, "")
+        key = (law.sha256, held.title, act, amount_cents)
+        remembered = _COVERS_CACHE.get(key)
+        if remembered is None:
+            evaluation = await asyncio.to_thread(
+                regelrecht.evaluate,
+                law.yaml,
+                ["maximum", "mandaat_dekt"],
+                {"functie": held.title, "handeling": act, "bedrag": amount_cents},
+                day,
+            )
+            dekt = evaluation.outputs["mandaat_dekt"]
+            if not isinstance(dekt, bool):
+                raise ValueError("mandaat_dekt is not a boolean")
+            remembered = (
+                dekt,
+                _whole_cents(evaluation.outputs["maximum"]),
+                evaluation.engine_version,
+            )
+            _remember(key, remembered)
+        else:
+            _COVERS_CACHE.move_to_end(key)
+        dekt, maximum, engine = remembered
+        return outcome(
+            dekt, "covered" if dekt else "insufficient", maximum, law.sha256, engine
+        )
+    except (
+        regelrecht.RuleEngineError,
+        RegulationChanged,
+        KeyError,
+        ValueError,
+        OSError,
+        TypeError,
+        ArithmeticError,
+    ):
+        logger.warning("mandate check failed closed", exc_info=True)
+        return unavailable()
