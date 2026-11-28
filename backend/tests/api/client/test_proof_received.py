@@ -249,3 +249,65 @@ async def test_a_statement_on_the_right_has_no_mandate_members(
     assert not {"regeling", "regeling_versie", "regeling_sha256", "engine"} & set(
         authority
     )
+
+
+async def _intent_on_the_mandate(client, db_session, cast, act_as, received):
+    """A tekenbevoegde with a covering mandate starts an acceptance."""
+    register_event_handlers()
+    await adopt_mandate(db_session, cast, [(cast.signer, "directeur")])
+    act_as(cast.signer)
+    created = await client.post(
+        "/api/proof/intents",
+        json={
+            "kind": "accept_received",
+            "quote_id": str(received.quote.id),
+            "quote_hash": received.quote.snapshot_hash,
+        },
+    )
+    assert created.status_code == 201, created.text
+    return created.json()["authorize_url"]
+
+
+async def _refused_with(client, db_session, received, authorize_url, code):
+    back = await client.get(authorize_url)
+    assert back.status_code == 302, back.text
+    query = parse_qs(urlsplit(back.headers["location"]).query)
+    assert query.get("besluit_fout") == [code], query
+    accepted = await db_session.scalar(
+        select(QuoteAcceptance).where(QuoteAcceptance.quote_id == received.quote.id)
+    )
+    assert accepted is None
+
+
+async def test_a_mandate_gone_before_completion_refuses_and_never_uses_the_right(
+    client, db_session, cast, act_as, received, mandate_engine, monkeypatch
+):
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+
+    authorize_url = await _intent_on_the_mandate(
+        client, db_session, cast, act_as, received
+    )
+
+    # Between the button and the return from the login, the engine is gone.
+    def gone(*_args, **_kwargs):
+        raise regelrecht.RuleEngineUnavailable("gone")
+
+    service.clear_covers_cache()
+    monkeypatch.setattr(regelrecht, "evaluate", gone)
+    await _refused_with(
+        client, db_session, received, authorize_url, "mandate_unavailable"
+    )
+
+
+async def test_a_mandate_short_at_completion_refuses(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    authorize_url = await _intent_on_the_mandate(
+        client, db_session, cast, act_as, received
+    )
+    received.quote.total_cents = 200_000_001
+    await db_session.flush()
+    await _refused_with(
+        client, db_session, received, authorize_url, "mandate_insufficient"
+    )

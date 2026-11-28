@@ -242,9 +242,11 @@ async def _right(
 async def _mandate(
     db: AsyncSession, intent: SigningIntent, person: Person, day: date
 ) -> Authority | None:
-    """The mandate the decision rested on, when it covers the quote (ADR 0063).
+    """The mandate the decision rests on (ADR 0063); None without a regulation.
 
-    Asks the same question as ``decide``, which remembered the answer.
+    Asks the same question as ``decide``, which remembered the answer. When
+    the answer is no longer yes (the file changed, the engine is gone, the
+    day passed), the decision is refused rather than put on the right.
     """
     from grip.mandates import service as mandates
 
@@ -254,8 +256,19 @@ async def _mandate(
     outcome = await mandates.covers(
         db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
     )
-    if outcome is None or not outcome.covered:
+    if outcome is None:
         return None
+    if not outcome.covered:
+        if outcome.reason == "unavailable":
+            intent.failure = "mandate_unavailable"
+            raise ProofRefusedError(
+                "mandate_unavailable",
+                "Het mandaat is nu niet te controleren. Probeer het later opnieuw.",
+            )
+        intent.failure = "mandate_insufficient"
+        raise ProofRefusedError(
+            "mandate_insufficient", "Je mandaat dekt dit bedrag niet."
+        )
     recorder = (
         await db.get(Person, outcome.title_recorded_by_id)
         if outcome.title_recorded_by_id

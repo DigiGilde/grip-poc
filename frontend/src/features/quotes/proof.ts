@@ -238,6 +238,8 @@ const ERROR_TEXTS: Record<string, string> = {
   aanmelding_mislukt: 'Het inloggen is niet gelukt.',
   geen_aanmelding: 'De inlogdienst gaf geen bevestiging van wie je bent.',
   geen_recht: 'Je mag dit besluit niet nemen.',
+  mandate_insufficient: 'Je mandaat dekt dit bedrag niet.',
+  mandate_unavailable: 'Het mandaat is nu niet te controleren. Probeer het later opnieuw.',
   geweigerd: 'Je hebt het inloggen afgebroken.',
   geen_sleutel: 'Het besluit kon niet worden ondertekend door deze omgeving.',
   provider_onbereikbaar: 'De inlogdienst was niet bereikbaar.',
@@ -251,7 +253,9 @@ export function decisionErrorText(code: string): string {
 
 /** Whether trying again can help, or the reader has to do something else first. */
 export function canRetry(code: string): boolean {
-  return code !== 'geen_recht' && code !== 'offerte_gewijzigd';
+  return (
+    code !== 'geen_recht' && code !== 'offerte_gewijzigd' && code !== 'mandate_insufficient'
+  );
 }
 
 export const VERIFY_PATH = PATHS.verifyProof;
