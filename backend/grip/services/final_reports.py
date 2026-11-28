@@ -11,11 +11,11 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from grip.federation.signing import payload_hash
 from grip.models.assignment import Assignment
 from grip.models.month_close import MonthClose
 from grip.repositories.domain import AssignmentRepository
 from grip.services.assignment_finance import months_with_inzet
+from grip.services.canonical import canonical_json, hash_of
 from grip.services.errors import DomainValidationError
 from grip.services.pricing import to_calc_allocation
 from grip.services.reports.assignment_report import assignment_report
@@ -141,7 +141,7 @@ async def open_months(session: AsyncSession, assignment_id: UUID) -> tuple[date,
 
 def identity(assignment_uri: str, report: Mapping[str, Any]) -> tuple[UUID, str]:
     """The id and hash of a report: the same report gives the same id."""
-    digest = payload_hash(report)
+    digest = hash_of(canonical_json(report))
     return uuid5(NAMESPACE_URL, f"{assignment_uri}#{digest}"), digest
 
 

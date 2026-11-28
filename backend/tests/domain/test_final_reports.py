@@ -2,16 +2,19 @@
 
 from datetime import date
 from decimal import Decimal
+from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
 from grip.calc import Month
 from grip.core import clock
+from grip.federation.signing import payload_hash
 from grip.services import assignments, month_close, quotes
 from grip.services.errors import DomainValidationError
 from grip.services.final_reports import (
     NotDelivered,
     draft,
+    identity,
     normalise,
     not_delivered_items,
     open_months,
@@ -210,3 +213,19 @@ async def test_open_months_includes_the_current_month(
 
 async def test_no_inzet_no_open_months(db_session, assignment_with_only_costs):
     assert await open_months(db_session, assignment_with_only_costs.id) == ()
+
+
+def test_the_report_id_is_the_one_the_message_had():
+    report = {
+        **normalise(
+            {
+                "delivered": ["Koppeling met register Bèta"],
+                "not_delivered": [{"description": "Handleiding", "reason": "Té laat"}],
+                "summary": 'Opgeleverd: é, ü, € en "meer".',
+            }
+        ),
+        "issued_at": "2026-11-28T10:00:00+00:00",
+    }
+    uri = "https://grip.opdrachtgever.example/id/opdracht/3f2a8c54"
+    digest = payload_hash(report)
+    assert identity(uri, report) == (uuid5(NAMESPACE_URL, f"{uri}#{digest}"), digest)

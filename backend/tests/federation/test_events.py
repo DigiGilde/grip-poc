@@ -332,3 +332,30 @@ async def test_a_not_delivered_item_queues_a_valid_message(
     assert len(summary) == 2000 and summary == summary.strip()
     schema = operation("sendFinalReport").request_schema
     assert validation_errors(schema, row.payload) == []
+
+
+async def test_period_and_total_cost_queue_a_valid_message(
+    db_session, shared_completed
+):
+    await assignments.issue_final_report(
+        db_session,
+        shared_completed.id,
+        {
+            "delivered": ["Voorbeeldproduct"],
+            "period": {"start_date": "2026-01-01", "end_date": "2026-06-30"},
+            "total_cost": {"amount_cents": 10_800_000, "currency": "EUR"},
+        },
+        actor=None,
+    )
+
+    (row,) = await _outbox(db_session)
+    assert row.payload[t("period")] == {
+        t("start_date"): "2026-01-01",
+        t("end_date"): "2026-06-30",
+    }
+    assert row.payload[t("total_cost")] == {
+        t("amount_cents"): 10_800_000,
+        t("currency"): "EUR",
+    }
+    schema = operation("sendFinalReport").request_schema
+    assert validation_errors(schema, row.payload) == []
