@@ -621,6 +621,15 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         "100",
         priya,
     )
+    for month in range(7, 13):
+        await month_close.close_month(
+            db,
+            gamma.id,
+            Month(2025, month),
+            actor=priya,
+            closed_at=_at(Month(2025, month).next().first_day.replace(day=3)),
+        )
+    result.counts["closed_months"] = 6
     await assignments.transition(db, gamma.id, "completed", actor=priya)
     await assignments.issue_final_report(
         db,
@@ -726,7 +735,7 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         established={olaf_alfa.id: Decimal("40")},
         closed_at=_at(date(2026, 3, 3)),
     )
-    result.counts["closed_months"] = 2
+    result.counts["closed_months"] += 2
 
     # -- Opdracht Beta 2026 ---------------------------------------------------
     beta = await assignments.create_assignment(

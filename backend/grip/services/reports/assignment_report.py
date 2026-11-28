@@ -247,6 +247,9 @@ async def final_report(
     session: AsyncSession, assignment_id: UUID
 ) -> FinalReport | None:
     """The final report as it was issued; the latest, if it was issued again."""
+    # final_reports builds its draft from this module.
+    from grip.services.final_reports import not_delivered_items
+
     result = await session.execute(
         select(AuditLog)
         .where(
@@ -264,7 +267,9 @@ async def final_report(
         issued_at=row.occurred_at,
         summary=_text(body.get("summary")),
         delivered=_strings(body.get("delivered")),
-        not_delivered=_strings(body.get("not_delivered")),
+        not_delivered=tuple(
+            item.description for item in not_delivered_items(body.get("not_delivered"))
+        ),
     )
 
 

@@ -4,25 +4,36 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.federation.signing import payload_hash
+from grip.models.assignment import Assignment
 from grip.models.month_close import MonthClose
 from grip.repositories.domain import AssignmentRepository
 from grip.services.assignment_finance import months_with_inzet
 from grip.services.errors import DomainValidationError
 from grip.services.pricing import to_calc_allocation
 from grip.services.reports.assignment_report import assignment_report
+from grip.services.reports.labels import MONTH_NAMES
 
 
 @dataclass(frozen=True)
 class NotDelivered:
     description: str
     reason: str | None
+
+
+@dataclass(frozen=True)
+class IssuedReport:
+    assignment: Assignment
+    report_id: UUID
+    report_hash: str
+    issued_at: datetime
 
 
 def _clean(value: Any) -> str | None:
@@ -126,3 +137,15 @@ async def open_months(session: AsyncSession, assignment_id: UUID) -> tuple[date,
     )
     with_inzet = months_with_inzet(to_calc_allocation(a) for a in allocations)
     return tuple(sorted(with_inzet - closed))
+
+
+def identity(assignment_uri: str, report: Mapping[str, Any]) -> tuple[UUID, str]:
+    """The id and hash of a report: the same report gives the same id."""
+    digest = payload_hash(report)
+    return uuid5(NAMESPACE_URL, f"{assignment_uri}#{digest}"), digest
+
+
+def months_text(months: tuple[date, ...]) -> str:
+    """The months in words: ``februari 2026 en maart 2026``."""
+    words = [f"{MONTH_NAMES[month.month - 1]} {month.year}" for month in months]
+    return f"{', '.join(words[:-1])} en {words[-1]}" if words[1:] else words[0]

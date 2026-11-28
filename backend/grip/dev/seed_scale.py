@@ -535,16 +535,20 @@ async def _assignment(
     if plan.phase == "closed":
         await assignments.transition(db, assignment.id, "completed", actor=owner)
         if rng.random() < 0.5:
-            await assignments.issue_final_report(
-                db,
-                assignment.id,
-                {
-                    "delivered": ["Fictief resultaat"],
-                    "not_delivered": [],
-                    "summary": "Fictief eindrapport voor de snelheidsmeting.",
-                },
-                actor=owner,
-            )
+            try:
+                await assignments.issue_final_report(
+                    db,
+                    assignment.id,
+                    {
+                        "delivered": ["Fictief resultaat"],
+                        "not_delivered": [],
+                        "summary": "Fictief eindrapport voor de snelheidsmeting.",
+                    },
+                    actor=owner,
+                )
+            except DomainError:
+                # A correction that did not close again leaves its month open.
+                result.skip("final_reports")
 
 
 async def _vacancies(

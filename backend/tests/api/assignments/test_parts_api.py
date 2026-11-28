@@ -20,6 +20,7 @@ from grip.models.stream_event import StreamEvent
 from grip.services import (
     assignment_parts,
     assignments,
+    final_reports,
     month_close,
     quotes,
     rates,
@@ -411,6 +412,10 @@ async def test_a_correction_is_for_who_reads_money(
 async def test_a_completed_assignment_still_owes_its_report(
     running, as_person, db_session
 ):
+    for month in await final_reports.open_months(db_session, running.assignment.id):
+        await month_close.close_month(
+            db_session, running.assignment.id, Month.of(month), actor=running.owner
+        )
     await assignments.transition(
         db_session,
         running.assignment.id,

@@ -7,11 +7,11 @@ domain tables themselves (ADR 0015).
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from uuid import UUID
 
 from sqlalchemy import select
@@ -56,6 +56,9 @@ from grip.services.guards import (
     years_between,
 )
 from grip.services.phase import VERBALLY_AGREED, counterparty_status
+
+if TYPE_CHECKING:
+    from grip.services.final_reports import IssuedReport
 
 # The lifecycle of an assignment. Every change of status passes
 # ``check_transition`` and is written by a fact.
@@ -780,28 +783,50 @@ async def receive_assignment_request(
 async def issue_final_report(
     session: AsyncSession,
     assignment_id: UUID,
-    report: dict[str, Any],
+    report: Mapping[str, Any],
     *,
     actor: Person | None,
-) -> Assignment:
-    """Issue the final report of a completed assignment.
+) -> IssuedReport:
+    """Issue the final report of a completed assignment whose months are closed.
 
-    The report is the caller's JSON (delivered, not delivered, costs). It is
-    kept in the audit log and handed to the event handlers.
+    The fact says which report went out; its text is kept in the audit log
+    and handed to the event handlers.
     """
+    # final_reports reads the finance services, which import this module.
+    from grip.services import final_reports
+
     assignment = await get_assignment(session, assignment_id)
     await ensure_dossier_open(session, assignment.id)
-    if assignment.status not in ("completed", "accounted"):
+    if assignment.status != "completed":
         raise DomainValidationError(
             "Een eindrapport kan pas worden uitgegeven als de opdracht is afgerond."
         )
+    months = await final_reports.open_months(session, assignment.id)
+    if months:
+        raise DomainValidationError(
+            f"Sluit eerst de maanden af: {final_reports.months_text(months)}."
+        )
+    issued_at = clock.now()
+    body = {**final_reports.normalise(report), "issued_at": issued_at.isoformat()}
+    report_id, report_hash = final_reports.identity(assignment.uri, body)
+    await establish(
+        session,
+        "final_report_issued",
+        assignment_id=assignment.id,
+        actor=actor,
+        fields={
+            "assignment_id": assignment.id,
+            "report_id": report_id,
+            "report_hash": report_hash,
+        },
+    )
     record_audit(
         session,
         actor=actor,
         action=CREATE,
         entity="final_report",
         entity_id=assignment.id,
-        new_value=audit_value(report),
+        new_value=audit_value({**body, "report_id": str(report_id)}),
     )
     await events.emit(
         session,
@@ -809,11 +834,12 @@ async def issue_final_report(
         {
             "assignment_id": str(assignment.id),
             "assignment_uri": assignment.uri,
-            "report": audit_value(report),
+            "report": audit_value(body),
+            "report_id": str(report_id),
             "origin": "local",
         },
     )
-    return assignment
+    return final_reports.IssuedReport(assignment, report_id, report_hash, issued_at)
 
 
 # -- roles --------------------------------------------------------------------
