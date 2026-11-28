@@ -293,6 +293,46 @@ async def test_an_answer_outside_the_contract_is_a_bad_answer(family):
     assert reading.assignments == ()
 
 
+async def _server_error(_request: httpx.Request) -> httpx.Response:
+    return httpx.Response(500, text="Internal Server Error")
+
+
+async def _not_json(_request: httpx.Request) -> httpx.Response:
+    return httpx.Response(
+        200, text="<html>onderhoud</html>", headers={"content-type": "text/html"}
+    )
+
+
+async def test_a_child_answering_500_is_unreachable_and_logged(family, caplog):
+    parent, _child = family
+    await _knows_child(parent, "Haperende dienst", "00000000000000000096", "$s")
+    outway = _outway(parent, {"$s": _server_error})
+
+    with caplog.at_level("WARNING", logger="grip.federation.bridge.handover"):
+        (reading,) = await _read(parent, outway)
+
+    assert reading.problem == "unreachable"
+    assert reading.assignments == () and reading.as_of is None
+    (record,) = caplog.records
+    assert "00000000000000000096" in record.getMessage()
+    assert "HTTP 500" in record.getMessage()
+
+
+async def test_a_200_that_is_not_json_is_a_bad_answer_and_logged(family, caplog):
+    parent, _child = family
+    await _knows_child(parent, "Onderhoudsdienst", "00000000000000000097", "$n")
+    outway = _outway(parent, {"$n": _not_json})
+
+    with caplog.at_level("WARNING", logger="grip.federation.bridge.handover"):
+        (reading,) = await _read(parent, outway)
+
+    assert reading.problem == "bad_answer"
+    assert reading.assignments == () and reading.as_of is None
+    (record,) = caplog.records
+    assert "00000000000000000097" in record.getMessage()
+    assert "not JSON" in record.getMessage()
+
+
 async def test_a_counterpart_or_inactive_peer_is_not_a_child(family):
     parent, child = family
     await _related(parent, child, as_role=PEER_ROLE_PARENT)

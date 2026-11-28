@@ -8,6 +8,7 @@ child answers is kept (ADR 0053): it is read again the next time.
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -28,6 +29,8 @@ from grip.services.client_side import has_grant
 UNREACHABLE = "unreachable"
 REFUSED = "refused"
 BAD_ANSWER = "bad_answer"
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -54,7 +57,10 @@ async def child_peers(db: AsyncSession) -> list[Peer]:
     return [peer for peer in rows if has_grant(peer, SERVICE_OPDRACHTVERKEER)]
 
 
-def _without(peer: Peer, problem: str) -> ChildReading:
+def _without(peer: Peer, problem: str, cause: object) -> ChildReading:
+    logger.warning(
+        "Hand-over of child %s not read (%s): %s", peer.peer_id, problem, cause
+    )
     return ChildReading(peer.peer_id, peer.name, None, (), problem)
 
 
@@ -69,23 +75,26 @@ async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReadin
             ),
             timeout,
         )
-    except Exception:
-        return _without(peer, UNREACHABLE)
+    except TimeoutError:
+        return _without(peer, UNREACHABLE, f"no answer within {timeout}s")
+    except Exception as exc:
+        return _without(peer, UNREACHABLE, repr(exc))
     if response.status_code == 403:
-        return _without(peer, REFUSED)
+        return _without(peer, REFUSED, "HTTP 403")
     if response.status_code != 200:
-        return _without(peer, UNREACHABLE)
+        return _without(peer, UNREACHABLE, f"HTTP {response.status_code}")
     try:
         body = response.json()
-    except ValueError:
-        return _without(peer, BAD_ANSWER)
-    if validation_errors(terms.schema("handover-assignments"), body):
-        return _without(peer, BAD_ANSWER)
+    except ValueError as exc:
+        return _without(peer, BAD_ANSWER, f"not JSON: {exc}")
+    errors = validation_errors(terms.schema("handover-assignments"), body)
+    if errors:
+        return _without(peer, BAD_ANSWER, f"{len(errors)} contract violations")
     translated = terms.from_contract(body)
     try:
         as_of = date.fromisoformat(translated["as_of"])
-    except ValueError:
-        return _without(peer, BAD_ANSWER)
+    except ValueError as exc:
+        return _without(peer, BAD_ANSWER, f"as_of: {exc}")
     return ChildReading(
         peer.peer_id, peer.name, as_of, tuple(translated["results"]), None
     )
