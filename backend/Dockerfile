@@ -41,6 +41,26 @@ RUN npm pack "@nldd/design-system@${NLDD_DESIGN_SYSTEM_VERSION}" --silent \
     && cp package/NOTICES.md /huisstijl/NOTICES.md
 
 
+# The RegelRecht rule engine, built from source at the commit pinned in
+# regels/engine.toml (a test keeps the two equal). Its Cargo config asks for the
+# mold linker on x86_64 Linux, which this image does not have.
+FROM rust:1.96.0-slim AS regelrecht
+ARG REGELRECHT_COMMIT=d170300010705b2df255ea86f19ba541461e451b
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git init -q . \
+    && git fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$REGELRECHT_COMMIT" \
+    && git checkout -q FETCH_HEAD \
+    && rm -f packages/.cargo/config.toml
+WORKDIR /src/packages
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/packages/target \
+    cargo build --release --locked -p regelrecht-engine --bin evaluate \
+    && cp target/release/evaluate /evaluate
+
+
 FROM python:3.13-slim
 
 # uv is only needed for the reload setup in docker-compose; the entrypoint
@@ -60,12 +80,14 @@ WORKDIR /app
 
 COPY --from=builder --chown=appuser:appuser /app /app
 COPY --from=huisstijl --chown=appuser:appuser /huisstijl /app/huisstijl
+COPY --from=regelrecht /evaluate /usr/local/bin/regelrecht-evaluate
 
 USER 1001
 
 ENV PATH="/app/.venv/bin:$PATH"
 # Unbuffered, so log lines and tracebacks reach the container log at once.
 ENV PYTHONUNBUFFERED=1
+ENV REGELRECHT_EVALUATE=/usr/local/bin/regelrecht-evaluate
 # Fontconfig reports an error at every start unless it can write a cache,
 # even next to a prebuilt system cache, and HOME is not writable on ZAD.
 ENV XDG_CACHE_HOME=/tmp

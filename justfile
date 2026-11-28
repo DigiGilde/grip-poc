@@ -134,6 +134,28 @@ import-grist *ARGS:
 # Run the backend and frontend tests
 test: test-backend test-frontend
 
+# Build the RegelRecht `evaluate` program at the pinned commit (needs rustup)
+regelrecht:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v cargo >/dev/null; then
+        echo "cargo is missing. Install the Rust toolchain with rustup: https://rustup.rs" >&2
+        exit 1
+    fi
+    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regels/engine.toml", "rb"))["commit"])')
+    out="$PWD/backend/.regelrecht/$commit"
+    if [ ! -x "$out/evaluate" ]; then
+        src="$out/src"
+        mkdir -p "$src"
+        git -C "$src" init -q
+        git -C "$src" fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$commit"
+        git -C "$src" checkout -q FETCH_HEAD
+        rm -f "$src/packages/.cargo/config.toml"
+        (cd "$src/packages" && cargo build --release --locked -p regelrecht-engine --bin evaluate)
+        cp "$src/packages/target/release/evaluate" "$out/evaluate"
+    fi
+    echo "Built. Set: export REGELRECHT_EVALUATE=$out/evaluate"
+
 # Every pytest-xdist worker copies a database of its own from a migrated
 # template (backend/tests/databases.py). Against another server:
 # TEST_DATABASE_URL=postgresql+asyncpg://grip:grip@localhost:5434/grip.

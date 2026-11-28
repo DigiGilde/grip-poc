@@ -78,7 +78,46 @@ jobs:
       - name: Models match migrations
         run: uv run alembic check
 
+      - name: Read the RegelRecht pin
+        id: regelrecht
+        working-directory: .
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import tomllib
+          pin = tomllib.load(open("backend/regels/engine.toml", "rb"))
+          print("commit=" + pin["commit"])
+          print("toolchain=" + pin["toolchain"])
+          PY
+
+      - name: Cache the RegelRecht program
+        id: regelrecht-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/regelrecht
+          key: regelrecht-${{ steps.regelrecht.outputs.commit }}-${{ runner.os }}
+
+      - name: Build the RegelRecht program
+        if: steps.regelrecht-cache.outputs.cache-hit != 'true'
+        working-directory: .
+        env:
+          COMMIT: ${{ steps.regelrecht.outputs.commit }}
+          TOOLCHAIN: ${{ steps.regelrecht.outputs.toolchain }}
+        run: |
+          rustup toolchain install "$TOOLCHAIN" --profile minimal
+          git init -q "$RUNNER_TEMP/regelrecht-src"
+          cd "$RUNNER_TEMP/regelrecht-src"
+          git fetch -q --depth 1 https://github.com/NederlandseDigitaleDienst/regelrecht "$COMMIT"
+          git checkout -q FETCH_HEAD
+          rm -f packages/.cargo/config.toml
+          cd packages
+          cargo +"$TOOLCHAIN" build --release --locked -p regelrecht-engine --bin evaluate
+          mkdir -p "$RUNNER_TEMP/regelrecht"
+          cp target/release/evaluate "$RUNNER_TEMP/regelrecht/evaluate"
+
       - name: Run tests
+        env:
+          REGELRECHT_EVALUATE: ${{ runner.temp }}/regelrecht/evaluate
+          REGELRECHT_REQUIRED: "1"
         run: uv run pytest -n auto --cov --cov-report=term-missing
 
   frontend:

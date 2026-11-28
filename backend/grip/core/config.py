@@ -120,6 +120,11 @@ class Settings(BaseSettings):
     FEDERATION_JWKS_TTL_SECONDS: int = 3600
     CORPUS_CACHE_TTL_SECONDS: int = 300
 
+    # Path to the RegelRecht `evaluate` program; empty when there is none.
+    # With REGELRECHT_REQUIRED the tests that need it fail instead of skipping.
+    REGELRECHT_EVALUATE: str = ""
+    REGELRECHT_REQUIRED: bool = False
+
     # Database: either provide DATABASE_URL directly, or the individual
     # components that the ZAD platform injects.
     DATABASE_URL: str = ""
