@@ -48,7 +48,7 @@ Het scenario "GDI, BZK en MOZa" (`docs/scenarios/gdi-bzk-moza.md`) beschrijft di
 
 ### 4.2 Wat de moeder toont (spoor A en de route)
 
-- Een route `GET /api/money/children`, alleen voor wie `_sees_all_financial` heeft (anders 403; een instantie zonder dochters geeft een lege lijst). Het antwoord is per klasse opgebouwd: opdrachtnaam, status, periode en organisaties zijn klasse A; begroot, uitgeput en het offertebedrag klasse B.
+- Een route `GET /api/reports/children`, alleen voor wie `_sees_all_financial` heeft (anders 403; een instantie zonder dochters geeft een lege lijst). Het antwoord is per klasse opgebouwd: opdrachtnaam, status, periode en organisaties zijn klasse A; begroot, uitgeput en het offertebedrag klasse B.
 - Per dochter: de opdrachten, en twee totalen over de lopende opdrachten (status akkoord of in uitvoering): begroot en uitgeput. Concept, afgewezen en geannuleerd laat de moeder weg; aangevraagd en offerte uitgegeven staan als potentieel; afgerond en verantwoord als afgerond.
 - Op Geld een rij "Onderdelen", alleen als er dochters zijn, met als korte waarde het aantal dochters. De pagina `/geld/onderdelen`: per dochter een sectie met de naam als kop, de totalen, en de opdrachten als rijen (naam, status als label, periode, "uitgeput € x van € y"). Bij een probleem: "Niet op te halen bij {naam}" met een korte reden, zonder cijfers.
 - Geen link naar de opdracht bij de dochter: de moeder heeft daar geen account.
