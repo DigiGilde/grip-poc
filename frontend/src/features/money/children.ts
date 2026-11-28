@@ -35,8 +35,11 @@ export interface Children {
 }
 
 export const childrenKey = ['reports', 'children'] as const;
+export const childCountKey = ['reports', 'children', 'count'] as const;
 
 export const fetchChildren = () => apiGet<Children>('/api/reports/children');
+
+export const fetchChildCount = () => apiGet<{ count: number }>('/api/reports/children/count');
 
 export function usedText(
   used: number | null | undefined,
@@ -58,13 +61,13 @@ export function childProblemText(name: string, problem: ChildProblem) {
   return { text: `Niet op te halen bij ${name}`, reason: PROBLEM_REASONS[problem] };
 }
 
-export function assignmentRow(assignment: ChildAssignment): LinkRow {
+export function assignmentRow(assignment: ChildAssignment, index: number): LinkRow {
   const notice = [assignment.client_name, formatPeriod(assignment.start_date, assignment.end_date)]
     .filter(Boolean)
     .join(', ');
   const end = usedText(assignment.used_cents, assignment.budgeted_cents);
   return {
-    key: assignment.name,
+    key: `${index}-${assignment.name}`,
     text: assignment.name,
     ...(notice ? { notice } : {}),
     tag: {

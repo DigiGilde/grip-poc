@@ -30,7 +30,12 @@ from grip.core import clock
 from grip.core.config import Settings, get_settings
 from grip.federation.outway import OutwayClient
 from grip.federation.routes import get_outway_client
-from grip.schema.children import ChildAssignmentOut, ChildOut, ChildrenOut
+from grip.schema.children import (
+    ChildAssignmentOut,
+    ChildCountOut,
+    ChildOut,
+    ChildrenOut,
+)
 from grip.schema.kpi import KpiOut
 from grip.schema.overview import TotalsOut
 from grip.schema.reports import (
@@ -90,6 +95,7 @@ _STAFFING_CLASSES = schema_classes(ReportStaffingOut)
 _REPORT_CLASSES = schema_classes(AssignmentReportOut) - _STAFFING_CLASSES
 _KPI_CLASSES = schema_classes(KpiOut)
 _CHILDREN_CLASSES = schema_classes(ChildrenOut)
+_CHILD_COUNT_CLASSES = schema_classes(ChildCountOut)
 
 # The printable report is a page of its own: it gets a policy that allows its
 # inline stylesheet and nothing else, and it is never cached.
@@ -754,6 +760,19 @@ async def get_children(
     permitted = await access.classes(Resource.assignment(), _CHILDREN_CLASSES)
     return build_response(
         ChildrenOut(children=[_child_out(child) for child in overviews]), permitted
+    )
+
+
+@router.get("/children/count", response_model=None)
+async def get_children_count(access: RequestAccess, db: DbSession) -> dict[str, Any]:
+    """How many children this instance has, without asking them.
+
+    Gated like the reading itself; Geld uses it to show its row.
+    """
+    await access.require(*_ALL_FINANCIAL)
+    permitted = await access.classes(Resource.assignment(), _CHILD_COUNT_CLASSES)
+    return build_response(
+        ChildCountOut(count=await children.count_children(db)), permitted
     )
 
 

@@ -6,7 +6,7 @@ import { currentReportYear } from '@/features/reports/years';
 import { useInstance } from '@/layout/useInstance';
 import { LinkRows } from '@/ui/LinkRows';
 import { EmptyNotice, LoadError, Loading, Page } from '@/ui/layout';
-import { childrenKey, fetchChildren } from './children';
+import { childCountKey, fetchChildCount } from './children';
 import { moneyRows } from './moneyRows';
 
 /**
@@ -35,7 +35,7 @@ export function MoneyPage() {
     enabled: steering.isSuccess && !steering.data.costs,
   });
   // Only a reader with all the figures gets an answer; for the others the row is simply absent.
-  const children = useQuery({ queryKey: childrenKey, queryFn: fetchChildren, retry: false });
+  const children = useQuery({ queryKey: childCountKey, queryFn: fetchChildCount, retry: false });
   const queries = [steering, investment, overview, costs];
   const failed = queries.find((query) => query.isError);
   const rows = moneyRows({
@@ -44,7 +44,7 @@ export function MoneyPage() {
     investment: investment.data,
     overview: overview.data,
     costs: costs.data,
-    children: children.data?.children.length,
+    children: children.data?.count,
   });
 
   return (

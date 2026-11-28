@@ -13,7 +13,11 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from grip.federation.bridge.handover import ChildReading, read_children
+from grip.federation.bridge.handover import (
+    ChildReading,
+    child_peers,
+    read_children,
+)
 from grip.federation.outway import OutwayClient
 
 # Code statuses as ``from_contract`` yields them; a child already said
@@ -101,3 +105,8 @@ async def children_overview(
 ) -> list[ChildOverview]:
     """Every child of this instance, sorted by name, read now."""
     return [overview_of(reading) for reading in await read_children(db, client)]
+
+
+async def count_children(db: AsyncSession) -> int:
+    """How many children this instance has; nothing is read from them."""
+    return len(await child_peers(db))

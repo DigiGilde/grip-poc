@@ -43,3 +43,7 @@ class ChildOut(BaseModel):
 
 class ChildrenOut(BaseModel):
     children: Annotated[list[ChildOut], nested()]
+
+
+class ChildCountOut(BaseModel):
+    count: Annotated[int, A]

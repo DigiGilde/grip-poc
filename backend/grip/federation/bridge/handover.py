@@ -41,7 +41,7 @@ class ChildReading:
     problem: str | None
 
 
-async def _children(db: AsyncSession) -> list[Peer]:
+async def child_peers(db: AsyncSession) -> list[Peer]:
     rows = (
         (
             await db.execute(
@@ -95,7 +95,7 @@ async def read_children(
     db: AsyncSession, client: OutwayClient, *, timeout: float = 8.0
 ) -> list[ChildReading]:
     """The hand-over of every child of this instance, sorted by name."""
-    children = await _children(db)
+    children = await child_peers(db)
     return list(
         await asyncio.gather(*(_read(peer, client, timeout) for peer in children))
     )

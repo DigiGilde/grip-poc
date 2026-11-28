@@ -62,7 +62,7 @@ function ChildSection({ child }: { child: Child }) {
           <Section key={group.key} title={group.title} level={3}>
             <LinkRows
               label={`${group.title}, ${child.name}`}
-              rows={group.rows.map(assignmentRow)}
+              rows={group.rows.map((item, index) => assignmentRow(item, index))}
             />
           </Section>
         ))}
@@ -74,7 +74,12 @@ function ChildSection({ child }: { child: Child }) {
 /** Onderdelen: the assignments of the child instances, read from them on each visit. */
 export function ChildrenPage() {
   const instance = useInstance();
-  const query = useQuery({ queryKey: childrenKey, queryFn: fetchChildren });
+  const query = useQuery({
+    queryKey: childrenKey,
+    queryFn: fetchChildren,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
   const children = query.data?.children ?? [];
   return (
     <Page
@@ -86,9 +91,7 @@ export function ChildrenPage() {
     >
       {query.isPending && <Loading />}
       {query.isError && <LoadError error={query.error} retry={() => void query.refetch()} />}
-      {query.isSuccess && children.length === 0 && (
-        <EmptyNotice text="Er zijn geen onderdelen" />
-      )}
+      {query.isSuccess && children.length === 0 && <EmptyNotice text="Er zijn geen onderdelen" />}
       {children.map((child) => (
         <ChildSection key={child.name} child={child} />
       ))}

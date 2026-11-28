@@ -28,6 +28,7 @@ from grip.schema.children import ChildAssignmentOut, ChildOut, ChildrenOut
 from grip.services import assignments
 
 URL = "/api/reports/children"
+COUNT_URL = "/api/reports/children/count"
 
 A = DataClass.ASSIGNMENT_BASIC
 B = DataClass.ASSIGNMENT_FINANCIAL
@@ -192,6 +193,47 @@ async def test_no_children_is_an_empty_list(as_person, lezer, outway):
 
     assert response.status_code == 200
     assert response.json() == {"children": []}
+    assert outway == []
+
+
+async def test_the_count_needs_no_outway(as_person, lezer, db_session, _test_app):
+    def forbidden():
+        raise AssertionError("the count must not use the outway")
+
+    _test_app.dependency_overrides[get_outway_client] = forbidden
+    await _child(db_session, "Voorbeelddienst", "00000000000000000080", "$dochter")
+    await _child(db_session, "Afwijzende dienst", "00000000000000000081", "$weigert")
+
+    response = await as_person(lezer).get(COUNT_URL)
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"count": 2}
+
+
+async def test_the_count_is_zero_without_children(as_person, lezer, outway):
+    response = await as_person(lezer).get(COUNT_URL)
+
+    assert response.status_code == 200
+    assert response.json() == {"count": 0}
+    assert outway == []
+
+
+async def test_an_owner_of_one_assignment_may_not_count(
+    as_person, create_person, db_session, outway
+):
+    owner = await create_person("eigenaar@example.org", name="Eva Eigenaar")
+    await assignments.create_assignment(
+        db_session,
+        name="Eigen opdracht",
+        actor=owner,
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 12, 31),
+    )
+    await _child(db_session, "Voorbeelddienst", "00000000000000000080", "$dochter")
+
+    response = await as_person(owner).get(COUNT_URL)
+
+    assert response.status_code == 403
     assert outway == []
 
 

@@ -56,8 +56,8 @@ describe('childProblemText', () => {
 
 describe('assignmentRow', () => {
   it('shows the client and period quietly, the status as tag and the amounts at the end', () => {
-    const row = assignmentRow(ASSIGNMENT);
-    expect(row.key).toBe('Zaaksysteem koppelen');
+    const row = assignmentRow(ASSIGNMENT, 3);
+    expect(row.key).toBe('3-Zaaksysteem koppelen');
     expect(row.text).toBe('Zaaksysteem koppelen');
     expect(plain(row.notice)).toMatch(/^BZK, vanaf .*2026$/);
     expect(row.tag).toEqual({ text: 'In uitvoering', color: 'success' });
@@ -66,13 +66,16 @@ describe('assignmentRow', () => {
   });
 
   it('leaves out what is not there', () => {
-    const row = assignmentRow({
-      ...ASSIGNMENT,
-      client_name: null,
-      start_date: null,
-      budgeted_cents: undefined,
-      used_cents: undefined,
-    });
+    const row = assignmentRow(
+      {
+        ...ASSIGNMENT,
+        client_name: null,
+        start_date: null,
+        budgeted_cents: undefined,
+        used_cents: undefined,
+      },
+      0,
+    );
     expect(row.notice).toBeUndefined();
     expect(row.end).toBeUndefined();
   });
