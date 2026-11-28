@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import select
 
 from grip.calc import Month
+from grip.core import clock
 from grip.models.audit_log import AuditLog
 from grip.services import assignments, final_reports, month_close
 from tests.lifecycle import accept
@@ -97,6 +98,25 @@ async def test_the_server_takes_period_and_total_cost_from_the_draft(
     assert row.new_value["total_cost"] == draft["total_cost"]
 
 
+async def test_the_service_ignores_period_and_total_cost_from_the_caller(
+    closed, db_session
+):
+    draft = await final_reports.draft(db_session, closed.assignment.id)
+    await assignments.issue_final_report(
+        db_session,
+        closed.assignment.id,
+        {
+            **BODY,
+            "period": {"start_date": "1999-01-01", "end_date": "1999-02-01"},
+            "total_cost": {"amount_cents": 1, "currency": "USD"},
+        },
+        actor=closed.owner,
+    )
+    (row,) = await _issued_rows(db_session)
+    assert row.new_value["period"] == draft["period"]
+    assert row.new_value["total_cost"] == draft["total_cost"]
+
+
 async def test_the_draft_prefills_the_report(closed, as_person):
     response = await as_person(closed.owner).get(_url(closed, "/draft"))
     assert response.status_code == 200, response.text
@@ -150,6 +170,49 @@ async def test_a_second_tab_on_an_older_version_is_refused(
     assert response.status_code == 409, response.text
     assert response.json()["code"] == "StaleWriteError"
     assert await _issued_rows(db_session) == []
+
+
+async def test_the_flag_needs_a_completed_assignment_with_an_open_dossier(
+    world, closed, as_person, db_session
+):
+    from grip.services import dossiers
+
+    url = f"/api/assignments/{world.assignment.id}"
+    flag = lambda body: body["permissions"]["deliver_report"]  # noqa: E731
+    assert flag((await as_person(world.owner).get(url)).json()) is True
+    await dossiers.close_dossier(
+        db_session, world.assignment.id, actor=world.owner, closed_on=clock.today()
+    )
+    assert flag((await as_person(world.owner).get(url)).json()) is False
+
+
+async def test_the_flag_is_false_while_in_progress(world, as_person, db_session):
+    await accept(db_session, world.assignment.id)
+    await assignments.transition(
+        db_session,
+        world.assignment.id,
+        "in_progress",
+        actor=world.owner,
+        enforce_readiness=False,
+    )
+    body = (
+        await as_person(world.owner).get(f"/api/assignments/{world.assignment.id}")
+    ).json()
+    assert body["permissions"]["deliver_report"] is False
+
+
+def test_a_draft_without_class_b_has_no_total_cost():
+    from grip.access import DataClass, build_response
+    from grip.schema.final_reports import FinalReportDraftOut
+
+    value = FinalReportDraftOut.model_validate(
+        {
+            **final_reports.normalise({}),
+            "total_cost": {"amount_cents": 123, "currency": "EUR"},
+        }
+    )
+    body = build_response(value, {DataClass.ASSIGNMENT_BASIC})
+    assert "total_cost" not in body and "123" not in str(body)
 
 
 async def test_permission_flag_follows_decide(closed, as_person):

@@ -1,6 +1,6 @@
 """From a domain event to a queued message for the right peer."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from sqlalchemy import select
@@ -12,7 +12,7 @@ from grip.federation.contract_loader import operation, validation_errors
 from grip.federation.models import PEER_ROLE_CORPUS, PEER_ROLE_PARENT, FederationOutbox
 from grip.federation.outbox import OutboundMessageInvalidError
 from grip.federation.registry import register_message_builder
-from grip.services import assignments
+from grip.services import assignments, final_reports
 from grip.services import events as domain_events
 from grip.services.errors import DomainValidationError
 from tests.lifecycle import accept
@@ -337,24 +337,25 @@ async def test_a_not_delivered_item_queues_a_valid_message(
 async def test_period_and_total_cost_queue_a_valid_message(
     db_session, shared_completed
 ):
+    shared_completed.start_date = date(2026, 1, 1)
+    shared_completed.end_date = date(2026, 6, 30)
+    await db_session.flush()
+    draft = await final_reports.draft(db_session, shared_completed.id)
+    assert draft["period"] and draft["total_cost"]
     await assignments.issue_final_report(
         db_session,
         shared_completed.id,
-        {
-            "delivered": ["Voorbeeldproduct"],
-            "period": {"start_date": "2026-01-01", "end_date": "2026-06-30"},
-            "total_cost": {"amount_cents": 10_800_000, "currency": "EUR"},
-        },
+        {"delivered": ["Voorbeeldproduct"]},
         actor=None,
     )
 
     (row,) = await _outbox(db_session)
     assert row.payload[t("period")] == {
-        t("start_date"): "2026-01-01",
-        t("end_date"): "2026-06-30",
+        t("start_date"): draft["period"]["start_date"],
+        t("end_date"): draft["period"]["end_date"],
     }
     assert row.payload[t("total_cost")] == {
-        t("amount_cents"): 10_800_000,
+        t("amount_cents"): draft["total_cost"]["amount_cents"],
         t("currency"): "EUR",
     }
     schema = operation("sendFinalReport").request_schema

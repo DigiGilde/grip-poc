@@ -157,7 +157,9 @@ async def _detail(
             ),
             close_dossier=await access.may(Action.CLOSE_DOSSIER, resource),
             reopen_dossier=await access.may(Action.REOPEN_DOSSIER, resource),
-            deliver_report=await access.may(Action.DELIVER_REPORT, resource),
+            deliver_report=open_dossier
+            and a.status == "completed"
+            and await access.may(Action.DELIVER_REPORT, resource),
         ),
     )
     return build_response(model, await access.classes(resource, _DETAIL_CLASSES))
@@ -389,17 +391,8 @@ async def issue_final_report(
     await access.require(Action.DELIVER_REPORT, resource)
     assignment = await service.get_assignment(db, assignment_id)
     await stale.check(db, assignment, "deze opdracht")
-    # Period and total cost are the server's: the screen shows them as text.
-    prefilled = await final_reports.draft(db, assignment_id)
     issued = await service.issue_final_report(
-        db,
-        assignment_id,
-        {
-            **body.model_dump(),
-            "period": prefilled["period"],
-            "total_cost": prefilled["total_cost"],
-        },
-        actor=person,
+        db, assignment_id, body.model_dump(), actor=person
     )
     value = FinalReportIssuedOut(report_id=issued.report_id, issued_at=issued.issued_at)
     permitted = await access.classes(resource, schema_classes(type(value)))

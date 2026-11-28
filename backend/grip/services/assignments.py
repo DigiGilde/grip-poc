@@ -807,7 +807,18 @@ async def issue_final_report(
             f"Sluit eerst de maanden af: {final_reports.months_text(months)}."
         )
     issued_at = clock.now()
-    body = {**final_reports.normalise(report), "issued_at": issued_at.isoformat()}
+    # Period and total cost are the server's, whatever the caller sent.
+    prefilled = await final_reports.draft(session, assignment.id)
+    body = {
+        **final_reports.normalise(
+            {
+                **report,
+                "period": prefilled["period"],
+                "total_cost": prefilled["total_cost"],
+            }
+        ),
+        "issued_at": issued_at.isoformat(),
+    }
     report_id, report_hash = final_reports.identity(assignment.uri, body)
     await establish(
         session,
