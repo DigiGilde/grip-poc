@@ -51,13 +51,14 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een productmanager bij L
 
 ## In Grip
 
-**DigiGilde voorbeeld** (gast). Huurt hij experts in bij het gilde, dan biedt het gilde de offerte aan met een tekenlink. Hij logt in, krijgt een gastsessie en tekent op de tekenpagina; hij ziet alleen die offerte. Dat is het einde van "Een opdracht winnen" vanaf de kant van een opdrachtgever zonder grip.
+**DigiGilde voorbeeld** (gast). Huurt hij experts in bij het gilde, dan biedt het gilde de offerte aan met een tekenlink. Hij logt in, krijgt een gastsessie en tekent op de tekenpagina; hij ziet alleen die offerte en geeft op de tekenpagina ook de factuurinformatie op. Dat is het einde van "Een opdracht winnen" vanaf de kant van een opdrachtgever zonder grip.
 
 In de grip van het programma is zijn organisatie opdrachtnemer van "Beheer en hosting 2026". Zijn offerte daarvoor gaat als document; hij komt daar niet binnen.
 
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** De tekenlink vraagt niet of de offerte binnen zijn € 145.000 valt.
+- **Een nieuw factuuradres.** Na het akkoord kan hij het factuuradres niet zelf wijzigen; de opdrachtmanager doet het met de hand (ADR 0058).
 - **Aanvragen zonder eigen grip.** Hij kan geen aanvraag aan het gilde sturen; hij mailt en krijgt een offerte terug.
 - **Handtekening van de opdrachtnemer.** Zijn eigen offerte aan het programma is een document zonder bewijs van een akkoord in grip.
 - **Een uitvoerder zonder grip.** Zijn organisatie kan geen kostenpost voor het programma uitvoeren.

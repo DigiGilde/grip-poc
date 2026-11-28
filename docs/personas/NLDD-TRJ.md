@@ -57,7 +57,7 @@ Geen mandaat om te verplichten [aanname]. Zij vraagt aan; de directeur tekent.
 
 ## In Grip
 
-**NLDD voorbeeld** (account, aanvrager en eigenaar; voorbeeldpersoon Floor Fundament in de dataset `nldd`, Romy Recht voor RegelRecht). Zij landt op Start en ziet Start, Taken, Aanvragen en Vacatures. Onder Aanvragen ziet zij de opdracht van het eigen traject (Fundament 2026-2027) met de stand en de uitputting, en vraagt zij een nieuwe offerte aan bij DigiGilde voorbeeld. Wie aan de opdracht werkt, ziet NLDD niet.
+**NLDD voorbeeld** (account, aanvrager en eigenaar; voorbeeldpersoon Floor Fundament in de dataset `nldd`, Romy Recht voor RegelRecht). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Onder Aanvragen ziet zij de opdracht van het eigen traject (Fundament 2026-2027) met de stand en de uitputting, en vraagt zij een nieuwe offerte aan bij DigiGilde voorbeeld. Wie aan de opdracht werkt, ziet NLDD niet.
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De offerte en de uitputting komen via de koppeling.
 
