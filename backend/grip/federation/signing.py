@@ -257,9 +257,12 @@ def jws_kid(jws: str) -> str | None:
     return kid if isinstance(kid, str) else None
 
 
-def verify_acceptance(acceptance: dict[str, Any], jwks: dict[str, Any]) -> None:
+def verify_acceptance(
+    acceptance: dict[str, Any], jwks: dict[str, Any]
+) -> dict[str, Any]:
     """Check the JWS of an acceptance against the sender's keys.
 
+    Returns the public key that verified it, as the sender published it.
     Raises SignatureInvalidError when the JWS is malformed, uses another
     algorithm than the contract allows, refers to an unknown key, does not
     verify, or covers other content than the fields of the message.
@@ -298,3 +301,4 @@ def verify_acceptance(acceptance: dict[str, Any], jwks: dict[str, Any]) -> None:
 
     if payload != canonical_json(signed_fields(acceptance)):
         raise SignatureInvalidError("The JWS covers other content than the acceptance")
+    return dict(jwk)

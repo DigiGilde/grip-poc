@@ -253,6 +253,7 @@ async def receive_acceptance(
             acceptance_id=UUID(body["id"]),
             origin="remote",
             received={"from": peer.peer_id, "id": body["id"]},
+            verified_with_jwk=message.verified_with_jwk,
         )
         result = {"quote_id": str(quote.id), "acceptance_id": str(acceptance.id)}
         if given is not None:

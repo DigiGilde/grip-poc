@@ -483,6 +483,7 @@ async def test_request_quote_acceptance_and_inspection(instances):
         )
         acceptance_id = acceptance.id
         assert acceptance.jws and acceptance.form == "own_instance"
+        assert acceptance.verified_with_jwk is None, "made here, not received"
         mine = await db.get(Assignment, assignment.id)
         assert mine is not None and mine.status == "accepted"
     await _deliver(client)
@@ -511,6 +512,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
         assert wire.payload["offerte_hash"] == issued_hash == stored.quote_hash
         assert validation_errors("akkoord", wire.payload) == []
         signing.verify_acceptance(wire.payload, signing.own_jwks(client.settings()))
+        (published,) = signing.own_jwks(client.settings())["keys"]
+        assert stored.verified_with_jwk == wire.verified_with_jwk == published
         tampered = {**wire.payload, terms.term("quote_hash"): "0" * 64}
         with pytest.raises(signing.SignatureInvalidError):
             signing.verify_acceptance(tampered, signing.own_jwks(client.settings()))

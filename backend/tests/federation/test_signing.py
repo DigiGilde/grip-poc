@@ -173,6 +173,20 @@ def test_retired_keys_stay_published(settings):
     signing.verify_acceptance(example("acceptance"), signing.own_jwks(with_retired))
 
 
+def test_verifying_returns_the_key_that_verified(settings):
+    retired = example("jwks")
+    with_retired = settings.model_copy(
+        update={"FEDERATION_RETIRED_JWKS": json.dumps(retired)}
+    )
+    published = signing.own_jwks(with_retired)
+    used = signing.verify_acceptance(example("acceptance"), published)
+    assert used == retired["keys"][0]
+    used["kid"] = "anders"
+    assert published["keys"][1]["kid"] == "voorbeeld-2026-01", "a copy"
+    # The key alone is enough to verify it again.
+    signing.verify_acceptance(example("acceptance"), {"keys": [retired["keys"][0]]})
+
+
 def test_pem_with_escaped_newlines_is_accepted(settings):
     escaped = settings.model_copy(
         update={

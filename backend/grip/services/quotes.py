@@ -1087,6 +1087,7 @@ async def accept_quote(
     statement_hash: str | None = None,
     received: Mapping[str, Any] | None = None,
     declared_mandate: bool = False,
+    verified_with_jwk: Mapping[str, Any] | None = None,
 ) -> QuoteAcceptance:
     """Record that the client accepted a quote, in one of the three forms.
 
@@ -1108,7 +1109,8 @@ async def accept_quote(
 
     ``received`` names the peer and its message when the acceptance came in
     from another instance. ``declared_mandate``: the signer of a signing link
-    confirmed being allowed to sign.
+    confirmed being allowed to sign. ``verified_with_jwk`` is the public key
+    of the sender that verified the JWS of a received acceptance.
     """
     if form not in ACCEPTANCE_FORMS:
         raise DomainValidationError(f"Onbekende vorm van akkoord: {form}")
@@ -1173,6 +1175,7 @@ async def accept_quote(
             document_ref=document_ref,
             recorded_by_id=actor.id if actor is not None else None,
             evidence_id=evidence_id,
+            verified_with_jwk=verified_with_jwk,
         ),
         "assignment": changes_of(Assignment, **assignment_changes),
         "invitation": None

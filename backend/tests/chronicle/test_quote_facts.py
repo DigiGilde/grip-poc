@@ -23,7 +23,7 @@ from grip.chronicle import guard, words
 from grip.chronicle.facts import FACTS, title_of
 from grip.chronicle.ledger import Gram
 from grip.chronicle.rates import FACT as RATES_FACT
-from grip.chronicle.verify import differences
+from grip.chronicle.verify import differences, rebuild
 from grip.chronicle.writer import RATE_BOOK, SUBJECT_KIND, event_type
 from grip.core import clock
 from grip.core.auth import DEV_PERSON_COOKIE
@@ -2063,6 +2063,112 @@ async def test_an_acceptance_received_from_a_peer(fed_client, db_session, offere
     assert offered.case.status == "accepted"
     assert offered.quote.status == "accepted"
     await _same(db_session, offered.case.id)
+
+
+def _signed_acceptance(offered) -> dict:
+    body = example("acceptance")
+    del body[t("jws")]
+    body["id"] = str(uuid.uuid4())
+    body[t("quote_id")] = str(offered.quote.id)
+    body[t("quote_hash")] = offered.quote.snapshot_hash
+    body[t("jws")] = signing.sign_acceptance(body, offered.settings)
+    return body
+
+
+def _rotated(offered) -> dict:
+    """Other keys of the client, with the same key id as before."""
+    other = offered.settings.model_copy(
+        update={"FEDERATION_SIGNING_KEY": signing.generate_private_key_pem()}
+    )
+    keys = signing.own_jwks(other)
+    keys["keys"][0]["kid"] = signing.own_jwks(offered.settings)["keys"][0]["kid"]
+    return keys
+
+
+async def _still_verifies_after_rotation(session, offered, body) -> None:
+    (published,) = signing.own_jwks(offered.settings)["keys"]
+    acceptance = await session.get(QuoteAcceptance, UUID(body["id"]))
+    assert acceptance.verified_with_jwk == published
+    wire = await session.scalar(
+        select(FederationInbox).where(FederationInbox.message_id == UUID(body["id"]))
+    )
+    assert wire.verified_with_jwk == published
+
+    offered.peer.jwks = _rotated(offered)
+    await session.flush()
+    with pytest.raises(signing.SignatureInvalidError):
+        signing.verify_acceptance(wire.payload, offered.peer.jwks)
+    signing.verify_acceptance(wire.payload, {"keys": [acceptance.verified_with_jwk]})
+
+
+async def test_a_received_acceptance_keeps_the_key_that_verified_it(
+    fed_client, db_session, offered
+):
+    body = _signed_acceptance(offered)
+    response = await fed_client.post(
+        f"/v1/offertes/{offered.quote.id}/akkoorden",
+        json=body,
+        headers=as_peer(CLIENT_PEER_ID),
+    )
+    assert response.status_code == 201, response.text
+    gram = await _last(db_session, offered.case.id)
+    assert gram.fact == "quote_accepted"
+    (published,) = signing.own_jwks(offered.settings)["keys"]
+    assert gram.fields["acceptance"]["verified_with_jwk"] == published
+    await _still_verifies_after_rotation(db_session, offered, body)
+    await _same(db_session, offered.case.id)
+
+
+async def test_a_stored_acceptance_keeps_the_key_it_was_received_with(
+    fed_client, db_session, offered
+):
+    clear_registries()
+    body = _signed_acceptance(offered)
+    response = await fed_client.post(
+        f"/v1/offertes/{offered.quote.id}/akkoorden",
+        json=body,
+        headers=as_peer(CLIENT_PEER_ID),
+    )
+    assert response.status_code == 201, response.text
+    offered.peer.jwks = _rotated(offered)
+    register_bridge()
+
+    assert await process_pending(db_session) == 1
+    assert offered.quote.status == "accepted"
+    await _still_verifies_after_rotation(db_session, offered, body)
+    await _same(db_session, offered.case.id)
+
+
+async def test_the_key_of_an_acceptance_is_replayed_from_its_fact(
+    fed_client, db_session, offered
+):
+    body = _signed_acceptance(offered)
+    response = await fed_client.post(
+        f"/v1/offertes/{offered.quote.id}/akkoorden",
+        json=body,
+        headers=as_peer(CLIENT_PEER_ID),
+    )
+    assert response.status_code == 201, response.text
+    acceptance = await db_session.get(QuoteAcceptance, UUID(body["id"]))
+    published = acceptance.verified_with_jwk
+    acceptance.verified_with_jwk = _rotated(offered)["keys"][0]
+    await db_session.flush()
+    report = await differences(db_session, offered.case.id)
+    assert [(item.table, item.column) for item in report.differences] == [
+        ("quote_acceptance", "verified_with_jwk")
+    ]
+    assert await rebuild(db_session, offered.case.id) == 1
+    await db_session.refresh(acceptance)
+    assert acceptance.verified_with_jwk == published
+    await _same(db_session, offered.case.id)
+
+
+async def test_an_acceptance_made_here_names_no_key(db_session, case, owner, quote):
+    acceptance = await _accept_pdf(db_session, quote, owner)
+    assert acceptance.verified_with_jwk is None
+    gram = await _last(db_session, case.id)
+    assert gram.fields["acceptance"]["verified_with_jwk"] is None
+    await _same(db_session, case.id)
 
 
 async def test_a_rejection_received_from_a_peer(fed_client, db_session, offered):

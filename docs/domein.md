@@ -175,7 +175,7 @@ Een functie in de instantie (`role`) is iets anders dan de rol waarin iemand wor
 | `quote_invitation` | `quote_id`, `email`, `person_id` (gebonden bij de eerste inlog), `invited_by_id`, `expires_at`, `used_at`, `opened_at`, `withdrawn_at`, `withdrawn_by_id` | nieuw |
 | `quote_approval` | `quote_id`, `quote_hash`, `status`, `requested_by_id`, `requested_at`, `request_note`, `decided_by_id`, `decided_at`, `decision_note`, `self_approved`, `withdrawn_at`, `withdrawn_by_id`, `evidence_id` | nieuw |
 | `quote_offer` | offerte, kanaal (grip van de opdrachtgever, tekenlink, document), wanneer, door wie, aan wie | nieuw |
-| `quote_acceptance` | `quote_id`, `quote_hash`, ondertekenaar (`signer_name`, `signer_email`, `signer_function`, `signer_person_id`), `organisation` (zoals getekend), `signed_at`, `form`, `jws` of `document_ref`, `recorded_by_id`, `evidence_id` | nieuw |
+| `quote_acceptance` | `quote_id`, `quote_hash`, ondertekenaar (`signer_name`, `signer_email`, `signer_function`, `signer_person_id`), `organisation` (zoals getekend), `signed_at`, `form`, `jws` of `document_ref`, `recorded_by_id`, `evidence_id`, `verified_with_jwk` (bij een akkoord dat binnenkomt: de publieke sleutel waarmee de handtekening bij ontvangst klopte) | nieuw |
 | `quote_rejection` | `quote_id`, `quote_hash`, `organisation`, `reason`, `rejected_at`, `recorded_by_id`, `evidence_id` | nieuw |
 | `month_close` | `assignment_id`, `month` (eerste dag), `closed_by_id`, `closed_at`, bij heropenen `reopened_by_id`, `reopened_at`, `reopen_reason`; per opdracht en maand geldt één afsluiting | nieuw |
 | `month_close_line` | `month_close_id`, `allocation_id`, `planned_fte_pct` (het geplande percentage bij het afsluiten) en `established_fte_pct` (vastgesteld) | nieuw |
