@@ -4,13 +4,13 @@ Personas: [GLD-EIG](../personas/GLD-EIG.md), [NLDD-TRJ](../personas/NLDD-TRJ.md)
 
 ## Het verhaal
 
-Fundament 2026-2027 liep van 1 augustus 2026 tot en met 31 juli 2027. Priya Product is de eigenaar van de opdracht bij DigiGilde voorbeeld. Op maandag 2 augustus 2027 is het werk klaar. Ze zet de opdracht op Afgerond. Daarna moet ze nog één ding doen: laten zien aan NLDD voorbeeld wat er is gedaan, in een eindrapport.
+Fundament 2026-2027 liep van 1 augustus 2026 tot en met 31 juli 2027. Priya Product is de eigenaar van de opdracht bij DigiGilde voorbeeld. Het verhaal begint waar [het scenario van de offerte](fundament-offerte.md) eindigt. Op maandag 2 augustus 2027 is het werk klaar. Ze zet de opdracht op Afgerond. Daarna moet ze nog één ding doen: laten zien aan NLDD voorbeeld wat er is gedaan, in een eindrapport.
 
 Ze hoeft dat rapport niet in een tekstverwerker te maken. Grip heeft de offerte, de periode en de kosten. Priya opent het formulier en vindt de afspraken uit de offerte al staan, met de periode en de totale kosten erbij. Ze past de afspraken aan waar dat moet en vult aan wat alleen zij weet: wat er is geleverd, en een punt dat niet is gehaald, met de reden. Dan verstuurt ze het.
 
 Bij NLDD voorbeeld ziet Floor Fundament het rapport op de pagina van de opdracht. Ze leest wat is afgesproken, wat is geleverd en wat niet, en waarom niet. Daphne Dienst kan het ook lezen. Een eigen oordeel vragen aan Floor, met de keuze tussen aanvaarden en afwijzen, hoort bij het ontwerp en bestaat nog niet.
 
-Bedragen en data komen uit de voorbeeldgegevens, zoals bij de offerte voor Fundament: € 426.960. De opdracht kwam via de koppeling met NLDD voorbeeld, dus het rapport gaat ook via de koppeling terug.
+Bedragen en data komen uit de voorbeeldgegevens, zoals bij de offerte van 6 juli 2026: € 426.960, waarvan € 173.000 in 2026 en € 253.960 in 2027. De opdracht kwam via de koppeling met NLDD voorbeeld, dus het rapport gaat ook via de koppeling terug.
 
 ## Stap voor stap
 

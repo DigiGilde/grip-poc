@@ -50,6 +50,8 @@ Geen mandaat om te verplichten [aanname]. Goedkeuren is controleren: wie de offe
 
 **DigiGilde voorbeeld** (account, interne goedkeurder van offertes, lid van een opdracht). Hij landt op Start en ziet Start, Taken, Opdrachten en Vacatures. In "Een opdracht winnen" krijgt hij de taak "Beoordeel offerte {kenmerk}, binnen 3 werkdagen"; de knop brengt hem naar Offerte goedkeuren, waar hij goedkeurt of terugstuurt met een reden. De stap is er alleen als de instantie interne goedkeuring heeft aangezet. Niemand kan zijn stap overnemen.
 
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md).
+
 ## Wat Grip nog niet kan
 
 - **Mandaatgrenzen.** Interne goedkeuring kent geen grens: hij keurt een offerte van € 20.000 en een van € 2 miljoen op dezelfde manier goed, en grip brengt een grote offerte niet naar het hoofd.

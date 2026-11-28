@@ -7,6 +7,7 @@ Grip legt vast hoe een organisatie binnen de Rijksoverheid een opdracht uitvoert
 | Soort | Waar | Wat je er vindt |
 |---|---|---|
 | Het geheel | [architectuur.md](architectuur.md), [domein.md](domein.md), [toegang.md](toegang.md) | Hoe grip in elkaar zit, de begrippen en rekenregels, en wie wat mag |
+| Hoe het samen werkt | [scenarios.md](scenarios.md) | Scenario's met voorbeeldpersonen: een stuk werk stap voor stap, ook over meer organisaties |
 | De stand | [plan.md](plan.md), [openstaand.md](openstaand.md), [rondgang.md](rondgang.md) | Wat er gebouwd is, wat op iemand wacht, en wat een rondgang door de schermen opleverde |
 | Per onderwerp | de overige pagina's in deze map | Een onderwerp per pagina: taken, werkstromen, bewijs, aanmelden, meldingen, teksten |
 | Besluiten | [adr/](adr/README.md) | Elk besluit dat anderen bindt, met context, besluit en gevolgen |
@@ -31,6 +32,7 @@ Dezelfde pagina's, de besluiten en het personaboek staan ook opgemaakt en doorzo
 2. [openstaand.md](openstaand.md): de beslissingen en vragen die op iemand wachten, per persoon of partij.
 3. [rondgang.md](rondgang.md): wat het zelf gebruiken van grip opleverde.
 4. [werkstromen.md](werkstromen.md): de praktijkgevallen en hoe grip ze ondersteunt.
+5. [scenarios.md](scenarios.md): hoe grip een stuk werk tussen organisaties draagt, met voorbeeldpersonen.
 
 **Je bouwt eraan**
 

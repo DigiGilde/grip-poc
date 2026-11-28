@@ -77,7 +77,7 @@ Geen mandaat om te verplichten [aanname]. Zij maakt de offerte; de handtekening 
 
 Als de opdracht Afgerond is en het dossier open, staat op Eindrapport de knop "Stel het eindrapport op". Het formulier is voorgevuld met de afspraken uit de offerte, de periode en de totale kosten. Zij vult aan wat is geleverd en noteert wat niet is geleverd, met een reden. Zijn er nog maanden met inzet open, dan weigert grip met de maanden erbij; zij sluit ze eerst. Heeft de opdrachtgever een eigen grip, dan verstuurt zij het rapport daarheen ("Verstuur het eindrapport"), anders geeft zij het alleen uit ("Geef het eindrapport uit").
 
-Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
 
 ## Wat Grip nog niet kan
 
@@ -86,6 +86,7 @@ Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenario
 - **Verrekenen tussen onderdelen.** Of haar aanlevering een factuur of een doorbelasting wordt, staat open.
 - **Overleg.** Het voortgangsoverleg met de opdrachtgever leeft buiten grip.
 - **Eigenaar bij binnenkomst.** Een binnengekomen aanvraag krijgt pas een eigenaar als de beheerder haar aanwijst.
+- **Melding bij een gevraagde kostenpost.** Vraagt een programma om een kostenpost, dan maakt grip die aan zonder taak of melding; zij ziet hem pas onder Geld, Kosten.
 
 ## Bronnen
 

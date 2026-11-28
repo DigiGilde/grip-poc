@@ -63,7 +63,7 @@ Zij gaat verplichtingen aan voor de dienst; het bedrag in het mandaatbesluit van
 
 Zij kan het eindrapport van een opdracht lezen op de pagina van de opdracht.
 
-Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
 
 ## Wat Grip nog niet kan
 

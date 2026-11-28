@@ -1,6 +1,6 @@
 # Scenario's
 
-Een scenario vertelt met voorbeeldpersonen, data en bedragen hoe grip een stuk werk van begin tot eind draagt, vanuit wie achter het scherm zit. Een ketenscenario volgt dat werk over meer organisaties, elk met een eigen grip, en zegt bij elke stap wat er tussen de instanties over de lijn gaat.
+Een scenario vertelt met voorbeeldpersonen, data en bedragen hoe grip een stuk werk van begin tot eind draagt. Een ketenscenario volgt dat werk over meer organisaties, elk met een eigen grip, en zegt bij elke stap wat er tussen de instanties over de lijn gaat.
 
 De [praktijkgevallen in werkstromen.md](werkstromen.md#praktijkgevallen) zeggen per verloop welke varianten er zijn, met rollen en zonder namen. Een scenario kiest één weg daardoorheen en maakt die concreet, zodat te lezen is hoe de delen samen werken. De mensen komen uit het [personaboek](personas/README.md) en zijn verzonnen; de organisaties dragen hun echte naam met "voorbeeld" erachter.
 
@@ -20,4 +20,7 @@ Een scenario beschrijft wat grip doet, niet hoe het gebouwd is. Een besluit staa
 
 | Scenario | Personas | Instanties | Stand |
 |---|---|---|---|
+| [NLDD geeft DigiGilde de opdracht Fundament](scenarios/fundament-offerte.md) | [NLDD-TRJ](personas/NLDD-TRJ.md), [NLDD-DIR](personas/NLDD-DIR.md), [GLD-EIG](personas/GLD-EIG.md), [GLD-GOED](personas/GLD-GOED.md), [GLD-ACC](personas/GLD-ACC.md), [GLD-BEH](personas/GLD-BEH.md) | NLDD voorbeeld, DigiGilde voorbeeld | deels |
+| [MOZa vraagt DigiGilde om een kostenpost](scenarios/moza-kostenpost.md) | [PRG-CTRL](personas/PRG-CTRL.md), [GLD-EIG](personas/GLD-EIG.md), [PRG-BEH](personas/PRG-BEH.md), [GLD-BEH](personas/GLD-BEH.md) | MOZa voorbeeld, DigiGilde voorbeeld | deels |
+| [Twee instanties raken gekoppeld](scenarios/koppeling.md) | [GLD-BEH](personas/GLD-BEH.md), [PRG-BEH](personas/PRG-BEH.md) | DigiGilde voorbeeld, MOZa voorbeeld | deels |
 | [DigiGilde rondt Fundament af en levert het eindrapport](scenarios/fundament-afronden.md) | [GLD-EIG](personas/GLD-EIG.md), [NLDD-TRJ](personas/NLDD-TRJ.md), [NLDD-DIR](personas/NLDD-DIR.md) | DigiGilde voorbeeld, NLDD voorbeeld | deels |

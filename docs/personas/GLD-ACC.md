@@ -63,6 +63,8 @@ Geen mandaat; hij tekent niets [aanname]. Het verloop bij ODI is aanvraag, intak
 
 In de dataset heeft Lars Lezer schaal 11; een accountmanager zit hoger. Zie de [README](README.md).
 
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md).
+
 ## Wat Grip nog niet kan
 
 - **Overleg.** Accountgesprekken en afspraken met de opdrachtgever staan niet in grip.

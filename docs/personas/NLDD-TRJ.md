@@ -63,7 +63,7 @@ Geen mandaat om te verplichten [aanname]. Zij vraagt aan; de directeur tekent.
 
 Een eindrapport dat DigiGilde verstuurt, staat op de pagina van de opdracht onder "Eindrapport", met wat is geleverd en bij wat niet is geleverd de reden.
 
-Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md).
 
 ## Wat Grip nog niet kan
 
@@ -71,6 +71,7 @@ Scenario's: [DigiGilde rondt Fundament af en levert het eindrapport](../scenario
 - **Prestatieverklaring.** Zij kan het eindrapport lezen, maar er is nog geen stap waarin de opdrachtgever het aanvaardt of afwijst. Dat is ontworpen, niet gebouwd ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)): de taak "Beoordeel het eindrapport" is van haar als eigenaar van de opdracht.
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Volgen.** Zij kan niet inrichten dat NLDD andere opdrachten volgt.
+- **Het akkoord voorbereiden.** Tussen de ontvangen offerte en het besluit van de directeur heeft grip geen stap voor haar: zij kan de offerte lezen, de taak is van de tekenbevoegde.
 
 ## Bronnen
 
