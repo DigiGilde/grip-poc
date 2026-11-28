@@ -105,3 +105,4 @@ Bronnen:
 4. Mag grip het ID-token bewaren zolang de afspraak loopt, en hoe lang daarna? Het bevat naam, e-mailadres en een kenmerk van de persoon.
 5. Is een gekwalificeerde tijdstempel nodig, of volstaat de tijd van de instantie?
 6. Wat is de status van een offerte waarvan het bestand pas na het maken is vastgelegd?
+7. Ministeries en agentschappen zijn geen eigen rechtspersoon: NLDD (onder EZK) en DigiGilde (via ODI onder BZK) zijn allebei de Staat der Nederlanden. Is een akkoord op een offerte tussen twee onderdelen van de Staat dan een overeenkomst, of een interne afspraak? En rust het mandaat van wie tekent dan op volmacht, op machtiging (Awb 10:12), of alleen op de regels voor het aangaan van verplichtingen op de begroting? Het antwoord bepaalt waar een mandaat in grip naar verwijst, en wat het bewijs zegt te bewijzen.
