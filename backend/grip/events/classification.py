@@ -154,6 +154,7 @@ SPECS: dict[str, Spec] = {
     "vacancy_text_shared_section": _spec(ADMIN),
     "vacancy_text_library": _spec(ADMIN),
     "instance_setting": _spec(ADMIN),
+    "mandate_adoption": _spec(ADMIN),
     # Who has a passkey, and when one was made, used or withdrawn.
     # Who logged in through the identity provider, and who was refused and
     # why. A refusal names the address that was offered.

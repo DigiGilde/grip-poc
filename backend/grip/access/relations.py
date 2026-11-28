@@ -71,6 +71,10 @@ class RelationSource(Protocol):
         """This instance is the client (opdrachtgever) of the assignment."""
         ...
 
+    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+        """The regulation says the function the person holds today may adopt it."""
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -129,6 +133,7 @@ class InMemoryRelationSource:
     # (peer_id, cost_item_id)
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
+    mandate_adopters: set[UUID] = field(default_factory=set)
 
     async def assignment_role(
         self, person_id: UUID, assignment_id: UUID
@@ -183,6 +188,9 @@ class InMemoryRelationSource:
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments
+
+    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+        return person_id in self.mandate_adopters
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

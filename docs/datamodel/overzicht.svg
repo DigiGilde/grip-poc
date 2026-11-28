@@ -212,7 +212,7 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <title>platform</title>
 <path fill="#ffffff" stroke="#8a94a3" d="M559.36,-139.64C559.36,-139.64 505.03,-139.64 505.03,-139.64 499.03,-139.64 493.03,-133.64 493.03,-127.64 493.03,-127.64 493.03,-103.32 493.03,-103.32 493.03,-97.32 499.03,-91.32 505.03,-91.32 505.03,-91.32 559.36,-91.32 559.36,-91.32 565.36,-91.32 571.36,-97.32 571.36,-103.32 571.36,-103.32 571.36,-127.64 571.36,-127.64 571.36,-133.64 565.36,-139.64 559.36,-139.64"/>
 <text xml:space="preserve" text-anchor="start" x="505.83" y="-121.18" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#1d2530">Platform</text>
-<text xml:space="preserve" text-anchor="start" x="508.34" y="-101.28" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#5c6674">5 tabellen</text>
+<text xml:space="preserve" text-anchor="start" x="508.34" y="-101.28" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#5c6674">6 tabellen</text>
 </g>
 <!-- platform&#45;&gt;mensen -->
 <g id="edge18" class="edge">

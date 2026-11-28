@@ -295,6 +295,11 @@ class SqlRelationSource:
         )
         return _same_base(client_uri, self._instance_base_uri)
 
+    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+        from grip.mandates import service
+
+        return await service.may_adopt(self._db, person_id)
+
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(
             select(Peer).where(Peer.peer_id == peer_id, Peer.is_active.is_(True))

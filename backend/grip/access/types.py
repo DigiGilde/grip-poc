@@ -96,6 +96,9 @@ class Action(StrEnum):
     GIVE_BILLING_DETAILS = "give_billing_details"
     # Record the function title a person holds in the organisation.
     RECORD_FUNCTION_TITLE = "record_function_title"
+    # Adopt a version of the mandate regulation of the instance, for whoever
+    # holds the function the regulation names as its adopter (ADR 0063).
+    ADOPT_MANDATE_REGULATION = "adopt_mandate_regulation"
     DELIVER_REPORT = "deliver_report"
     # Ask the organisation that makes an expense to make or change the cost
     # item for it (ADR 0052). Only peers do this.

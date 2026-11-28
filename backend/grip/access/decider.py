@@ -228,6 +228,10 @@ class LocalDecider:
             return deny(_NO_GRANT)
         if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
             return await self._as_manager(req)
+        if action is Action.ADOPT_MANDATE_REGULATION:
+            if await self._relations.may_adopt_mandate_regulation(person_id):
+                return allow("mandate:adopter")
+            return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
             if (
                 HR not in functions

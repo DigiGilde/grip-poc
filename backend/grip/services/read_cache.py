@@ -112,6 +112,7 @@ UNRELATED_KINDS: frozenset[str] = frozenset(
         # figures are; a target is about a person's year, not an assignment.
         "person_role",
         "person_function_title",
+        "mandate_adoption",
         "person_roles",
         "billability_target",
         # Messages to another instance that do not arrive.
