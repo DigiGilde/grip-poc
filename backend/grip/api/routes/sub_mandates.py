@@ -32,6 +32,7 @@ from grip.schema.mandates import (
     PersonMandateLinkOut,
     PersonMandateOut,
     SubMandateIn,
+    SubMandateOutsideChainOut,
     SubMandateWithdrawalIn,
 )
 from grip.services import function_titles
@@ -67,8 +68,9 @@ async def _mandate_out(
         raise HTTPException(status.HTTP_403_FORBIDDEN, FORBIDDEN)
     if not await function_titles.person_exists(db, person_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Niet gevonden")
+    today = clock.today()
     try:
-        views = await grants.person_mandate(db, person_id, clock.today())
+        views = await grants.person_mandate(db, person_id, today)
     except insight.Unavailable:
         raise _unavailable() from None
     chains = []
@@ -99,16 +101,47 @@ async def _mandate_out(
                 )
             )
         chains.append(MandateChainOut(links=links, maximum_cents=view.maximum_cents))
+    outside = [
+        SubMandateOutsideChainOut(
+            sub_mandate_id=found.row.id,
+            giver_name=found.giver_name,
+            giver_function=found.row.giver_function,
+            receiver_function=found.row.receiver_function,
+            organisation_part=found.row.organisation_part,
+            maximum_cents=found.row.maximum_cents,
+            effective_from=found.row.effective_from,
+            reason="upcoming" if found.upcoming else "broken",
+            may_withdraw=await may(
+                decider,
+                subject,
+                Action.WITHDRAW_SUB_MANDATE,
+                Resource.sub_mandate(found.row.id, found.row.giver_id),
+            ),
+        )
+        for found in await grants.outside_chains(db, person_id, today, views)
+    ]
     asker = subject.person_id
-    value = PersonMandateOut(
-        chains=chains,
-        may_grant=asker is not None
+    may_grant = (
+        asker is not None
         and asker != person_id
         and await may(
             decider,
             subject,
             Action.GRANT_SUB_MANDATE,
             Resource.sub_mandate(None, asker),
+        )
+    )
+    value = PersonMandateOut(
+        chains=chains,
+        outside_chains=outside,
+        may_grant=may_grant,
+        # Only the owner records a sub-mandate for a giver other than himself.
+        may_choose_giver=may_grant
+        and await may(
+            decider,
+            subject,
+            Action.GRANT_SUB_MANDATE,
+            Resource.sub_mandate(None, person_id),
         ),
     )
     return build_response(value, permitted)

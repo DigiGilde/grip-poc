@@ -131,9 +131,9 @@ EZK_REGULATIONS = (
     "tijdelijk_besluit_digitale_zaken_ezk_2026",
     "mandaatbesluit_bzk_2025",
 )
-ODI_PART = "odi"
-BZK_CORE_PART = "bzk kerndepartement en abd"
-DSO_PART = "dg digitale samenleving en overheid"
+ODI_PART = "ODI"
+BZK_CORE_PART = "BZK Kerndepartement en ABD"
+DSO_PART = "DG Digitale Samenleving en Overheid"
 
 
 @dataclass(frozen=True)

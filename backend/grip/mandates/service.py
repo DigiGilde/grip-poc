@@ -21,6 +21,7 @@ from grip.integrations import regelrecht
 from grip.mandates import chain, regulations
 from grip.mandates.chain import Link, normalised
 from grip.models.mandate_adoption import MandateAdoption
+from grip.models.person import Person
 from grip.repositories.function_title import FunctionTitleRepository
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import function_titles, instance_settings
@@ -54,6 +55,13 @@ def _name(value: Any) -> str:
     return normalised(value)
 
 
+def _label(value: Any) -> str:
+    """The part as the platform spells it; compared and sent normalised."""
+    if not isinstance(value, str):
+        raise DomainValidationError("Vul een naam in.")
+    return " ".join(value.split())
+
+
 # The first is the decree; the others are regulations it refers to.
 MANDATE_REGULATIONS = instance_settings.declare(
     "mandate.regulations",
@@ -66,7 +74,7 @@ MANDATE_REGULATIONS = instance_settings.declare(
 ORGANISATION_PART = instance_settings.declare(
     "mandate.organisation_part",
     "",
-    _name,
+    _label,
     "Organisatieonderdeel zoals het mandaatbesluit het noemt",
 )
 HEAD_FUNCTION = instance_settings.declare(
@@ -192,6 +200,7 @@ async def chosen(session: AsyncSession) -> str:
 
 
 async def organisation_part(session: AsyncSession) -> str:
+    """The part as the platform spells it; normalise it to compare or to ask."""
     return str(await instance_settings.get(session, ORGANISATION_PART.key))
 
 
@@ -448,9 +457,12 @@ async def configure(
 
 
 async def is_owner(session: AsyncSession, person_id: UUID) -> bool:
-    """Whether the person holds the function of the head today."""
+    """Whether the person is active and holds the function of the head today."""
     head = await head_function(session)
     if not head:
+        return False
+    person = await session.get(Person, person_id)
+    if person is None or not person.is_active:
         return False
     held = await function_titles.held_on(session, person_id, clock.today())
     return held is not None and normalised(held.title) == head

@@ -82,13 +82,13 @@ EZK = (
     "tijdelijk_besluit_digitale_zaken_ezk_2026",
     "mandaatbesluit_bzk_2025",
 )
-KERN = "bzk kerndepartement en abd"
-DSO = "dg digitale samenleving en overheid"
-# Per example: the regulations, the organisation part, the head's function and
-# the first owner, who holds it.
+KERN = "BZK Kerndepartement en ABD"
+DSO = "DG Digitale Samenleving en Overheid"
+# Per example: the regulations, the organisation part as the platform spells it,
+# the head's function and the first owner, who holds it.
 MANDATES = {
-    "voorbeeld": (BZK, "odi", "directeur", "arjan.agentschap"),
-    "odi": (BZK, "odi", "directeur", "arjan.agentschap"),
+    "voorbeeld": (BZK, "ODI", "directeur", "arjan.agentschap"),
+    "odi": (BZK, "ODI", "directeur", "arjan.agentschap"),
     "programma": (BZK, KERN, "secretaris-generaal", "dora.directie"),
     "gdi": (BZK, KERN, "secretaris-generaal", "gijs.generaal"),
     "ezk": (EZK, DSO, "directeur-generaal", "sabine.samenleving"),

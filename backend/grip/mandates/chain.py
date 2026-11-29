@@ -126,7 +126,7 @@ async def chains_of(
             step = _Step(
                 person_id=holder,
                 function_title=title,
-                organisation_part=normalised(row.organisation_part),
+                organisation_part=" ".join(row.organisation_part.split()),
                 maximum_cents=row.maximum_cents,
                 may_pass_on=row.may_pass_on,
                 direct_report=person.manager_id == giver,

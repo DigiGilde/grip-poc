@@ -40,7 +40,7 @@ async def _choose(db) -> None:
         db,
         {
             service.MANDATE_REGULATIONS.key: [REGULATION],
-            service.ORGANISATION_PART.key: "odi",
+            service.ORGANISATION_PART.key: " ODI ",
             service.HEAD_FUNCTION.key: "directeur",
         },
         actor=None,
@@ -173,6 +173,51 @@ async def test_trial_answers_from_the_engine(
 
 
 @pytest.mark.needs_regelrecht
+async def test_an_older_version_is_asked_on_its_last_day_in_force(
+    client, db_session, create_person, as_person, beheerder, adopted, monkeypatch
+):
+    older = date(2025, 7, 1)
+    last_day = VALID_FROM - timedelta(days=1)
+    await service.adopt(db_session, REGULATION, older, older)
+    # In function since 30 days ago: not yet on the last day of the old version.
+    await _holding(db_session, create_person, "n@example.org", "Projectleider")
+    asked: list[date] = []
+    evaluate = regelrecht.evaluate
+
+    def recording(law_yaml, outputs, params, on, **kw):
+        asked.append(on)
+        return evaluate(law_yaml, outputs, params, on, **kw)
+
+    monkeypatch.setattr(regelrecht, "evaluate", recording)
+    service.clear_covers_cache()
+    as_person(beheerder)
+    resp = await client.get(f"{URL}/versions/{older.isoformat()}")
+    assert resp.status_code == 200, resp.text
+    titles = [row["function_title"] for row in resp.json()["functions"]]
+    assert "directeur" in titles
+    assert "projectleider" not in titles
+    assert asked and set(asked) == {last_day}
+
+    asked.clear()
+    resp = await client.post(TRIALS, json=_trial("directeur", 100, version=older))
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["valid_from"] == older.isoformat()
+    assert set(asked) == {last_day}
+
+    # A person's chains on that day: the directeur took office 30 days ago.
+    trial = {"version": older.isoformat(), "person_id": str(adopted.id)}
+    resp = await client.post(TRIALS, json={**trial, "amount_cents": 100})
+    assert resp.status_code == 200, resp.text
+    assert (resp.json()["covers"], resp.json()["chain"]) == (False, [])
+
+    # The version in force today is asked today.
+    asked.clear()
+    resp = await client.post(TRIALS, json=_trial("directeur", 100))
+    assert resp.status_code == 200, resp.text
+    assert set(asked) == {clock.today()}
+
+
+@pytest.mark.needs_regelrecht
 async def test_a_trial_leaves_no_audit_row_and_no_fact(
     client, db_session, as_person, beheerder, adopted
 ):
@@ -289,17 +334,28 @@ async def test_the_regulation_names_itself_what_is_available_and_what_applies(
     body = (await client.get(URL)).json()
     assert body["name"] == "Mandaatbesluit BZK 2025"
     assert body["in_force"] is None
-    assert (body["organisation_part"], body["head_function"]) == ("odi", "directeur")
+    # The platform's spelling, trimmed: compared and sent to the engine lowered.
+    assert (body["organisation_part"], body["head_function"]) == ("ODI", "directeur")
     assert body["regulations"] == [REGULATION]
+    name = "Mandaatbesluit BZK 2025"
+    publications = "https://zoek.officielebekendmakingen.nl"
     assert body["sources"] == [
-        {
-            "title": "Mandaatbesluit BZK 2025",
-            "url": "https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.html",
-        },
-        {
-            "title": "Mandaatbesluit BZK 2025 (BWBR0051453)",
-            "url": "https://wetten.overheid.nl/BWBR0051453",
-        },
+        {"regulation": name, "label": label, "title": f"{name}, {label}", "url": url}
+        for label, url in (
+            ("Staatscourant 2025, 29696", f"{publications}/stcrt-2025-29696.html"),
+            (
+                "Wijziging in Staatscourant 2026, 8144",
+                f"{publications}/stcrt-2026-8144.html",
+            ),
+            (
+                "Wijziging in Staatscourant 2026, 24207",
+                f"{publications}/stcrt-2026-24207.html",
+            ),
+            (
+                "wetten.overheid.nl (BWBR0051453)",
+                "https://wetten.overheid.nl/BWBR0051453",
+            ),
+        )
     ]
 
     await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)

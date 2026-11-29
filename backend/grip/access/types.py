@@ -96,14 +96,14 @@ class Action(StrEnum):
     GIVE_BILLING_DETAILS = "give_billing_details"
     # Record the function title a person holds in the organisation.
     RECORD_FUNCTION_TITLE = "record_function_title"
-    # Adopt a version of the mandate regulation of the instance, for whoever
-    # holds the function the regulation names as its adopter (ADR 0063).
+    # Adopt a version of the mandate regulation of the instance: nobody in the
+    # application; the platform adopts with the command line.
     ADOPT_MANDATE_REGULATION = "adopt_mandate_regulation"
     # Let a person hold the right HR, or end it: the owner of the organisation
     # only (ADR 0063).
     GRANT_HR = "grant_hr"
-    # Choose the mandate regulation of the instance: the beheerder until a
-    # version was adopted, the owner of the organisation after.
+    # Choose the mandate regulation of the instance: nobody in the
+    # application; the platform sets it up with the command line.
     CHOOSE_MANDATE_REGULATION = "choose_mandate_regulation"
     # See the chosen mandate regulation, its versions and adoptions: the
     # owner of the organisation and the beheerder.

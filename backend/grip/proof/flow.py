@@ -298,10 +298,12 @@ async def _mandate(
 
 def _link(link: Link) -> dict[str, Any]:
     """A link of the chain as the statement names it: no person, no typed text."""
+    from grip.mandates.chain import normalised
+
     named: dict[str, Any] = {
         "positie": link.position,
         "functie": link.function_title,
-        "organisatieonderdeel": link.organisation_part,
+        "organisatieonderdeel": normalised(link.organisation_part),
         "sinds": link.since.isoformat(),
     }
     if link.sub_mandate_id is not None:

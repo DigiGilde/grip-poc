@@ -45,3 +45,25 @@ class SubMandateRepository:
             .order_by(SubMandate.effective_from, SubMandate.id)
         )
         return list(result.scalars())
+
+    async def between(self, giver_id: UUID, receiver_id: UUID) -> list[SubMandate]:
+        result = await self.db.execute(
+            select(SubMandate)
+            .where(
+                SubMandate.giver_id == giver_id,
+                SubMandate.receiver_id == receiver_id,
+            )
+            .order_by(SubMandate.effective_from, SubMandate.id)
+        )
+        return list(result.scalars())
+
+    async def not_withdrawn_for_receiver(self, receiver_id: UUID) -> list[SubMandate]:
+        result = await self.db.execute(
+            select(SubMandate)
+            .where(
+                SubMandate.receiver_id == receiver_id,
+                SubMandate.withdrawn_on.is_(None),
+            )
+            .order_by(SubMandate.effective_from, SubMandate.id)
+        )
+        return list(result.scalars())

@@ -80,7 +80,12 @@ async def _out(db: AsyncSession, decider: Decider, subject: Subject) -> dict[str
         head_function=await service.head_function(db),
         regulations=ids,
         sources=[
-            MandateSourceOut(title=source.title, url=source.url)
+            MandateSourceOut(
+                regulation=source.regulation,
+                label=source.label,
+                title=source.title,
+                url=source.url,
+            )
             for source in insight.sources(ids)
         ],
     )

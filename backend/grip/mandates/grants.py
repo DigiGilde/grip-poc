@@ -34,6 +34,13 @@ class AlreadyWithdrawnError(DomainError):
         super().__init__("Dit ondermandaat is al ingetrokken.")
 
 
+class DuplicateGrantError(DomainError):
+    http_status = 409
+
+    def __init__(self) -> None:
+        super().__init__("Dit ondermandaat bestaat al.")
+
+
 async def chain_members(
     session: AsyncSession, person_id: UUID, day: date
 ) -> tuple[tuple[UUID, ...], ...]:
@@ -70,7 +77,7 @@ async def _in_the_decree(laws: service.LawsInForce, part: str, day: date) -> boo
         ["maximumbedragen_bijlage"],
         {
             "handeling": service.ACCEPT_QUOTE,
-            "organisatieonderdeel": part,
+            "organisatieonderdeel": normalised(part),
             "functie": "",
         },
         day,
@@ -80,7 +87,7 @@ async def _in_the_decree(laws: service.LawsInForce, part: str, day: date) -> boo
         raise ValueError("maximumbedragen_bijlage is not a list")
     return any(
         isinstance(row, Mapping)
-        and normalised(str(row.get("organisatieonderdeel", ""))) == part
+        and normalised(str(row.get("organisatieonderdeel", ""))) == normalised(part)
         for row in rows
     )
 
@@ -149,7 +156,16 @@ async def grant(
             "Het platform heeft het organisatieonderdeel van deze organisatie nog "
             "niet ingericht."
         )
-    part = normalised(organisation_part or "") or own
+    named = " ".join((organisation_part or "").split())
+    part = own if normalised(named) in ("", normalised(own)) else named
+    for row in await SubMandateRepository(session).between(giver.id, receiver.id):
+        if (
+            normalised(row.giver_function) == giver_key
+            and normalised(row.receiver_function) == receiver_key
+            and normalised(row.organisation_part) == normalised(part)
+            and (row.withdrawn_on is None or row.withdrawn_on > effective_from)
+        ):
+            raise DuplicateGrantError()
     try:
         laws = await service.laws_in_force(session, effective_from)
         if laws is None:
@@ -281,3 +297,33 @@ async def person_mandate(
     except service._UNAVAILABLE as exc:
         raise insight.Unavailable from exc
     return views
+
+
+@dataclass(frozen=True)
+class OutsideChain:
+    row: SubMandate
+    giver_name: str
+    # True when it goes in after the day; else no chain runs through it.
+    upcoming: bool
+
+
+async def outside_chains(
+    session: AsyncSession, person_id: UUID, day: date, views: list[ChainView]
+) -> list[OutsideChain]:
+    """The person's sub-mandates, not withdrawn, that none of the chains on
+    the day runs through: one that goes in later, or one whose chain broke."""
+    in_chain = {shown.link.sub_mandate_id for view in views for shown in view.links}
+    found = []
+    repo = SubMandateRepository(session)
+    for row in await repo.not_withdrawn_for_receiver(person_id):
+        if row.id in in_chain:
+            continue
+        giver = await session.get(Person, row.giver_id)
+        found.append(
+            OutsideChain(
+                row=row,
+                giver_name=giver.name if giver is not None else "",
+                upcoming=row.effective_from > day,
+            )
+        )
+    return found

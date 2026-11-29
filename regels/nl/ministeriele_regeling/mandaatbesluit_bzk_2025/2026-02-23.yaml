@@ -3,6 +3,9 @@ $id: mandaatbesluit_bzk_2025
 regulatory_layer: MINISTERIELE_REGELING
 bwb_id: BWBR0051453
 stcrt_id: stcrt-2025-29696
+amended_by:
+  - stcrt-2026-8144
+  - stcrt-2026-24207
 name: Mandaatbesluit BZK 2025
 publication_date: '2026-07-28'
 valid_from: '2026-02-23'

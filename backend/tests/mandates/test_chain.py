@@ -187,7 +187,8 @@ async def test_chains_of_follows_sub_mandates_to_the_decree(
         position=2,
         person_id=lead.id,
         function_title="teamleider",
-        organisation_part="odi",
+        # The row's spelling, trimmed; the engine gets it lowered.
+        organisation_part="ODI",
         maximum_cents=1_000_000,
         may_pass_on=False,
         direct_report=True,

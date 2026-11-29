@@ -143,6 +143,7 @@ async def test_an_inactive_owner_does_not_count(db_session, create_person):
     await owner.set_first_owner(db_session, "a@example.org", "directeur-generaal")
     first.is_active = False
     await db_session.flush()
+    assert not await service.is_owner(db_session, first.id)
     await owner.set_first_owner(db_session, "b@example.org", "directeur-generaal")
 
 

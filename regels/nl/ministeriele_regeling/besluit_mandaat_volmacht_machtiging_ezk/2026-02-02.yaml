@@ -3,6 +3,8 @@ $id: besluit_mandaat_volmacht_machtiging_ezk
 regulatory_layer: MINISTERIELE_REGELING
 bwb_id: BWBR0052019
 stcrt_id: stcrt-2025-40897
+amended_by:
+  - stcrt-2026-24094
 name: Besluit mandaat, volmacht en machtiging EZ 2025
 publication_date: '2026-07-07'
 valid_from: '2026-02-02'

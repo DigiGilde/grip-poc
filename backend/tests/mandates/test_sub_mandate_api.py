@@ -8,11 +8,14 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import func, select
 
+from grip.chronicle.words import statement
+from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
 from grip.core.auth import DEV_PERSON_COOKIE
 from grip.integrations import regelrecht
-from grip.mandates import service
+from grip.mandates import service, sub_mandates
 from grip.models.function_title import PersonFunctionTitle
+from grip.models.stream_event import StreamEvent
 from grip.models.sub_mandate import SubMandate
 from grip.services import instance_settings
 
@@ -58,7 +61,7 @@ async def odi(db_session, create_person):
         db_session,
         {
             service.MANDATE_REGULATIONS.key: [BZK],
-            service.ORGANISATION_PART.key: "odi",
+            service.ORGANISATION_PART.key: "ODI",
             service.HEAD_FUNCTION.key: HEAD,
         },
         actor=None,
@@ -141,7 +144,7 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
     row = await db_session.scalar(select(SubMandate))
     assert row.recorded_by_id == odi.director.id
     assert row.receiver_function == "manager organisatie-eenheid"
-    assert row.organisation_part == "odi"
+    assert row.organisation_part == "ODI"
 
     as_person(odi.manager)
     resp = await client.get(f"/api/people/{odi.manager.id}/mandate")
@@ -156,7 +159,7 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
         "person_id": str(odi.director.id),
         "person_name": "Dirk Voorbeeld",
         "function_title": "directeur",
-        "organisation_part": "odi",
+        "organisation_part": "ODI",
         "maximum_cents": 500_000_000,
         "may_pass_on": True,
         "since": (clock.today() - timedelta(days=60)).isoformat(),
@@ -172,7 +175,10 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
     as_person(odi.director)
     body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
     assert body["may_grant"] is True
+    # A giver gives as himself; only the owner names another giver.
+    assert body["may_choose_giver"] is False
     assert body["chains"][0]["links"][1]["may_withdraw"] is True
+    assert body["outside_chains"] == []
 
 
 async def test_owner_and_beheerder_read_and_the_owner_records_for_a_giver(
@@ -187,13 +193,135 @@ async def test_owner_and_beheerder_read_and_the_owner_records_for_a_giver(
     )
     assert resp.status_code == 201, resp.text
     assert resp.json()["may_grant"] is True
+    assert resp.json()["may_choose_giver"] is True
     row = await db_session.scalar(select(SubMandate))
     assert (row.giver_id, row.recorded_by_id) == (odi.director.id, odi.owner.id)
     as_person(odi.beheerder)
     resp = await client.get(f"/api/people/{odi.manager.id}/mandate")
     assert resp.status_code == 200, resp.text
     assert resp.json()["may_grant"] is False
+    assert resp.json()["may_choose_giver"] is False
     assert len(resp.json()["chains"]) == 1
+
+
+async def test_a_part_keeps_the_platforms_spelling_and_compares_lowered(
+    client, db_session, as_person, odi
+):
+    resp = await _give_manager(client, as_person, odi, part=" odi ", maximum=100)
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    assert row.organisation_part == "ODI"
+    fact = await db_session.scalar(
+        select(StreamEvent).where(
+            StreamEvent.subject_kind == SUBJECT_KIND,
+            StreamEvent.type == event_type(sub_mandates.GRANTED),
+        )
+    )
+    fields = fact.new_value["fields"]
+    assert fields["organisation_part"] == "ODI"
+    assert " voor ODI, " in statement(sub_mandates.GRANTED, fields, actor=None)
+    (chain,) = resp.json()["chains"]
+    assert [link["organisation_part"] for link in chain["links"]] == ["ODI", "ODI"]
+
+
+async def test_a_sub_mandate_that_goes_in_later_shows_and_can_be_withdrawn(
+    client, db_session, as_person, odi
+):
+    tomorrow = clock.today() + timedelta(days=1)
+    resp = await _give_manager(client, as_person, odi, on=tomorrow, maximum=100)
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    as_person(odi.owner)
+    body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
+    assert body["chains"] == []
+    assert body["outside_chains"] == [
+        {
+            "sub_mandate_id": str(row.id),
+            "giver_name": "Dirk Voorbeeld",
+            "giver_function": "directeur",
+            "receiver_function": "manager organisatie-eenheid",
+            "organisation_part": "ODI",
+            "maximum_cents": 100,
+            "effective_from": tomorrow.isoformat(),
+            "reason": "upcoming",
+            "may_withdraw": True,
+        }
+    ]
+    as_person(odi.manager)
+    body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
+    assert [item["may_withdraw"] for item in body["outside_chains"]] == [False]
+
+    as_person(odi.owner)
+    resp = await client.post(
+        f"/api/sub-mandates/{row.id}/withdrawal", json={"on": tomorrow.isoformat()}
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["outside_chains"] == []
+
+
+async def test_a_sub_mandate_whose_giver_lost_the_function_shows_as_broken(
+    client, db_session, as_person, odi
+):
+    assert (await _give_manager(client, as_person, odi)).status_code == 201
+    row = await db_session.scalar(select(SubMandate))
+    held = await db_session.scalar(
+        select(PersonFunctionTitle).where(
+            PersonFunctionTitle.person_id == odi.director.id
+        )
+    )
+    held.end_date = clock.today() - timedelta(days=1)
+    await db_session.flush()
+    service.clear_covers_cache()
+
+    as_person(odi.owner)
+    body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
+    assert body["chains"] == []
+    (broken,) = body["outside_chains"]
+    assert (broken["sub_mandate_id"], broken["reason"]) == (str(row.id), "broken")
+    assert (broken["giver_name"], broken["giver_function"]) == (
+        "Dirk Voorbeeld",
+        "directeur",
+    )
+    assert broken["may_withdraw"] is True
+    resp = await client.post(
+        f"/api/sub-mandates/{row.id}/withdrawal",
+        json={"on": clock.today().isoformat()},
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["outside_chains"] == []
+
+
+async def test_the_same_sub_mandate_twice_is_refused_while_it_holds(
+    client, db_session, as_person, odi
+):
+    assert (await _give_manager(client, as_person, odi)).status_code == 201
+    # The same functions and part, spelled otherwise, and another amount.
+    resp = await _give_manager(client, as_person, odi, part=" odi ", maximum=100)
+    assert resp.status_code == 409, resp.text
+    assert resp.json()["detail"] == "Dit ondermandaat bestaat al."
+    assert "chains" not in resp.json()
+    tomorrow = clock.today() + timedelta(days=1)
+    as_person(odi.owner)
+    resp = await client.post(
+        f"/api/people/{odi.manager.id}/sub-mandates",
+        json=_body(
+            odi.director, "directeur", "manager organisatie-eenheid", on=tomorrow
+        ),
+    )
+    assert resp.status_code == 409
+    assert await _rows(db_session) == 1
+
+    # Withdrawn from tomorrow: a new one may go in from that day, not before.
+    row = await db_session.scalar(select(SubMandate))
+    resp = await client.post(
+        f"/api/sub-mandates/{row.id}/withdrawal", json={"on": tomorrow.isoformat()}
+    )
+    assert resp.status_code == 200, resp.text
+    resp = await _give_manager(client, as_person, odi, maximum=100)
+    assert resp.status_code == 409
+    resp = await _give_manager(client, as_person, odi, on=tomorrow, maximum=100)
+    assert resp.status_code == 201, resp.text
+    assert await _rows(db_session) == 2
 
 
 async def test_a_lezer_gets_403_and_nothing_of_the_chain(
@@ -205,7 +333,13 @@ async def test_a_lezer_gets_403_and_nothing_of_the_chain(
     resp = await client.get(f"/api/people/{odi.manager.id}/mandate")
     assert resp.status_code == 403
     assert resp.json()["detail"] == FORBIDDEN
-    assert not {"chains", "maximum_cents", "may_grant"} & set(resp.json())
+    assert not {
+        "chains",
+        "outside_chains",
+        "maximum_cents",
+        "may_grant",
+        "may_choose_giver",
+    } & set(resp.json())
     resp = await client.post(
         f"/api/people/{odi.lead.id}/sub-mandates",
         json=_body(odi.manager, "manager organisatie-eenheid", "teamleider"),
@@ -374,7 +508,9 @@ async def test_withdraw_by_someone_above_in_the_chain(
     as_person(odi.owner)
     assert (await client.get(f"/api/people/{odi.lead.id}/mandate")).json() == {
         "chains": [],
+        "outside_chains": [],
         "may_grant": True,
+        "may_choose_giver": True,
     }
 
 

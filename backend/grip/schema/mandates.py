@@ -31,6 +31,8 @@ class MandateAdoptionOut(BaseModel):
 
 
 class MandateSourceOut(BaseModel):
+    regulation: Annotated[str, M]
+    label: Annotated[str, M]
     title: Annotated[str, M]
     url: Annotated[str, M]
 
@@ -131,10 +133,28 @@ class MandateChainOut(BaseModel):
     maximum_cents: Annotated[int | None, R]
 
 
+class SubMandateOutsideChainOut(BaseModel):
+    sub_mandate_id: Annotated[UUID, R]
+    giver_name: Annotated[str, R]
+    giver_function: Annotated[str, R]
+    receiver_function: Annotated[str, R]
+    organisation_part: Annotated[str, R]
+    # None: the most the decree and the giver's chain allow.
+    maximum_cents: Annotated[int | None, R]
+    effective_from: Annotated[date, R]
+    # upcoming: it goes in later; broken: no chain runs through it today.
+    reason: Annotated[Literal["upcoming", "broken"], R]
+    may_withdraw: Annotated[bool, R]
+
+
 class PersonMandateOut(BaseModel):
     chains: Annotated[list[MandateChainOut], nested()]
+    # The person's sub-mandates, not withdrawn, that no chain runs through today.
+    outside_chains: Annotated[list[SubMandateOutsideChainOut], nested()]
     # Whether the asker may give this person a sub-mandate.
     may_grant: Annotated[bool, R]
+    # Whether the asker may name another giver than himself: the owner.
+    may_choose_giver: Annotated[bool, R]
 
 
 class ConsentIn(BaseModel):

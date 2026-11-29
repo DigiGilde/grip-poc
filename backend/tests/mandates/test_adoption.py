@@ -211,7 +211,8 @@ async def test_the_mandate_settings_are_listed_and_only_the_platform_sets_them(
     )
     assert await service.is_configured(db_session)
     assert await service.regulation_ids(db_session) == [BZK]
-    assert await service.organisation_part(db_session) == "odi"
+    # The part as the platform spells it, trimmed; the head's function lowered.
+    assert await service.organisation_part(db_session) == "ODI"
     assert await service.head_function(db_session) == "directeur"
     [audit] = (
         (

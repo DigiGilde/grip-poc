@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -72,16 +72,33 @@ def articles(version: regulations.RegulationVersion) -> list[Article]:
 
 @dataclass(frozen=True)
 class Source:
+    # The regulation the publication belongs to, to group the links by.
+    regulation: str
+    # The link text, and the same with the regulation for a full name.
+    label: str
     title: str
     url: str
 
 
 BWB = "https://wetten.overheid.nl/"
+PUBLICATIONS = "https://zoek.officielebekendmakingen.nl/"
+
+
+def _staatscourant(stcrt_id: object) -> str | None:
+    """``stcrt-2025-29696`` as "Staatscourant 2025, 29696"."""
+    if not isinstance(stcrt_id, str):
+        return None
+    prefix, _, rest = stcrt_id.partition("-")
+    year, _, number = rest.partition("-")
+    if prefix != "stcrt" or not year or not number:
+        return None
+    return f"Staatscourant {year}, {number}"
 
 
 def sources(regulation_ids: list[str]) -> list[Source]:
     """Where each regulation is published, from its newest version: the
-    publication it names and, with a BWB number, the consolidated text."""
+    publication it names, the amendments in its text and, with a BWB number,
+    the consolidated text."""
     found = []
     for regulation_id in regulation_ids:
         try:
@@ -90,15 +107,29 @@ def sources(regulation_ids: list[str]) -> list[Source]:
         except (*_CANNOT, IndexError):
             logger.warning("mandate regulation source unreadable", exc_info=True)
             continue
-        title = document.get("officiele_titel") or document.get("name")
-        if not isinstance(title, str) or not title:
-            title = regulation_id
+        name = document.get("officiele_titel") or document.get("name")
+        if not isinstance(name, str) or not name:
+            name = regulation_id
+        links: list[tuple[str, str]] = []
         url = document.get("url")
         if isinstance(url, str) and url:
-            found.append(Source(title=title, url=url))
+            links.append(
+                (_staatscourant(document.get("stcrt_id")) or "Bekendmaking", url)
+            )
+        amended_by = document.get("amended_by")
+        for amendment in amended_by if isinstance(amended_by, list) else []:
+            label = _staatscourant(amendment)
+            if label is not None:
+                links.append(
+                    (f"Wijziging in {label}", f"{PUBLICATIONS}{amendment}.html")
+                )
         bwb = document.get("bwb_id")
         if isinstance(bwb, str) and bwb:
-            found.append(Source(title=f"{title} ({bwb})", url=f"{BWB}{bwb}"))
+            links.append((f"wetten.overheid.nl ({bwb})", f"{BWB}{bwb}"))
+        found.extend(
+            Source(regulation=name, label=label, title=f"{name}, {label}", url=link)
+            for label, link in links
+        )
     return found
 
 
@@ -200,9 +231,24 @@ def article_of(
     return None if node is None else str(node)
 
 
-async def _companions(session: AsyncSession) -> tuple[str, ...]:
-    """The adopted versions of the other regulations that apply today."""
-    laws = await service.laws_in_force(session, clock.today())
+def _evaluation_day(law: regulations.RegulationVersion) -> date:
+    """The day a version of the decree is asked about: today while it is in
+    force, its last day in force once a later version took over, its first
+    day while it is still to come."""
+    today = clock.today()
+    if law.valid_from > today:
+        return law.valid_from
+    later = [
+        found.valid_from
+        for found in regulations.versions(law.regulation_id)
+        if found.valid_from > law.valid_from
+    ]
+    return min(today, min(later) - timedelta(days=1)) if later else today
+
+
+async def _companions(session: AsyncSession, day: date) -> tuple[str, ...]:
+    """The adopted versions of the other regulations that apply on the day."""
+    laws = await service.laws_in_force(session, day)
     return laws.extra_laws if laws is not None else ()
 
 
@@ -211,8 +257,9 @@ async def _ask(
     extra_laws: tuple[str, ...],
     outputs: list[str],
     params: dict[str, object],
+    day: date,
 ) -> regelrecht.Evaluation:
-    return await service._evaluate(law.yaml, outputs, params, clock.today(), extra_laws)
+    return await service._evaluate(law.yaml, outputs, params, day, extra_laws)
 
 
 def _annex_functions(outputs: Mapping[str, Any], part: str) -> dict[str, int | None]:
@@ -240,19 +287,24 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
     when the engine cannot answer.
     """
     law = await _chosen_version(session, valid_from)
-    part = await service.organisation_part(session)
+    part = normalised(await service.organisation_part(session))
     try:
-        extra = await _companions(session)
+        day = _evaluation_day(law)
+        extra = await _companions(session, day)
         common = {"handeling": service.ACCEPT_QUOTE, "organisatieonderdeel": part}
         annex = _annex_functions(
             (
                 await _ask(
-                    law, extra, ["maximumbedragen_bijlage"], {**common, "functie": ""}
+                    law,
+                    extra,
+                    ["maximumbedragen_bijlage"],
+                    {**common, "functie": ""},
+                    day,
                 )
             ).outputs,
             part,
         )
-        held = await FunctionTitleRepository(session).titles_held_on(clock.today())
+        held = await FunctionTitleRepository(session).titles_held_on(day)
         functions = []
         for title in [*annex, *(t for t in held if t not in annex)]:
             evaluation = await _ask(
@@ -260,6 +312,7 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
                 extra,
                 ["mandaat_uit_besluit", "maximum_uit_besluit"],
                 {**common, "functie": title},
+                day,
             )
             from_decree = _boolean(evaluation.outputs, "mandaat_uit_besluit")
             if title in annex:
@@ -309,6 +362,7 @@ async def _judge(
     links: tuple[Link, ...],
     amount_cents: int,
     kind: str,
+    day: date,
 ) -> _Judged:
     """What the version of the decree says of the chain and the amount."""
     rows = engine_rows(links)
@@ -324,6 +378,7 @@ async def _judge(
             "bedrag": amount_cents,
             "keten": rows,
         },
+        day,
     )
     outputs = evaluation.outputs
     allowed = _boolean(outputs, "keten_toegestaan")
@@ -355,7 +410,8 @@ async def trial(
 ) -> Trial:
     """What a version of the decree answers for the amount: for a function
     alone at the top of a chain in the instance's part, or for the chains a
-    person has today, the best of them. Decides nothing and writes nothing.
+    person has on the day the version is asked about, the best of them.
+    Decides nothing and writes nothing.
 
     Raises `DomainValidationError` for an empty title, KeyError without a
     chosen regulation or that version, `Unavailable` when the engine cannot
@@ -365,7 +421,8 @@ async def trial(
     law = await _chosen_version(session, valid_from)
     part = await service.organisation_part(session)
     try:
-        extra = await _companions(session)
+        day = _evaluation_day(law)
+        extra = await _companions(session, day)
         if person_id is None:
             chains = [
                 (
@@ -379,14 +436,14 @@ async def trial(
                         direct_report=False,
                         consent_recorded=False,
                         sub_mandate_id=None,
-                        since=clock.today(),
+                        since=day,
                     ),
                 )
             ]
         else:
-            chains = await chains_of(session, person_id, clock.today())
+            chains = await chains_of(session, person_id, day)
         judged = [
-            (links, await _judge(law, extra, links, amount_cents, kind))
+            (links, await _judge(law, extra, links, amount_cents, kind, day))
             for links in chains
         ]
         if not judged:
@@ -411,7 +468,9 @@ async def trial(
                             await session.get(Person, link.person_id), "name", ""
                         ),
                         maximum_cents=(
-                            await _judge(law, extra, links[:end], amount_cents, kind)
+                            await _judge(
+                                law, extra, links[:end], amount_cents, kind, day
+                            )
                         ).maximum_cents,
                     )
                     for end, link in enumerate(links, start=1)
