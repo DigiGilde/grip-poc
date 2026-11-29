@@ -41,7 +41,7 @@ from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.models.person import Person
 from grip.models.person_details import Hire, PersonScale
-from grip.models.role import HR
+from grip.models.role import FUNCTIONS, HR
 from grip.schema.function_titles import (
     FunctionTitleEndIn,
     FunctionTitleIn,
@@ -125,6 +125,7 @@ async def _person_out(
     rate_book: calc.RateBook,
     day: date,
     standing_view: standing.StandingView | None = None,
+    may_grant: list[str] | None = None,
 ) -> PersonOut:
     facts = team.rate_facts(rate_book, scales, person.id, day)
     hire = _current_hire(hires, day)
@@ -151,6 +152,7 @@ async def _person_out(
         can_log_in=bool(person.email) and person.is_active,
         manager_id=person.manager_id,
         manager_name=names.get(person.manager_id) if person.manager_id else None,
+        may_grant=may_grant or [],
         functions=functions,
         function_grants=[
             FunctionGrantOut(
@@ -234,9 +236,20 @@ async def _visible_persons(
             rate_book=rate_book,
             day=period[0],
             standing_view=standings.get(person.id),
+            may_grant=await _grantable(decider, subject, person.id),
         )
         result.append(build_response(value, permitted))
     return result
+
+
+async def _grantable(decider: Decider, subject: Subject, person_id: UUID) -> list[str]:
+    """The rights in grip the asker may give the person or end, in a fixed order."""
+    resource = Resource.person(person_id)
+    manages = await may(decider, subject, Action.MANAGE_USERS, resource)
+    gives_hr = await may(decider, subject, Action.GRANT_HR, resource)
+    return [
+        function for function in FUNCTIONS if (gives_hr if function == HR else manages)
+    ]
 
 
 async def _one(
@@ -592,6 +605,12 @@ async def _function_titles_out(
                 title=row.title,
                 start_date=row.start_date,
                 end_date=row.end_date,
+                may_end=await may(
+                    decider,
+                    subject,
+                    Action.RECORD_FUNCTION_TITLE,
+                    _titled(person_id, row.title),
+                ),
             )
             for row in await function_titles.history(db, person_id)
         ],

@@ -283,7 +283,8 @@ export function TargetForm({
 export function GrantForm({ person, onDone }: { person: Person; onDone: () => void }) {
   const save = useSave(onDone);
   const held = (person.function_grants ?? []).map((g) => g.function);
-  const available = FUNCTIONS.filter((fn) => !held.includes(fn.id));
+  const grantable = person.may_grant ?? [];
+  const available = FUNCTIONS.filter((fn) => grantable.includes(fn.id) && !held.includes(fn.id));
   const [chosen, setChosen] = useState('');
   const [confirming, setConfirming] = useState(false);
   const right = available.find((fn) => fn.id === chosen) ?? null;
@@ -302,7 +303,7 @@ export function GrantForm({ person, onDone }: { person: Person; onDone: () => vo
             save.setError('Kies het recht dat je wilt toekennen.');
             return;
           }
-          // The two rights that reach far are confirmed first.
+          // The rights that reach far are confirmed first.
           if (right.farReaching) setConfirming(true);
           else grant();
         }}
@@ -330,7 +331,9 @@ export function GrantForm({ person, onDone }: { person: Person; onDone: () => vo
         supportingText={
           right?.id === 'beheerder'
             ? `${person.name} kan daarna tarieven en personen beheren, rechten toekennen en intrekken, en gesloten jaren wijzigen.`
-            : `${person.name} kan daarna offertes tekenen namens de organisatie; een getekende offerte bindt de organisatie.`
+            : right?.id === 'hr'
+              ? `${person.name} kan daarna van anderen vastleggen welke functie zij hebben. Met een mandaatregeling bepaalt die functie welke offertes iemand mag aanvaarden.`
+              : `Zonder mandaatregeling kan ${person.name} daarna offertes tekenen namens de organisatie, en een getekende offerte bindt haar. Met een mandaatregeling beslist het mandaat van de functie over een offerte.`
         }
         confirmText="Ken toe"
         onClose={() => setConfirming(false)}

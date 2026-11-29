@@ -90,12 +90,24 @@ async def test_function_titles_follow_the_access_to_the_person(
     as_person(world.beheerder)
     body = (await client.get(_url(world.report))).json()
     assert set(body) == {"items", "may_record"}
-    assert set(body["items"][0]) == {"id", "title", "start_date", "end_date"}
+    assert set(body["items"][0]) == {
+        "id",
+        "title",
+        "start_date",
+        "end_date",
+        "may_end",
+    }
+    # The beheerder records no function, so ends none.
+    assert body["items"][0]["may_end"] is False
+
+    as_person(hr)
+    assert (await client.get(_url(world.report))).json()["items"][0]["may_end"]
 
     as_person(world.report)
     own = await client.get(_url(world.report))
     assert own.status_code == 200
     assert own.json()["may_record"] is False
+    assert own.json()["items"][0]["may_end"] is False
 
     # Whoever the person route refuses is refused here alike.
     for person in (world.outsider, world.lead, world.lezer, world.owner):

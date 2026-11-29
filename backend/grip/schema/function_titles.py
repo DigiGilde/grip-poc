@@ -32,6 +32,8 @@ class FunctionTitleOut(BaseModel):
     title: Annotated[str, _ROSTER]
     start_date: Annotated[date, _ROSTER]
     end_date: Annotated[date | None, _ROSTER]
+    # Whether the asker may end this title.
+    may_end: Annotated[bool, _ROSTER]
 
 
 class FunctionTitlesOut(BaseModel):

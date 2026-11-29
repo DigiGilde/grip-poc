@@ -18,6 +18,8 @@ export interface Person {
   is_active: boolean;
   manager_id: string | null;
   manager_name: string | null;
+  /** The rights in grip the reader may give this person or end. */
+  may_grant?: string[];
   /** prospective: hired and planned, not started yet. */
   stage?: 'prospective' | 'colleague' | 'left';
   starts_on?: string | null;
@@ -147,7 +149,7 @@ export const FUNCTIONS = [
     id: 'hr',
     label: 'HR',
     description: 'Legt vast welke functie iemand in de organisatie heeft',
-    farReaching: false,
+    farReaching: true,
   },
   {
     id: 'tekenbevoegde',
@@ -263,6 +265,8 @@ export interface FunctionTitle {
   title: string;
   start_date: string;
   end_date: string | null;
+  /** Whether the reader may end this function. */
+  may_end: boolean;
 }
 
 export interface FunctionTitles {

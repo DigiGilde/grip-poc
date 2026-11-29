@@ -41,6 +41,8 @@ export function FunctionSection({ personId, name }: { personId: string; name: st
   const current = data.items.find(
     (item) => item.start_date <= today && (item.end_date === null || item.end_date >= today),
   );
+  // The server says per title whether the reader may end it.
+  const mayEnd = current?.may_end === true;
   return (
     <>
       <Section title="Functie">
@@ -69,17 +71,19 @@ export function FunctionSection({ personId, name }: { personId: string; name: st
             ))}
           </nldd-table>
         ) : null}
-        {data.may_record ? (
+        {data.may_record || mayEnd ? (
           <nldd-container layout="row" gap="16" vertical-alignment="center">
-            <Button
-              size="sm"
-              text="Functie vastleggen"
-              onClick={() => {
-                record.reset();
-                setOpen('record');
-              }}
-            />
-            {current ? (
+            {data.may_record ? (
+              <Button
+                size="sm"
+                text="Functie vastleggen"
+                onClick={() => {
+                  record.reset();
+                  setOpen('record');
+                }}
+              />
+            ) : null}
+            {mayEnd ? (
               <Button
                 size="sm"
                 text="Beëindigen"
@@ -93,16 +97,16 @@ export function FunctionSection({ personId, name }: { personId: string; name: st
         ) : null}
       </Section>
       {data.may_record ? (
-        <>
-          <RecordSheet personId={personId} open={open === 'record'} form={record} onClose={close} />
-          <EndSheet
-            personId={personId}
-            open={open === 'end'}
-            current={current ?? null}
-            form={end}
-            onClose={close}
-          />
-        </>
+        <RecordSheet personId={personId} open={open === 'record'} form={record} onClose={close} />
+      ) : null}
+      {mayEnd ? (
+        <EndSheet
+          personId={personId}
+          open={open === 'end'}
+          current={current ?? null}
+          form={end}
+          onClose={close}
+        />
       ) : null}
     </>
   );

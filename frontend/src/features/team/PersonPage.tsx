@@ -286,11 +286,18 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
   const direct = useSave(close);
 
   const grants = person.function_grants ?? [];
+  // The server says which rights this reader may give: the owner of the
+  // organisation gives HR, the beheerder the others.
+  const grantable = person.may_grant ?? [];
+  const canGrant = FUNCTIONS.some(
+    (fn) => grantable.includes(fn.id) && !grants.some((grant) => grant.function === fn.id),
+  );
   const groups = eventGroups({
     person,
     day,
     year,
-    canGrant: FUNCTIONS.some((fn) => !grants.some((grant) => grant.function === fn.id)),
+    mayManage,
+    canGrant,
     loginBound: login.data?.bound === true,
   });
   const choose = (event: PersonEvent) => {
@@ -310,7 +317,7 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
       <Heading
         name={person.name}
         handoverRef={handoverRef}
-        end={mayManage ? <ChangeMenu groups={groups} onChoose={choose} /> : null}
+        end={mayManage || canGrant ? <ChangeMenu groups={groups} onChoose={choose} /> : null}
       >
         <nldd-container layout="wrap" gap="8" vertical-alignment="center">
           <nldd-tag text={engagementLabel(person, day)} />
@@ -370,7 +377,7 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
           {'function_grants' in person && grants.length > 0 ? (
             <RightsSection
               person={person}
-              mayManage={mayManage}
+              grantable={grantable}
               isSelf={isSelf}
               onRevoke={(grant) => direct.run(() => setFunction(person.id, grant.function, false))}
             />
@@ -428,14 +435,6 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
           >
             <IdentityForm person={person} onDone={close} />
           </Sheet>
-          <Sheet
-            open={open === 'grant'}
-            title={`Recht toekennen aan ${person.name}`}
-            dismissText="Annuleer"
-            onClose={close}
-          >
-            <GrantForm person={person} onDone={close} />
-          </Sheet>
           <ConfirmDialog
             open={open === 'leave'}
             destructive
@@ -479,6 +478,16 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
             }}
           />
         </>
+      ) : null}
+      {canGrant ? (
+        <Sheet
+          open={open === 'grant'}
+          title={`Recht toekennen aan ${person.name}`}
+          dismissText="Annuleer"
+          onClose={close}
+        >
+          <GrantForm person={person} onDone={close} />
+        </Sheet>
       ) : null}
     </nldd-simple-section>
   );
@@ -909,17 +918,19 @@ function grantLine(grant: FunctionGrant): string {
  */
 function RightsSection({
   person,
-  mayManage,
+  grantable,
   isSelf,
   onRevoke,
 }: {
   person: Person;
-  mayManage: boolean;
+  /** The rights the reader may give or end; only those can be revoked here. */
+  grantable: readonly string[];
   /** The reader looks at their own rights: revoking one is not undone by themselves. */
   isSelf: boolean;
   onRevoke: (grant: FunctionGrant) => void;
 }) {
   const grants = person.function_grants ?? [];
+  const mayManage = grants.some((grant) => grantable.includes(grant.function));
   return (
     <Section title="Rechten in grip">
       <nldd-table
@@ -958,7 +969,7 @@ function RightsSection({
                 <RowActions
                   name={`het recht ${label}`}
                   actions={
-                    sole
+                    sole || !grantable.includes(grant.function)
                       ? []
                       : [
                           {
