@@ -48,18 +48,18 @@ function ChildSection({ child }: { child: Child }) {
       {...(child.as_of ? { description: `Stand van ${formatDate(child.as_of)}` } : {})}
     >
       <Stack>
-        {hasTotals && (
-          <KeyFigures
-            label={`Lopende opdrachten van ${child.name}`}
-            figures={[
-              { label: 'Begroot', value: formatEuro(child.budgeted_cents) },
-              { label: 'Uitgeput', value: formatEuro(child.used_cents) },
-            ]}
-          />
-        )}
         {groups.length === 0 && <EmptyNotice text="Er zijn geen opdrachten" />}
         {groups.map((group) => (
           <Section key={group.key} title={group.title} level={3}>
+            {group.key === 'running' && hasTotals && (
+              <KeyFigures
+                label={`Lopende opdrachten van ${child.name}`}
+                figures={[
+                  { label: 'Begroot', value: formatEuro(child.budgeted_cents) },
+                  { label: 'Uitgeput', value: formatEuro(child.used_cents) },
+                ]}
+              />
+            )}
             <LinkRows
               label={`${group.title}, ${child.name}`}
               rows={group.rows.map((item, index) => assignmentRow(item, index, group.key))}
@@ -92,8 +92,8 @@ export function ChildrenPage() {
       {query.isPending && <Loading />}
       {query.isError && <LoadError error={query.error} retry={() => void query.refetch()} />}
       {query.isSuccess && children.length === 0 && <EmptyNotice text="Er zijn geen onderdelen" />}
-      {children.map((child) => (
-        <ChildSection key={child.name} child={child} />
+      {children.map((child, index) => (
+        <ChildSection key={`${index}-${child.name}`} child={child} />
       ))}
     </Page>
   );
