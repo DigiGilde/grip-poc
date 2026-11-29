@@ -61,6 +61,7 @@ Veelgebruikte recepten (`just` zonder iets toont ze allemaal):
 | `just migrate` | Voert de databasemigraties uit |
 | `just test` | Draait de tests van backend en frontend; de backend draait parallel op een eigen wegwerpdatabase (`just test-db`, poort 5435) |
 | `just lint`, `just typecheck` | Controleert stijl en types |
+| `just hooks` | Installeert de controles die bij elke commit draaien; `just pre-commit` draait ze op alle bestanden |
 | `just preview` | De backend met de voorbeeldgegevens als Rijksorganisatie: documenten krijgen het Rijkslint, en het lokale ontwikkelmodel staat aan als het gevonden wordt |
 | `just local-up` | De omgeving zoals die op het platform draait, op eigen poorten; zie [lokale omgeving](docs/lokaal.md) |
 | `just check-spacing`, `just check-access` | Meet elk scherm in een browser: tussenruimte, en wat elke soort lezer ziet en mag |
