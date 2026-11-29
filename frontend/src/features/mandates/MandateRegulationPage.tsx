@@ -223,8 +223,7 @@ export function MandateRegulationPage() {
   };
 
   const mayChoose = Boolean(
-    regulation?.may_choose &&
-      regulation.available.some((id) => id !== regulation.regulation_id),
+    regulation?.may_choose && regulation.available.some((id) => id !== regulation.regulation_id),
   );
   const mayAdopt = Boolean(regulation?.may_adopt && chosen && regulation.versions.length > 0);
   const action = mayAdopt ? (

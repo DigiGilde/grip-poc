@@ -268,9 +268,9 @@ describe('MandateRegulationPage', () => {
     ].map((cell) => plain(cell.getAttribute('text')));
     expect(outcome).toEqual(
       expect.arrayContaining([
-        '€ 15.000',
+        '€ 15.000,00',
         'Teamleider',
-        '€ 16.000',
+        '€ 16.000,00',
         'Artikel 1 van Mandaatregeling (voorbeeld)',
         '1 jan 2026',
         'a45deb5e',

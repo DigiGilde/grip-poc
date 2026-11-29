@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/client';
 import { orUndef, useNlddEvent } from '@/components/nldd/events';
 import { parseEuroToCents } from '@/features/assignments/money';
 import { Button, SelectInput, TextInput } from '@/features/assignments/ui';
-import { formatDate, formatEuro } from '@/lib/format';
+import { formatDate, formatEuroExact } from '@/lib/format';
 import { ErrorNotice, Facts, FormFields, Section, Stack, type Fact } from '@/ui/layout';
 import {
   cannotCalculate,
@@ -119,10 +119,10 @@ function outcomeFacts(
 ): Fact[] {
   return [
     { label: 'Functie', value: functionText(asked.function_title.trim()) },
-    { label: 'Bedrag', value: formatEuro(asked.amount_cents) },
+    { label: 'Bedrag', value: formatEuroExact(asked.amount_cents) },
     {
       label: 'Tot',
-      value: trial.maximum_cents > 0 ? formatEuro(trial.maximum_cents) : 'Geen mandaat',
+      value: trial.maximum_cents > 0 ? formatEuroExact(trial.maximum_cents) : 'Geen mandaat',
     },
     { label: 'Mag vaststellen', value: trial.may_adopt ? 'Ja' : 'Nee' },
     ...(trial.article
@@ -217,7 +217,11 @@ export function TrialSection({
                   : 'Het mandaat dekt dit bedrag niet.'}
               </p>
             </nldd-text>
-            <Facts label="Uitkomst van de proef" facts={outcomeFacts(result, trial.variables, regulationName)} labelWidth="160px" />
+            <Facts
+              label="Uitkomst van de proef"
+              facts={outcomeFacts(result, trial.variables, regulationName)}
+              labelWidth="160px"
+            />
             <nldd-button-group>
               <Button text="Technische details" onClick={() => setDetails(true)} />
             </nldd-button-group>
