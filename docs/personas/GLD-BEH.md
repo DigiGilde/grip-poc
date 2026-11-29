@@ -66,5 +66,5 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 ## Bronnen
 
 - [Functiegebouw Rijk, Senior Adviseur Bedrijfsvoering](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/bedrijfsvoering/senior-adviseur-bedrijfsvoering)
-- [toegang](../toegang.md)
+- [Toegang](../toegang.md)
 - ADR 0039 en ADR 0047

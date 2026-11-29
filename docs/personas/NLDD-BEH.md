@@ -61,4 +61,4 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting of opdra
 ## Bronnen
 
 - [Functiegebouw Rijk, Senior Adviseur Bedrijfsvoering](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/bedrijfsvoering/senior-adviseur-bedrijfsvoering). De groep is een inschatting: het Functiegebouw kent geen beheerder van een systeem
-- [toegang](../toegang.md)
+- [Toegang](../toegang.md)

@@ -34,13 +34,13 @@ const titled = z.object({ title: z.string().min(1, 'de eerste kop (# ...) ontbre
 
 /**
  * docs/*.md, the rounds under docs/hierarchie, the scenarios, the instances
- * and the designs and build plans, with docs/README.md as overview.
+ * and the designs, with docs/README.md as overview.
  */
 const docs = defineCollection({
   loader: withDerived(
     glob({
       base: '../docs',
-      pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md', 'instanties/*.md', 'superpowers/specs/*.md', 'superpowers/plans/*.md'],
+      pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md', 'instanties/*.md', 'superpowers/specs/*.md'],
       generateId: keepId,
     }),
     titleFrom,

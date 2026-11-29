@@ -59,18 +59,18 @@ Tijdens het bouwen is meer ontstaan dan het plan noemde, meestal omdat het gebru
 
 | Onderdeel | Wat het is | Meer |
 |---|---|---|
-| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [taken](taken.md), [werkstromen](werkstromen.md) |
-| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [gebeurtenissen](gebeurtenissen.md) |
-| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [bewijs van een besluit](bewijs.md) |
-| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [de offerte als document](offerte-document.md) |
+| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [Taken](taken.md), [werkstromen](werkstromen.md) |
+| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [Gebeurtenissen](gebeurtenissen.md) |
+| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [Bewijs van een besluit](bewijs.md) |
+| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [De offerte als document](offerte-document.md) |
 | Potentiële opdracht | Een opdracht bestaat voor het akkoord; een afgewezen offerte sluit haar niet | ADR 0045 |
 | Aanleveren per factuurperiode | Een factuurverzoek per periode, en naverrekeningen als opgeslagen feit | ADR 0039, ADR 0047 |
 | Tarieven per periode | Een kaart geldt van datum tot datum; een promotie midden in een maand prijst goed | ADR 0027 |
-| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [rollen](rollen.md), [organisaties](organisaties.md) |
-| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [vacatureteksten](vacatureteksten.md) |
+| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [Rollen](rollen.md), [organisaties](organisaties.md) |
+| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [Vacatureteksten](vacatureteksten.md) |
 | Mail, meldingen, passkeys, installeerbaar | De tekenlink per mail; meldingen voor taken; passkeys; grip als applicatie | ADR 0031, ADR 0037, ADR 0040 |
 | Scheiding van taken en een klok | Wie het werk maakte beslist er niet over; een datum is de dag van de instantie | ADR 0048, ADR 0046 |
-| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [ontwerp van de schermen](ontwerp.md), [het merk van grip](merk.md), ADR 0055 en 0059 |
+| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [Ontwerp van de schermen](ontwerp.md), [het merk van grip](merk.md), ADR 0055 en 0059 |
 | Lokaal ontwikkelmodel | Teksten laten opstellen zonder VLAM, alleen in de ontwikkelmodus | ADR 0035 |
 
 ## Rapportages

@@ -59,5 +59,5 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 ## Bronnen
 
 - [Functiegebouw Rijk, Coördinerend / Specialistisch Adviseur](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/advisering/coordinerend---specialistisch-adviseur)
-- [toegang](../toegang.md), scheiding van taken
+- [Toegang](../toegang.md), scheiding van taken
 - ADR 0025 en ADR 0048

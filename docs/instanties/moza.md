@@ -79,7 +79,7 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 ## Scenario's
 
 - [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md)
-- [twee instanties raken gekoppeld](../scenarios/koppeling.md)
+- [Twee instanties raken gekoppeld](../scenarios/koppeling.md)
 
 ## Wat grip hier nog niet kan
 

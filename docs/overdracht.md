@@ -61,11 +61,11 @@ De lokale sleutels en certificaten onder `deploy/local/state` zijn gegenereerd e
 
 Een nieuwe sessie op de andere machine kent dit gesprek niet. Wat de stand draagt staat in de repo:
 
-- [wat op iemand wacht](openstaand.md): alles wat op een mens wacht
-- [rondgang door de interface](rondgang.md): wat er getest is, wat werkt en wat niet
-- [plan](plan.md): de stand per stap van het plan
-- [uitrollen op ZAD](uitrol-zad.md): de stappen voor de eerste uitrol
-- [ontwerp van de schermen](ontwerp.md): de ontwerpregels
+- [Wat op iemand wacht](openstaand.md): alles wat op een mens wacht
+- [Rondgang door de interface](rondgang.md): wat er getest is, wat werkt en wat niet
+- [Plan](plan.md): de stand per stap van het plan
+- [Uitrollen op ZAD](uitrol-zad.md): de stappen voor de eerste uitrol
+- [Ontwerp van de schermen](ontwerp.md): de ontwerpregels
 - de besluiten in `adr/`
 
 Het geheugen van de assistent hoort bij de map waarin de repo staat. Zet de inhoud van `claude-memory/` in de geheugenmap van het project op de nieuwe machine; de assistent zegt in een nieuwe sessie waar die staat. De persoonlijke werkafspraken komen uit de eigen dotfiles en gaan daarmee al mee.

@@ -91,5 +91,5 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 ## Bronnen
 
 - [Functiegebouw Rijk, Project-/Programmamanager](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/project---programmamanagement/project--programmamanager)
-- [werkstromen](../werkstromen.md)
+- [Werkstromen](../werkstromen.md)
 - ADR 0039, ADR 0048, ADR 0052

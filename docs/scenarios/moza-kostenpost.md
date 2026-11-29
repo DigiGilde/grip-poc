@@ -61,6 +61,6 @@ Deels.
 
 - [ADR 0052](../adr/0052-een-kostenpost-bij-een-andere-partij.md), [ADR 0053](../adr/0053-een-gegeven-heeft-een-eigenaar-elders-een-verwijzing.md) en [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)
 - [ADR 0054](../adr/0054-voorbeeldinstanties-federeren-in-een-besloten-groep.md), de koppeling tussen voorbeeldinstanties
-- [domein](../domein.md), onder Kostenpost, Verwijzing en Gevraagd door
-- [organisaties](../organisaties.md)
+- [Domein](../domein.md), onder Kostenpost, Verwijzing en Gevraagd door
+- [Organisaties](../organisaties.md)
 - Het contract `grip-opdrachtverkeer`, operaties `requestCostItem` en `getCostItems`

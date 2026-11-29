@@ -66,4 +66,4 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een teamleider bij ODI v
 ## Bronnen
 
 - [Functiegebouw Rijk, Manager](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/lijnmanagement/manager-s12-15). Een planner zonder team past bij [Adviseur Bedrijfsvoering](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/bedrijfsvoering/adviseur-bedrijfsvoering), schaal 8-11.
-- [toegang](../toegang.md), "Hoe gangbare rollen hierop passen"
+- [Toegang](../toegang.md), "Hoe gangbare rollen hierop passen"

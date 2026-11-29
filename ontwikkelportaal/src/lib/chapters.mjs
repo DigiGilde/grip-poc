@@ -75,13 +75,10 @@ export const CHAPTERS = [
     groups: [
       { docs: ['plan', 'openstaand', 'basisbeschrijving'] },
       {
-        title: 'Ontwerpen en bouwplannen',
+        title: 'Ontwerpen',
         docs: [
           'superpowers/specs/2026-11-28-afronden-met-akkoord-design',
           'superpowers/specs/2026-11-29-scherm-mandaatregeling-design',
-          'superpowers/plans/2026-11-28-mandaat-uit-functie',
-          'superpowers/plans/2026-11-28-eindrapport-versturen',
-          'superpowers/plans/2026-11-29-scherm-mandaatregeling',
         ],
       },
     ],
