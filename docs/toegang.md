@@ -36,7 +36,7 @@ Een relatie wordt niet toegekend. Ze volgt uit de gegevens.
 | Gast-ondertekenaar | Een uitnodiging voor een offerte |
 | Tegenpartij (peer) | Het peer-id is opdrachtgever van die opdracht |
 | Moeder (peer) | Het peer-id is de moederinstantie |
-| Opdrachtgeverslijn van een dochter | Eigenaar van een opdracht die deze instantie geeft aan de organisatie van de dochter (de organisatie met de basis-URI van de peer), en wie daarboven staat via `manager_id`, tot en met de eerste met de functie directeur op de dag van lezen; zonder directeur tot de top |
+| Opdrachtgeverslijn van een dochter | Eigenaar van een opdracht die deze instantie aan de organisatie van de dochter gaf en die is overeengekomen (aanvaard, in uitvoering, afgerond of verantwoord; de organisatie met de basis-URI van de peer, en met haar TOOI-URI als de koppeling die noemt), en wie daarboven staat via `manager_id`, tot en met de eerste met de functie directeur op de dag van lezen; zonder directeur tot de top |
 
 ### Gegevensklasse
 

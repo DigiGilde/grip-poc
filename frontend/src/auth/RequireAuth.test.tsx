@@ -113,6 +113,24 @@ describe('toAuthState', () => {
       relations: ['team_member', 'received_quote_decider'],
     });
   });
+
+  it('names a viewer who reads a child instance for the navigation', () => {
+    expect(
+      toAuthState({
+        authenticated: true,
+        oidc_configured: true,
+        person,
+        functions: ['tekenbevoegde'],
+        relations: ['line_manager'],
+        reads_children: true,
+      }),
+    ).toEqual({
+      status: 'authenticated',
+      person,
+      functions: ['tekenbevoegde'],
+      relations: ['line_manager', 'child_reader'],
+    });
+  });
 });
 
 const GUEST: AuthState = {

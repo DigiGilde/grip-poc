@@ -4,6 +4,7 @@ import { AppRoutes } from './AppRoutes';
 import { PATHS } from './paths';
 import {
   APP_ROUTES,
+  CHILD_READER,
   currentRoute,
   isCurrentRoute,
   landingPath,
@@ -67,6 +68,14 @@ describe('route table', () => {
       'Taken',
       'Aanvragen',
       'Vacatures',
+    ]);
+    // Who reads a child instance, as the server says: Geld, for Onderdelen.
+    expect(labels(['tekenbevoegde'], ['line_manager', CHILD_READER])).toEqual([
+      'Start',
+      'Taken',
+      'Vacatures',
+      'Mensen',
+      'Geld',
     ]);
     expect(labels([])).toEqual(['Start', 'Taken', 'Vacatures']);
   });

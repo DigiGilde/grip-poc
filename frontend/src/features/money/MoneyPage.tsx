@@ -34,7 +34,8 @@ export function MoneyPage() {
     queryFn: () => fetchCostItems(Number(year)),
     enabled: steering.isSuccess && !steering.data.costs,
   });
-  // A failed count leaves the row out.
+  // A failed count leaves the row out; the page waits for it, so a reader with
+  // only this row never sees the empty notice first.
   const children = useQuery({
     queryKey: childCountKey,
     queryFn: fetchChildCount,
@@ -53,7 +54,7 @@ export function MoneyPage() {
 
   return (
     <Page kind="list" title="Geld" instanceName={instance?.name}>
-      {queries.some((query) => query.isPending && query.fetchStatus !== 'idle') ? (
+      {[...queries, children].some((query) => query.isPending && query.fetchStatus !== 'idle') ? (
         <Loading />
       ) : (
         <>

@@ -541,8 +541,8 @@ class LocalDecider:
 
         Whoever reads the amounts of every assignment here reads every child.
         Otherwise the client side of the child: the owner of an assignment
-        this instance gives to it, and the line above that owner up to the
-        director.
+        this instance gave it and agreed, and the line above that owner up to
+        the director.
         """
         everything = await self._person_reads_assignment(
             replace(

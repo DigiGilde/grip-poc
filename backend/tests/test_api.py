@@ -27,6 +27,7 @@ async def test_status_without_any_person(client):
         "functions": [],
         "relations": [],
         "decides_received_quotes": False,
+        "reads_children": False,
         "guest": None,
         "passkey_login": False,
         "passkey_session": False,

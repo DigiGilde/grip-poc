@@ -748,11 +748,9 @@ def _child_out(child: children.ChildOverview) -> ChildOut:
 
 async def _readable_children(access: RequestAccess, db: DbSession) -> list[Peer]:
     """The children the reader may read, sorted by name."""
-    return [
-        peer
-        for peer in await children.child_instances(db)
-        if await access.may(Action.READ, Resource.child_instance(peer.peer_id), A)
-    ]
+    return await children.readable_children(
+        db, lambda child: access.may(Action.READ, child, A)
+    )
 
 
 @router.get("/children", response_model=None)

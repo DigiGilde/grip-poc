@@ -10,12 +10,14 @@ if any, stands in for it, also in the totals, and it is marked.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.access import Resource
 from grip.federation.bridge.handover import (
     ChildReading,
     child_peers,
@@ -117,9 +119,18 @@ def overview_of(reading: ChildReading) -> ChildOverview:
     )
 
 
-async def child_instances(db: AsyncSession) -> list[Peer]:
-    """The children of this instance, sorted by name; nothing is read from them."""
-    return await child_peers(db)
+async def readable_children(
+    db: AsyncSession, may_read: Callable[[Resource], Awaitable[bool]]
+) -> list[Peer]:
+    """The children ``may_read`` allows, sorted by name; nothing is read from them.
+
+    ``may_read`` is the caller's access decision on a child.
+    """
+    return [
+        peer
+        for peer in await child_peers(db)
+        if await may_read(Resource.child_instance(peer.peer_id))
+    ]
 
 
 async def children_overview(

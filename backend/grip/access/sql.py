@@ -32,6 +32,10 @@ if TYPE_CHECKING:
     from grip.mandates.service import MandateOutcome
 
 
+# The statuses of an assignment both sides agreed on.
+_AGREED = ("accepted", "in_progress", "completed", "accounted")
+
+
 def _same_base(a: str | None, b: str | None) -> bool:
     return bool(a) and bool(b) and a.rstrip("/") == b.rstrip("/")  # type: ignore[union-attr]
 
@@ -432,26 +436,30 @@ class SqlRelationSource:
         return any(isinstance(ref, str) and ref.startswith(base) for ref in refs or [])
 
     async def _client_owners_of_child(self, peer_id: str) -> set[UUID]:
-        """Owners of an assignment this instance gives to the peer's organisation."""
+        """Owners of an assignment this instance gave the peer's organisation and
+        agreed. When the peer names its TOOI URI, the contractor has to carry it."""
         peer = await self._peer(peer_id)
         if peer is None or not peer.base_uri:
             return set()
         client = aliased(Organisation)
         contractor = aliased(Organisation)
-        rows = await self._db.execute(
+        query = (
             select(AssignmentRoleRow.person_id)
             .join(Assignment, Assignment.id == AssignmentRoleRow.assignment_id)
             .join(client, client.id == Assignment.client_organisation_id)
             .join(contractor, contractor.id == Assignment.contractor_organisation_id)
             .where(
                 AssignmentRoleRow.role == AssignmentRole.OWNER.value,
+                Assignment.status.in_(_AGREED),
                 func.rtrim(client.instance_uri, "/")
                 == self._instance_base_uri.rstrip("/"),
                 func.rtrim(contractor.instance_uri, "/") == peer.base_uri.rstrip("/"),
             )
             .distinct()
         )
-        return {row[0] for row in rows}
+        if peer.organisation_tooi_uri:
+            query = query.where(contractor.tooi_uri == peer.organisation_tooi_uri)
+        return {row[0] for row in await self._db.execute(query)}
 
     async def is_client_line_of_child(
         self, person_id: UUID, peer_id: str, day: date

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 from typing import Any
+from uuid import UUID
 
 import httpx
 import pytest
@@ -100,7 +101,9 @@ def outway(_test_app):
     return asked
 
 
-async def _child(db_session, name: str, peer_id: str, grant: str) -> None:
+async def _child(
+    db_session, name: str, peer_id: str, grant: str, tooi_uri: str = ""
+) -> None:
     db_session.add(
         Peer(
             peer_id=peer_id,
@@ -108,6 +111,7 @@ async def _child(db_session, name: str, peer_id: str, grant: str) -> None:
             base_uri=f"https://grip.{peer_id}.example",
             role=PEER_ROLE_CHILD,
             grant_hashes={SERVICE_OPDRACHTVERKEER: grant},
+            organisation_tooi_uri=tooi_uri,
         )
     )
     await db_session.flush()
@@ -258,12 +262,30 @@ async def test_an_owner_of_one_assignment_counts_none(
 
 CHILD = "00000000000000000080"
 OTHER_CHILD = "00000000000000000082"
+TOOI = "https://identifier.overheid.nl/tooi/id/oorg/oorg00000"
+OTHER_TOOI = "https://identifier.overheid.nl/tooi/id/oorg/oorg00001"
 
 
 async def _title(db_session, person, title: str, actor) -> None:
     await function_titles.record(
         db_session, person.id, title, date(2025, 1, 1), None, actor=actor
     )
+
+
+async def _given(db_session, owner, contractor_id, *steps: str):
+    """An assignment this instance asks of the contractor, moved through the steps."""
+    own = await own_organisation(db_session)
+    assignment, _ = await assignments.create_assignment_request(
+        db_session,
+        name="Aanvraag Voorbeelddienst 2026",
+        contractor_organisation_id=contractor_id,
+        client_organisation_id=own.id,
+        actor=owner,
+    )
+    for step in steps:
+        await assignments.transition(db_session, assignment.id, step, actor=owner)
+    await db_session.flush()
+    return assignment
 
 
 @pytest.fixture
@@ -294,20 +316,12 @@ async def client_line(create_person, db_session):
 
     await _child(db_session, "Voorbeelddienst", CHILD, "$dochter")
     await _child(db_session, "Andere dienst", OTHER_CHILD, "$andere")
-    own = await own_organisation(db_session)
     contractor = await assignments.upsert_organisation(
         db_session,
         name="Voorbeelddienst",
         instance_uri=f"https://grip.{CHILD}.example/",
     )
-    await assignments.create_assignment_request(
-        db_session,
-        name="Aanvraag Voorbeelddienst 2026",
-        contractor_organisation_id=contractor.id,
-        client_organisation_id=own.id,
-        actor=owner,
-    )
-    await db_session.flush()
+    await _given(db_session, owner, contractor.id, "quoted", "accepted")
     return {"owner": owner, "director": director, "dg": dg, "below": below}
 
 
@@ -343,6 +357,123 @@ async def test_outside_the_client_line_there_is_nothing(
     assert count.json() == {"count": 0}
 
 
+@pytest.mark.parametrize(
+    ("who", "reads"),
+    [("owner", True), ("director", True), ("dg", False), ("below", False)],
+)
+async def test_the_session_says_whether_any_child_is_readable(
+    as_person, client_line, outway, who, reads
+):
+    response = await as_person(client_line[who]).get("/api/auth/status")
+
+    assert response.status_code == 200
+    assert response.json()["reads_children"] is reads
+    assert outway == []
+
+
+async def _owner_reads(as_person, create_person) -> tuple[Any, Any]:
+    owner = await create_person(
+        "eigen@example.org", name="Eef Eigen", functions=["aanvrager"]
+    )
+    return owner, lambda: as_person(owner).get(COUNT_URL)
+
+
+@pytest.mark.parametrize(
+    ("steps", "count"),
+    [
+        ((), 0),
+        (("quoted",), 0),
+        (("quoted", "verbally_agreed"), 0),
+        (("quoted", "rejected"), 0),
+        (("quoted", "accepted"), 1),
+        (("quoted", "accepted", "cancelled"), 0),
+    ],
+)
+async def test_only_an_agreed_assignment_opens_the_child(
+    as_person, create_person, db_session, outway, steps, count
+):
+    owner, counted = await _owner_reads(as_person, create_person)
+    await _child(db_session, "Voorbeelddienst", CHILD, "$dochter")
+    contractor = await assignments.upsert_organisation(
+        db_session, name="Voorbeelddienst", instance_uri=f"https://grip.{CHILD}.example"
+    )
+    reason = {"verbally_agreed": "Akkoord van de directeur", "rejected": None}
+    assignment = await _given(db_session, owner, contractor.id)
+    for step in steps:
+        await assignments.transition(
+            db_session, assignment.id, step, actor=owner, reason=reason.get(step)
+        )
+    await db_session.flush()
+
+    assert (await counted()).json() == {"count": count}
+
+
+async def test_a_draft_to_the_child_opens_nothing(
+    as_person, create_person, db_session, outway
+):
+    owner, counted = await _owner_reads(as_person, create_person)
+    await _child(db_session, "Voorbeelddienst", CHILD, "$dochter")
+    own = await own_organisation(db_session)
+    contractor = await assignments.upsert_organisation(
+        db_session, name="Voorbeelddienst", instance_uri=f"https://grip.{CHILD}.example"
+    )
+    await assignments.create_assignment(
+        db_session,
+        name="Concept Voorbeelddienst",
+        client_organisation_id=own.id,
+        contractor_organisation_id=contractor.id,
+        actor=owner,
+    )
+    await db_session.flush()
+
+    assert (await counted()).json() == {"count": 0}
+
+
+async def test_a_hand_made_organisation_with_the_child_uri_and_a_draft_opens_nothing(
+    as_person, create_person, db_session, outway
+):
+    maker = await create_person(
+        "maker@example.org", name="Mo Maker", functions=["aanvrager", "planner"]
+    )
+    await _child(db_session, "Voorbeelddienst", CHILD, "$dochter")
+    client = as_person(maker)
+    made = await client.post(
+        "/api/organisations",
+        json={"name": "Nagemaakt", "instance_uri": f"https://grip.{CHILD}.example"},
+    )
+    assert made.status_code == 201, made.text
+    own = await own_organisation(db_session)
+    await assignments.create_assignment(
+        db_session,
+        name="Nep 2026",
+        client_organisation_id=own.id,
+        contractor_organisation_id=UUID(made.json()["id"]),
+        actor=maker,
+    )
+    await db_session.flush()
+
+    assert (await client.get(COUNT_URL)).json() == {"count": 0}
+    assert (await client.get(URL)).status_code == 403
+    assert outway == []
+
+
+@pytest.mark.parametrize(("tooi", "count"), [(TOOI, 1), (OTHER_TOOI, 0)])
+async def test_the_contractor_carries_the_tooi_uri_the_child_names(
+    as_person, create_person, db_session, outway, tooi, count
+):
+    owner, counted = await _owner_reads(as_person, create_person)
+    await _child(db_session, "Voorbeelddienst", CHILD, "$dochter", tooi_uri=TOOI)
+    contractor = await assignments.upsert_organisation(
+        db_session,
+        name="Voorbeelddienst",
+        tooi_uri=tooi,
+        instance_uri=f"https://grip.{CHILD}.example",
+    )
+    await _given(db_session, owner, contractor.id, "quoted", "accepted")
+
+    assert (await counted()).json() == {"count": count}
+
+
 async def test_a_reader_of_all_figures_still_reads_every_child(
     as_person, client_line, lezer, outway
 ):
@@ -369,6 +500,8 @@ async def test_a_planner_without_a_rule_gets_a_403(
     assert response.status_code == 403
     assert outway == []
     assert (await as_person(planner).get(COUNT_URL)).json() == {"count": 0}
+    status = await as_person(planner).get("/api/auth/status")
+    assert status.json()["reads_children"] is False
 
 
 def _cents_keys(value: Any) -> list[str]:

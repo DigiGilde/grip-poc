@@ -133,9 +133,9 @@ class RelationSource(Protocol):
     async def is_client_line_of_child(
         self, person_id: UUID, peer_id: str, day: date
     ) -> bool:
-        """The person owns an assignment this instance gives to the child's
-        organisation, or stands above such an owner in the line up to the
-        director (``in_line_up_to_director``)."""
+        """The person owns an assignment this instance gave the child's
+        organisation and agreed, or stands above such an owner in the line up
+        to the director (``in_line_up_to_director``)."""
         ...
 
 
@@ -216,8 +216,8 @@ class InMemoryRelationSource:
     )
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
-    # (owner_id, peer_id): the person owns an assignment this instance gives
-    # to the organisation of the child peer.
+    # (owner_id, peer_id): the person owns an assignment this instance gave
+    # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
     # person_id -> [(title, start, end)]; an open end is None.
     function_titles: dict[UUID, list[tuple[str, date, date | None]]] = field(

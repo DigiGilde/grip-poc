@@ -3,6 +3,9 @@ import { PATHS } from './paths';
 /** The name in `relations` for a viewer who decides on received quotes. */
 export const RECEIVED_QUOTE_DECIDER = 'received_quote_decider';
 
+/** The name in `relations` for a viewer who may read at least one child instance. */
+export const CHILD_READER = 'child_reader';
+
 /** Who is looking: the rights held and the kinds of relation, as the session reports them. */
 export interface Viewer {
   functions: readonly string[];
@@ -94,7 +97,8 @@ export const APP_ROUTES: readonly AppRoute[] = [
     title: 'Geld',
     icon: 'euro-sign',
     area: 'work',
-    for: ['beheerder', 'lezer', 'assignment_manager'],
+    // Who reads a child instance, as the server says, finds it under Onderdelen.
+    for: ['beheerder', 'lezer', 'assignment_manager', CHILD_READER],
   },
   {
     path: PATHS.admin,
