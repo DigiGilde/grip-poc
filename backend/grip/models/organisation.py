@@ -1,3 +1,4 @@
+import re
 import uuid
 from datetime import date, datetime
 from typing import Any
@@ -21,6 +22,15 @@ from grip.models._columns import EditCounted, created_at, updated_at, uuid_pk
 SOURCE_REGISTRY = "registry"
 SOURCE_MANUAL = "manual"
 ORGANISATION_SOURCES = (SOURCE_REGISTRY, SOURCE_MANUAL)
+
+
+def normal_instance_uri(value: str | None) -> str | None:
+    """An instance URI as it is stored and compared: trimmed, no slash at the end.
+
+    Without it ``https://x/`` and ``https://x`` would be two instances to the
+    unique constraint, and one to everything that reads them.
+    """
+    return re.sub(r"[\s/]+$", "", (value or "").strip()) or None
 
 
 class Organisation(EditCounted, Base):
@@ -59,6 +69,10 @@ class Organisation(EditCounted, Base):
             postgresql_where=text("registry_id IS NOT NULL"),
         ),
         CheckConstraint("source IN ('registry', 'manual')", name="source_valid"),
+        CheckConstraint(
+            "instance_uri = rtrim(btrim(instance_uri), '/')",
+            name="instance_uri_normal",
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()

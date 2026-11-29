@@ -45,6 +45,7 @@ from grip.models.organisation import (
     SOURCE_REGISTRY,
     Organisation,
     OrganisationSyncRun,
+    normal_instance_uri,
 )
 from grip.models.person import Person
 from grip.services import stale
@@ -340,6 +341,30 @@ async def type_counts(
 # --- manual organisations -----------------------------------------------------
 
 
+async def free_instance_uri(
+    db: AsyncSession, value: str | None, *, keep: uuid.UUID | None = None
+) -> str | None:
+    """The instance URI as it is stored, if no other organisation has it.
+
+    ``keep`` is the organisation that may already have it.
+    """
+    uri = normal_instance_uri(value)
+    if uri is None:
+        return None
+    stmt = select(Organisation).where(
+        func.rtrim(func.btrim(Organisation.instance_uri), "/") == uri
+    )
+    if keep is not None:
+        stmt = stmt.where(Organisation.id != keep)
+    holder = (await db.execute(stmt.limit(1))).scalars().first()
+    if holder is not None:
+        raise DomainValidationError(
+            f"De grip-instantie {uri} hoort al bij {holder.display_name}. "
+            "Een instantie hoort bij één organisatie."
+        )
+    return uri
+
+
 def _slug(name: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", fold(name)).strip("-")
     return slug[:90] or "eenheid"
@@ -414,6 +439,7 @@ async def create_manual_organisation(
     if twin is not None:
         return twin
 
+    instance_uri = await free_instance_uri(db, instance_uri)
     tooi_uri = await _registered_tooi(db, parent) if parent is not None else None
     unit_key: str | None = None
     if tooi_uri is not None:
@@ -441,7 +467,7 @@ async def create_manual_organisation(
         parent_id=parent.id if parent else None,
         tooi_uri=tooi_uri,
         unit_key=unit_key,
-        instance_uri=instance_uri or None,
+        instance_uri=instance_uri,
     )
     db.add(organisation)
     await db.flush()
@@ -495,11 +521,12 @@ async def update_organisation(
             if not value:
                 raise DomainValidationError("Geef de organisatie een naam.")
         if key == "instance_uri":
-            value = (value or "").strip() or None
+            value = normal_instance_uri(value)
             if value is not None and not value.startswith(("https://", "http://")):
                 raise DomainValidationError(
                     "Het adres van de instantie is een volledige URI."
                 )
+            value = await free_instance_uri(db, value, keep=organisation.id)
         current = getattr(organisation, key)
         if current != value:
             old[key] = current.isoformat() if isinstance(current, date) else current

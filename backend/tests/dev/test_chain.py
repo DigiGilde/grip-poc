@@ -35,8 +35,13 @@ def _no_event_handlers():
     events.clear_handlers()
 
 
-def _as(key: str) -> Settings:
-    """The settings of the instance ``key`` in a deployed example group."""
+def _as(key: str, monkeypatch: pytest.MonkeyPatch) -> Settings:
+    """The settings of the instance ``key`` in a deployed example group.
+
+    The services read the own address from the settings of the process, not
+    from the ones the seed is given.
+    """
+    monkeypatch.setattr(get_settings(), "INSTANCE_BASE_URI", ADDRESSES[key])
     return get_settings().model_copy(
         update={
             "INSTANCE_BASE_URI": ADDRESSES[key],
@@ -47,9 +52,18 @@ def _as(key: str) -> Settings:
     )
 
 
-async def _side(db: AsyncSession, key: str, name: str, *, reset: bool):
+async def _side(
+    db: AsyncSession,
+    key: str,
+    name: str,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    reset: bool,
+):
     instance = chain.INSTANCES[key]
-    await seed(db, settings=_as(key), dataset=instance.dataset, reset=reset)
+    await seed(
+        db, settings=_as(key, monkeypatch), dataset=instance.dataset, reset=reset
+    )
     assignment = (
         await db.execute(select(Assignment).where(Assignment.name == name))
     ).scalar_one()
@@ -64,10 +78,12 @@ async def _side(db: AsyncSession, key: str, name: str, *, reset: bool):
 
 
 @pytest.mark.parametrize("key", list(chain.SHARED))
-async def test_both_sides_of_an_assignment_agree(db_session: AsyncSession, key: str):
+async def test_both_sides_of_an_assignment_agree(
+    db_session: AsyncSession, key: str, monkeypatch: pytest.MonkeyPatch
+):
     shared = chain.SHARED[key]
     contractor, issued = await _side(
-        db_session, shared.contractor, shared.name, reset=False
+        db_session, shared.contractor, shared.name, monkeypatch, reset=False
     )
     seen = {
         "uri": contractor.uri,
@@ -75,7 +91,9 @@ async def test_both_sides_of_an_assignment_agree(db_session: AsyncSession, key: 
         "status": contractor.status,
         "shared_with": contractor.shared_with_instance_uri,
     }
-    client, received = await _side(db_session, shared.client, shared.name, reset=True)
+    client, received = await _side(
+        db_session, shared.client, shared.name, monkeypatch, reset=True
+    )
 
     assert client.uri == seen["uri"]
     assert client.uri == f"{ADDRESSES[shared.client]}/id/opdracht/{shared.id}"
@@ -116,11 +134,13 @@ async def test_the_approval_covers_what_bzk_gives(db_session: AsyncSession):
 
 
 @pytest.mark.parametrize("key", list(chain.INSTANCES))
-async def test_an_instance_loads_only_its_own_side(db_session: AsyncSession, key: str):
+async def test_an_instance_loads_only_its_own_side(
+    db_session: AsyncSession, key: str, monkeypatch: pytest.MonkeyPatch
+):
     """No dataset loads the data of another: only the assignments it is party to,
     and only the organisations it deals with."""
     instance = chain.INSTANCES[key]
-    await seed(db_session, settings=_as(key), dataset=instance.dataset)
+    await seed(db_session, settings=_as(key, monkeypatch), dataset=instance.dataset)
     names = set((await db_session.execute(select(Assignment.name))).scalars())
     for shared in chain.SHARED.values():
         party = key in (shared.client, shared.contractor)
