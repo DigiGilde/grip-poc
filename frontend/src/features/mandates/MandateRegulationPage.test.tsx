@@ -158,13 +158,65 @@ describe('MandateRegulationPage', () => {
     expect(functions).toEqual(expect.arrayContaining(['Teamleider', '€ 15.000', 'Geen mandaat']));
     expect(functions).toContain('Directeur-generaal');
     expect(functions).toContain('€ 10.000.000');
+    expect(functions.slice(0, 3)).toEqual(['Functie', 'Mag vaststellen', 'Tot']);
+    expect(plain(container.innerHTML)).toContain('De versie die geldt, van 1 jan 2026');
+  });
+
+  it('says Geen mandaat for a maximum of zero', async () => {
+    stubRegulation(REGULATION, {
+      body: {
+        ...DETAIL,
+        functions: [
+          { function_title: 'stagiair', maximum_cents: 0, may_adopt: false, in_regulation: true },
+        ],
+      },
+    });
+    const container = await renderPage();
+    await waitFor(() => expect(cellsOf(container, 'Mandaat per functie')).toContain('Stagiair'));
+    expect(cellsOf(container, 'Mandaat per functie')).toContain('Geen mandaat');
+    expect(cellsOf(container, 'Mandaat per functie')).not.toContain('€ 0');
+  });
+
+  it('shows no maxima of a version whose file changed after its adoption', async () => {
+    stubRegulation({
+      ...REGULATION,
+      adoptions: [{ ...REGULATION.adoptions[0]!, regulation_sha256: 'b'.repeat(64) }],
+    });
+    const container = await renderPage();
+    await waitFor(() => expect(container.querySelector('nldd-combo-box')).not.toBeNull());
+    expect(cellsOf(container, 'Mandaat per functie')).toEqual([]);
+  });
+
+  it('forgets a trial result as soon as the function, the amount or the version changes', async () => {
+    stubRegulation();
+    const container = await renderPage();
+    await waitFor(() => expect(container.querySelector('nldd-combo-box')).not.toBeNull());
+    container
+      .querySelector('nldd-combo-box')!
+      .dispatchEvent(new CustomEvent('change', { detail: { value: 'teamleider' } }));
+    const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
+    amount.dispatchEvent(new CustomEvent('input', { detail: { value: '16.000' } }));
+    await waitFor(() => expect(amount.getAttribute('value')).toBe('16.000'));
+    button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
+    await waitFor(() =>
+      expect(plain(container.textContent)).toContain('Het mandaat dekt dit bedrag niet'),
+    );
+    amount.dispatchEvent(new CustomEvent('input', { detail: { value: '17.000' } }));
+    await waitFor(() =>
+      expect(plain(container.textContent)).not.toContain('Het mandaat dekt dit bedrag'),
+    );
   });
 
   it('offers Stel vast only to who may adopt and Kies regeling only to who may choose', async () => {
     stubRegulation();
     const container = await renderPage();
     expect(button(container, 'Stel vast')).not.toBeNull();
-    expect(button(container, 'Kies regeling')).not.toBeNull();
+    expect(button(container, 'Kies regeling')).toBeNull();
+    vi.unstubAllGlobals();
+
+    stubRegulation({ ...REGULATION, available: ['mandaatregeling_voorbeeld', 'andere_regeling'] });
+    const choosing = await renderPage();
+    await waitFor(() => expect(button(choosing, 'Kies regeling')).not.toBeNull());
     vi.unstubAllGlobals();
 
     stubRegulation({ ...REGULATION, may_adopt: false, may_choose: false });
@@ -217,7 +269,9 @@ describe('MandateRegulationPage', () => {
     expect(outcome).toEqual(
       expect.arrayContaining([
         '€ 15.000',
-        'Artikel 1 van mandaatregeling_voorbeeld',
+        'Teamleider',
+        '€ 16.000',
+        'Artikel 1 van Mandaatregeling (voorbeeld)',
         '1 jan 2026',
         'a45deb5e',
         'RegelRecht 0.3.0',

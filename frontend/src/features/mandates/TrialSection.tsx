@@ -14,6 +14,7 @@ import {
   tryMandate,
   type MandateFunction,
   type MandateTrial,
+  type MandateTrialInput,
   type MandateVersion,
 } from './api';
 import './register';
@@ -111,15 +112,21 @@ function ReceiptSheet({
   );
 }
 
-function outcomeFacts(trial: MandateTrial): Fact[] {
+function outcomeFacts(
+  trial: MandateTrial,
+  asked: MandateTrialInput,
+  regulationName: string,
+): Fact[] {
   return [
+    { label: 'Functie', value: functionText(asked.function_title.trim()) },
+    { label: 'Bedrag', value: formatEuro(asked.amount_cents) },
     {
       label: 'Tot',
       value: trial.maximum_cents > 0 ? formatEuro(trial.maximum_cents) : 'Geen mandaat',
     },
     { label: 'Mag vaststellen', value: trial.may_adopt ? 'Ja' : 'Nee' },
     ...(trial.article
-      ? [{ label: 'Artikel', value: `Artikel ${trial.article} van ${trial.regulation_id}` }]
+      ? [{ label: 'Artikel', value: `Artikel ${trial.article} van ${regulationName}` }]
       : []),
     { label: 'Versie', value: formatDate(trial.valid_from) },
     { label: 'Bestandskenmerk', value: shortHash(trial.sha256) },
@@ -133,19 +140,32 @@ interface TrialSectionProps {
   version: string;
   /** The functions of that version, offered in the field. */
   functions: readonly MandateFunction[];
+  /** The name of the chosen regulation, as the page shows it. */
+  regulationName: string;
 }
 
 /**
  * A function and an amount, and what the engine answers. Decides nothing
  * and leaves nothing behind.
  */
-export function TrialSection({ versions, version: shown, functions }: TrialSectionProps) {
+export function TrialSection({
+  versions,
+  version: shown,
+  functions,
+  regulationName,
+}: TrialSectionProps) {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [version, setVersion] = useState(shown);
   const [problem, setProblem] = useState<string | null>(null);
   const [details, setDetails] = useState(false);
   const trial = useMutation({ mutationFn: tryMandate });
+
+  const changing = (current: string, set: (value: string) => void) => (value: string) => {
+    if (value === current) return;
+    set(value);
+    trial.reset();
+  };
 
   const submit = () => {
     const cents = parseEuroToCents(amount);
@@ -161,18 +181,18 @@ export function TrialSection({ versions, version: shown, functions }: TrialSecti
   return (
     <Section title="Proberen">
       <FormFields>
-        <FunctionField options={functions} onChange={setTitle} />
+        <FunctionField options={functions} onChange={changing(title, setTitle)} />
         <TextInput
           label="Bedrag"
           hint="In euro"
           keyboard="decimal"
           value={amount}
-          onChange={setAmount}
+          onChange={changing(amount, setAmount)}
         />
         <SelectInput
           label="Versie"
           value={version}
-          onChange={setVersion}
+          onChange={changing(version, setVersion)}
           options={versions.map((v) => ({ value: v.valid_from, label: formatDate(v.valid_from) }))}
         />
       </FormFields>
@@ -188,7 +208,7 @@ export function TrialSection({ versions, version: shown, functions }: TrialSecti
             <ErrorNotice message={errorMessage(trial.error)} />
           )
         ) : null}
-        {result && !trial.isError ? (
+        {result && trial.variables && !trial.isError ? (
           <Stack gap="related">
             <nldd-text>
               <p>
@@ -197,7 +217,7 @@ export function TrialSection({ versions, version: shown, functions }: TrialSecti
                   : 'Het mandaat dekt dit bedrag niet.'}
               </p>
             </nldd-text>
-            <Facts label="Uitkomst van de proef" facts={outcomeFacts(result)} labelWidth="160px" />
+            <Facts label="Uitkomst van de proef" facts={outcomeFacts(result, trial.variables, regulationName)} labelWidth="160px" />
             <nldd-button-group>
               <Button text="Technische details" onClick={() => setDetails(true)} />
             </nldd-button-group>

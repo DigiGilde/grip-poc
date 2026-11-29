@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
+import { AUTH_STATUS_KEY } from '@/auth/authState';
 import { useAuth } from '@/auth/context';
 import { approvalKeys, saveInstanceSettings } from '@/features/quotes/approval';
 import { Button, DateInput, SelectInput } from '@/features/assignments/ui';
@@ -76,13 +77,14 @@ function VersionsTable({ regulation }: { regulation: MandateRegulation }) {
   );
 }
 
-function WhatItSays({ detail, inForce }: { detail: MandateVersionDetail; inForce: boolean }) {
+function versionDescription(detail: MandateVersionDetail, inForce: boolean): string {
   const date = formatDate(detail.valid_from);
+  return inForce ? `De versie die geldt, van ${date}` : `De nieuwste versie, van ${date}`;
+}
+
+function WhatItSays({ detail, inForce }: { detail: MandateVersionDetail; inForce: boolean }) {
   return (
-    <Section
-      title="Wat de regeling zegt"
-      description={inForce ? `De versie die geldt, van ${date}` : `De nieuwste versie, van ${date}`}
-    >
+    <Section title="Wat de regeling zegt" description={versionDescription(detail, inForce)}>
       <Stack gap="group">
         {detail.articles.map((article) => (
           <Stack key={article.number} gap="close">
@@ -97,26 +99,30 @@ function WhatItSays({ detail, inForce }: { detail: MandateVersionDetail; inForce
   );
 }
 
-function FunctionsTable({ detail }: { detail: MandateVersionDetail }) {
+function FunctionsTable({ detail, inForce }: { detail: MandateVersionDetail; inForce: boolean }) {
   return (
-    <Section title="Mandaat per functie">
+    <Section title="Mandaat per functie" description={versionDescription(detail, inForce)}>
       <nldd-table
         accessible-label="Mandaat per functie"
         columns="minmax(160px,2fr) minmax(120px,1fr) minmax(120px,1fr)"
       >
         <nldd-table-row slot="header">
           <nldd-text-cell text="Functie" />
-          <nldd-text-cell text="Tot" horizontal-alignment="right" />
           <nldd-text-cell text="Mag vaststellen" />
+          <nldd-text-cell text="Tot" horizontal-alignment="right" />
         </nldd-table-row>
         {detail.functions.map((row) => (
           <nldd-table-row key={row.function_title}>
             <nldd-text-cell text={functionText(row.function_title)} />
+            <nldd-text-cell text={row.in_regulation ? (row.may_adopt ? 'Ja' : 'Nee') : ''} />
             <nldd-text-cell
-              text={row.in_regulation ? formatEuro(row.maximum_cents) : 'Geen mandaat'}
+              text={
+                row.in_regulation && row.maximum_cents > 0
+                  ? formatEuro(row.maximum_cents)
+                  : 'Geen mandaat'
+              }
               horizontal-alignment="right"
             />
-            <nldd-text-cell text={row.in_regulation ? (row.may_adopt ? 'Ja' : 'Nee') : ''} />
           </nldd-table-row>
         ))}
       </nldd-table>
@@ -167,6 +173,7 @@ export function MandateRegulationPage() {
     mutationFn: adoptMandateVersion,
     onSuccess: () => {
       refresh();
+      void queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY });
       setSheet(null);
     },
     onError: (failure) => setError(errorMessage(failure)),
@@ -176,6 +183,7 @@ export function MandateRegulationPage() {
     onSuccess: () => {
       refresh();
       void queryClient.invalidateQueries({ queryKey: approvalKeys.settings });
+      void queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY });
       setSheet(null);
     },
     onError: (failure) => setError(errorMessage(failure)),
@@ -214,7 +222,10 @@ export function MandateRegulationPage() {
     choose.mutate(choice);
   };
 
-  const mayChoose = Boolean(regulation?.may_choose && regulation.available.length > 0);
+  const mayChoose = Boolean(
+    regulation?.may_choose &&
+      regulation.available.some((id) => id !== regulation.regulation_id),
+  );
   const mayAdopt = Boolean(regulation?.may_adopt && chosen && regulation.versions.length > 0);
   const action = mayAdopt ? (
     <Button text="Stel vast" appearance="primary" onClick={openAdopt} />
@@ -276,11 +287,15 @@ export function MandateRegulationPage() {
             {detail.data && shown !== null ? (
               <>
                 <WhatItSays detail={detail.data} inForce={regulation.in_force === shown} />
-                <FunctionsTable detail={detail.data} />
+                {changedVersions(regulation).some((v) => v.valid_from === shown) ? null : (
+                  <FunctionsTable detail={detail.data} inForce={regulation.in_force === shown} />
+                )}
                 <TrialSection
+                  key={shown}
                   versions={regulation.versions}
                   version={shown}
                   functions={detail.data.functions}
+                  regulationName={regulation.name || regulation.regulation_id}
                 />
               </>
             ) : null}
