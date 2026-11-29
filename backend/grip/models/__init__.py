@@ -246,3 +246,8 @@ __all__ += ["PersonFunctionTitle"]
 from grip.models.mandate_adoption import MandateAdoption  # noqa: E402
 
 __all__ += ["MandateAdoption"]
+
+# A sub-mandate between two persons (migration 0056_sub_mandate).
+from grip.models.sub_mandate import SubMandate  # noqa: E402
+
+__all__ += ["SubMandate"]

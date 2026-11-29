@@ -57,6 +57,7 @@ KIND_LABELS: dict[str, str] = {
     "person_standing": "Dienstverband",
     "person_role": "Recht in grip",
     "person_function_title": "Functie in de organisatie",
+    "sub_mandate": "Ondermandaat",
     "person_roles": "Rollen",
     "colleague_proposal": "Voorstel voor een collega",
     "person_scale": "Schaal",

@@ -70,6 +70,8 @@ FACT_NAMES = frozenset(
         "invitation_opened",
         "invitation_renewed",
         "invitation_withdrawn",
+        "ondermandaat_ingetrokken",
+        "ondermandaat_verleend",
         "quote_accepted",
         "quote_document_fixed",
         "quote_issued",

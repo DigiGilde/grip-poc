@@ -478,6 +478,22 @@ FACTS: dict[str, Fact] = {
             _nothing,
             moment=False,
         ),
+        # Filed under the sub-mandate, not under a case. The row stays an
+        # ordinary table; its typed references stay in the row only.
+        Fact(
+            "ondermandaat_verleend",
+            DECRETOGRAM,
+            "Ondermandaat verleend",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "ondermandaat_ingetrokken",
+            DECRETOGRAM,
+            "Ondermandaat ingetrokken",
+            _nothing,
+            moment=False,
+        ),
     )
 }
 

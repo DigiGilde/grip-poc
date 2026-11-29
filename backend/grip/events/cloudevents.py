@@ -91,6 +91,7 @@ KINDS: dict[str, str] = {
     "form_template": "formulier",
     "instance_setting": "instelling",
     "mandate_adoption": "mandaatvaststelling",
+    "sub_mandate": "ondermandaat",
     "login": "aanmelding",
     "passkey_credential": "passkey",
     "push_subscription": "meldingapparaat",

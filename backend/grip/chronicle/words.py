@@ -163,6 +163,19 @@ def _dossier_kept_open(fields: Fields, actor: str | None) -> str:
     return "Vastgelegd dat het dossier open blijft."
 
 
+def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:
+    part = fields.get("organisation_part")
+    where = f" voor {part}" if part else ""
+    return (
+        f"Ondermandaat verleend aan {fields['receiver_function']}{where}, "
+        f"vanaf {day_words(fields['effective_from'])}."
+    )
+
+
+def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:
+    return f"Ondermandaat ingetrokken per {day_words(fields['withdrawn_on'])}."
+
+
 def _listed(words: list[str]) -> str:
     return f"{', '.join(words[:-1])} en {words[-1]}" if words[1:] else words[0]
 
@@ -201,6 +214,8 @@ _STATEMENTS = {
     "dossier_reopened": _dossier_reopened,
     "dossier_kept_open": _dossier_kept_open,
     "fact_restated": _restated,
+    "ondermandaat_verleend": _sub_mandate_granted,
+    "ondermandaat_ingetrokken": _sub_mandate_withdrawn,
 }
 
 

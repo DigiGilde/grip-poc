@@ -42,6 +42,7 @@ CLUSTERS: tuple[Cluster, ...] = (
             "role",
             "person_role",
             "person_function_title",
+            "sub_mandate",
         ),
     ),
     Cluster(
