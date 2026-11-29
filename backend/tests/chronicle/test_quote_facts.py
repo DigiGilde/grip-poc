@@ -82,6 +82,7 @@ from tests.federation.conftest import (
     example,
     t,
 )
+from tests.parties import change_client_after_the_quote
 
 INSTANCE = "https://grip.voorbeeld.example"
 SIGNER = "tekenaar@voorbeeld.example"
@@ -1000,9 +1001,7 @@ async def test_a_recorded_rejection_names_the_client(client, db_session, case, o
 async def test_a_recorded_rejection_without_a_client_says_the_client(
     client, db_session, case, owner, quote
 ):
-    await assignments.update_assignment(
-        db_session, case.id, actor=owner, client_organisation_id=None
-    )
+    await change_client_after_the_quote(db_session, case.id, None)
     client.cookies.set(DEV_PERSON_COOKIE, str(owner.id))
 
     response = await client.post(f"/api/quotes/{quote.id}/rejection", json={})

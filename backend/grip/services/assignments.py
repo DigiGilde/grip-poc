@@ -104,6 +104,10 @@ _ASSIGNMENT_FIELDS = (
 _KIND_AND_PARTIES = frozenset(
     {"kind", "client_organisation_id", "contractor_organisation_id"}
 )
+# From the quote on, the parties are those the quote and the agreement name.
+_PARTIES_FIXED = frozenset(
+    {"quoted", VERBALLY_AGREED, "accepted", "in_progress", "completed", "accounted"}
+)
 _EDITABLE_ASSIGNMENT_FIELDS = frozenset(
     {
         "name",
@@ -527,6 +531,14 @@ async def update_assignment(
     for key in ("client_organisation_id", "contractor_organisation_id"):
         if key in changes:
             await _check_organisation(session, changes[key])
+    if assignment.status in _PARTIES_FIXED and any(
+        key in changes and changes[key] != getattr(assignment, key)
+        for key in ("client_organisation_id", "contractor_organisation_id")
+    ):
+        raise DomainValidationError(
+            "Opdrachtgever en opdrachtnemer liggen vast zodra er een offerte is. "
+            "Moet het een andere partij zijn, maak dan een nieuwe opdracht."
+        )
     if changes.keys() & _KIND_AND_PARTIES:
         await _check_internal(
             session,
