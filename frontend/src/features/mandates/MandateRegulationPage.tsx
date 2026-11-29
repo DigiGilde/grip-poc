@@ -22,6 +22,7 @@ import {
   type MandateRegulation,
   type MandateVersionDetail,
 } from './api';
+import { MandateAgenciesSection } from './MandateAgenciesSection';
 import { CANNOT_CALCULATE, TrialSection } from './TrialSection';
 import './register';
 
@@ -257,6 +258,7 @@ export function MandateRegulationPage() {
           ) : null}
         </>
       ) : null}
+      {regulation ? <MandateAgenciesSection /> : null}
     </Page>
   );
 }
