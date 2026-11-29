@@ -115,7 +115,8 @@ async def test_request_quote_and_acceptance_between_parent_and_child(instances, 
     # --- the contractor received it and offers a quote back ---------------
     async with contractor.session() as db:
         received = await AssignmentRepository(db).get_by_uri(assignment_uri)
-        assert received is not None and received.status == "requested"
+        assert received is not None
+        assert received.status == "requested"
         await assignments.add_budget_line(
             db,
             received.id,
@@ -140,7 +141,8 @@ async def test_request_quote_and_acceptance_between_parent_and_child(instances, 
     # --- the client accepts ------------------------------------------------
     async with client.session() as db:
         seen = await db.get(Quote, quote_id)
-        assert seen is not None and seen.total_cents == quote.total_cents
+        assert seen is not None
+        assert seen.total_cents == quote.total_cents
         acceptance = await accept_received_quote(
             db, seen.id, actor=signer, signer_function="Directeur"
         )
@@ -149,9 +151,11 @@ async def test_request_quote_and_acceptance_between_parent_and_child(instances, 
 
     async with contractor.session() as db:
         stored = await db.get(QuoteAcceptance, acceptance_id)
-        assert stored is not None and stored.verified_with_jwk is not None
+        assert stored is not None
+        assert stored.verified_with_jwk is not None
         agreed = await db.get(Assignment, contractor_assignment_id)
-        assert agreed is not None and agreed.status == "accepted"
+        assert agreed is not None
+        assert agreed.status == "accepted"
 
     # --- the client reads progress, and budget usage ------------------------
     progress = await _pull(
@@ -196,7 +200,8 @@ async def test_a_cost_item_between_parent_and_child(instances, roles):
 
     async with contractor.session() as db:
         owned = await CostRepository(db).by_reference_uri(uri)
-        assert owned is not None and owned.budgeted_cents == 450000
+        assert owned is not None
+        assert owned.budgeted_cents == 450000
 
     overview = await _overview(client, item_id)
     assert overview.reference.state is ReferenceState.FOUND

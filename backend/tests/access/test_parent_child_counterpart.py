@@ -102,7 +102,8 @@ async def test_a_child_as_client_reads_what_a_client_reads_and_no_more():
     basic = await decide(
         decider, subject, Action.READ, own, DataClass.ASSIGNMENT_BASIC, Context()
     )
-    assert basic.allowed and basic.reason == "relation:counterparty"
+    assert basic.allowed
+    assert basic.reason == "relation:counterparty"
     assert await decide(
         decider, subject, Action.READ, own, DataClass.ASSIGNMENT_FINANCIAL, generous
     )
@@ -153,11 +154,13 @@ async def test_a_parent_as_client_keeps_reading_its_child_by_right():
                 decision = await decide(
                     decider, subject, Action.READ, resource, data_class, closed
                 )
-                assert decision.allowed and decision.reason == "relation:parent"
+                assert decision.allowed
+                assert decision.reason == "relation:parent"
     # Staffing with names only when the child shares them.
     own = Resource.assignment(client_of)
     names = await decide(decider, subject, Action.READ, own, DataClass.STAFFING, closed)
-    assert not names.allowed and names.reason == "names_not_shared"
+    assert not names.allowed
+    assert names.reason == "names_not_shared"
     assert await decide(
         decider,
         subject,
