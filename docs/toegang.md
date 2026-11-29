@@ -38,7 +38,7 @@ Een relatie wordt niet toegekend. Ze volgt uit de gegevens.
 | Moeder (peer) | Het peer-id is de moederinstantie |
 | Eigenaar van een agentschap (peer) | Het peer-id heeft de rol eigenaar en is opdrachtgever van die opdracht |
 | Opdrachtgeverslijn van een dochter | Eigenaar van een opdracht die deze instantie aan de organisatie van de dochter gaf en die is overeengekomen (aanvaard, in uitvoering, afgerond of verantwoord; de organisatie met de basis-URI van de peer, en met haar TOOI-URI als de koppeling die noemt), en wie daarboven staat via `manager_id`, tot en met de eerste boven de eigenaar met de functie directeur op de dag van lezen; is de eigenaar zelf directeur of hoger, of is er geen directeur, dan tot de top |
-| Continuïteitsverantwoordelijke van een agentschap | Wie op de dag van lezen de functie heeft die de koppeling met het agentschap (rol agentschap, actief) als `continuity_function` noemt; hoofdletters en witruimte tellen niet mee. Noemt de koppeling geen functie, dan is er niemand. De functie vult de eigenaar van de organisatie in, niet de beheerder |
+| Continuïteitsverantwoordelijke van een agentschap | Wie op de dag van lezen de functie heeft die de koppeling met het agentschap (rol agentschap, actief) als `continuity_function` noemt; hoofdletters en witruimte tellen niet mee. Noemt de koppeling geen functie, dan is er niemand. De functie vult de eigenaar van de organisatie in, niet de beheerder, op Mandaatregeling onder Agentschappen (`set_continuity_function`); wie de mandaatregeling leest, ziet daar per agentschap de functie en wie haar vandaag heeft |
 
 ### Gegevensklasse
 
