@@ -20,6 +20,8 @@ just local-nuke         # stoppen en alles van deze omgeving weggooien
 
 `just local-build head` bouwt vanaf de laatste commit in plaats van vanaf je werkmap. Dat is handig als je midden in een wijziging zit die nog niet bouwt.
 
+Het backend-image neemt de regelingen uit `regels/` in de root mee als tweede bouwbron. `just local-build` geeft die mee; bouw je het image zelf, geef dan `--build-context regels=./regels` mee.
+
 | Modus | Wat je krijgt |
 |---|---|
 | `just local-up` | Een instantie op http://localhost:9001, ingelogd als plaatsvervangende beheerder |
@@ -73,13 +75,16 @@ De worker voert ook eens per dag de bewaartermijnen uit, op het uur `RETENTION_H
 
 ### De eerste eigenaar
 
-De voorbeeldgegevens zetten per voorbeeldinstantie zelf een eerste eigenaar en laten die de voorbeeldregeling vaststellen. In een lege instantie doe je dat met de hand: kies als beheerder de mandaatregeling in de instellingen (`mandate.regulation`), en zet de eerste eigenaar met
+De voorbeeldgegevens richten per voorbeeldinstantie het mandaat in zoals het platform dat doet: het besluit, het organisatieonderdeel en de functie van het hoofd, een vaststelling van elke versie, de eerste eigenaar en de ondermandaten. In een lege instantie doe je dat met de hand, in deze volgorde, hier voor ODI:
 
 ```
-just eigenaar <e-mailadres> directeur-generaal
+just mandaat-inrichten "ODI" "directeur" mandaatbesluit_bzk_2025
+just vaststellen mandaatbesluit_bzk_2025 2025-07-01 2025-07-01
+just vaststellen mandaatbesluit_bzk_2025 2026-02-23 2026-02-23
+just eigenaar <e-mailadres> directeur
 ```
 
-De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe op de pagina van een persoon (Leg een verandering vast, Krijgt een recht in grip). Een versie van de regeling vaststelt de eigenaar in Beheer, Mandaatregeling (Stel vast). Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
+`just mandaat-inrichten` zet het organisatieonderdeel zoals het besluit het noemt, de functie van het hoofd en de regelingen. De eerste regeling is het besluit, de andere zijn regelingen waarnaar het verwijst; bij EZK zijn dat er vier: `besluit_mandaat_volmacht_machtiging_ezk ondermandaatbesluit_dg_economie_en_digitalisering_2026 tijdelijk_besluit_digitale_zaken_ezk_2026 mandaatbesluit_bzk_2025`. `just vaststellen` stelt een versie vast met een ingangsdatum, niet eerder dan de datum van de versie; de versies staan in `regels/nl/<laag>/<regeling>/`. `just eigenaar` geeft een bestaande persoon de functie van het hoofd. Elk commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als het niet kan, bijvoorbeeld als de functie niet die van het hoofd is of als er al een eigenaar is. Daarna kent de eigenaar het recht HR toe op de pagina van een persoon (Leg een verandering vast, Krijgt een recht in grip). Om functies vast te leggen en met het mandaat te rekenen heeft de backend de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`). Hoe het mandaat werkt, staat in [mandaten en RegelRecht](mandaten.md).
 
 ## Inloggen via de lokale Keycloak
 

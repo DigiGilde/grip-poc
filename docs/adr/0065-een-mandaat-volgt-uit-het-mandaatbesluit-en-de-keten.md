@@ -24,7 +24,7 @@ De opdrachtgever wil dat grip het echte besluit uitvoert, de keten volgt, en daa
 ## Gevolgen
 
 - De voorbeelden krijgen echte functies, een SG bij BZK en EZK, en ketens van ondermandaat; namen blijven verzonnen.
-- De regelingen staan in `backend/regels/nl/<laag>/<regeling>/`, de indeling van RegelRecht, met scenario's die CI met hun testloper draait.
+- De regelingen staan in `regels/nl/<laag>/<regeling>/` in de root van de repository, de indeling van RegelRecht, met scenario's die CI met hun testloper draait.
 - Een nieuwe versie van een besluit (een wijziging in de Staatscourant) is een nieuw bestand en een nieuwe vaststelling.
 - Grip kent geen btw; het besluit rekent inclusief btw. Die vraag staat al bij de juristen.
 - NLDD valt onder het DG DSO van EZK, dat nog geen eigen besluit heeft; tot dan geldt het tijdelijke besluit voor digitale zaken (Stcrt. 2026, 24099). GDI valt onder de DG Digitalisering en Overheidsorganisatie van BZK.

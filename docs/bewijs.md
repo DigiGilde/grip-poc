@@ -49,7 +49,7 @@ Een bundel zonder passkey zegt er niets over. Zie [passkeys en grip installeren]
 
 ## Een besluit op een mandaat
 
-Heeft de instantie een mandaatregeling vastgesteld (ADR 0063), dan beslist een persoon in de eigen instantie over een ontvangen offerte op het mandaat van haar functie. De verklaring zegt dat onder `bevoegdheid`:
+Heeft de instantie een mandaatregeling vastgesteld (ADR 0063, 0065), dan beslist een persoon in de eigen instantie over een ontvangen offerte op haar keten van mandaat en ondermandaat. De verklaring zegt dat onder `bevoegdheid`:
 
 | Veld | Inhoud |
 |---|---|
@@ -62,14 +62,14 @@ Heeft de instantie een mandaatregeling vastgesteld (ADR 0063), dan beslist een p
 | `engine` | De versie van de engine van RegelRecht die de regeling uitvoerde |
 | `keten` | De keten van het besluit tot de ondertekenaar: per schakel `positie`, `functie`, `organisatieonderdeel`, `sinds` en bij een ondermandaat het id ervan (`ondermandaat`); geen namen en geen kenmerk |
 
-Een verklaring op een recht of een uitnodiging heeft deze vijf laatste velden niet, en blijft zoals ze was. Bewezen is dat de instantie verklaarde zich op dit mandaat te baseren, met deze regeling en deze engine. Niet bewezen is dat de vaststelling en de functie juist zijn vastgelegd; wie dat wil nagaan, voert het regelingbestand met deze hash zelf uit met de functie en het totaal van de offerte.
+Een verklaring op een recht of een uitnodiging heeft deze vijf laatste velden niet, en blijft zoals ze was. Bewezen is dat de instantie verklaarde zich op dit mandaat te baseren, met deze regeling en deze engine. Niet bewezen is dat de vaststelling, de functies en de ondermandaten juist zijn vastgelegd; wie dat wil nagaan, voert het regelingbestand met deze hash zelf uit met de keten en het totaal van de offerte, met de bedragen van elk ondermandaat uit grip.
 
 ## Wat een bundel niet bewijst
 
 Het commando zegt het zelf, per bundel. De vaste punten:
 
 - **De sleutel van de instantie is niet aan een organisatie gebonden.** De instantie heeft hem zelf gemaakt.
-- **Het mandaat.** De verklaring noemt het recht, de uitnodiging of het mandaat waarop grip zich baseerde. Bij een recht of een uitnodiging ligt buiten grip vast of de persoon namens de organisatie mocht beslissen. Bij een mandaat (zie [een besluit op een mandaat](#een-besluit-op-een-mandaat)) volgt het uit de regeling en de functie, maar beide zijn door de instantie zelf vastgelegd: dat de vaststelling en de functie kloppen, bewijst de bundel niet.
+- **Het mandaat.** De verklaring noemt het recht, de uitnodiging of het mandaat waarop grip zich baseerde. Bij een recht of een uitnodiging ligt buiten grip vast of de persoon namens de organisatie mocht beslissen. Bij een mandaat (zie [een besluit op een mandaat](#een-besluit-op-een-mandaat)) volgt het uit de regeling, de functies en de ondermandaten, maar die zijn door de instantie zelf vastgelegd: dat ze kloppen, bewijst de bundel niet.
 - **De tijd, zonder tijdstempelautoriteit.** Dan is het de klok van de instantie die het besluit vastlegde.
 - **Opnieuw inloggen achter een doorgevende provider.** Meldt de provider de persoon door aan een andere partij, zoals SSO Rijk, dan zegt het tijdstip van aanmelden iets over de sessie bij de provider waar grip mee praat.
 - **De sleutels van de provider**, zolang ze niet met `--online` zijn vergeleken of op een andere manier zijn vastgesteld.
