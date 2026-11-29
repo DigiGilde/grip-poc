@@ -12,7 +12,7 @@ EXAMPLE = "mandaatregeling_voorbeeld"
 
 
 @pytest.fixture(autouse=True)
-async def mandate(db_session, monkeypatch):
+async def mandate(db_session, monkeypatch, example_regulation):
     """The platform set up and adopted the mandate: titles can be recorded."""
     monkeypatch.setattr(
         regelrecht, "evaluate", contract_engine({"directeur-generaal": None})

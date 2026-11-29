@@ -277,7 +277,6 @@ async def test_the_regulation_names_itself_what_is_available_and_what_applies(
     assert body["available"] == [
         "besluit_mandaat_volmacht_machtiging_ezk",
         "mandaatbesluit_bzk_2025",
-        "mandaatregeling_voorbeeld",
         "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
         "tijdelijk_besluit_digitale_zaken_ezk_2026",
     ]

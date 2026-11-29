@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from grip.mandates import insight, regulations
 
+pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
 VALID_FROM = date(2026, 1, 1)
 

@@ -19,6 +19,7 @@ from grip.services import function_titles, instance_settings
 from tests.mandates.stub_engine import contract_engine
 from tests.tasks.conftest import INSTANCE
 
+pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
 MAXIMA = {"directeur": 200_000_000, "teamleider": 1_500}
 TITLE = "Beoordeel en teken de ontvangen offerte"

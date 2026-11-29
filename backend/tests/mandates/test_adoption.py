@@ -25,6 +25,7 @@ from grip.services import function_titles, instance_settings
 from grip.services.errors import DomainValidationError
 from tests.mandates.stub_engine import contract_engine
 
+pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
 VALID_FROM = date(2026, 1, 1)
 BZK = "mandaatbesluit_bzk_2025"

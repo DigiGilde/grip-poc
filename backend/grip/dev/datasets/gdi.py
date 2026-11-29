@@ -15,7 +15,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.core.config import Settings
 from grip.dev.datasets import chain
-from grip.dev.seed import RATES, SCALES, ExamplePerson, SeedResult, _people
+from grip.dev.seed import (
+    BZK_CORE_PART,
+    BZK_REGULATIONS,
+    RATES,
+    SCALES,
+    ExamplePerson,
+    ExampleSubMandate,
+    MandateSetup,
+    SeedResult,
+    _people,
+)
 from grip.models.role import AANVRAGER, BEHEERDER, HR, LEZER, TEKENBEVOEGDE
 
 OWN = "gdi"
@@ -30,30 +40,43 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "Gijs Generaal",
         None,
         functions=(LEZER,),
-        note="directeur-generaal; eigenaar van de organisatie",
-        function_title="directeur-generaal",
+        note="secretaris-generaal; eigenaar van de organisatie",
+        function_title="secretaris-generaal",
     ),
     ExamplePerson(
         "petra.programmering",
         "Petra Programmering",
         None,
         functions=(TEKENBEVOEGDE, LEZER),
-        note="voorzitter van de Programmeringsraad GDI voorbeeld",
-        function_title="programmadirecteur",
+        note="programmadirecteur; voorzitter van de Programmeringsraad GDI voorbeeld",
+        function_title="directeur",
     ),
     ExamplePerson(
         "stef.stelsel",
         "Stef Stelsel",
         None,
+        manager="petra.programmering",
         functions=(AANVRAGER,),
-        note="secretaris van de Programmeringsraad GDI voorbeeld",
+        note="programmamanager; secretaris van de Programmeringsraad GDI voorbeeld",
+        function_title="programmamanager",
+    ),
+)
+
+# Up to EUR 50.000, so without consent of the directeur-generaal (7.8, derde
+# lid).
+MANDATE = MandateSetup(
+    BZK_REGULATIONS,
+    BZK_CORE_PART,
+    "secretaris-generaal",
+    sub_mandates=(
+        ExampleSubMandate("petra.programmering", "stef.stelsel", "GDI-OM-2025-01"),
     ),
 )
 
 
 async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
     result = SeedResult(examples=PEOPLE)
-    await _people(db, result, PEOPLE)
+    await _people(db, result, PEOPLE, MANDATE)
     rows = await chain.organisations(db, settings, (OWN, "ministerie"), own=OWN)
     delegation = await chain.as_client(
         db,

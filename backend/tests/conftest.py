@@ -8,7 +8,9 @@ must not request the ``db_session`` or ``client`` fixtures.
 """
 
 import os
+import shutil
 import warnings
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -38,6 +40,7 @@ from grip.chronicle import guard  # noqa: E402
 from grip.core.database import get_db  # noqa: E402
 from grip.core.session_store import SessionStore  # noqa: E402
 from grip.events import completeness  # noqa: E402
+from grip.mandates import regulations  # noqa: E402
 from grip.middleware.csrf import CSRF_COOKIE_NAME  # noqa: E402
 from grip.middleware.csrf import _starts as _csrf_starts  # noqa: E402
 from grip.middleware.session import ServerSideSessionMiddleware  # noqa: E402
@@ -68,6 +71,24 @@ def pytest_runtest_setup(item):
     if get_settings().REGELRECHT_REQUIRED:
         pytest.fail(message, pytrace=False)
     pytest.skip(message)
+
+
+# A small fictional regulation for tests, beside the real ones of grip.
+EXAMPLE_REGULATIONS = Path(__file__).parent / "mandates" / "regels"
+
+
+@pytest.fixture(scope="session")
+def _regulations_with_example(tmp_path_factory) -> Path:
+    root = tmp_path_factory.mktemp("regels")
+    shutil.copytree(regulations.REGULATIONS_DIR, root, dirs_exist_ok=True)
+    shutil.copytree(EXAMPLE_REGULATIONS, root, dirs_exist_ok=True)
+    return root
+
+
+@pytest.fixture
+def example_regulation(_regulations_with_example, monkeypatch):
+    """The regulations of grip plus ``mandaatregeling_voorbeeld``."""
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", _regulations_with_example)
 
 
 class InMemorySessionStore(SessionStore):

@@ -223,6 +223,11 @@ MANDATE_REGULATION = "mandaatregeling_voorbeeld"
 MANDATE_MAXIMA = {"programmadirecteur": 5_000_000, "directeur": 200_000_000}
 
 
+@pytest.fixture(autouse=True)
+def _mandate_regulation(example_regulation):
+    """`adopt_mandate` adopts the example regulation of the tests."""
+
+
 @pytest.fixture
 def mandate_engine(monkeypatch):
     """Stub engine: two functions with mandate from the decree and a maximum."""

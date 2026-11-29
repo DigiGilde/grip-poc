@@ -14,6 +14,7 @@ from grip.services import function_titles, instance_settings
 from grip.services.errors import DomainValidationError
 from tests.mandates.stub_engine import contract_engine
 
+pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
 SETTINGS = "/api/instance-settings"
 
