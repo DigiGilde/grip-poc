@@ -92,6 +92,8 @@ KINDS: dict[str, str] = {
     "instance_setting": "instelling",
     "mandate_adoption": "mandaatvaststelling",
     "sub_mandate": "ondermandaat",
+    "purchase_invoice": "inkoopfactuur",
+    "absence": "afwezigheid",
     "login": "aanmelding",
     "passkey_credential": "passkey",
     "push_subscription": "meldingapparaat",
@@ -128,6 +130,12 @@ VERBS: dict[str, str] = {
     "given": "opgegeven",
     "read": "ingezien",
     "erased": "gewist",
+    "performance_declared": "prestatie-verklaard",
+    "overruled": "overruled",
+    "approval_requested": "akkoord-gevraagd",
+    "replaced": "vervangen",
+    "paid": "betaald",
+    "rejection_retracted": "afkeuring-teruggenomen",
 }
 
 _CASES = {"assignment": "opdracht", "vacancy": "vacature"}
