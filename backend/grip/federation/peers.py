@@ -24,9 +24,11 @@ from grip.federation.group import (
     same_side,
 )
 from grip.federation.models import (
+    PEER_ROLE_AGENCY,
     PEER_ROLE_CHILD,
     PEER_ROLE_CORPUS,
     PEER_ROLE_COUNTERPART,
+    PEER_ROLE_OWNER,
     PEER_ROLE_PARENT,
     Peer,
 )
@@ -35,9 +37,17 @@ from grip.federation.problems import FederationProblem
 
 logger = logging.getLogger(__name__)
 
-# A parent or a child instance can also be the client or the contractor of
-# an assignment, so every instance role counts as a counterpart.
-_INSTANCE_ROLES = frozenset({PEER_ROLE_COUNTERPART, PEER_ROLE_PARENT, PEER_ROLE_CHILD})
+# A parent, child, owner or agency instance can also be the client or the
+# contractor of an assignment, so every instance role counts as a counterpart.
+_INSTANCE_ROLES = frozenset(
+    {
+        PEER_ROLE_COUNTERPART,
+        PEER_ROLE_PARENT,
+        PEER_ROLE_CHILD,
+        PEER_ROLE_OWNER,
+        PEER_ROLE_AGENCY,
+    }
+)
 
 # The relation an operation requires (x-grip-caller) to the peer roles that
 # can have it. Whether this peer is the client or contractor of one specific
@@ -48,8 +58,9 @@ _ROLES_FOR_CALLER: dict[str, frozenset[str]] = {
     "peer": _INSTANCE_ROLES,
     # The organisation that requested a cost item here; which items is
     # decided by the provider.
-    "requester": frozenset({PEER_ROLE_COUNTERPART}),
+    "requester": frozenset({PEER_ROLE_COUNTERPART, PEER_ROLE_OWNER, PEER_ROLE_AGENCY}),
     "parent": frozenset({PEER_ROLE_PARENT}),
+    "owner": frozenset({PEER_ROLE_OWNER}),
     "corpus": frozenset({PEER_ROLE_CORPUS}),
 }
 

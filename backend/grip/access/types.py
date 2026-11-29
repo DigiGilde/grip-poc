@@ -195,6 +195,8 @@ class PeerRole(StrEnum):
     PARENT = "parent"
     CHILD = "child"
     CORPUS = "corpus"
+    OWNER = "owner"
+    AGENCY = "agency"
 
 
 class AssignmentRole(StrEnum):

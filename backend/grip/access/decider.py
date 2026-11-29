@@ -55,6 +55,15 @@ _PERSON_CLASSES = {
 }
 
 _NO_GRANT = "no_grant"
+# The peer roles that carry assignment traffic as a counterparty: an owner
+# and its agency deal with each other as any client and contractor do.
+_COUNTERPARTY_ROLES = frozenset({PeerRole.COUNTERPART, PeerRole.OWNER, PeerRole.AGENCY})
+
+
+def _counterparty(roles: frozenset[PeerRole]) -> bool:
+    return not roles.isdisjoint(_COUNTERPARTY_ROLES)
+
+
 # The FSC bootstrap of an example instance, and the property of the instance
 # that says example data may live there.
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
@@ -844,12 +853,12 @@ class LocalDecider:
         if action is Action.REQUEST_ASSIGNMENT:
             return (
                 allow("relation:counterparty")
-                if PeerRole.COUNTERPART in roles
+                if _counterparty(roles)
                 else deny(_NO_GRANT)
             )
 
         if action in (Action.ISSUE_QUOTE, Action.DELIVER_REPORT):
-            if PeerRole.COUNTERPART not in roles:
+            if not _counterparty(roles):
                 return deny(_NO_GRANT)
             if assignment_id is None:
                 # A quote on the contractor's own initiative has no assignment
@@ -870,7 +879,7 @@ class LocalDecider:
             if (
                 res.kind is ResourceKind.QUOTE
                 and assignment_id is not None
-                and PeerRole.COUNTERPART in roles
+                and _counterparty(roles)
                 and await self._relations.peer_is_client_of(peer_id, assignment_id)
             ):
                 return allow("relation:counterparty")
@@ -882,7 +891,7 @@ class LocalDecider:
             if (
                 res.kind in (ResourceKind.QUOTE, ResourceKind.ASSIGNMENT)
                 and assignment_id is not None
-                and PeerRole.COUNTERPART in roles
+                and _counterparty(roles)
                 and await self._relations.peer_is_client_of(peer_id, assignment_id)
             ):
                 return allow("relation:counterparty")
@@ -909,7 +918,7 @@ class LocalDecider:
         ):
             return decision
 
-        if PeerRole.COUNTERPART in roles and await self._relations.peer_is_client_of(
+        if _counterparty(roles) and await self._relations.peer_is_client_of(
             peer_id, assignment_id
         ):
             if data_class is DataClass.ASSIGNMENT_BASIC:
@@ -944,7 +953,7 @@ class LocalDecider:
         """
         peer_id, res = req.subject.peer_id, req.resource
         assert peer_id is not None
-        if PeerRole.COUNTERPART not in roles:
+        if not _counterparty(roles):
             return deny(_NO_GRANT)
         if res.kind is not ResourceKind.COST_ITEM:
             return deny(_NO_GRANT)

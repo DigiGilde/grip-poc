@@ -12,7 +12,7 @@ from grip.access import DataClass, in_class, nested
 
 M = DataClass.MASTER_DATA
 
-PeerRoleName = Literal["counterpart", "parent", "child", "corpus"]
+PeerRoleName = Literal["counterpart", "parent", "child", "corpus", "owner", "agency"]
 
 
 def _clean_grants(value: dict[str, str]) -> dict[str, str]:
@@ -76,16 +76,18 @@ class PeerRegistration(BaseModel):
     """Another example instance, as the FSC bootstrap enters it (ADR 0062).
 
     ``financial_inspection`` only counts for a new row: on an existing one
-    that switch, like ``is_active``, is the beheerder's.
+    that switch, like ``is_active``, is the beheerder's. Without a
+    ``continuity_function`` the one recorded stays.
     """
 
     peer_id: str = Field(min_length=1, max_length=64, pattern=r"^[0-9A-Za-z._:-]+$")
     name: str = Field(min_length=1, max_length=200)
     organisation_tooi_uri: str = Field(default="", max_length=500)
     base_uri: str = Field(min_length=1, max_length=500, pattern=r"^https?://")
-    role: Literal["counterpart", "parent", "child"]
+    role: Literal["counterpart", "parent", "child", "owner", "agency"]
     grant_hashes: dict[str, str] = Field(default_factory=dict)
     financial_inspection: bool = False
+    continuity_function: str | None = Field(default=None, max_length=300)
 
     @field_validator("grant_hashes")
     @classmethod
@@ -115,6 +117,8 @@ class PeerOut(BaseModel):
     financial_inspection: Annotated[bool, in_class(M)]
     is_example: Annotated[bool, in_class(M)]
     is_active: Annotated[bool, in_class(M)]
+    # On an agency peer: the function responsible for its continuity.
+    continuity_function: Annotated[str, in_class(M)]
     # How many public keys of the peer are known here, and since when.
     key_count: Annotated[int, in_class(M)]
     jwks_fetched_at: Annotated[datetime | None, in_class(M)]

@@ -41,6 +41,7 @@ def _values(peer: Peer) -> dict[str, Any]:
         "financial_inspection": bool(peer.financial_inspection),
         "is_example": bool(peer.is_example),
         "is_active": peer.is_active,
+        "continuity_function": peer.continuity_function or "",
     }
 
 
@@ -59,6 +60,7 @@ async def register(
     grant_hashes: dict[str, str],
     financial_inspection: bool,
     is_example: bool,
+    continuity_function: str | None = None,
 ) -> Registered:
     """Create the peer, or bring an existing row in line with the contract.
 
@@ -76,6 +78,7 @@ async def register(
             financial_inspection=financial_inspection,
             is_example=is_example,
             is_active=True,
+            continuity_function=continuity_function or "",
         )
         db.add(peer)
         await db.flush()
@@ -104,6 +107,8 @@ async def register(
         peer.grant_hashes = merged
     if peer.is_example != is_example:
         peer.is_example = is_example
+    if continuity_function is not None:
+        peer.continuity_function = continuity_function
     new = _values(peer)
     changed = {key for key in new if new[key] != old[key]}
     if changed:

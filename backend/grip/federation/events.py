@@ -26,8 +26,10 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.federation.models import (
+    PEER_ROLE_AGENCY,
     PEER_ROLE_CHILD,
     PEER_ROLE_COUNTERPART,
+    PEER_ROLE_OWNER,
     PEER_ROLE_PARENT,
     FederationOutbox,
     Peer,
@@ -147,7 +149,13 @@ async def on_vacancy_published(
                 await db.execute(
                     usable_peers().where(
                         Peer.role.in_(
-                            [PEER_ROLE_COUNTERPART, PEER_ROLE_PARENT, PEER_ROLE_CHILD]
+                            [
+                                PEER_ROLE_COUNTERPART,
+                                PEER_ROLE_PARENT,
+                                PEER_ROLE_CHILD,
+                                PEER_ROLE_OWNER,
+                                PEER_ROLE_AGENCY,
+                            ]
                         ),
                     )
                 )

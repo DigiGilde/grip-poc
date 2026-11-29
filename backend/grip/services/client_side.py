@@ -27,9 +27,11 @@ from grip.core.config import Settings, get_settings
 from grip.federation import terms
 from grip.federation.bridge.organisations import reference
 from grip.federation.models import (
+    PEER_ROLE_AGENCY,
     PEER_ROLE_CHILD,
     PEER_ROLE_CORPUS,
     PEER_ROLE_COUNTERPART,
+    PEER_ROLE_OWNER,
     PEER_ROLE_PARENT,
     FederationOutbox,
     Peer,
@@ -47,9 +49,15 @@ from grip.models.quote import Quote, QuoteAcceptance, QuoteRejection
 SERVICE_OPDRACHTVERKEER = "grip-opdrachtverkeer"
 SERVICE_CORPUS_CONTEXT = "corpus-context"
 
-# A parent or a child instance is also a counterpart: an assignment can run
-# between them.
-_CONTRACTOR_ROLES = (PEER_ROLE_COUNTERPART, PEER_ROLE_PARENT, PEER_ROLE_CHILD)
+# A parent, child, owner or agency instance is also a counterpart: an
+# assignment can run between them.
+_CONTRACTOR_ROLES = (
+    PEER_ROLE_COUNTERPART,
+    PEER_ROLE_PARENT,
+    PEER_ROLE_CHILD,
+    PEER_ROLE_OWNER,
+    PEER_ROLE_AGENCY,
+)
 
 # Outbox operations a user wants to see the delivery of, per subject.
 _REQUEST_OPERATION = "sendAssignmentRequest"

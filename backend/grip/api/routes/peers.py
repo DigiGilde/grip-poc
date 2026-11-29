@@ -68,6 +68,7 @@ _AUDITED = (
     "financial_inspection",
     "is_example",
     "is_active",
+    "continuity_function",
 )
 
 
@@ -89,6 +90,7 @@ def _out(peer: Peer, not_arriving: int = 0) -> dict[str, Any]:
         "financial_inspection": bool(peer.financial_inspection),
         "is_example": bool(peer.is_example),
         "is_active": peer.is_active,
+        "continuity_function": peer.continuity_function or "",
         "key_count": len((peer.jwks or {}).get("keys", [])),
         "jwks_fetched_at": peer.jwks_fetched_at,
         "created_at": peer.created_at,
