@@ -1,4 +1,4 @@
-# 0064 Een mandaat volgt uit het mandaatbesluit en de keten van ondermandaat
+# 0065 Een mandaat volgt uit het mandaatbesluit en de keten van ondermandaat
 
 Status: voorgesteld (2026-11-29)
 
@@ -27,5 +27,5 @@ De opdrachtgever wil dat grip het echte besluit uitvoert, de keten volgt, en daa
 - De regelingen staan in `backend/regels/nl/<laag>/<regeling>/`, de indeling van RegelRecht, met scenario's die CI met hun testloper draait.
 - Een nieuwe versie van een besluit (een wijziging in de Staatscourant) is een nieuw bestand en een nieuwe vaststelling.
 - Grip kent geen btw; het besluit rekent inclusief btw. Die vraag staat al bij de juristen.
-- De plaats van NLDD en GDI in de besluiten is niet nagekeken; de voorbeelden nemen een plaats aan en zeggen dat.
+- NLDD valt onder het DG DSO van EZK, dat nog geen eigen besluit heeft; tot dan geldt het tijdelijke besluit voor digitale zaken (Stcrt. 2026, 24099). GDI valt onder de DG Digitalisering en Overheidsorganisatie van BZK.
 - Personele bevoegdheden uit het besluit (zoals mensen aannemen) zijn niet uitvoerbaar; ze zijn een kandidaat voor later.

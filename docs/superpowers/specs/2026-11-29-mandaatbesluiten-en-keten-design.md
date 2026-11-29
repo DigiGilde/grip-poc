@@ -1,6 +1,6 @@
 # Mandaatbesluiten en de keten van ondermandaat: ontwerp
 
-Stap 1 van vier. De richting voor alle vier staat in [ADR 0064](../../adr/0064-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md); deze spec beschrijft wat stap 1 bouwt.
+Stap 1 van vier. De richting voor alle vier staat in [ADR 0065](../../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md); deze spec beschrijft wat stap 1 bouwt.
 
 ## Waarom
 
@@ -46,8 +46,8 @@ Gekozen: **optie B**, het financiële deel uitvoerbaar, de rest als tekst (opdra
 | Wijziging | Stcrt. 2026, 24207 (terugwerkend tot 23 februari 2026, deels later) | Vernummering in hoofdstuk 5, Bijlage 1 |
 | Besluit mandaat, volmacht en machtiging EZ 2025 | BWBR0052019; Stcrt. 2025, 40897 | Art. 1, 6, 13 tot en met 16 |
 | Wijzigingen | Stcrt. 2026, 11188 (naam EZK 2026), 24094, 25183 | Idem |
-| Ondermandaatbesluit DG Economie en Digitalisering 2026 | Stcrt. 2026, 35850 | De bedragen voor EZK en NLDD (zie EZK) |
-| Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026 | Stcrt. 2026, 24099 | Alleen in de documentatie, voor de plaats van digitale zaken |
+| Ondermandaatbesluit DG Economie en Digitalisering 2026 | Stcrt. 2026, 35850 | De bedragen onder die DG (zie EZK) |
+| Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026 | Stcrt. 2026, 24099 | Het mandaat bij het DG DSO en NLDD tot er een eigen besluit is (zie EZK) |
 | Regeling financieel beheer van het Rijk | Stcrt. 2018, 16621, art. 5 en 10 | Stap 2 (functiescheiding, prestatieverklaring) |
 | RFC-042 van RegelRecht | `docs/src/content/rfcs/rfc-042.md` in de repo van RegelRecht | De begrippen |
 
@@ -64,6 +64,7 @@ Bestanden komen in `backend/regels/nl/<laag>/<regeling>/<geldig-vanaf>.yaml`, me
 | `mandaatbesluit_bzk_2025` | `MINISTERIELE_REGELING`, `bwb_id: BWBR0051453` | `2025-07-01` (basis met Bijlage 1 uit 8144), `2026-02-23` (met 24207) |
 | `besluit_mandaat_volmacht_machtiging_ezk` | `MINISTERIELE_REGELING`, `bwb_id: BWBR0052019` | `2025-08-01` (basis), `2026-02-23` (11188), en de latere wijzigingen als ze iets veranderen wat grip uitvoert |
 | `ondermandaatbesluit_dg_economie_en_digitalisering_2026` | `BELEIDSREGEL`, `stcrt_id` | de datum uit het besluit |
+| `tijdelijk_besluit_digitale_zaken_ezk_2026` | `BELEIDSREGEL`, `stcrt_id` | `2026-02-23` |
 
 Het ondermandaatbesluit van de DG heeft geen BWB-nummer en het schema vraagt dat wel bij `MINISTERIELE_REGELING`; `BELEIDSREGEL` is de laag zonder die eis. Dat RegelRecht geen laag voor een mandaatbesluit heeft, is een punt voor `openstaand.md` (RFC-042 stelt `MANDAATBESLUIT` voor).
 
@@ -87,7 +88,9 @@ Het EZ-besluit heeft geen bijlage met bedragen: elk hoofd van dienst legt de gre
 
 - **Een gepubliceerd ondermandaat is geen feit in grip.** Wie zijn bedrag uit 35850 haalt, heeft dat rechtstreeks van de DG, als schakel uit een gepubliceerd besluit; grip legt het niet nog eens vast. Een feit `ondermandaat_verleend` is alleen voor wat niet gepubliceerd is.
 - **Niet verder doorgeven.** Art. 14 laat alleen het hoofd van dienst ondermandaat geven, en Awb 10:9 vraagt dat de mandaatgever het toestaat. Het EZ-besluit staat het niet toe, dus wie ondermandaat uit 35850 heeft, geeft het niet door. De keten bij EZ is hoogstens: hoofd van dienst, gepubliceerd ondermandaat.
-- **Organisatieonderdeel** bij EZ is de dienst, bijvoorbeeld `DG Economie en Digitalisering`; het hoofd is de DG. Dat NLDD onder deze DG valt, is een aanname van de opdrachtgever ("EZK is de moeder van NLDD"); het onderzoek vond NLDD in geen enkel besluit. De documentatie zegt dat.
+- **Organisatieonderdeel** bij EZ is de dienst, bijvoorbeeld `DG Economie en Digitalisering`; het hoofd is de DG.
+
+**NLDD en het DG DSO.** NLDD valt onder het nieuwe DG Digitale Samenleving en Overheid (DSO) van EZK (opdrachtgever, 29 november 2026). Dat DG is er nu als kwartiermaker en wordt op 1 januari 2027 een volwaardig DG. Het staat nog niet als hoofd van dienst in het EZ-besluit en heeft nog geen gepubliceerd ondermandaatbesluit. Tot die er zijn, geldt het **Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026** (Stcrt. 2026, 24099): wie op 22 februari 2026 voor digitale zaken mandaat had van BZK, houdt dat als mandaat van de Minister van EZK (art. 1). De bedragen komen dan uit Bijlage 1 van het Mandaatbesluit BZK 2025, rij `BZK Kerndepartement en ABD`. Grip modelleert het tijdelijke besluit als derde regeling die naar het BZK-besluit verwijst. Komt er een wijziging van het EZ-besluit en een ondermandaatbesluit van de DG DSO, dan worden dat nieuwe versies en een nieuwe vaststelling; `openstaand.md` houdt dat bij. Het ondermandaatbesluit van de DG Economie en Digitalisering (35850) blijft het voorbeeld van hoe een gepubliceerd ondermandaat bij EZ werkt, en is de regeling voor die DG.
 
 ### Scenario's
 
@@ -151,9 +154,9 @@ Personen nabootsen de echte functies; namen blijven verzonnen.
 | ODI voorbeeld | BZK, `ODI` | directeur | directeur, twee managers organisatie-eenheid met ondermandaat (een boven € 50.000, met instemming van de DG), een afdelingshoofd en een teamleider een schakel verder |
 | DigiGilde voorbeeld | BZK, `ODI` (DigiGilde is een merk van ODI) | directeur | de directeur van ODI, de merkmanager als manager organisatie-eenheid, een collega zonder financieel mandaat |
 | MOZa voorbeeld | BZK, `BZK Kerndepartement en ABD` | secretaris-generaal | programmadirecteur als directeur, met ondermandaat aan een programmamanager |
-| GDI voorbeeld | BZK, `BZK Kerndepartement en ABD` | secretaris-generaal | aanname: GDI valt onder DG Digitalisering en Overheidsorganisatie; de documentatie zegt dat |
-| EZK voorbeeld | EZ, `DG Economie en Digitalisering` | DG Economie en Digitalisering; de SG (nieuw) staat er als persoon | SG en DG uit het besluit (geen maximum); directeur, MT-lid van een directie en hoofd stafbureau uit 35850 |
-| NLDD voorbeeld | EZ, `DG Economie en Digitalisering` | idem | aanname zoals bij EZK; de directeur van NLDD als directeur uit 35850 |
+| GDI voorbeeld | BZK, `BZK Kerndepartement en ABD` | secretaris-generaal | GDI valt onder DG Digitalisering en Overheidsorganisatie (opdrachtgever, 29 november 2026) |
+| EZK voorbeeld | EZ en het tijdelijke besluit, `DG Digitale Samenleving en Overheid` | DG DSO (kwartiermaker); de SG (nieuw) staat er als persoon | SG uit het EZ-besluit (geen maximum); DG DSO met het mandaat dat het tijdelijke besluit van BZK overneemt (rij DG, € 10.000.000); een directeur met ondermandaat |
+| NLDD voorbeeld | idem | idem | de directeur van NLDD (rij directeur, € 2.000.000) met ondermandaat aan een afdelingshoofd; de DG DSO staat er als persoon |
 
 De functietitels in de voorbeelddata worden de titels uit het besluit (bijvoorbeeld "manager organisatie-eenheid" in plaats van "directeur agentschap" voor drie mensen bij ODI). De nachtelijke herstart laadt de nieuwe data.
 
@@ -168,9 +171,9 @@ De functietitels in de voorbeelddata worden de titels uit het besluit (bijvoorbe
 - `docs/mandaten.md` opnieuw: wat een mandaat is in grip, de keten, de bronnen (tabel als hierboven, met links naar Staatscourant en BWB), hoe de regeling is opgebouwd naar RFC-042 en wat grip toevoegt, de voorbeelden, wat nog niet kan.
 - `docs/domein.md`, Begrippen: nieuwe regels voor mandaat, ondermandaat, volmacht, machtiging, mandaatgever, gemandateerde, hoofd van dienst, organisatieonderdeel, maximum per verplichting, keten, gezamenlijke bevoegdheid, prestatieverklaring, vaststellen (in grip), Staatscourant, BWB-nummer, machine-uitvoerbare regeling, receipt. Elk begrip met de vindplaats waar die er is (bijvoorbeeld "Awb art. 10:9").
 - `docs/openstaand.md`, De makers van RegelRecht: ons model als voorbeeld voor RFC-042 (bedragen, lengte van de keten, gezamenlijke bevoegdheid); geen laag voor een mandaatbesluit; geen trace uit `evaluate`; de harvester slaat een bijlage zonder artikelen over (Bijlage 1 ontbreekt in hun corpus); het Mandaatbesluit BZK 2025 en het EZ-besluit ontbreken in hun corpus. Allemaal "Niet gemeld".
-- `docs/openstaand.md`, verder: optie A (personele bevoegdheden zoals mensen aannemen, en de rest van het besluit); vaststellen door een persoon met mandaat; de vrijstelling in 7.7 lid 5; de plaats van NLDD en GDI.
+- `docs/openstaand.md`, verder: optie A (personele bevoegdheden zoals mensen aannemen, en de rest van het besluit); vaststellen door een persoon met mandaat; de vrijstelling in 7.7 lid 5; de eigen besluiten van het DG DSO zodra ze er zijn.
 - `docs/toegang.md`: de nieuwe acties en redenen.
-- ADR 0064 en de regel in de tabel van `docs/adr/README.md`.
+- ADR 0065 en de regel in de tabel van `docs/adr/README.md`.
 
 ## Keuzes van de ontwerper (na te lopen door de opdrachtgever)
 
