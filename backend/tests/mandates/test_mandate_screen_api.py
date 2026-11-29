@@ -218,6 +218,49 @@ async def test_an_older_version_is_asked_on_its_last_day_in_force(
     assert set(asked) == {clock.today()}
 
 
+async def _days_asked(client, monkeypatch, version: date) -> set[date]:
+    asked: list[date] = []
+    evaluate = regelrecht.evaluate
+
+    def recording(law_yaml, outputs, params, on, **kw):
+        asked.append(on)
+        return evaluate(law_yaml, outputs, params, on, **kw)
+
+    monkeypatch.setattr(regelrecht, "evaluate", recording)
+    service.clear_covers_cache()
+    resp = await client.get(f"{URL}/versions/{version.isoformat()}")
+    assert resp.status_code == 200, resp.text
+    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
+    return set(asked)
+
+
+@pytest.mark.needs_regelrecht
+async def test_the_version_in_force_is_asked_today_while_a_newer_file_waits(
+    client, db_session, create_person, as_person, beheerder, monkeypatch
+):
+    older = date(2025, 7, 1)
+    await _choose(db_session)
+    await _holding(db_session, create_person, "d@example.org", "directeur")
+    await service.adopt(db_session, REGULATION, older, older)
+    as_person(beheerder)
+    assert await _days_asked(client, monkeypatch, older) == {clock.today()}
+
+
+@pytest.mark.needs_regelrecht
+async def test_a_version_adopted_for_later_is_asked_from_that_day(
+    client, db_session, create_person, as_person, beheerder, monkeypatch
+):
+    older = date(2025, 7, 1)
+    later = clock.today() + timedelta(days=10)
+    await _choose(db_session)
+    await _holding(db_session, create_person, "d@example.org", "directeur")
+    await service.adopt(db_session, REGULATION, older, older)
+    await service.adopt(db_session, REGULATION, VALID_FROM, later)
+    as_person(beheerder)
+    assert await _days_asked(client, monkeypatch, older) == {clock.today()}
+    assert await _days_asked(client, monkeypatch, VALID_FROM) == {later}
+
+
 @pytest.mark.needs_regelrecht
 async def test_a_trial_leaves_no_audit_row_and_no_fact(
     client, db_session, as_person, beheerder, adopted

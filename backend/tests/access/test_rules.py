@@ -1225,6 +1225,7 @@ async def test_sub_mandate_rules():
 
     boss, director, manager, lead = person(), person(), person(), person()
     stranger, beheerder = person("lezer", "hr"), person("beheerder")
+    newcomer = person()
     chain = (director.person_id, manager.person_id)
     relations = InMemoryRelationSource(
         organisation_owners={boss.person_id},
@@ -1233,6 +1234,7 @@ async def test_sub_mandate_rules():
             lead.person_id: ((*chain, lead.person_id),),
         },
         passing_on={director.person_id},
+        line_managers={(director.person_id, newcomer.person_id)},
     )
     decider = LocalDecider(relations)
 
@@ -1287,6 +1289,10 @@ async def test_sub_mandate_rules():
     assert await reason(stranger, read, about, roster) is None
     assert await reason(lead, read, about, DataClass.PERSON_RATE) is None
     assert await reason(lead, read, Resource.person(None), roster) is None
+    # Before any chain reaches him, his line manager reads it, to give the first.
+    first = Resource.person(newcomer.person_id)
+    assert await reason(director, read, first, roster) == "relation:line_manager"
+    assert await reason(manager, read, first, roster) is None
 
 
 async def test_record_function_title_rule_for_an_adopting_title():
