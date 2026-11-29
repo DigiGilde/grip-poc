@@ -220,7 +220,9 @@ async def test_the_assignments_of_each_side(db_session: AsyncSession, name: str)
         a.name: a for a in (await db_session.execute(select(Assignment))).scalars()
     }
     wanted = {chain.SHARED[key].name: side for key, side in SIDES[name].items()}
-    assert set(assignments) == set(wanted)
+    # ODI also holds work of clients outside the chain, agreed on paper.
+    on_paper = {work.name for work in getattr(MODULES[name], "WORK", ())}
+    assert set(assignments) == set(wanted) | on_paper
     assert set(result.assignments) == set(SIDES[name])
     for title, side in wanted.items():
         assignment = assignments[title]
