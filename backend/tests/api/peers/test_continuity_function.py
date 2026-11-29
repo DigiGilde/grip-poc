@@ -22,7 +22,7 @@ from grip.core.auth import DEV_PERSON_COOKIE
 from grip.federation.models import Peer
 from grip.mandates import owner, service
 from grip.models.audit_log import AuditLog
-from grip.services import function_titles, instance_settings
+from grip.services import function_titles
 
 from .test_registry import AUTH, configure  # noqa: F401
 
@@ -47,13 +47,14 @@ def act_as(client):
 @pytest.fixture
 async def boss(db_session, create_person):
     """The owner of the organisation (ADR 0063)."""
-    await instance_settings.set_values(
+    await service.configure(
         db_session,
-        {service.MANDATE_REGULATION.key: "mandaatregeling_voorbeeld"},
-        actor=None,
+        organisation_part="BZK Kerndepartement en ABD",
+        head_function="secretaris-generaal",
+        regulation_ids=["mandaatbesluit_bzk_2025"],
     )
     person = await create_person("owner@example.org", name="Olga Owner")
-    await owner.set_first_owner(db_session, "owner@example.org", "directeur-generaal")
+    await owner.set_first_owner(db_session, "owner@example.org", "secretaris-generaal")
     return person
 
 
@@ -269,15 +270,22 @@ async def test_hr_may_not_record_the_continuity_title(
 
 
 async def test_a_function_left_on_another_role_does_not_bind(
-    client, db_session, create_person, act_as
+    client, db_session, create_person, act_as, boss, monkeypatch
 ):
-    await _peer(db_session, role="counterpart", continuity_function=FUNCTION)
+    # Only the continuity rule is under test: the decree's rule says no.
+    async def no_decree_title(_db, _title):
+        return False
+
+    monkeypatch.setattr(service, "title_needs_owner", no_decree_title)
+    await _peer(
+        db_session, role="counterpart", continuity_function="adviseur bedrijfsvoering"
+    )
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     target = await create_person("t@example.org", name="T")
     act_as(hr)
     response = await client.post(
         f"/api/people/{target.id}/function-titles",
-        json={"title": TYPED, "start_date": "2026-01-01"},
+        json={"title": "Adviseur  Bedrijfsvoering", "start_date": "2026-01-01"},
     )
     assert response.status_code == 201, response.text
 
@@ -330,7 +338,8 @@ async def test_decide_sets_and_binds_the_continuity_function():
     beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
     hr = Subject.for_person(uuid4(), frozenset({"hr"}))
     relations = InMemoryRelationSource(
-        mandate_adopters={boss.person_id},
+        organisation_owners={boss.person_id},
+        mandate_is_configured=True,
         peers={"agency": frozenset({PeerRole.AGENCY}), "other": frozenset()},
         continuity_functions={"agency": TYPED, "other": "jurist"},
     )

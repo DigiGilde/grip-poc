@@ -29,7 +29,7 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 - De lijn in de voorbeelddata loopt van Anouk Aanvraag (afdelingshoofd) via Tess Teken (directeur) en Dorien Digitalisering (DG) naar Sanne Secretaris (SG). De bewindspersonen staan er niet in.
 - Grip voert het Mandaatbesluit BZK 2025 zelf uit, met Bijlage 1 en het ondermandaat ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md), [mandaten en RegelRecht](../mandaten.md)).
 - Het ministerie vraagt ODI om werk met de opdracht Uitvoering MOZa voorbeeld 2026; dat is de rol van beleidsverantwoordelijke.
-- Het ministerie is in grip ook de eigenaar van ODI ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Wie op de dag van lezen de functie plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk heeft, leest ODI onder Geld, Onderdelen: de opdrachten van BZK aan ODI per stuk, en de andere opdrachten van ODI in totalen per soort opdrachtgever en per merk. Begroting, tarieven, jaarplan en jaarrekening keurt de continuïteitsverantwoordelijke buiten grip goed. In de dataset `bzk` heeft nog niemand die functie.
+- Het ministerie is in grip ook de eigenaar van ODI ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Wie op de dag van lezen de functie plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk heeft, leest ODI onder Geld, Onderdelen: de opdrachten van BZK aan ODI per stuk, en de andere opdrachten van ODI in totalen per soort opdrachtgever en per merk. Begroting, tarieven, jaarplan en jaarrekening keurt de continuïteitsverantwoordelijke buiten grip goed. In de dataset `bzk` is dat Vera Vastgoed.
 
 ## Hoort bij
 
