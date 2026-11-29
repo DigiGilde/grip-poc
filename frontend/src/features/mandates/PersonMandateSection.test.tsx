@@ -137,7 +137,7 @@ describe('the mandate of a person', () => {
       expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
     );
     const withdraw = [...container.querySelectorAll('nldd-icon-button')].filter((el) =>
-      el.getAttribute('accessible-label')?.startsWith('Intrekken '),
+      el.getAttribute('accessible-label')?.startsWith('Trek in '),
     );
     expect(withdraw).toHaveLength(1);
   });
@@ -276,7 +276,7 @@ describe('the mandate of a person', () => {
       expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
     );
     const withdraw = [...container.querySelectorAll('nldd-icon-button')].find((el) =>
-      el.getAttribute('accessible-label')?.startsWith('Intrekken '),
+      el.getAttribute('accessible-label')?.startsWith('Trek in '),
     );
     fireEvent.click(withdraw as Element);
     const sheet = sheetOf('Ondermandaat intrekken');

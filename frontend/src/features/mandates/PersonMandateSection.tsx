@@ -68,7 +68,7 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
     link.may_withdraw && link.sub_mandate_id
       ? [
           {
-            text: 'Intrekken',
+            text: 'Trek in',
             destructive: true,
             withdraws: true,
             onSelect: () => {

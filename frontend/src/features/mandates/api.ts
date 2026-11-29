@@ -167,21 +167,12 @@ export function fetchPersonMandate(personId: string): Promise<PersonMandate> {
  * when the reader may not see them or the engine is down; the change is made
  * either way, and the caller refetches.
  */
-async function sendChange(path: string, body: unknown): Promise<void> {
-  try {
-    await apiPost(path, body);
-  } catch (error) {
-    // The client reads every success as JSON; an empty body throws here.
-    if (!(error instanceof SyntaxError)) throw error;
-  }
-}
-
 export function grantSubMandate(personId: string, input: SubMandateInput): Promise<void> {
-  return sendChange(`/api/people/${personId}/sub-mandates`, input);
+  return apiPost<void>(`/api/people/${personId}/sub-mandates`, input);
 }
 
 export function withdrawSubMandate(subMandateId: string, on: string): Promise<void> {
-  return sendChange(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
+  return apiPost<void>(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
 }
 
 /** The engine could not run: the server then shows no amount at all. */
