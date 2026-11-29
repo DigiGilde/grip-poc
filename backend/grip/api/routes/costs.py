@@ -169,6 +169,8 @@ async def _item_out(
         pct_total=overview.pct_total,
         uncovered_pct=overview.uncovered_pct,
         hidden_coverage_pct=hidden,
+        responsible_id=item.responsible_id,
+        responsible_name=overview.responsible_name,
         executor_organisation_id=item.executor_organisation_id,
         executor_name=reference.executor_name if reference else None,
         reference_state=reference.state.value if reference else None,
@@ -193,6 +195,7 @@ async def _item_out(
                 kind=line.kind,
                 amount_cents=line.amount_cents,
                 period=line.period,
+                purchase_invoice_id=line.purchase_invoice_id,
                 attachments=[
                     AttachmentOut(
                         id=document.id,
@@ -371,6 +374,7 @@ async def create_cost_item(
         description=body.description,
         budgeted_cents=body.budgeted_cents,
         executor_organisation_id=body.executor_organisation_id,
+        responsible_id=body.responsible_id,
         period=body.period,
         actor=actor,
     )
@@ -395,6 +399,11 @@ async def update_cost_item(
         executor_organisation_id=(
             body.executor_organisation_id
             if "executor_organisation_id" in body.model_fields_set
+            else costs.UNCHANGED
+        ),
+        responsible_id=(
+            body.responsible_id
+            if "responsible_id" in body.model_fields_set
             else costs.UNCHANGED
         ),
         actor=actor,
