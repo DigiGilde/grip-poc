@@ -74,13 +74,17 @@ export function assignmentRow(
   index: number,
   group: ChildGroup,
 ): LinkRow {
-  const notice = [assignment.client_name, formatPeriod(assignment.start_date, assignment.end_date)]
-    .filter(Boolean)
-    .join(', ');
-  const end =
+  const amounts =
     group === 'potential'
       ? quotedText(assignment.quoted_cents)
       : usedText(assignment.used_cents, assignment.budgeted_cents);
+  const notice = [
+    assignment.client_name,
+    formatPeriod(assignment.start_date, assignment.end_date),
+    amounts,
+  ]
+    .filter(Boolean)
+    .join(', ');
   return {
     key: `${index}-${assignment.name}`,
     text: assignment.name,
@@ -89,7 +93,6 @@ export function assignmentRow(
       text: statusLabel(assignment.status),
       color: STATUS_COLORS[assignment.status] ?? 'neutral',
     },
-    ...(end ? { end } : {}),
   };
 }
 

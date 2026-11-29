@@ -69,13 +69,12 @@ describe('childProblemText', () => {
 });
 
 describe('assignmentRow', () => {
-  it('shows the client and period quietly, the status as tag and the amounts at the end', () => {
+  it('shows the client, period and amounts quietly and the status as tag', () => {
     const row = assignmentRow(ASSIGNMENT, 3, 'running');
     expect(row.key).toBe('3-Zaaksysteem koppelen');
     expect(row.text).toBe('Zaaksysteem koppelen');
-    expect(plain(row.notice)).toMatch(/^BZK, vanaf .*2026$/);
+    expect(plain(row.notice)).toMatch(/^BZK, vanaf .*2026, uitgeput € 1\.200 van € 10\.000$/);
     expect(row.tag).toEqual({ text: 'In uitvoering', color: 'success' });
-    expect(plain(row.end)).toBe('uitgeput € 1.200 van € 10.000');
     expect(row.href).toBeUndefined();
   });
 
@@ -106,16 +105,22 @@ describe('assignmentRow by group', () => {
   };
 
   it('shows the quote amount for a potential assignment, not what is used', () => {
-    expect(plain(assignmentRow(quoted, 0, 'potential').end)).toBe('offerte € 12.500');
+    const notice = plain(assignmentRow(quoted, 0, 'potential').notice);
+    expect(notice).toMatch(/, offerte € 12\.500$/);
+    expect(notice).not.toContain('uitgeput');
   });
 
-  it('shows nothing at the end of a potential assignment without a quote', () => {
-    expect(assignmentRow({ ...quoted, quoted_cents: null }, 0, 'potential').end).toBeUndefined();
+  it('shows no amount for a potential assignment without a quote', () => {
+    expect(plain(assignmentRow({ ...quoted, quoted_cents: null }, 0, 'potential').notice)).toMatch(
+      /2026$/,
+    );
   });
 
   it('keeps what is used of what is budgeted for running and done', () => {
     for (const group of ['running', 'done'] as const) {
-      expect(plain(assignmentRow(ASSIGNMENT, 0, group).end)).toBe('uitgeput € 1.200 van € 10.000');
+      expect(plain(assignmentRow(ASSIGNMENT, 0, group).notice)).toMatch(
+        /, uitgeput € 1\.200 van € 10\.000$/,
+      );
     }
   });
 });
