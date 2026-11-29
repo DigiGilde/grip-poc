@@ -27,9 +27,9 @@ async def _ended(db, build, owner, status: str = "accounted"):
 
 def test_the_plan_asks_for_it_and_keeps_the_older_plans():
     plan = current_plan()
-    assert plan.version == "2026.5"
-    assert set(plan.replaces) == {"2026.2", "2026.3", "2026.4"}
-    assert {"2026.2", "2026.3", "2026.4", "2026.5"} <= set(known_plans())
+    assert plan.version == "2026.6"
+    assert set(plan.replaces) == {"2026.2", "2026.3", "2026.4", "2026.5"}
+    assert {"2026.2", "2026.3", "2026.4", "2026.5", "2026.6"} <= set(known_plans())
     assert known_plans()["2026.3"].template(KEY) is None
     template = plan.template(KEY)
     assert template is not None
@@ -121,7 +121,7 @@ async def test_a_case_on_plan_2026_3_moves_to_the_current_plan(
     await db_session.flush()
     await evaluate(today=since + timedelta(days=365))
     row = await db_session.get(TaskCase, ("assignment", assignment.id))
-    assert row is not None and row.plan_version == "2026.5"
+    assert row is not None and row.plan_version == "2026.6"
     assert [t.status for t in await tasks(db_session, key=KEY)] == ["todo"]
 
 

@@ -394,6 +394,81 @@ async def test_the_final_report_closes_by_its_fact(db_session, build, evaluate):
     assert (await one(db_session, "uitvoering.eindrapport")).status == "done"
 
 
+# --- a running assignment without a budget ----------------------------------------
+
+MISSING_BUDGET = "uitvoering.begroting_ontbreekt"
+
+
+async def test_an_agreed_assignment_without_a_budget_asks_for_one(
+    db_session, build, evaluate
+):
+    assignment = await build.assignment(status="in_progress")
+    await evaluate()
+    task = await one(db_session, MISSING_BUDGET)
+    assert task.status == "todo"
+    assert task.track == "uitvoering"
+    assert task.assignee_role == "owner"
+    assert task.link == f"/opdrachten/{assignment.id}/begroting"
+
+    await build.line(assignment)
+    await evaluate()
+    task = await one(db_session, MISSING_BUDGET)
+    assert task.status == "done"
+    assert task.completed_by_fact == "budget_has_line"
+
+
+async def test_an_accepted_and_an_internal_running_assignment_ask_too(
+    db_session, build, evaluate
+):
+    accepted = await build.assignment("Akkoord", status="accepted")
+    internal = await build.assignment("Intern", status="in_progress", kind="internal")
+    await evaluate()
+    found = await tasks(db_session, key=MISSING_BUDGET)
+    assert {task.assignment_id for task in found} == {accepted.id, internal.id}
+
+
+async def test_no_missing_budget_task_before_the_agreement_or_after_completion(
+    db_session, build, evaluate
+):
+    await build.assignment("Potentieel", status="quoted")
+    await build.assignment("Concept", status="draft")
+    await build.assignment("Intern concept", kind="internal")
+    await build.assignment("Afgerond", status="completed")
+    await evaluate()
+    assert await tasks(db_session, key=MISSING_BUDGET) == []
+    # The potential ones ask for their budget with the tasks they already had.
+    assert len(await tasks(db_session, key="offerte.aanvraag_uitwerken")) == 2
+    assert len(await tasks(db_session, key="intern.begroten")) == 1
+
+
+async def test_the_client_gets_no_missing_budget_task(db_session, build, evaluate):
+    us = await build.organisation("Wij als opdrachtgever", instance_uri=INSTANCE)
+    await build.assignment(status="in_progress", client=us)
+    await evaluate()
+    assert await tasks(db_session, key=MISSING_BUDGET) == []
+
+
+async def test_a_running_case_on_plan_2026_5_gets_the_missing_budget_task(
+    db_session, build, evaluate
+):
+    from grip.models.task import TaskCase
+
+    assignment = await build.assignment(status="in_progress")
+    db_session.add(
+        TaskCase(
+            case_kind="assignment",
+            case_id=assignment.id,
+            plan_version="2026.5",
+            evaluated_at=NOW,
+        )
+    )
+    await db_session.flush()
+    await evaluate()
+    row = await db_session.get(TaskCase, ("assignment", assignment.id))
+    assert row is not None and row.plan_version == "2026.6"
+    assert (await one(db_session, MISSING_BUDGET)).status == "todo"
+
+
 # --- vacancies --------------------------------------------------------------------
 
 

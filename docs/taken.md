@@ -168,7 +168,7 @@ De takenlaag luistert naar alle bestaande domeingebeurtenissen en doet bij elk h
 
 ## Het meegeleverde plan
 
-Versie 2026.5, in `backend/grip/data/tasks/plan.json`; 34 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
+Versie 2026.6, in `backend/grip/data/tasks/plan.json`; 35 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
 
 ### Opdracht
 
@@ -184,6 +184,7 @@ Versie 2026.5, in `backend/grip/data/tasks/plan.json`; 34 sjablonen. De titels h
 | Offerte | Beoordeel de ontvangen offerte | Feit: er is akkoord gegeven of afgewezen | Tekenbevoegde |  |
 | Team | Vul de rol (rol) in | Feit: de rol is ingevuld | Planner |  |
 | Uitvoering | Zet de opdracht in uitvoering | Feit: de opdracht is in uitvoering | Eigenaar |  |
+| Uitvoering | Maak de begroting | Feit: de begroting heeft een regel | Eigenaar |  |
 | Uitvoering | Sluit (maand) af | Feit: de maand is afgesloten | Eigenaar of manager | 5 werkdagen na het einde van de maand |
 | Uitvoering | Lever het eindrapport op | Feit: het eindrapport is uitgegeven | Eigenaar |  |
 | Uitvoering | Sluit het dossier | Feit: het dossier is gesloten | Eigenaar |  |
@@ -192,6 +193,8 @@ Versie 2026.5, in `backend/grip/data/tasks/plan.json`; 34 sjablonen. De titels h
 | Financiën | Lever de naverrekening van (maand) aan | Feit: de naverrekening is aangeleverd | Eigenaar of manager | 5 werkdagen na het ontstaan |
 
 Afsluiten gaat per maand. Aanleveren en de factuur vastleggen gaan per factuurperiode van de opdracht: een maand of een kalenderkwartaal. Een periode is klaar om aan te leveren als elke maand met inzet erin is afgesloten.
+
+"Maak de begroting" onder Uitvoering is voor een opdracht met akkoord of in uitvoering, ook een interne, die geen begrotingsregel heeft. De taak hoort bij de stap Uitvoeren, zodat het verloop niet zegt dat er niets te doen is zolang de begroting ontbreekt. Een potentiële opdracht vraagt haar begroting met de taak onder Offerte, of bij een interne opdracht onder Uitvoering vóór het starten.
 
 "Sluit het dossier" is het voorstel uit ADR 0057: een opdracht die is afgerond, verantwoord of geannuleerd en een jaar niet is gewijzigd. Inzien telt niet als wijziging, wat grip zelf doet ook niet, en een taak oppakken of doorgeven evenmin. Wie op Gegevens van de opdracht "Houd dossier open" kiest, laat de taak vervallen; de klok begint dan opnieuw. Staat de taak `dossier.close_after_proposal_days` dagen open en is er sinds het voorstel niets veranderd, dan sluit grip het dossier zelf. Die dagen tellen vanaf de laatste wijziging aan de taak; zonder taak sluit grip niets. In het verloop staat de stap "Dossier sluiten" alleen zolang het voorstel geldt.
 
@@ -230,7 +233,7 @@ De instantie is een zaak zonder pagina en zonder verloop (ADR 0061). Haar enige 
 
 ### Een nieuwe versie van het plan
 
-Een zaak houdt de versie waarmee ze begon. Een plan kan onder `replaces` oudere versies noemen waarvan het de lopende zaken overneemt; dat is voor een versie waarin het werk verkeerd was ingedeeld, niet voor elke wijziging. Versie 2026.3 nam de zaken van 2026.2 over; versie 2026.4 neemt die van 2026.2 en 2026.3 over, zodat ook een lopende zaak het voorstel krijgt om haar dossier te sluiten. Versie 2026.5 neemt die van 2026.2 tot en met 2026.4 over: de opdrachtgever kreeg na het besluit geen stap meer, zodat een lopende opdracht in de lijst "Afgerond" heette; nu volgt de stap Uitvoering. Bij de eerstvolgende evaluatie krijgt zo'n zaak de taken van het nieuwe plan. Een open taak die het nieuwe plan niet meer vraagt, vervalt; een taak die beide plannen vragen, blijft dezelfde taak.
+Een zaak houdt de versie waarmee ze begon. Een plan kan onder `replaces` oudere versies noemen waarvan het de lopende zaken overneemt; dat is voor een versie waarin het werk verkeerd was ingedeeld, niet voor elke wijziging. Versie 2026.3 nam de zaken van 2026.2 over; versie 2026.4 neemt die van 2026.2 en 2026.3 over, zodat ook een lopende zaak het voorstel krijgt om haar dossier te sluiten. Versie 2026.5 neemt die van 2026.2 tot en met 2026.4 over: de opdrachtgever kreeg na het besluit geen stap meer, zodat een lopende opdracht in de lijst "Afgerond" heette; nu volgt de stap Uitvoering. Versie 2026.6 neemt die van 2026.2 tot en met 2026.5 over: een lopende opdracht zonder begroting krijgt de taak om de begroting te maken. Bij de eerstvolgende evaluatie krijgt zo'n zaak de taken van het nieuwe plan. Een open taak die het nieuwe plan niet meer vraagt, vervalt; een taak die beide plannen vragen, blijft dezelfde taak.
 
 Een taak vervalt als haar voorwaarden niet meer gelden voordat haar feit geldt, of als haar onderwerp verdwijnt. Geldt een feit later niet meer (een heropende maand), dan gaat de taak weer open.
 

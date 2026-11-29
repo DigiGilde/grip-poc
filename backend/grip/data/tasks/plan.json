@@ -1,9 +1,10 @@
 {
-  "version": "2026.5",
+  "version": "2026.6",
   "replaces": [
     "2026.2",
     "2026.3",
-    "2026.4"
+    "2026.4",
+    "2026.5"
   ],
   "description": "Het meegeleverde plan. Een taak ontstaat als alles onder 'when' waar is en sluit zodra het feit onder 'done_when' waar is. Namen van onderwerpen ('for'), feiten en rollen komen uit de catalogus in grip/tasks/catalogue.py; het plan kan er geen bedenken. Onder 'courses' staat per soort zaak het verloop: de stappen, het feit dat een stap afrondt en de taken die bij de stap horen.",
   "case_kinds": {
@@ -235,6 +236,22 @@
           "done_when": "started",
           "assignee": "owner",
           "link": "/opdrachten/{assignment_id}"
+        },
+        {
+          "key": "uitvoering.begroting_ontbreekt",
+          "track": "uitvoering",
+          "title": "Maak de begroting",
+          "for": "case",
+          "when": [
+            "contractor",
+            "agreed",
+            "not completed",
+            "not budget_has_line",
+            "not at_rest"
+          ],
+          "done_when": "budget_has_line",
+          "assignee": "owner",
+          "link": "/opdrachten/{assignment_id}/begroting"
         },
         {
           "key": "uitvoering.maand_afsluiten",
@@ -529,6 +546,7 @@
                 "completed"
               ],
               "tasks": [
+                "uitvoering.begroting_ontbreekt",
                 "bemensing.rol_invullen",
                 "uitvoering.maand_afsluiten",
                 "financien.factuurgegevens_aanleveren",
@@ -585,6 +603,7 @@
                 "completed"
               ],
               "tasks": [
+                "uitvoering.begroting_ontbreekt",
                 "bemensing.rol_invullen",
                 "uitvoering.maand_afsluiten",
                 "financien.factuurgegevens_aanleveren",
