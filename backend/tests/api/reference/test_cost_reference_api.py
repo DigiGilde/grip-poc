@@ -125,8 +125,10 @@ async def test_ask_an_executor(client, world, as_person, gilde):
         "Hotelovernachtingen",
         60000,
     )
-    assert body["forecast_cents"] is None and body["actual_cents"] is None
-    assert body["invoice_lines"] == [] and body["executor_lines"] == []
+    assert body["forecast_cents"] is None
+    assert body["actual_cents"] is None
+    assert body["invoice_lines"] == []
+    assert body["executor_lines"] == []
 
     # A change before the supplier has it replaces what was asked.
     item_id = body["id"]
@@ -163,7 +165,8 @@ async def test_what_the_supplier_has_is_read_there(
     item_id = await _made(db_session, world, gilde)
     as_person(world.beheerder)
     body = (await client.get(f"/api/costs/{item_id}")).json()
-    assert body["reference_state"] == "found" and body["change_state"] is None
+    assert body["reference_state"] == "found"
+    assert body["change_state"] is None
     assert body["description"] == "Zaal en catering"
     assert (body["budgeted_cents"], body["actual_cents"]) == (450000, 285000)
     assert body["invoice_lines"] == []
@@ -198,7 +201,8 @@ async def test_what_the_supplier_has_is_read_there(
         "found",
     )
     assert cost["total_cents"] == 285000
-    assert line["incomplete_by"] == [] and lines["incomplete_by"] == []
+    assert line["incomplete_by"] == []
+    assert lines["incomplete_by"] == []
 
 
 async def test_what_cannot_be_read_makes_the_totals_incomplete(
@@ -305,7 +309,8 @@ async def test_the_supplier_sees_who_asked(client, world, as_person, db_session)
     as_person(world.beheerder)
     body = (await client.get(f"/api/costs/{item.id}")).json()
     assert body["requested_by_name"] == "Voorbeeldprogramma"
-    assert body["reference_state"] is None and body["executor_name"] is None
+    assert body["reference_state"] is None
+    assert body["executor_name"] is None
     # The asked amount is the supplier's first expected invoice.
     assert [(line["kind"], line["amount_cents"]) for line in body["invoice_lines"]] == [
         ("estimate", 450000)

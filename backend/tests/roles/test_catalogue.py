@@ -141,7 +141,7 @@ async def test_changing_and_clearing_the_role_of_a_line(db_session, assignment):
 
 
 async def test_a_line_needs_a_role_or_a_description(db_session, assignment):
-    with pytest.raises(
+    with pytest.raises(  # noqa: PT012 - the savepoint must roll back on the raise
         DomainValidationError, match="rol of geef de regel een omschrijving"
     ):
         async with db_session.begin_nested():

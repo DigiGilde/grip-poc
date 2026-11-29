@@ -100,7 +100,8 @@ async def test_closing_is_one_fact_that_sets_the_day(
         "dossier_closed_on": day.isoformat(),
     }
     report = await differences(db_session, ended.id)
-    assert report.checked and not report.differences
+    assert report.checked
+    assert not report.differences
 
 
 async def test_reopening_clears_the_day_and_keeping_open_changes_no_row(
@@ -126,7 +127,8 @@ async def test_reopening_clears_the_day_and_keeping_open_changes_no_row(
         "reason": REASON,
     }
     report = await differences(db_session, ended.id)
-    assert report.checked and not report.differences
+    assert report.checked
+    assert not report.differences
 
 
 async def test_a_reopen_holds_its_reason_in_the_fact_and_the_change_line(
@@ -399,7 +401,9 @@ async def test_every_write_path_refuses_a_closed_dossier(
         ),
     }
     for name, write in writes.items():
-        with pytest.raises(DossierClosedError, match="de beheerder het heropent"):
+        with pytest.raises(  # noqa: PT012 - the fail message names the write
+            DossierClosedError, match="de beheerder het heropent"
+        ):
             await write()
             pytest.fail(f"{name} changed a closed dossier")
 
@@ -417,7 +421,8 @@ async def test_a_reopened_dossier_can_change_again(db_session, beheerder, ended)
         db_session, ended.id, actor=beheerder, notes="Later"
     )
     await assignments.transition(db_session, ended.id, "in_progress", actor=beheerder)
-    assert ended.notes == "Later" and ended.status == "in_progress"
+    assert ended.notes == "Later"
+    assert ended.status == "in_progress"
 
 
 # --- activity ----------------------------------------------------------------
@@ -502,7 +507,8 @@ async def test_taking_a_text_out_of_the_record_is_no_activity(
         db_session, assignment.id, changed, ["assignment.notes"], actor=beheerder
     )
     await db_session.flush()
-    assert before is not None and before < clock.today()
+    assert before is not None
+    assert before < clock.today()
     assert await dossiers.last_activity_on(db_session, assignment.id) == before
 
 
@@ -604,7 +610,8 @@ async def test_settings_are_whole_days_or_empty(db_session, beheerder):
     values = await instance_settings.set_values(
         db_session, {PROPOSE: 0, AFTER: None}, actor=beheerder
     )
-    assert values[PROPOSE] == 0 and values[AFTER] is None
+    assert values[PROPOSE] == 0
+    assert values[AFTER] is None
 
 
 async def _propose(db, assignment, on: date) -> Task:
@@ -659,7 +666,8 @@ async def test_grip_closes_what_nobody_settled(
     assert other.dossier_closed_on is None
     [fact] = await _facts(db_session, ended.id)
     assert fact.type == "chronolexogram.dossier_closed"
-    assert fact.actor_kind == "system" and fact.actor_person_id is None
+    assert fact.actor_kind == "system"
+    assert fact.actor_person_id is None
     assert fact.new_value["fields"]["dossier_closed_on"] == overdue.isoformat()
     # Grip closing a dossier is no activity: the day stays where it was.
     assert await dossiers.last_activity_on(db_session, ended.id) == quiet

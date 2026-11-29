@@ -338,7 +338,7 @@ def _budget_moved(
     quote = max(in_force, key=lambda item: (item.issued_at, item.id))
     try:
         current = quotes.budget_part(
-            [line_source(cast(Any, line)) for line in lines],
+            [line_source(cast("Any", line)) for line in lines],
             rates,
             pricing.DEFAULT_OPTIONS,
         )
@@ -364,12 +364,12 @@ async def _approval_state(
         requirement=quote_approval.requirement_from(
             outside.mode, outside.threshold, quote.total_cents
         ),
-        current=cast(QuoteApproval | None, current),
-        history=tuple(cast(Sequence[QuoteApproval], ordered)),
+        current=cast("QuoteApproval | None", current),
+        history=tuple(cast("Sequence[QuoteApproval]", ordered)),
         approver_available=await quote_approval.approver_available(
             session,
             excluding=await quote_approval.second_person_excluded(
-                session, cast(Any, current), cast(Any, quote)
+                session, cast("Any", current), cast("Any", quote)
             ),
             on=today,
         ),
@@ -463,10 +463,10 @@ async def _course(
 def _priced(
     assignment_id: UUID, lines: Sequence[SimpleNamespace], rates: calc.RateBook
 ) -> assignment_views.PricedLines:
-    calc_lines = tuple(pricing.to_calc_line(cast(Any, line)) for line in lines)
+    calc_lines = tuple(pricing.to_calc_line(cast("Any", line)) for line in lines)
     return assignment_views.price_lines(
         assignment_id,
-        cast(Any, lines),
+        cast("Any", lines),
         replace(pricing.no_inputs(rates), lines=calc_lines),
         None,
         pricing.DEFAULT_OPTIONS,
@@ -569,7 +569,7 @@ def _changed_quotes(before: Ledger | None, ledger: Ledger) -> set[str]:
             row = ledger.table(change.table).get(change.id) or earlier.table(
                 change.table
             ).get(change.id)
-            changed.add(str(cast(Mapping[str, Any], row)["quote_id"]))
+            changed.add(str(cast("Mapping[str, Any]", row)["quote_id"]))
     return changed
 
 
@@ -607,7 +607,7 @@ def _quote_out(
     def recipient_of(offer: SimpleNamespace) -> str | None:
         if offer.channel == quote_channels.OFFER_SIGNING_LINK and not reader.manages:
             return None
-        return cast(str | None, offer.recipient)
+        return cast("str | None", offer.recipient)
 
     def invitation_of(offer: SimpleNamespace) -> StandInvitationOut | None:
         invitation = invitations.get(offer.invitation_id)

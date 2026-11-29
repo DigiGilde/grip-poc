@@ -218,7 +218,8 @@ async def test_deleting_a_line_deletes_its_files(
     as_person(world.owner)
     await _upload(client, item, line)
     resp = await client.delete(f"/api/costs/{item.id}/invoice-lines/{line.id}")
-    assert resp.status_code == 200 and resp.json()["invoice_lines"] == []
+    assert resp.status_code == 200
+    assert resp.json()["invoice_lines"] == []
     left = await db_session.scalar(select(func.count()).select_from(StoredDocument))
     assert left == 0
 
@@ -226,7 +227,7 @@ async def test_deleting_a_line_deletes_its_files(
 async def test_adding_a_line_tells_which_line_it_made(
     client, world, as_person, invoice
 ):
-    item, _line_ = invoice
+    item, _line = invoice
     as_person(world.owner)
     resp = await client.post(
         f"/api/costs/{item.id}/invoice-lines",
@@ -237,7 +238,8 @@ async def test_adding_a_line_tells_which_line_it_made(
     created = next(
         x for x in body["invoice_lines"] if x["id"] == body["created_invoice_line_id"]
     )
-    assert created["reference"] == "HOST-26-02" and created["attachments"] == []
+    assert created["reference"] == "HOST-26-02"
+    assert created["attachments"] == []
 
 
 async def test_a_line_can_be_corrected(client, world, as_person, invoice, db_session):

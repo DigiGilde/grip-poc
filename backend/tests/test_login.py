@@ -27,12 +27,14 @@ async def test_first_login_binds_subject_on_verified_email(db_session, create_pe
         name="Nieuwe Collega",
     )
 
-    assert person is not None and person.id == provisioned.id
+    assert person is not None
+    assert person.id == provisioned.id
     assert person.oidc_subject == "sub-1"
     assert person.name == "Nieuwe Collega"
 
     audit = (await db_session.execute(select(AuditLog))).scalars().one()
-    assert audit.entity == "person" and audit.entity_id == str(person.id)
+    assert audit.entity == "person"
+    assert audit.entity_id == str(person.id)
     assert audit.old_value == {"oidc_subject": None}
     assert audit.new_value == {"oidc_subject": "sub-1"}
 
@@ -42,7 +44,8 @@ async def test_given_name_is_kept_on_first_login(db_session, create_person):
     person = await resolve_person_for_login(
         db_session, sub="s", email="a@example.org", email_verified=True, name="IdP"
     )
-    assert person is not None and person.name == "Ingevoerde Naam"
+    assert person is not None
+    assert person.name == "Ingevoerde Naam"
 
 
 async def test_unverified_email_does_not_bind(db_session, create_person):
@@ -59,7 +62,8 @@ async def test_bound_person_is_matched_on_subject_not_email(db_session, create_p
     person = await resolve_person_for_login(
         db_session, sub="sub-1", email="nieuw-adres@example.org", email_verified=False
     )
-    assert person is not None and person.id == bound.id
+    assert person is not None
+    assert person.id == bound.id
 
 
 async def test_email_of_bound_person_cannot_be_taken_over(db_session, create_person):
@@ -127,7 +131,8 @@ async def test_another_subject_for_a_bound_person_is_refused_and_logged(
     # Who it is follows from the id; the address and the subjects stay out.
     logged = " ".join(r.getMessage() for r in caplog.records)
     assert "gebonden@example.org" not in logged
-    assert "sub-oud" not in logged and "sub-nieuw" not in logged
+    assert "sub-oud" not in logged
+    assert "sub-nieuw" not in logged
 
 
 async def test_unbinding_lets_the_next_login_bind_again(db_session, create_person):
@@ -158,7 +163,8 @@ async def test_unbinding_lets_the_next_login_bind_again(db_session, create_perso
     again = await resolve_person_for_login(
         db_session, sub="sub-nieuw", email="gebonden@example.org", email_verified=True
     )
-    assert again is not None and again.id == person.id
+    assert again is not None
+    assert again.id == person.id
     assert person.oidc_subject == "sub-nieuw"
 
 

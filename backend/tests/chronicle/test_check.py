@@ -153,7 +153,7 @@ def test_the_check_runs_on_an_instance_that_holds_no_example_data():
     with pytest.raises(SeedRefusedError):
         ensure_local_instance(Settings(_env_file=None, **REAL_INSTANCE))
 
-    run = subprocess.run(  # noqa: S603
+    run = subprocess.run(
         [sys.executable, "-m", "grip.chronicle.check"],
         cwd=BACKEND,
         env={

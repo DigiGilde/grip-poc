@@ -63,7 +63,7 @@ class AssignmentRequestIn(BaseModel):
     def _uris(cls, value: list[str]) -> list[str]:
         cleaned: list[str] = []
         for uri in value:
-            uri = uri.strip()
+            uri = uri.strip()  # noqa: PLW2901 - normalised in place
             if not uri.startswith(("https://", "http://")) or len(uri) > 500:
                 raise ValueError("Een context-URI begint met https:// of http://.")
             if uri not in cleaned:

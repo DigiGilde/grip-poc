@@ -121,7 +121,8 @@ async def test_the_draft_prefills_the_report(closed, as_person):
     response = await as_person(closed.owner).get(_url(closed, "/draft"))
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["delivered"] == [] and body["not_delivered"] == []
+    assert body["delivered"] == []
+    assert body["not_delivered"] == []
     assert body["total_cost"]["currency"] == "EUR"
 
 
@@ -235,7 +236,8 @@ def test_a_draft_without_class_b_has_no_total_cost():
         }
     )
     body = build_response(value, {DataClass.ASSIGNMENT_BASIC})
-    assert "total_cost" not in body and "123" not in str(body)
+    assert "total_cost" not in body
+    assert "123" not in str(body)
 
 
 async def test_permission_flag_follows_decide(closed, as_person):

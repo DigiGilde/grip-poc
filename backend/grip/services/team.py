@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip import calc
@@ -238,7 +238,7 @@ async def unbind_login(
 # -- functions ----------------------------------------------------------------
 
 
-def _held_on(day: date):
+def _held_on(day: date) -> tuple[ColumnElement[bool], ColumnElement[bool]]:
     return (
         PersonRole.start_date <= day,
         or_(PersonRole.end_date.is_(None), PersonRole.end_date >= day),

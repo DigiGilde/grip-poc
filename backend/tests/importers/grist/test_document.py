@@ -31,11 +31,13 @@ def test_columns_carry_type_and_formula(document: GristDocument) -> None:
     inzet = document.table("Inzet")
     assert inzet is not None
     amount = inzet.column("Inzetbedrag")
-    assert amount is not None and amount.is_formula
+    assert amount is not None
+    assert amount.is_formula
     assert "DATEDIF" in amount.formula
     person = inzet.column("Naam")
     assert person is not None
-    assert person.base_type == "Ref" and person.ref_table == "Team"
+    assert person.base_type == "Ref"
+    assert person.ref_table == "Team"
     assert not person.is_formula
 
 
@@ -85,7 +87,7 @@ def test_the_file_is_never_written(grist_path: Path) -> None:
     with GristDocument(grist_path) as doc:
         doc.rows("Team")
         with pytest.raises(sqlite3.OperationalError):
-            doc._db.execute("DELETE FROM Team")  # noqa: SLF001
+            doc._db.execute("DELETE FROM Team")
     assert hashlib.sha256(grist_path.read_bytes()).hexdigest() == before
 
 

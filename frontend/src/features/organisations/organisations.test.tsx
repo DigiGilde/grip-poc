@@ -172,6 +172,7 @@ describe('OrganisationPicker', () => {
       'fetch',
       vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
         if (init?.method === 'POST') {
+          // eslint-disable-next-line vitest/no-conditional-expect -- checks the body of the POST the mock receives
           expect(JSON.parse(String(init.body))).toEqual({
             name: 'Voorbeeldgilde',
             parent_id: null,

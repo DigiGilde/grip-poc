@@ -233,7 +233,8 @@ async def file_of(session: AsyncSession, quote: Quote) -> QuoteFile:
     document = await stored_documents.owned_document(
         session, QUOTE_DOCUMENT, quote.id, document_id, with_content=True
     )
-    assert quote.document_fixed_at is not None and quote.document_origin is not None
+    assert quote.document_fixed_at is not None
+    assert quote.document_origin is not None
     return QuoteFile(
         content=bytes(document.content),
         sha256=document.sha256,

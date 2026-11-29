@@ -123,7 +123,8 @@ def test_pdf_is_tagged_titled_and_in_dutch():
         for font in page["/Resources"]["/Font"].values()
     }
     # Every font is an embedded subset: its name has the six-letter tag.
-    assert fonts and all(name[1:7].isupper() and name[7] == "+" for name in fonts)
+    assert fonts
+    assert all(name[1:7].isupper() and name[7] == "+" for name in fonts)
 
 
 def test_the_same_quote_gives_the_same_bytes():
@@ -153,8 +154,10 @@ def test_pdf_over_two_years_has_subtotals_and_rates_per_year():
         {"year": 2027, "amount": _money(9_072_000)},
     ]
     found = _text(_pdf(content))
-    assert "Subtotaal 2026" in found and "Subtotaal 2027" in found
-    assert "2026: € 18.000,00" in found and "2027: € 18.900,00" in found
+    assert "Subtotaal 2026" in found
+    assert "Subtotaal 2027" in found
+    assert "2026: € 18.000,00" in found
+    assert "2027: € 18.900,00" in found
     assert "€ 177.120,00" in found
 
 
@@ -173,7 +176,8 @@ def test_a_long_table_breaks_pages_and_repeats_its_header():
     last = [
         p.extract_text() for p in reader.pages if "Handtekening" in p.extract_text()
     ]
-    assert len(last) == 1 and "Voor akkoord namens" in last[0]
+    assert len(last) == 1
+    assert "Voor akkoord namens" in last[0]
 
 
 def test_with_and_without_the_ribbon(tmp_path):
@@ -185,9 +189,11 @@ def test_with_and_without_the_ribbon(tmp_path):
         + base64.b64encode(svg.read_bytes()).decode(),
     )
     html = render_quote_html(_content([_line(1)]), _context(with_ribbon))
-    assert 'class="ribbon"' in html and "Logo Rijksoverheid" in html
+    assert 'class="ribbon"' in html
+    assert "Logo Rijksoverheid" in html
     plain = render_quote_html(_content([_line(1)]), _context())
-    assert 'class="ribbon"' not in plain and 'class="plain-head"' in plain
+    assert 'class="ribbon"' not in plain
+    assert 'class="plain-head"' in plain
 
     found = _text(_pdf(_content([_line(1)]), with_ribbon))
     assert "Voorbeeldgilde" in found
@@ -261,7 +267,8 @@ def test_a_rate_that_changes_inside_the_period_shows_every_rate():
 def test_what_the_content_holds_is_escaped():
     content = _content([_line(1, description='<img src=x onerror="alert(1)">')])
     html = render_quote_html(content, _context())
-    assert "<img src=x" not in html and "&lt;img" in html
+    assert "<img src=x" not in html
+    assert "&lt;img" in html
     assert "<script" not in html
 
 

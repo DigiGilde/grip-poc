@@ -59,7 +59,8 @@ async def test_without_a_corpus_the_picker_says_so(
     act_as(cast.requester)
     body = (await client.get("/api/nodes/corpora")).json()
     assert body.get("corpora", []) == []
-    assert "geen corpus" in body["problem"] and "zonder context" in body["problem"]
+    assert "geen corpus" in body["problem"]
+    assert "zonder context" in body["problem"]
 
 
 async def test_search_returns_nodes_of_the_corpus(client, cast, act_as, outway):
@@ -71,14 +72,16 @@ async def test_search_returns_nodes_of_the_corpus(client, cast, act_as, outway):
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["problem"] is None and body["total"] == 2
+    assert body["problem"] is None
+    assert body["total"] == 2
     first = body["results"][0]
     assert first["type"] == "doel"
     assert first["title"] == "Overheidsdiensten hergebruiken gedeelde bouwstenen"
     assert first["managing_organisation"]["name"] == "Voorbeeldministerie"
     assert first["valid_from"] == "2026-01-01"
     sent = outway.requests[-1]
-    assert sent.url.params["q"] == "bouwsteen" and sent.url.params["type"] == "doel"
+    assert sent.url.params["q"] == "bouwsteen"
+    assert sent.url.params["type"] == "doel"
 
 
 @pytest.mark.parametrize(
@@ -96,7 +99,8 @@ async def test_a_corpus_that_fails_does_not_block(
     body = (
         await client.get("/api/nodes/search", params={"corpus": CORPUS_BASE})
     ).json()
-    assert body.get("results", []) == [] and expected in body["problem"]
+    assert body.get("results", []) == []
+    assert expected in body["problem"]
 
 
 async def test_search_in_an_unknown_corpus(client, cast, act_as, outway):
@@ -119,7 +123,8 @@ async def test_lookup_gives_the_node_and_its_chain(client, cast, act_as, outway)
             "/api/nodes/lookup", params={"uri": NODE_URI, "peildatum": "2026-07-01"}
         )
     ).json()
-    assert body["resolved"] is True and body["problem"] is None
+    assert body["resolved"] is True
+    assert body["problem"] is None
     assert body["node"]["type"] == "instrument"
     assert body["node"]["title"] == "Opdracht bouwsteen Alfa"
     chain = body["chain"]
@@ -139,7 +144,8 @@ async def test_a_pasted_uri_of_another_corpus_stays_a_uri(client, cast, act_as, 
     body = (
         await client.get("/api/nodes/lookup", params={"uri": OTHER_NODE_URI})
     ).json()
-    assert body["uri"] == OTHER_NODE_URI and body["resolved"] is False
+    assert body["uri"] == OTHER_NODE_URI
+    assert body["resolved"] is False
     assert "geen corpus gekoppeld" in body["problem"]
     assert "node" not in body or body["node"] is None
 
@@ -161,8 +167,11 @@ async def test_context_of_an_assignment_is_resolved_as_of_a_date(
     assert resolved["node"]["title"] == "Opdracht bouwsteen Alfa"
     assert resolved["chain"]["nodes"][-1]["type"] == "politieke_input"
     # A URI nobody answers for stays visible as a URI.
-    assert bare["uri"] == OTHER_NODE_URI and bare["resolved"] is False
-    assert bare["problem"] and not bare.get("node") and not bare.get("chain")
+    assert bare["uri"] == OTHER_NODE_URI
+    assert bare["resolved"] is False
+    assert bare["problem"]
+    assert not bare.get("node")
+    assert not bare.get("chain")
 
     dated = await client.get(
         f"/api/assignments/{received.assignment.id}/context",
@@ -254,14 +263,17 @@ async def test_lookup_says_where_a_node_comes_from(client, cast, act_as, outway)
         "politieke_input",
     ]
     first, _middle, last = path["steps"]
-    assert first["edge_type"] and not last.get("edge_type")
+    assert first["edge_type"]
+    assert not last.get("edge_type")
     # Every step of this path lies in the corpus this instance can ask.
     assert all(step["resolvable"] and not step["external"] for step in path["steps"])
     # The example chain also runs into another corpus: that path ends there,
     # at a step this instance cannot ask and has no title for.
     end = into_other_corpus["steps"][-1]
-    assert end["external"] is True and end["resolvable"] is False
-    assert not end.get("title") and not end.get("corpus_name")
+    assert end["external"] is True
+    assert end["resolvable"] is False
+    assert not end.get("title")
+    assert not end.get("corpus_name")
     assert "falls_under" not in body or body["falls_under"] is None
 
 

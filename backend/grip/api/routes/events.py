@@ -51,7 +51,7 @@ def _jsonable(value: Any) -> Any:
 
 @router.get("")
 async def list_events(
-    person: CurrentPerson,
+    person: CurrentPerson,  # noqa: ARG001 - authorization dependency
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
@@ -111,14 +111,14 @@ async def _require_manager(decider: Any, subject: Any) -> None:
 
 
 @router.get("/kinds")
-async def list_kinds(person: CurrentPerson) -> dict[str, Any]:
+async def list_kinds(person: CurrentPerson) -> dict[str, Any]:  # noqa: ARG001 - authorization dependency
     """The kinds of subject an event can be about, for a filter."""
     return {"items": sorted(SPECS)}
 
 
 @router.get("/chain")
 async def check_chain(
-    person: CurrentPerson,
+    person: CurrentPerson,  # noqa: ARG001 - authorization dependency
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),

@@ -98,7 +98,7 @@ async def counts(db: AsyncSession) -> dict[UUID, int]:
         .where(*_not_arriving())
         .group_by(FederationOutbox.peer_id)
     )
-    return {peer_id: count for peer_id, count in rows}
+    return {peer_id: count for peer_id, count in rows}  # noqa: C416 - a Result has keys(), so dict() would read it as a mapping
 
 
 async def _final_row(db: AsyncSession, peer_id: UUID, row_id: UUID) -> FederationOutbox:

@@ -177,7 +177,8 @@ async def test_the_signer_gets_the_same_bundle_the_instance_keeps(
     evidence_id = _result(await client.get(intent["authorize_url"]))["bewijs"]
 
     summary = (await client.get(f"/api/signing/evidence/{evidence_id}")).json()
-    assert summary["sound"] is True and summary["wrong"] == []
+    assert summary["sound"] is True
+    assert summary["wrong"] == []
     assert summary["has_identity_statement"] is False
     assert any(
         "geen verklaring van een identiteitsprovider" in t
@@ -199,11 +200,13 @@ async def test_the_signer_gets_the_same_bundle_the_instance_keeps(
     assert bundle["offerte"]["vingerafdruk"] == stored.snapshot_hash
     # What the manager downloads is the same file.
     kept = await act_as(world.manager).get(f"/api/proof/evidence/{evidence_id}/bundle")
-    assert kept.status_code == 200 and kept.json() == bundle
+    assert kept.status_code == 200
+    assert kept.json() == bundle
 
     page = await act_as(world.signer).get(f"/api/signing/evidence/{evidence_id}/page")
     assert page.status_code == 200
-    assert "Akkoordverklaring" in page.text and "Niet bewezen" in page.text
+    assert "Akkoordverklaring" in page.text
+    assert "Niet bewezen" in page.text
 
     # Nobody else's.
     assert (
@@ -398,14 +401,16 @@ async def test_internal_approval_states_the_right_it_relied_on(
     authority = statement["bevoegdheid"]
     assert authority["grondslag"] == "recht"
     assert authority["recht"] == "offertegoedkeurder"
-    assert authority["sinds"] is not None and authority["toegekend_door"]
+    assert authority["sinds"] is not None
+    assert authority["toegekend_door"]
 
     # The event points at the statement by its hash, and carries nothing of it.
     assert len(seen) == 1
     payload = seen[0][1]
     assert payload["statement_hash"] == evidence.statement_hash
     text = json.dumps(payload)
-    assert approver.name not in text and approver.email not in text
+    assert approver.name not in text
+    assert approver.email not in text
     # So does the audit row.
     audit = (
         (
@@ -548,7 +553,8 @@ async def test_a_fresh_authentication_bound_to_the_quote_is_proven(
     report = verify_bundle(bundle)
     assert report.sound
     proven = " ".join(report.of("bewezen"))
-    assert "nonce" in proven and "seconden voor het besluit" in proven
+    assert "nonce" in proven
+    assert "seconden voor het besluit" in proven
     assert "acr=1" in proven
 
     acceptance = (

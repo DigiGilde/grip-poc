@@ -147,19 +147,22 @@ async def test_permissions_tell_the_screen_which_parts_to_offer(world, as_person
     assert owner["reopen_dossier"] is False
 
     planner = await permissions(world.planner)
-    assert (
-        planner["read_staffing"] and planner["read_roster"] and planner["edit_staffing"]
-    )
-    assert not planner["read_financial"] and not planner["edit_basic"]
+    assert planner["read_staffing"]
+    assert planner["read_roster"]
+    assert planner["edit_staffing"]
+    assert not planner["read_financial"]
+    assert not planner["edit_basic"]
 
     # A team member sees who is on the team, not how much time or money.
     member = await permissions(world.member)
     assert member["read_roster"]
-    assert not member["read_staffing"] and not member["read_financial"]
+    assert not member["read_staffing"]
+    assert not member["read_financial"]
 
     lezer = await permissions(world.lezer)
     assert lezer["read_financial"]
-    assert not lezer["read_roster"] and not lezer["read_staffing"]
+    assert not lezer["read_roster"]
+    assert not lezer["read_staffing"]
 
 
 async def test_a_new_assignment_is_potential_and_needs_only_a_name(world, as_person):

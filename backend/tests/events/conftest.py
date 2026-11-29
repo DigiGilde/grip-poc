@@ -35,7 +35,7 @@ def _no_stream_handlers():
 
 
 def alembic(url: str, *args: str) -> None:
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [sys.executable, "-m", "alembic", *args],
         cwd=BACKEND,
         env={**os.environ, "DATABASE_URL": url, "DEV_NO_AUTH": "1"},

@@ -37,12 +37,13 @@ ROWS = {
 
 
 def _alembic(env: dict[str, str], *args: str) -> None:
-    result = subprocess.run(  # noqa: S603 - fixed command, own interpreter
+    result = subprocess.run(
         [sys.executable, "-m", "alembic", *args],
         cwd=BACKEND,
         env=env,
         capture_output=True,
         text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
 
@@ -117,7 +118,8 @@ async def test_final_messages_get_their_reason_and_start_set_aside():
         for name, (_status, _code, _error, reason) in ROWS.items():
             row = rows[ids[name]]
             assert row.failure == reason, name
-            assert row.failing_since is not None and row.set_aside_at is not None
+            assert row.failing_since is not None
+            assert row.set_aside_at is not None
             assert row.retry_until is None
         pending = rows[ids["pending"]]
         assert (pending.failure, pending.failing_since, pending.set_aside_at) == (

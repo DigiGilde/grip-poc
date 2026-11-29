@@ -162,7 +162,8 @@ async def test_the_owner_reads_its_own_assignments_without_financial_inspection(
             decision = await decide(
                 decider, subject, Action.READ, resource, data_class, closed
             )
-            assert decision.allowed and decision.reason == "relation:owner"
+            assert decision.allowed
+            assert decision.reason == "relation:owner"
         assert not await decide(
             decider, subject, Action.READ, resource, DataClass.STAFFING, closed
         )
@@ -207,7 +208,8 @@ async def test_only_the_owner_reads_the_agency_totals(role):
     decision = await decide(
         owner, subject, Action.READ, totals, DataClass.ASSIGNMENT_FINANCIAL, pull
     )
-    assert decision.allowed and decision.reason == "relation:owner"
+    assert decision.allowed
+    assert decision.reason == "relation:owner"
     assert not await decide(
         other, subject, Action.READ, totals, DataClass.ASSIGNMENT_FINANCIAL, pull
     )

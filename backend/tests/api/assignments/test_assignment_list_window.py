@@ -48,7 +48,8 @@ async def test_a_page_is_a_window_on_the_whole_list(world, more, as_person):
     beyond = (
         await client.get("/api/assignments", params={"page": 9, "page_size": 3})
     ).json()
-    assert beyond["items"] == [] and beyond["total"] == 7
+    assert beyond["items"] == []
+    assert beyond["total"] == 7
 
 
 async def test_phase_and_search_narrow_the_list_on_the_server(world, more, as_person):

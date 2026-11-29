@@ -139,7 +139,8 @@ async def test_no_month_delivery_invoice_or_terms(db_session, ended, as_person):
     client = as_person(ended.owner)
     assert (await client.get(_url(ended, "months"))).json()["may_close"] is False
     month = (await client.get(_url(ended, "months/2026-01"))).json()
-    assert month["may_close"] is False and month["may_reopen"] is False
+    assert month["may_close"] is False
+    assert month["may_reopen"] is False
     billing = (await client.get(_url(ended, "billing"))).json()
     for name in (
         "may_close",

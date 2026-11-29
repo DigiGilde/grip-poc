@@ -73,6 +73,7 @@ function load(fetchImpl: (request: unknown) => Promise<Response>) {
       clearAppBadge: vi.fn(async () => undefined),
     },
   };
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- runs public/sw.js against the stubs
   new Function('self', 'caches', 'fetch', 'Response', 'URL', source)(
     self,
     caches,

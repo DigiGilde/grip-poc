@@ -408,7 +408,7 @@ export const ROLE_SOURCE_LABELS: Record<PersonRole['source'], string> = {
 };
 
 /** The periods of a billing scale, newest first, each with the scale before it. */
-export function scaleHistory(scales: Scale[]): Array<Scale & { previous: number | null }> {
+export function scaleHistory(scales: Scale[]): (Scale & { previous: number | null })[] {
   const ordered = [...scales].sort((a, b) => (a.valid_from < b.valid_from ? -1 : 1));
   return ordered
     .map((entry, index) => ({

@@ -177,7 +177,8 @@ async def test_the_outbox_does_not_deliver_across_the_boundary(
     settings = as_example(fed_settings)
     row.next_attempt_at = datetime.now(UTC)
     stats = await send_due(db_session, fake_outway.client(settings), settings)
-    assert stats.sent == 1 and len(fake_outway.requests) == 1
+    assert stats.sent == 1
+    assert len(fake_outway.requests) == 1
 
 
 async def test_the_outbox_of_an_example_waits_while_the_examples_go_back(
@@ -191,7 +192,8 @@ async def test_the_outbox_of_an_example_waits_while_the_examples_go_back(
     fake_outway.handler = lambda _request: httpx.Response(201, json={})
     with clock.at(datetime(2026, 3, 10, 2, 5, tzinfo=UTC)):  # 03:05 local
         quiet = await send_due(db_session, fake_outway.client(settings), settings)
-    assert quiet.total == 0 and fake_outway.requests == []
+    assert quiet.total == 0
+    assert fake_outway.requests == []
 
 
 async def test_the_other_side_is_as_good_as_unknown_to_the_domain(
@@ -265,7 +267,8 @@ async def test_after_the_reset_the_waiting_request_goes_out_again(
     finally:
         events.clear_handlers()
 
-    assert before and stats.sent == len(before)
+    assert before
+    assert stats.sent == len(before)
     rows = (await db_session.execute(select(FederationOutbox))).scalars().all()
     assert {row.operation for row in rows} == {"requestCostItem"}
     assert all(row.peer.peer_id == GUILD_PEER_ID for row in rows)

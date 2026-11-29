@@ -44,7 +44,7 @@ export function RequestQuotePage() {
     mutationFn: requestQuote,
     onSuccess: (created) => {
       void queryClient.invalidateQueries({ queryKey: clientKeys.all });
-      navigate(clientAssignmentPath(created.id));
+      void navigate(clientAssignmentPath(created.id));
     },
     onError: (failure) => setError(errorMessage(failure)),
   });
@@ -148,7 +148,7 @@ export function RequestQuotePage() {
                 loading={send.isPending}
                 onClick={submit}
               />
-              <Button text="Annuleer" onClick={() => navigate(PATHS.client)} />
+              <Button text="Annuleer" onClick={() => void navigate(PATHS.client)} />
             </nldd-button-group>
           </nldd-simple-section>
         </>

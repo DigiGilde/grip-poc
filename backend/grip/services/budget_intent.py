@@ -233,9 +233,11 @@ def _category_notes(runs: list[CategoryRun], chosen: str) -> list[str]:
         else "De tarievenkaarten delen de schaal van deze persoon per jaar anders in"
     )
     return [
-        f"{cause}: {'; '.join(parts)}. De regel krijgt categorie {chosen}, die van "
-        "het begin van de periode. Inzet wordt per maand geprijsd op de schaal van "
-        "die maand, dus de regel loopt in de andere maanden over of onder."
+        (
+            f"{cause}: {'; '.join(parts)}. De regel krijgt categorie {chosen}, die van "
+            "het begin van de periode. Inzet wordt per maand geprijsd op de schaal van "
+            "die maand, dus de regel loopt in de andere maanden over of onder."
+        )
     ]
 
 
@@ -398,7 +400,8 @@ async def _reserve(
     actor: Person | None,
     allow_closed_year: bool,
 ) -> Allocation | None:
-    assert line.intended_person_id and line.fte is not None
+    assert line.intended_person_id
+    assert line.fte is not None
     # The stored size: the reservation must equal what a later read of the
     # line gives, to the last decimal.
     await session.refresh(line, attribute_names=["fte", "start_date", "end_date"])
@@ -465,7 +468,9 @@ async def _follow(
     allow_closed_year: bool,
 ) -> None:
     """Carry a change of the line to the reservation, field by field."""
-    assert line.start_date and line.end_date and line.fte is not None
+    assert line.start_date
+    assert line.end_date
+    assert line.fte is not None
     changes: dict[str, Any] = {}
     if (
         line.start_date != before["start_date"]

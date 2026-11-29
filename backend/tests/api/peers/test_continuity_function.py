@@ -347,7 +347,8 @@ async def test_decide_sets_and_binds_the_continuity_function():
 
     set_it = Action.SET_CONTINUITY_FUNCTION
     got = await decide(decider, boss, set_it, Resource.instance())
-    assert got.allowed and got.reason == "organisation:owner"
+    assert got.allowed
+    assert got.reason == "organisation:owner"
     assert not (await decide(decider, beheerder, set_it, Resource.instance())).allowed
     assert not (await decide(decider, boss, set_it, Resource.person(uuid4()))).allowed
 
@@ -359,7 +360,8 @@ async def test_decide_sets_and_binds_the_continuity_function():
     record = Action.RECORD_FUNCTION_TITLE
     assert not (await decide(decider, hr, record, titled(FUNCTION))).allowed
     got = await decide(decider, boss, record, titled(FUNCTION))
-    assert got.allowed and got.reason == "organisation:owner"
+    assert got.allowed
+    assert got.reason == "organisation:owner"
     # Only an agency peer's function binds; an empty title binds nothing.
     assert (await decide(decider, hr, record, titled("jurist"))).allowed
     assert (await decide(decider, hr, record, titled(""))).allowed

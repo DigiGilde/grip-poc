@@ -105,7 +105,8 @@ async def test_the_person_can_see_who_read_their_data(
         "/api/events", params={"kind": "reads", "person_id": str(world.member.id)}
     )
     items = mine.json()["items"]
-    assert items and items[0]["actor_name"] == "Bea Beheer"
+    assert items
+    assert items[0]["actor_name"] == "Bea Beheer"
     theirs = await as_person(world.colleague).get(
         "/api/events", params={"kind": "reads"}
     )
@@ -123,7 +124,8 @@ async def test_a_list_is_one_read_with_the_number_of_persons(db_session):
     events = logboek.write_reads(db_session, ledger, purpose="GET /people")
     await db_session.flush()
     (event,) = events
-    assert event.type == "data.read" and event.person_id is None
+    assert event.type == "data.read"
+    assert event.person_id is None
     assert event.new_value == {"classes": ["person_rate"], "persons": 40}
     # Who was seen is kept, for the log record per person the standard asks.
     assert sorted(event.payload["person_ids"]) == sorted(str(p) for p in people)
@@ -133,7 +135,8 @@ async def test_a_list_is_one_read_with_the_number_of_persons(db_session):
     from grip.core.config import get_settings
 
     records = logboek.to_log_records(event, get_settings())
-    assert len(records) == 40 and logboek.is_processing(event)
+    assert len(records) == 40
+    assert logboek.is_processing(event)
     assert len({r["attributes"]["dpl.core.data_subject_id"] for r in records}) == 40
     assert len({r["span_id"] for r in records}) == 40
     assert {r["trace_id"] for r in records} == {event.correlation_id}
@@ -155,5 +158,6 @@ async def test_a_page_that_lists_people_logs_one_read(
 
     before = await reads()
     answer = await as_person(world.beheerder).get("/api/people")
-    assert answer.status_code == 200 and "billing_scale" in answer.text
+    assert answer.status_code == 200
+    assert "billing_scale" in answer.text
     assert await reads() == before + 1

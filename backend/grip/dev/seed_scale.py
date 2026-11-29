@@ -334,7 +334,6 @@ async def _assignment(
         db,
         name=plan.name,
         kind="internal" if plan.internal else "external",
-        traffic_form=None if plan.internal else "document",
         client_organisation_id=None if plan.internal else client.id,
         contractor_organisation_id=own.id,
         client_contact=None if plan.internal else f"Contactpersoon {client.name}",
@@ -734,7 +733,7 @@ async def seed_scale(
 
     settings = settings or get_settings()
     ensure_local_instance(settings)
-    rng = random.Random(random_seed)
+    rng = random.Random(random_seed)  # noqa: S311 - seed data, not security
     result = ScaleResult()
     today = clock.today()
     quote_files.render_quote_pdf = _KeptPdf(quote_files.render_quote_pdf)

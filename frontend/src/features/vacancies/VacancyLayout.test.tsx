@@ -1276,7 +1276,7 @@ describe('the part Vervullen', () => {
     const hire = [...document.body.querySelectorAll('nldd-sheet')].find((sheet) =>
       sheet.querySelector('nldd-top-title-bar')?.getAttribute('text')?.includes('vervullen'),
     )!;
-    expect(hire.hasAttribute('open')).toBe(false);
+    expect(hire).not.toHaveAttribute('open');
     expect(
       [...hire.querySelectorAll('nldd-form-field')].map((field) => field.getAttribute('label')),
     ).toEqual(['Naam van de nieuwe collega', 'Start op']);

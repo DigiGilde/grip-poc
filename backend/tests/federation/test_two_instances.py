@@ -408,7 +408,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
     # --- 2. the contractor received it, budgets and issues a quote -------
     async with contractor.session() as db:
         received = await AssignmentRepository(db).get_by_uri(assignment_uri)
-        assert received is not None and received.status == "requested"
+        assert received is not None
+        assert received.status == "requested"
         assert received.context_refs == [NODE_URI]
         assert received.id != assignment.id, "each side has its own row"
         await assignments.add_budget_line(
@@ -443,7 +444,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
         offer = await quotes.offer_quote(db, quote_id, "client_instance", actor=manager)
         assert offer.recipient == client.base_uri
         (out,) = (await db.execute(select(FederationOutbox))).scalars().all()
-        assert out.operation == "sendQuote" and out.path == "/v1/offertes"
+        assert out.operation == "sendQuote"
+        assert out.path == "/v1/offertes"
         # What goes out is the stored canonical form, not a new translation.
         assert rfc8785.dumps(out.payload["momentopname"]) == issued_bytes
         assert out.payload["momentopname_hash"] == issued_hash
@@ -452,7 +454,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
     # --- 3. the client received the quote; a tekenbevoegde accepts -------
     async with client.session() as db:
         seen = await db.get(Quote, quote_id)
-        assert seen is not None and seen.total_cents == quote.total_cents
+        assert seen is not None
+        assert seen.total_cents == quote.total_cents
         # One quote, one canonical form, one hash, on both sides.
         assert bytes(seen.canonical) == issued_bytes
         assert seen.snapshot_hash == issued_hash
@@ -463,7 +466,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
             2027,
         ]
         mine = await db.get(Assignment, assignment.id)
-        assert mine is not None and mine.status == "quoted"
+        assert mine is not None
+        assert mine.status == "quoted"
 
         decider = LocalDecider(SqlRelationSource(db, instance_base_uri=client.base_uri))
         about = Resource.quote(seen.id, seen.assignment_id)
@@ -476,25 +480,30 @@ async def test_request_quote_acceptance_and_inspection(instances):
         refused = await decide(
             decider, Subject.for_person(colleague.id), Action.ACCEPT_QUOTE, about
         )
-        assert allowed.allowed and not refused.allowed
+        assert allowed.allowed
+        assert not refused.allowed
 
         acceptance = await accept_received_quote(
             db, seen.id, actor=signer, signer_function="Directeur"
         )
         acceptance_id = acceptance.id
-        assert acceptance.jws and acceptance.form == "own_instance"
+        assert acceptance.jws
+        assert acceptance.form == "own_instance"
         assert acceptance.verified_with_jwk is None, "made here, not received"
         mine = await db.get(Assignment, assignment.id)
-        assert mine is not None and mine.status == "accepted"
+        assert mine is not None
+        assert mine.status == "accepted"
     await _deliver(client)
 
     # --- 4. the contractor sees a verified acceptance --------------------
     async with contractor.session() as db:
         stored = await db.get(QuoteAcceptance, acceptance_id)
-        assert stored is not None and stored.form == "own_instance"
+        assert stored is not None
+        assert stored.form == "own_instance"
         assert stored.signer_email == "tekenbevoegde@opdrachtgever.example"
         agreed = await db.get(Assignment, contractor_assignment_id)
-        assert agreed is not None and agreed.status == "accepted"
+        assert agreed is not None
+        assert agreed.status == "accepted"
         assert agreed.quoted_amount_cents == quote.total_cents
 
         # The signature verifies against the keys the client publishes, over
@@ -555,7 +564,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
     assert body["begroot"] == {"bedrag_centen": quote.total_cents, "valuta": "EUR"}
     assert body["uitputting"]["bedrag_centen"] == 0
     assert [regel["omschrijving"] for regel in body["regels"]] == ["Productmanager"]
-    assert "manager@" not in usage.text and "Opdrachtmanager" not in usage.text
+    assert "manager@" not in usage.text
+    assert "Opdrachtmanager" not in usage.text
 
     # An assignment the caller has no relation with is simply not there.
     missing = await _pull(
@@ -584,7 +594,8 @@ async def test_request_quote_acceptance_and_inspection(instances):
             )
     assert at_node.status_code == 200, at_node.text
     (found,) = at_node.json()["resultaten"]
-    assert found["uri"] == assignment_uri and found["status"] == "akkoord"
+    assert found["uri"] == assignment_uri
+    assert found["status"] == "akkoord"
     assert found["besteding"]["begroot"]["bedrag_centen"] == quote.total_cents
     assert "regels" not in found
     assert lines.status_code == 403

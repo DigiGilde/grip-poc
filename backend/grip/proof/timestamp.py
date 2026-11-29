@@ -43,7 +43,11 @@ def build_request(message: bytes) -> bytes:
 
 
 async def request_timestamp(
-    message: bytes, authority_url: str, *, http_client: Any, timeout: float = 15.0
+    message: bytes,
+    authority_url: str,
+    *,
+    http_client: Any,
+    timeout: float = 15.0,  # noqa: ASYNC109 - passed on to the HTTP client
 ) -> bytes:
     """Ask the authority for a timestamp over ``message``; returns the reply (DER).
 
@@ -127,12 +131,12 @@ def read_timestamp(
     certificates = []
     try:
         certificates = list(response.signed_data.certificates)
-    except Exception:
+    except Exception:  # noqa: BLE001 - a reply without readable certificates
         certificates = []
     for raw in certificates:
         try:
             cert = x509.load_der_x509_certificate(bytes(raw))
-        except Exception:
+        except Exception:  # noqa: BLE001, S112 - an unreadable certificate is skipped
             continue
         # The authority's own certificate, not the root it may send along.
         if cert.subject != cert.issuer or signer is None:

@@ -73,7 +73,8 @@ async def test_planner_sees_no_amounts_and_no_category(world) -> None:
 async def test_planner_gets_the_mismatch_signal_without_the_category(world) -> None:
     allocation = Resource.allocation(world.own, world.member)
     signal = await _read(world, "planner", allocation, DataClass.RATE_MISMATCH_SIGNAL)
-    assert signal.allowed and signal.reason == "function:planner"
+    assert signal.allowed
+    assert signal.reason == "function:planner"
     assert not await _read(world, "planner", allocation, DataClass.PERSON_RATE)
 
 
@@ -115,7 +116,8 @@ async def test_planner_edits_staffing_everywhere(world) -> None:
 async def test_member_sees_the_roster_but_no_percentages_and_no_money(world) -> None:
     team = Resource.assignment(world.own)
     roster = await _read(world, "colleague", team, DataClass.STAFFING_ROSTER)
-    assert roster.allowed and roster.reason == "relation:member"
+    assert roster.allowed
+    assert roster.reason == "relation:member"
     assert not await _read(world, "colleague", team, DataClass.STAFFING)
     assert not await _read(world, "colleague", team, DataClass.STAFFING_COUNTS)
     assert not await _read(world, "colleague", team, DataClass.ASSIGNMENT_FINANCIAL)
@@ -169,7 +171,8 @@ async def test_owner_reads_rate_only_of_people_on_the_own_assignment(world) -> N
         Resource.allocation(world.own, world.solo),
         DataClass.PERSON_RATE,
     )
-    assert not not_staffed.allowed and not_staffed.reason == "not_allocated"
+    assert not not_staffed.allowed
+    assert not_staffed.reason == "not_allocated"
     # Outside the context of the assignment there is no relation at all.
     assert not await _read(
         world, "owner", Resource.person(world.member), DataClass.PERSON_RATE
@@ -189,7 +192,8 @@ async def test_cost_and_margin_only_for_people_staffed_in_the_period_shown(
     assert await _read(world, "owner", member, DataClass.PERSON_COST)
 
     now = await _read(world, "owner", former, DataClass.PERSON_COST)
-    assert not now.allowed and now.reason == "not_allocated_in_period"
+    assert not now.allowed
+    assert now.reason == "not_allocated_in_period"
 
     last_year = Context(
         today=world.context.today, period=(date(2025, 1, 1), date(2025, 12, 31))
@@ -204,7 +208,8 @@ async def test_cost_and_margin_only_for_people_staffed_in_the_period_shown(
     whole = await _read(
         world, "owner", Resource.assignment(world.own), DataClass.PERSON_COST
     )
-    assert not whole.allowed and whole.reason == "person_required"
+    assert not whole.allowed
+    assert whole.reason == "person_required"
 
     for name in ("boss", "member", "planner", "lezer", "colleague"):
         assert not await _read(world, name, member, DataClass.PERSON_COST), name
@@ -224,7 +229,8 @@ async def test_person_master_data_is_not_changed_with_edit(world) -> None:
                 Resource.person(world.member),
                 data_class,
             )
-            assert not decision.allowed and decision.reason == "use_manage_users"
+            assert not decision.allowed
+            assert decision.reason == "use_manage_users"
 
 
 # --- line manager and self -------------------------------------------------
@@ -561,15 +567,18 @@ async def test_a_mandate_in_force_decides_the_acceptance(world) -> None:
 
     mandates[(person, world.commissioned_quote)] = _outcome("insufficient")
     decision = await _accepts(world, "owner", received)
-    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    assert not decision.allowed
+    assert decision.reason == "mandate_insufficient"
 
     mandates[(person, world.commissioned_quote)] = _outcome("no_function_title")
     decision = await _accepts(world, "owner", received)
-    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    assert not decision.allowed
+    assert decision.reason == "mandate_insufficient"
 
     mandates[(person, world.commissioned_quote)] = _outcome("unavailable")
     decision = await _accepts(world, "owner", received)
-    assert not decision.allowed and decision.reason == "mandate_unavailable"
+    assert not decision.allowed
+    assert decision.reason == "mandate_unavailable"
 
 
 async def test_with_a_mandate_in_force_the_right_tekenbevoegde_does_not_sign(
@@ -581,7 +590,8 @@ async def test_with_a_mandate_in_force_the_right_tekenbevoegde_does_not_sign(
         "insufficient"
     )
     decision = await _accepts(world, "tekenbevoegde", received)
-    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    assert not decision.allowed
+    assert decision.reason == "mandate_insufficient"
 
 
 async def test_without_a_regulation_in_force_the_right_tekenbevoegde_signs(
@@ -589,7 +599,8 @@ async def test_without_a_regulation_in_force_the_right_tekenbevoegde_signs(
 ) -> None:
     received = Resource.quote(world.commissioned_quote, world.commissioned)
     decision = await _accepts(world, "tekenbevoegde", received)
-    assert decision.allowed and decision.reason == "function:tekenbevoegde"
+    assert decision.allowed
+    assert decision.reason == "function:tekenbevoegde"
 
 
 async def test_an_invited_signer_signs_whatever_the_mandate_says(world) -> None:
@@ -601,7 +612,8 @@ async def test_an_invited_signer_signs_whatever_the_mandate_says(world) -> None:
             reason
         )
         decision = await _accepts(world, "owner", received)
-        assert decision.allowed and decision.reason == "relation:guest_signer"
+        assert decision.allowed
+        assert decision.reason == "relation:guest_signer"
 
 
 async def test_a_mandate_does_not_reach_a_quote_this_instance_issued(world) -> None:
@@ -706,7 +718,8 @@ async def test_guest_sees_and_signs_exactly_one_quote(world) -> None:
     invited = Resource.quote(world.quote, world.own)
     for data_class in (DataClass.ASSIGNMENT_BASIC, DataClass.ASSIGNMENT_FINANCIAL):
         decision = await _read(world, "guest", invited, data_class)
-        assert decision.allowed and decision.reason == "relation:guest_signer"
+        assert decision.allowed
+        assert decision.reason == "relation:guest_signer"
     for data_class in set(DataClass) - {
         DataClass.ASSIGNMENT_BASIC,
         DataClass.ASSIGNMENT_FINANCIAL,
@@ -786,14 +799,14 @@ async def test_counterparty_gets_financial_data_only_on_request(world) -> None:
     financial = DataClass.ASSIGNMENT_FINANCIAL
 
     default = await _read(world, "peer_client", own, financial)
-    assert not default.allowed and default.reason == "not_on_request"
+    assert not default.allowed
+    assert default.reason == "not_on_request"
 
     no_contract = await _read(
         world, "peer_client", own, financial, Context(on_request=True)
     )
-    assert (
-        not no_contract.allowed and no_contract.reason == "contract_excludes_financial"
-    )
+    assert not no_contract.allowed
+    assert no_contract.reason == "contract_excludes_financial"
 
     not_pulled = await _read(
         world, "peer_client", own, financial, Context(contract_allows_financial=True)
@@ -859,7 +872,8 @@ async def test_parent_gets_counts_by_default_and_names_only_when_switched_on(
     assert await _read(world, "peer_parent", own, DataClass.STAFFING_COUNTS)
     for data_class in (DataClass.STAFFING, DataClass.STAFFING_ROSTER):
         decision = await _read(world, "peer_parent", own, data_class)
-        assert not decision.allowed and decision.reason == "names_not_shared"
+        assert not decision.allowed
+        assert decision.reason == "names_not_shared"
 
     with_names = Context(parent_may_see_names=True)
     for data_class in (
@@ -906,7 +920,8 @@ async def test_parent_reads_a_and_b_of_every_assignment_and_never_d_to_f(world) 
             Resource.person(world.member),
         ):
             decision = await _read(world, "peer_parent", resource, data_class, generous)
-            assert not decision.allowed and decision.reason == "class_never_shared"
+            assert not decision.allowed
+            assert decision.reason == "class_never_shared"
 
 
 async def test_child_and_unknown_peers_read_nothing(world) -> None:
@@ -958,7 +973,8 @@ async def test_read_and_edit_need_a_data_class(world) -> None:
             action,
             Resource.assignment(world.own),
         )
-        assert not decision.allowed and decision.reason == "data_class_required"
+        assert not decision.allowed
+        assert decision.reason == "data_class_required"
 
 
 async def test_permitted_classes(world) -> None:
@@ -1064,7 +1080,8 @@ async def test_an_external_decider_can_replace_the_local_one(world) -> None:
         Resource.assignment(world.own),
         DataClass.ASSIGNMENT_BASIC,
     )
-    assert not decision.allowed and decision.reason == "external"
+    assert not decision.allowed
+    assert decision.reason == "external"
     assert (
         external.seen[0]["resource"]["properties"]["data_class"] == "assignment_basic"
     )
@@ -1102,7 +1119,8 @@ async def test_manage_roles_never_implies_editing_content(world) -> None:
     for assignment in (world.own, world.other):
         resource = Resource.assignment(assignment)
         granted = await decide(world.decider, beheerder, Action.MANAGE_ROLES, resource)
-        assert granted.allowed and granted.reason == "function:beheerder"
+        assert granted.allowed
+        assert granted.reason == "function:beheerder"
         for data_class in (
             DataClass.ASSIGNMENT_BASIC,
             DataClass.ASSIGNMENT_FINANCIAL,
@@ -1123,7 +1141,8 @@ async def test_manage_roles_reason_names_the_relation_when_there_is_one(world) -
     manager = world.subject("manager")
     both = Subject.for_person(manager.person_id, {BEHEERDER})
     decision = await decide(world.decider, both, Action.MANAGE_ROLES, own)
-    assert decision.allowed and decision.reason == "relation:manager"
+    assert decision.allowed
+    assert decision.reason == "relation:manager"
     owner = await decide(
         world.decider, world.subject("owner"), Action.MANAGE_ROLES, own
     )
@@ -1154,9 +1173,11 @@ async def test_billing_details_are_given_by_the_client(world) -> None:
 
     signer = world.subject("tekenbevoegde")
     allowed = await decide(decider, signer, gives, commissioned)
-    assert allowed.allowed and allowed.reason == "function:tekenbevoegde"
+    assert allowed.allowed
+    assert allowed.reason == "function:tekenbevoegde"
     owner = await decide(decider, requester, gives, commissioned)
-    assert owner.allowed and owner.reason == "relation:owner"
+    assert owner.allowed
+    assert owner.reason == "relation:owner"
     for name in ("tekenbevoegde", "owner", "manager", "beheerder"):
         assert not await decide(decider, world.subject(name), gives, own), name
     for name in ("beheerder", "lezer", "planner", "aanvrager", "outsider", "owner"):
@@ -1190,7 +1211,8 @@ async def test_grant_hr_and_choose_regulation_rules():
     target = Resource.person(uuid4())
     for resource in (target, Resource.person(boss.person_id)):
         got = await decide(decider, boss, Action.GRANT_HR, resource)
-        assert got.allowed and got.reason == "organisation:owner"
+        assert got.allowed
+        assert got.reason == "organisation:owner"
     assert not (await decide(decider, beheerder, Action.GRANT_HR, target)).allowed
     # The platform sets the mandate: nobody in the instance chooses.
     choose = Action.CHOOSE_MANDATE_REGULATION
@@ -1209,6 +1231,7 @@ async def test_sub_mandate_rules():
 
     boss, director, manager, lead = person(), person(), person(), person()
     stranger, beheerder = person("lezer", "hr"), person("beheerder")
+    newcomer = person()
     chain = (director.person_id, manager.person_id)
     relations = InMemoryRelationSource(
         organisation_owners={boss.person_id},
@@ -1217,6 +1240,7 @@ async def test_sub_mandate_rules():
             lead.person_id: ((*chain, lead.person_id),),
         },
         passing_on={director.person_id},
+        line_managers={(director.person_id, newcomer.person_id)},
     )
     decider = LocalDecider(relations)
 
@@ -1237,14 +1261,16 @@ async def test_sub_mandate_rules():
     # A decision that went in earlier is the owner's to record.
     earlier = replace(from_director, properties=((PROPERTY_BACKDATED, "true"),))
     got = await decide(decider, director, grant, earlier)
-    assert not got.allowed and got.reason == "backdated"
+    assert not got.allowed
+    assert got.reason == "backdated"
     assert await reason(boss, grant, earlier) == "organisation:owner"
     later = replace(from_manager, properties=((PROPERTY_BACKDATED, "true"),))
     assert (await decide(decider, manager, grant, later)).reason == "no_grant"
     # While the regulation cannot say, the giver is told so, the owner not.
     unsure = LocalDecider(replace(relations, passing_on_unknown={director.person_id}))
     got = await decide(unsure, director, grant, from_director)
-    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert not got.allowed
+    assert got.reason == "mandate_unavailable"
     assert (await decide(unsure, boss, grant, from_director)).allowed
     got = await decide(unsure, stranger, grant, from_director)
     assert got.reason == "no_grant"
@@ -1269,6 +1295,10 @@ async def test_sub_mandate_rules():
     assert await reason(stranger, read, about, roster) is None
     assert await reason(lead, read, about, DataClass.PERSON_RATE) is None
     assert await reason(lead, read, Resource.person(None), roster) is None
+    # Before any chain reaches him, his line manager reads it, to give the first.
+    first = Resource.person(newcomer.person_id)
+    assert await reason(director, read, first, roster) == "relation:line_manager"
+    assert await reason(manager, read, first, roster) is None
 
 
 async def test_record_function_title_rule_for_an_adopting_title():
@@ -1294,11 +1324,13 @@ async def test_record_function_title_rule_for_an_adopting_title():
 
     record = Action.RECORD_FUNCTION_TITLE
     got = await decide(decider, boss, record, titled(about, "directeur-generaal"))
-    assert got.allowed and got.reason == "organisation:owner"
+    assert got.allowed
+    assert got.reason == "organisation:owner"
     own = await decide(
         decider, boss, record, titled(boss.person_id, "directeur-generaal")
     )
-    assert not own.allowed and own.reason == "own_person"
+    assert not own.allowed
+    assert own.reason == "own_person"
     assert not (
         await decide(decider, hr, record, titled(about, "directeur-generaal"))
     ).allowed
@@ -1310,7 +1342,8 @@ async def test_record_function_title_rule_for_an_adopting_title():
     for subject in (boss, hr):
         for title in ("jurist", "directeur-generaal"):
             got = await decide(bare, subject, record, titled(about, title))
-            assert not got.allowed and got.reason == "mandate_not_configured"
+            assert not got.allowed
+            assert got.reason == "mandate_not_configured"
 
 
 async def test_who_decides_on_received_quotes_at_all() -> None:
@@ -1324,7 +1357,8 @@ async def test_who_decides_on_received_quotes_at_all() -> None:
     # Without a regulation in force: the right tekenbevoegde.
     without = LocalDecider(InMemoryRelationSource())
     got = await decide(without, signer, decides, Resource.instance())
-    assert got.allowed and got.reason == "function:tekenbevoegde"
+    assert got.allowed
+    assert got.reason == "function:tekenbevoegde"
     assert not (await decide(without, mandated, decides, Resource.instance())).allowed
 
     # With one: a mandate that reaches some amount, whatever the rights.
@@ -1337,11 +1371,14 @@ async def test_who_decides_on_received_quotes_at_all() -> None:
     )
     decider = LocalDecider(relations)
     got = await decide(decider, mandated, decides, Resource.instance())
-    assert got.allowed and got.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    assert got.allowed
+    assert got.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
     got = await decide(decider, short, decides, Resource.instance())
-    assert not got.allowed and got.reason == "mandate_insufficient"
+    assert not got.allowed
+    assert got.reason == "mandate_insufficient"
     got = await decide(decider, signer, decides, Resource.instance())
-    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert not got.allowed
+    assert got.reason == "mandate_unavailable"
     assert not (
         await decide(decider, mandated, decides, Resource.person(uuid4()))
     ).allowed
@@ -1355,7 +1392,8 @@ async def test_the_owner_reads_the_roster_view_of_a_person() -> None:
     decider = LocalDecider(InMemoryRelationSource(organisation_owners={boss.person_id}))
     about = Resource.person(uuid4())
     got = await decide(decider, boss, Action.READ, about, DataClass.STAFFING_ROSTER)
-    assert got.allowed and got.reason == "organisation:owner"
+    assert got.allowed
+    assert got.reason == "organisation:owner"
     for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
         assert not (await decide(decider, boss, Action.READ, about, data_class)).allowed
     assert not (

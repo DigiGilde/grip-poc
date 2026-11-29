@@ -43,11 +43,13 @@ def test_a_group_below_three_shows_no_amounts():
     groups = _by_brand(_running("a", 1) + _running("b", 4))
 
     assert groups["a"].running == 1
-    assert groups["a"].budgeted_cents is None and groups["a"].used_cents is None
+    assert groups["a"].budgeted_cents is None
+    assert groups["a"].used_cents is None
     # The only other group loses its amounts too, or the small one follows
     # from a total known from elsewhere.
     assert groups["b"].running == 4
-    assert groups["b"].budgeted_cents is None and groups["b"].used_cents is None
+    assert groups["b"].budgeted_cents is None
+    assert groups["b"].used_cents is None
 
 
 def test_secondary_suppression_takes_the_smallest_other_group():
@@ -101,10 +103,11 @@ def test_unpriced_counts_without_amount():
 
 
 def test_potential_and_done_are_counted_without_amounts():
-    rows = _running("a", 3) + [
+    rows = [
+        *_running("a", 3),
         OverviewRow("requested", "government", "a", None, None),
-        OverviewRow("quoted", "government", "a", 500_00, 0),
-        OverviewRow("completed", "government", "a", 700_00, 700_00),
+        OverviewRow("quoted", "government", "a", 50000, 0),
+        OverviewRow("completed", "government", "a", 70000, 70000),
         OverviewRow("accounted", "government", "a", None, None),
     ]
 
@@ -117,7 +120,8 @@ def test_potential_and_done_are_counted_without_amounts():
 
 
 def test_other_statuses_are_not_counted():
-    rows = _running("a", 3) + [
+    rows = [
+        *_running("a", 3),
         OverviewRow("draft", "government", "a", None, None),
         OverviewRow("rejected", "government", "a", None, None),
         OverviewRow("cancelled", "government", "b", None, None),
@@ -156,7 +160,8 @@ def test_per_client_never_carries_amounts():
         ("third_party", 4),
     ]
     for group in groups:
-        assert group.budgeted_cents is None and group.used_cents is None
+        assert group.budgeted_cents is None
+        assert group.used_cents is None
 
 
 def test_a_brand_without_running_takes_no_part_in_suppression():
@@ -164,14 +169,16 @@ def test_a_brand_without_running_takes_no_part_in_suppression():
     # groups", the large one shows, and the one follows from the total.
     groups = _by_brand(_potential("a") + _running("b", 1) + _running("c", 5))
 
-    assert groups["a"].running == 0 and groups["a"].budgeted_cents is None
+    assert groups["a"].running == 0
+    assert groups["a"].budgeted_cents is None
     assert _hidden(groups) == {"a", "b", "c"}
 
 
 def test_a_brand_with_only_unpriced_running_is_not_small():
     groups = _by_brand(_running("a", 2, unpriced=2) + _running("b", 3))
 
-    assert groups["a"].budgeted_cents is None and groups["a"].without_amount == 2
+    assert groups["a"].budgeted_cents is None
+    assert groups["a"].without_amount == 2
     assert groups["b"].budgeted_cents == 3 * 100_00
 
 
@@ -201,7 +208,8 @@ def test_the_threshold_counts_priced_running_assignments():
     # Three running, two without amount: the amounts are those of one.
     groups = _by_brand(_running("a", 3, unpriced=2))
 
-    assert groups["a"].running == 3 and groups["a"].without_amount == 2
+    assert groups["a"].running == 3
+    assert groups["a"].without_amount == 2
     assert groups["a"].budgeted_cents is None
 
 

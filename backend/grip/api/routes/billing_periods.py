@@ -8,6 +8,7 @@ date. The invoice that results is recorded against the period.
 
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import Any
 from uuid import UUID
 
@@ -31,6 +32,7 @@ from grip.api.routes.quotes import filtered
 from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
+from grip.models.billing_delivery import BillingDelivery
 from grip.models.organisation import Organisation
 from grip.schema.billing import (
     BatchDeliverIn,
@@ -388,7 +390,7 @@ async def record_period_invoice(
 
 async def _readable_delivery(
     db: AsyncSession, decider: Decider, subject: Subject, delivery_id: UUID
-):
+) -> tuple[BillingDelivery, Resource]:
     delivery = await billing_deliveries.get_delivery(db, delivery_id)
     resource = await _visible(decider, subject, delivery.assignment_id)
     await require(decider, subject, Action.READ, resource, B)
@@ -517,7 +519,7 @@ async def billing_across(
             readable.append((row, resource, permitted))
     reads_money = bool(readable)
     ready_cents = 0
-    try:
+    with suppress(calc.CalcError):
         # Read together what the rows share; a row that cannot be priced is
         # found again below, on its own.
         await billing_deliveries.overviews(
@@ -528,8 +530,6 @@ async def billing_across(
                 if allows_billing(row.assignment.status)
             ],
         )
-    except calc.CalcError:
-        pass
     for row, resource, permitted in readable:
         if not allows_billing(row.assignment.status):
             continue

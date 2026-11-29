@@ -117,7 +117,7 @@ interface SelectFieldProps extends FieldProps {
   emptyLabel?: string;
 }
 
-function groupOptions(options: SelectOption[]): Array<[string, SelectOption[]]> {
+function groupOptions(options: SelectOption[]): [string, SelectOption[]][] {
   const groups = new Map<string, SelectOption[]>();
   for (const option of options) {
     const key = option.group ?? '';

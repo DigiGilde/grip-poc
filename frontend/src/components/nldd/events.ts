@@ -43,6 +43,7 @@ export function useNlddEvent<T extends HTMLElement = HTMLElement>(
     }
     if (el && !attached.current) {
       const listener = (event: Event) => saved.current?.(event);
+      // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener -- removed above when the element or type changes, and on unmount below
       el.addEventListener(type, listener);
       attached.current = { el, type, listener };
     }

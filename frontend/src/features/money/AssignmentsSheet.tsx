@@ -92,7 +92,10 @@ export function AssignmentsSheet({
         </nldd-cell>
       </nldd-table-row>
       {rows.map((row) => (
-        <OpenRow key={row.assignment_id} onOpen={() => navigate(assignmentPath(row.assignment_id))}>
+        <OpenRow
+          key={row.assignment_id}
+          onOpen={() => void navigate(assignmentPath(row.assignment_id))}
+        >
           <nldd-cell row-header>
             <NameLine detail={detailOf(row, perRowStand)}>
               <nldd-link size="md" href={assignmentPath(row.assignment_id)} text={row.name} />

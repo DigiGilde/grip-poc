@@ -66,7 +66,7 @@ export interface ActionBarAction {
 
 function eventValue(event: Event): string {
   const detail = (event as CustomEvent<{ value?: unknown }>).detail;
-  if (detail && detail.value !== undefined && detail.value !== null) return String(detail.value);
+  if (detail?.value !== undefined && detail.value !== null) return String(detail.value);
   const target = event.target as { value?: unknown } | null;
   return target?.value === undefined || target.value === null ? '' : String(target.value);
 }

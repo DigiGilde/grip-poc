@@ -91,7 +91,7 @@ class SoftwareAuthenticator:
             }
         )
 
-    def assert_(self, options_json: str) -> str:
+    def get_assertion(self, options_json: str) -> str:
         """Answer ``navigator.credentials.get`` for these options."""
         options = json.loads(options_json)
         return json.dumps(self.assertion(options["challenge"]))

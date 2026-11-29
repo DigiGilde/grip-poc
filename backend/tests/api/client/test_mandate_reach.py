@@ -112,7 +112,8 @@ async def test_a_hanging_engine_is_asked_once_in_the_pause(
             Action.ACCEPT_QUOTE,
             resource,
         )
-        assert not decision.allowed and decision.reason == "mandate_unavailable"
+        assert not decision.allowed
+        assert decision.reason == "mandate_unavailable"
     # While the engine pauses, a title counts as one only the owner records.
     assert await service.title_needs_owner(db_session, "teamleider")
     assert calls == ["directeur"]

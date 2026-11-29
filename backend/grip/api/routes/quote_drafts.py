@@ -171,7 +171,8 @@ def _draft_out(
         "may_edit": may_edit,
         "drafting_available": is_llm_configured(),
         "problems": _problems(content),
-        **{**content, "sections": sections},
+        **content,
+        "sections": sections,
     }
 
 

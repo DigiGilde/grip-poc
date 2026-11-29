@@ -88,8 +88,8 @@ export function AssignmentLayout() {
     );
   }
   return (
-    <AssignmentShellContext.Provider value={assignment.data}>
-      <AssignmentFrameContext.Provider
+    <AssignmentShellContext value={assignment.data}>
+      <AssignmentFrameContext
         value={{
           parts: parts.data,
           course: withOwnTask(course.data?.course, tasks.data?.tracks ?? []),
@@ -98,7 +98,7 @@ export function AssignmentLayout() {
         <PageBoundary resetKey={pathname}>
           <Outlet />
         </PageBoundary>
-      </AssignmentFrameContext.Provider>
-    </AssignmentShellContext.Provider>
+      </AssignmentFrameContext>
+    </AssignmentShellContext>
   );
 }

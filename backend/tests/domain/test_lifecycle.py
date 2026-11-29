@@ -198,7 +198,7 @@ async def test_issuing_refuses_open_months(
 
     with pytest.raises(
         DomainValidationError,
-        match="^Sluit eerst de maanden af: maart 2026 en april 2026.$",
+        match=r"^Sluit eerst de maanden af: maart 2026 en april 2026\.$",
     ):
         await assignments.issue_final_report(
             db_session, assignment.id, {"delivered": ["Product A"]}, actor=beheerder
@@ -209,7 +209,7 @@ def test_unknown_event_type_is_refused():
     async def handler(session, event_type, payload):
         return None
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unknown event type"):
         events.register_handler("quote.unknown", handler)
 
 

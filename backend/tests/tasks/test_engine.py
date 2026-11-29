@@ -465,7 +465,8 @@ async def test_a_running_case_on_plan_2026_5_gets_the_missing_budget_task(
     await db_session.flush()
     await evaluate()
     row = await db_session.get(TaskCase, ("assignment", assignment.id))
-    assert row is not None and row.plan_version == "2026.6"
+    assert row is not None
+    assert row.plan_version == "2026.6"
     assert (await one(db_session, MISSING_BUDGET)).status == "todo"
 
 

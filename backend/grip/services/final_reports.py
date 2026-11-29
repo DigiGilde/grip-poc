@@ -73,7 +73,7 @@ def normalise(body: Mapping[str, Any]) -> dict[str, Any]:
     raw = body.get("not_delivered")
     for entry in raw if isinstance(raw, list) else []:
         if isinstance(entry, str):
-            entry = {"description": entry}
+            entry = {"description": entry}  # noqa: PLW2901 - normalised in place
         if not isinstance(entry, Mapping):
             continue
         description = _clean(entry.get("description"))

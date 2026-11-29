@@ -168,7 +168,8 @@ async def test_requesting_deciding_and_following_through_the_api(instances, _tes
     # --- 1. the requester asks for a quote -------------------------------
     async with api(_test_app, client, requester) as http:
         options = (await http.get("/api/client/options")).json()
-        assert options["may_request"] is True and options["problem"] is None
+        assert options["may_request"] is True
+        assert options["problem"] is None
         assert [c["peer_id"] for c in options["contractors"]] == [contractor_peer_id]
         created = await http.post(
             "/api/client/requests",
@@ -189,14 +190,17 @@ async def test_requesting_deciding_and_following_through_the_api(instances, _tes
     async with api(_test_app, client, requester) as http:
         (row,) = (await http.get("/api/client/assignments")).json()["items"]
         assert row["request_delivery"]["status"] == "sent"
-        assert row["status"] == "requested" and not row.get("latest_quote")
+        assert row["status"] == "requested"
+        assert not row.get("latest_quote")
 
     # --- 2. the contractor sees it come in, and issues a quote ------------
     async with api(_test_app, contractor, planner) as http:
         (incoming,) = (await http.get("/api/received-requests")).json()["items"]
-        assert incoming["name"] == "Opdracht Alfa" and incoming["status"] == "requested"
+        assert incoming["name"] == "Opdracht Alfa"
+        assert incoming["status"] == "requested"
         assert incoming["client_name"] == "Voorbeelddirectie"
-        assert incoming["uri"] == assignment["uri"] and incoming["context_count"] == 1
+        assert incoming["uri"] == assignment["uri"]
+        assert incoming["context_count"] == 1
         # What this instance asked for itself is not in this list, and the
         # other way round.
         assert (await http.get("/api/client/assignments")).json()["items"] == []
@@ -225,7 +229,8 @@ async def test_requesting_deciding_and_following_through_the_api(instances, _tes
     # --- 3. the tekenbevoegde reads and accepts ---------------------------
     async with api(_test_app, client, signer) as http:
         (listed,) = (await http.get("/api/received-quotes")).json()["items"]
-        assert listed["id"] == str(quote.id) and listed["may_decide"] is True
+        assert listed["id"] == str(quote.id)
+        assert listed["may_decide"] is True
         assert listed["contractor_name"] == "Voorbeeldgilde"
         assert listed["total_cents"] == total
         detail = (await http.get(f"/api/received-quotes/{quote.id}")).json()
@@ -266,7 +271,8 @@ async def test_requesting_deciding_and_following_through_the_api(instances, _tes
                 f"/api/client/assignments/{assignment_id}/budget-usage", json={}
             )
         ).json()
-        assert refused["available"] is False and refused["not_in_contract"] is True
+        assert refused["available"] is False
+        assert refused["not_in_contract"] is True
 
     async with contractor.session() as db:
         peer = await db.scalar(select(Peer).where(Peer.peer_id == client.peer_id))
@@ -279,6 +285,7 @@ async def test_requesting_deciding_and_following_through_the_api(instances, _tes
             )
         ).json()
         assert usage["available"] is True, usage
-        assert usage["budgeted_cents"] == total and usage["used_cents"] == 0
+        assert usage["budgeted_cents"] == total
+        assert usage["used_cents"] == 0
         assert [line["description"] for line in usage["lines"]] == ["Productmanager"]
         assert "Opdrachtmanager" not in str(usage)

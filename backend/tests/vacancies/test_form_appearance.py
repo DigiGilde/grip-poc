@@ -164,7 +164,8 @@ def test_text_is_drawn_from_the_font_of_the_form():
     assert "/NeedAppearances" not in acroform
 
     line = _stream(filled, "naam")
-    assert "/Vd 10 Tf" in line and "(Vera Voorbeeld) Tj" in line
+    assert "/Vd 10 Tf" in line
+    assert "(Vera Voorbeeld) Tj" in line
     # One line sits in the middle of the field: leading 13 in a height of 14,
     # plus the part of the font below the baseline.
     assert "2 3.5000 Td" in line

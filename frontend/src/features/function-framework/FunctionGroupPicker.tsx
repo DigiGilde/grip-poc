@@ -54,7 +54,7 @@ export function FunctionGroupPicker({
   });
 
   // While the field shows the chosen group, the whole list stays available.
-  const matches = searchGroups(choices, chosen && query === chosen.name ? '' : query);
+  const matches = searchGroups(choices, query === chosen?.name ? '' : query);
   const { suggested, others } = suggestedFirst(matches, suggestScales);
   const item = (choice: GroupChoice) => (
     <nldd-menu-item

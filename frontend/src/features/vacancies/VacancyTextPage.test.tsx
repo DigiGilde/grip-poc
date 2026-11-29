@@ -196,9 +196,10 @@ describe('VacancyTextPage', () => {
     expect(container.textContent).toContain('Tekst van een collega.');
     // Nothing is lost: the writer's text is still in the editor and in this browser.
     expect(editorOf(container).value).toBe('Mijn tekst.');
-    expect(JSON.parse(localStorage.getItem('grip.vacaturetekst.v-1') ?? '{}').body).toBe(
-      'Mijn tekst.',
-    );
+    const stored = JSON.parse(localStorage.getItem('grip.vacaturetekst.v-1') ?? '{}') as {
+      body?: string;
+    };
+    expect(stored.body).toBe('Mijn tekst.');
     press(container, 'Bewaar mijn tekst');
     await waitFor(() => expect(calls.filter((call) => call.method === 'POST')).toHaveLength(2));
     // The second save builds on the version that came in between.

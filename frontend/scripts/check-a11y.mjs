@@ -185,6 +185,7 @@ async function settle(page) {
     .catch(() => {});
 }
 
+/* global axe -- page.addScriptTag puts it on the page */
 async function scan(page, context) {
   await page.addScriptTag({ path: AXE }).catch(() => {});
   const result = await page.evaluate(

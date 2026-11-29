@@ -100,7 +100,8 @@ async def test_asking_for_the_views_is_no_read_of_a_figure(
 async def test_the_views_carry_nothing_but_their_names(as_person, world):
     response = await as_person(world.planner).get("/api/people/views")
     assert set(response.json()) == {"views"}
-    assert "Mila" not in response.text and "cents" not in response.text
+    assert "Mila" not in response.text
+    assert "cents" not in response.text
 
 
 READERS = ("beheerder", "planner", "leader", "member", "owner", "lezer", "outsider")

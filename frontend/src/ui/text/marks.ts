@@ -92,7 +92,10 @@ export function openPlaces(text: string): OpenPlace[] {
   }));
 }
 
-export type Inline = { text: string; mark?: 'strong' | 'em' | 'open' };
+export interface Inline {
+  text: string;
+  mark?: 'strong' | 'em' | 'open';
+}
 
 export type Block =
   | { kind: 'heading'; level: 2 | 3; text: string }

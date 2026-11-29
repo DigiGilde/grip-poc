@@ -34,6 +34,7 @@ import {
   type FunctionGroup,
 } from './api';
 import { useAdminBack } from '@/layout/useAdminBack';
+import { ActionBar } from '@/ui/ActionBar';
 
 if (import.meta.env.MODE !== 'test') {
   void import('@nldd/design-system/tag');
@@ -234,69 +235,6 @@ function FamilyRow({ family, open, onToggle }: FamilyRowProps) {
   );
 }
 
-interface ToolbarProps {
-  query: string;
-  onQuery: (value: string) => void;
-  canManage: boolean;
-  onAdd: () => void;
-  onReload: () => void;
-  reloading: boolean;
-}
-
-/** The search field on the left, the actions on the right, on one size. */
-function Toolbar({ query, onQuery, canManage, onAdd, onReload, reloading }: ToolbarProps) {
-  const searchRef = useRef<HTMLElement>(null);
-  const addRef = useRef<HTMLElement>(null);
-  const reloadRef = useRef<HTMLElement>(null);
-  const addMenuRef = useRef<HTMLElement>(null);
-  const reloadMenuRef = useRef<HTMLElement>(null);
-  useNlddEvent(searchRef, 'input', (event) => {
-    const detail = (event as CustomEvent<{ value?: string }>).detail;
-    const target = event.target as { value?: string } | null;
-    onQuery(detail?.value ?? target?.value ?? '');
-  });
-  useNlddEvent(addRef, 'click', onAdd);
-  useNlddEvent(addMenuRef, 'select', onAdd);
-  useNlddEvent(reloadRef, 'click', onReload);
-  useNlddEvent(reloadMenuRef, 'select', onReload);
-  return (
-    <nldd-toolbar size="md" accessible-label="Zoeken in het Functiegebouw Rijk">
-      <nldd-toolbar-item slot="start" priority={3}>
-        <nldd-search-field
-          ref={searchRef}
-          size="md"
-          width="360px"
-          value={query}
-          placeholder="Zoek op functiegroep of functiefamilie"
-          accessible-label="Zoek op functiegroep of functiefamilie"
-        />
-      </nldd-toolbar-item>
-      {canManage && (
-        <>
-          <nldd-toolbar-item slot="end" priority={1}>
-            <nldd-button
-              ref={reloadRef}
-              size="md"
-              appearance="secondary"
-              text="Laad referentiebestand opnieuw"
-              loading={orUndef(reloading)}
-            />
-            <nldd-menu-item
-              ref={reloadMenuRef}
-              slot="overflow"
-              text="Laad referentiebestand opnieuw"
-            />
-          </nldd-toolbar-item>
-          <nldd-toolbar-item slot="end" priority={2}>
-            <nldd-button ref={addRef} size="md" appearance="primary" text="Voeg functiegroep toe" />
-            <nldd-menu-item ref={addMenuRef} slot="overflow" text="Voeg functiegroep toe" />
-          </nldd-toolbar-item>
-        </>
-      )}
-    </nldd-toolbar>
-  );
-}
-
 /**
  * The function families and groups a vacancy chooses from. Families are
  * closed until opened and a search goes over all groups, so the page fits a
@@ -333,14 +271,44 @@ export function FunctionFrameworkPage() {
 
   return (
     <RouterLinks>
-      <Page kind="list" title="Functiegebouw Rijk" instanceName={instance?.name} back={adminBack}>
-        <Toolbar
-          query={query}
-          onQuery={setQuery}
-          canManage={canManage}
-          onAdd={() => edit(null)}
-          onReload={() => reload.mutate()}
-          reloading={reload.isPending}
+      <Page
+        kind="list"
+        title="Functiegebouw Rijk"
+        instanceName={instance?.name}
+        back={adminBack}
+        action={
+          canManage ? (
+            <Button
+              text="Voeg functiegroep toe"
+              appearance="primary"
+              onClick={() => {
+                edit(null);
+              }}
+            />
+          ) : undefined
+        }
+      >
+        <ActionBar
+          label="Zoeken in het Functiegebouw Rijk"
+          search={{
+            label: 'Zoek op functiegroep of functiefamilie',
+            value: query,
+            onChange: setQuery,
+            width: '360px',
+          }}
+          actions={
+            canManage
+              ? [
+                  {
+                    text: 'Laad referentiebestand opnieuw',
+                    onClick: () => {
+                      reload.mutate();
+                    },
+                    loading: reload.isPending,
+                  },
+                ]
+              : []
+          }
         />
         {framework.isPending && <Loading />}
         {framework.isError && (

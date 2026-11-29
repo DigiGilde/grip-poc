@@ -128,9 +128,11 @@ async def test_a_stale_save_is_refused_and_a_fresh_one_goes_through(
 
     # The save that started from the older version is refused, with nothing
     # written; the same save on the version of now goes through.
-    with stale.expecting(f'"{row.id}:{started_from}"'):
-        with pytest.raises(StaleWriteError) as refused:
-            await change("twee")
+    with (
+        stale.expecting(f'"{row.id}:{started_from}"'),
+        pytest.raises(StaleWriteError) as refused,
+    ):
+        await change("twee")
     assert "intussen gewijzigd" in str(refused.value)
     assert "Er is niets overschreven" in str(refused.value)
     with stale.expecting(f'"{row.id}:{row.version}"'):

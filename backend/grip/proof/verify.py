@@ -374,7 +374,7 @@ def _check_identity(
     try:
         meta = _fetch_json(f"{issuer.rstrip('/')}/.well-known/openid-configuration")
         published = _fetch_json(str(meta.get("jwks_uri")))
-    except Exception as exc:  # any network or parsing failure
+    except Exception as exc:  # noqa: BLE001 - any network or parsing failure
         report.not_proven(
             "De sleutels van de identiteitsprovider konden niet worden "
             f"opgehaald ({exc})."
@@ -491,7 +491,8 @@ def _kid_of(compact: str) -> str | None:
     try:
         header = json.loads(
             base64.urlsafe_b64decode(
-                compact.split(".")[0] + "=" * (-len(compact.split(".")[0]) % 4)
+                compact.split(".", maxsplit=1)[0]
+                + "=" * (-len(compact.split(".", maxsplit=1)[0]) % 4)
             )
         )
     except (ValueError, IndexError):

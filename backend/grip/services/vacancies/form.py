@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import io
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -204,7 +204,7 @@ def _reader(pdf: bytes) -> PdfReader:
         raise FormTemplateError("Het bestand is geen leesbare pdf.") from exc
 
 
-def _widgets(reader: PdfReader):
+def _widgets(reader: PdfReader) -> Iterator[tuple[int, str, Any, Any]]:
     for page_index, page in enumerate(reader.pages):
         for ref in page.get("/Annots", None) or []:
             annotation = ref.get_object()
@@ -379,7 +379,7 @@ def _form_font(writer: PdfWriter, name: str) -> _Font | None:
     )
 
 
-def _default_appearance(annotation, holder) -> tuple[str, float] | None:
+def _default_appearance(annotation: Any, holder: Any) -> tuple[str, float] | None:
     """Font name and size from the field's /DA, e.g. ``/Verdana 9 Tf 0 g``."""
     raw = annotation.get("/DA") or holder.get("/DA")
     if raw is None:
@@ -418,7 +418,7 @@ def _literal(data: bytes) -> bytes:
     return b"(" + escaped + b")"
 
 
-def _draw_text(writer: PdfWriter, annotation, holder, value: str) -> bool:
+def _draw_text(writer: PdfWriter, annotation: Any, holder: Any, value: str) -> bool:
     """Give a text field an appearance stream of its own. False when grip
     cannot draw it (no embedded font with widths); the viewer then does."""
     named = _default_appearance(annotation, holder)

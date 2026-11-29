@@ -135,7 +135,7 @@ def _only_counted(obj: Any) -> bool:
 
 
 @sa_event.listens_for(Session, "after_flush")
-def _after_flush(session: Session, flush_context: Any) -> None:
+def _after_flush(session: Session, flush_context: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     for obj in session.new:
         _note(session, getattr(obj, "__tablename__", None))
     for obj in session.deleted:

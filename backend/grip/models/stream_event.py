@@ -7,7 +7,7 @@ handlers that react read it as well (ADR 0028).
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from sqlalchemy import BigInteger, DateTime, Index, String, Text, case, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -122,7 +122,7 @@ class StreamEvent(Base):
 
     # A plain change record (it has an action) is an audit row; reading
     # ``AuditLog`` returns only those.
-    __mapper_args__ = {
+    __mapper_args__: ClassVar[dict[str, Any]] = {
         "polymorphic_on": case((action.column.isnot(None), "change"), else_="event"),
         "polymorphic_identity": "event",
     }
@@ -135,4 +135,4 @@ class AuditLog(StreamEvent):
     the audit log has always had.
     """
 
-    __mapper_args__ = {"polymorphic_identity": "change"}
+    __mapper_args__: ClassVar[dict[str, Any]] = {"polymorphic_identity": "change"}

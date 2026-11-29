@@ -47,7 +47,72 @@ target-version = "py312"
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP"]
+select = [
+    "A", "ANN", "ARG", "ASYNC", "B", "BLE", "C4", "DTZ", "E", "ERA", "EXE", "F",
+    "FAST", "FLY", "FURB", "G", "I", "ICN", "INP", "ISC", "LOG", "N", "PERF",
+    "PGH", "PIE", "PL", "PT", "PTH", "PYI", "RET", "RSE", "RUF", "S", "SIM",
+    "SLOT", "T10", "T20", "TC", "TID", "TRY", "UP", "W",
+]
+ignore = [
+    # Conflicts with ruff format.
+    "ISC001",
+    # Asserts narrow types after a check; the app never runs with -O.
+    "S101",
+    # Any marks JSON payloads and framework hooks.
+    "ANN401",
+    # Dependencies are declared as defaults throughout; B008 is configured below.
+    "FAST002",
+    # FastAPI, Pydantic and SQLAlchemy evaluate annotations at runtime.
+    "TC001", "TC002", "TC003",
+    # Messages are user-facing Dutch text, written where they are raised.
+    "TRY003",
+    # Size and magic-number heuristics.
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004",
+    # Local imports break import cycles and defer heavy modules.
+    "PLC0415",
+    # Decimal("1") keeps every exact decimal a string literal.
+    "FURB157",
+    # Takes UPPER_CASE names for constants and flips assertions on them.
+    "SIM300",
+    # "a b c".split() keeps word lists and SQL scripts readable.
+    "SIM905",
+    # Lists built over several steps read better as loops than as extend().
+    "PERF401", "PERF403",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixtures requested for their side effect, stubs with the real signature,
+# fake credentials, fixed commands and blocking calls that only slow a test;
+# test dirs without __init__ import their conftest by name.
+"tests/**" = [
+    "ANN", "ARG", "ASYNC221", "ASYNC230", "ASYNC240", "INP001", "PT019", "S105",
+    "S106", "S603",
+]
+# Alembic loads revisions by path; their SQL is built from in-file constants;
+# a revision is history and keeps the annotations it was written with.
+"grip/migrations/**" = ["ANN", "INP001", "S608"]
+# Command-line entry points write to stdout.
+"grip/dev/**" = ["T201"]
+"grip/core/example.py" = ["T201"]
+"grip/importers/grist/cli.py" = ["T201"]
+"grip/integrations/function_framework.py" = ["T201"]
+"grip/integrations/organisations/__main__.py" = ["T201"]
+"grip/integrations/push/keys.py" = ["T201"]
+"grip/integrations/wies/sync_roles.py" = ["T201"]
+"grip/mandates/adopt_cli.py" = ["T201"]
+"grip/mandates/owner.py" = ["T201"]
+"grip/mandates/setup_cli.py" = ["T201"]
+"grip/proof/verify.py" = ["T201"]
+"grip/services/billing_corrections.py" = ["T201"]
+"grip/tasks/backfill.py" = ["T201"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body",
+    "fastapi.Header", "fastapi.Cookie", "fastapi.Form", "fastapi.File",
+    "fastapi.Security", "grip.core.auth.require_function",
+    "grip.federation.peers.require_caller",
+]
 
 [tool.mypy]
 python_version = "3.12"

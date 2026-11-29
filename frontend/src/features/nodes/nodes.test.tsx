@@ -259,7 +259,7 @@ describe('NodePathView', () => {
       <NodePathView paths={ONE_INPUT.paths ?? []} currentUri={INSTRUMENT} onStep={onStep} />,
     );
     const list = container.querySelector('ol.grip-path') as HTMLElement;
-    expect(list.getAttribute('aria-label')).toBe('Pad naar Motie over hergebruik');
+    expect(list).toHaveAttribute('aria-label', 'Pad naar Motie over hergebruik');
     const all = rows(list);
     expect(all.map((row) => row.relation)).toEqual([false, true, false, true, false]);
     expect(all[1]?.text).toBe('implementeert');
@@ -338,10 +338,10 @@ describe('NodePathView', () => {
       <NodePathView paths={SECOND_CORPUS.paths ?? []} currentUri={SECOND_CORPUS.uri} onStep={() => {}} />,
     );
     const list = container.querySelector('ol.grip-path') as HTMLElement;
-    expect(list.getAttribute('aria-label')).toBe('Pad naar corpus.anderministerie.example');
+    expect(list).toHaveAttribute('aria-label', 'Pad naar corpus.anderministerie.example');
     const link = list.querySelector('a.grip-path__body') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe(ELSEWHERE);
-    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link).toHaveAttribute('href', ELSEWHERE);
+    expect(link).toHaveAttribute('target', '_blank');
     expect(link.textContent).toBe('Ander corpuscorpus.anderministerie.example');
     expect(link.querySelector('nldd-icon')?.getAttribute('icon')).toBe('external-link');
     // The end in another corpus is not drawn as an origin: the way goes on there.
@@ -369,7 +369,7 @@ describe('NodeDetailSheet', () => {
     renderApp(
       <NodeDetailSheet uri={INSTRUMENT} known={[TWO_INPUTS]} fetchNode={vi.fn()} scope="t" onClose={() => {}} />,
     );
-    expect(sheet().hasAttribute('open')).toBe(true);
+    expect(sheet()).toHaveAttribute('open');
     // The corpus by name and the way to the node's own page, before anything else.
     expect(sheet().textContent).toContain('Uit Corpus Voorbeeldministerie');
     const open = sheet().querySelectorAll('nldd-link[text="Open in het corpus"]');
@@ -400,7 +400,7 @@ describe('NodeDetailSheet', () => {
     renderApp(
       <NodeDetailSheet uri={null} known={[ONE_INPUT]} fetchNode={fetchNode} scope="t" onClose={() => {}} />,
     );
-    expect(sheet().hasAttribute('open')).toBe(false);
+    expect(sheet()).not.toHaveAttribute('open');
     expect(fetchNode).not.toHaveBeenCalled();
   });
 
@@ -547,6 +547,6 @@ describe('NodePicker', () => {
     expect(labels[0]).toBe('Verwijder Opdracht bouwsteen Alfa uit de context');
     // The remove control sits above the card's own click-through.
     const lifted = container.querySelector('nldd-card [slot="footer"]') as HTMLElement;
-    expect(lifted.style.zIndex).toBe('1');
+    expect(lifted).toHaveStyle({ zIndex: '1' });
   });
 });

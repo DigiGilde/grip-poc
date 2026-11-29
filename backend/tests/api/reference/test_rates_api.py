@@ -16,9 +16,11 @@ async def test_everyone_reads_which_cards_there_are_but_not_the_amounts(
         resp = await client.get("/api/rates/cards")
         assert resp.status_code == 200
         body = resp.json()
-        assert body["may_manage"] is False and body["may_read_amounts"] is False
+        assert body["may_manage"] is False
+        assert body["may_read_amounts"] is False
         card = body["items"][0]
-        assert card["year"] == 2026 and card["status"] == "active"
+        assert card["year"] == 2026
+        assert card["status"] == "active"
         assert {b["category"] for b in card["rate_bands"]} >= {"D"}
         assert {"scale": 14, "category": "D"} in [
             {"scale": band["scale"], "category": band["category"]}
@@ -27,7 +29,8 @@ async def test_everyone_reads_which_cards_there_are_but_not_the_amounts(
         assert "monthly_rate_cents" not in resp.text
         assert "1800000" not in resp.text
         one = await client.get(f"/api/rates/cards/{card['id']}")
-        assert one.status_code == 200 and "monthly_rate_cents" not in one.text
+        assert one.status_code == 200
+        assert "monthly_rate_cents" not in one.text
         valid = await client.get(
             "/api/rates/valid", params={"start_date": "2026-03-01"}
         )
@@ -112,7 +115,8 @@ async def test_new_year_is_a_draft_copy(client, world, as_person):
     )
     assert resp.status_code == 200
     rates = {b["category"]: b["monthly_rate_cents"] for b in resp.json()["rate_bands"]}
-    assert rates["D"] == 1890000 and rates["A"] == 900000
+    assert rates["D"] == 1890000
+    assert rates["A"] == 900000
 
     resp = await client.post("/api/rates/cards", json={"year": 2027})
     assert resp.status_code == 422
@@ -128,7 +132,8 @@ async def test_closed_year_needs_explicit_confirmation(
 ):
     as_person(world.beheerder)
     resp = await client.put("/api/rates/cards/2026/status", json={"status": "closed"})
-    assert resp.status_code == 200 and resp.json()["status"] == "closed"
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "closed"
 
     refused = await client.put(
         "/api/rates/cards/2026/bands/D", json={"monthly_rate_cents": 1900000}

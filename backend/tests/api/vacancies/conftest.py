@@ -71,7 +71,7 @@ async def adviser(create_person):
 
 async def _line(db: AsyncSession, owner, name: str, role: str):
     assignment = await assignments.create_assignment(db, name=name, actor=owner)
-    line = await assignments.add_budget_line(
+    return await assignments.add_budget_line(
         db,
         assignment.id,
         description=role,
@@ -83,7 +83,6 @@ async def _line(db: AsyncSession, owner, name: str, role: str):
         start_date=date(2027, 1, 1),
         end_date=date(2027, 12, 31),
     )
-    return line
 
 
 @pytest.fixture

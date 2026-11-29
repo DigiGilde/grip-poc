@@ -85,8 +85,7 @@ def parse(raw: str | None) -> tuple[str, int] | None:
     if not raw:
         return None
     value = raw.strip()
-    if value.startswith("W/"):
-        value = value[2:]
+    value = value.removeprefix("W/")
     value = value.strip('"')
     record, _, number = value.rpartition(":")
     if not record or not number.isdigit():

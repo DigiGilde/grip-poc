@@ -146,7 +146,8 @@ async def test_a_fixed_amount_belongs_to_a_year_the_assignment_runs_in(
     moved = await client.patch(
         f"/api/budget-lines/{world.fixed_line.id}", json={"year": first - 1}
     )
-    assert moved.status_code == 422 and "buiten de looptijd" in moved.text
+    assert moved.status_code == 422
+    assert "buiten de looptijd" in moved.text
     # Another change to a line leaves its year alone.
     kept = await client.patch(
         f"/api/budget-lines/{world.fixed_line.id}", json={"amount_cents": 123400}
@@ -190,7 +191,8 @@ async def test_overview_list(world, as_person):
     assert alfa["phase"] == "potential"
     assert body["figures_potential"]["budgeted_cents"] == PM_BUDGETED + HOSTING
     assert body["figures_active"]["budgeted_cents"] == 0
-    assert "figures" not in body and "totals" not in body
+    assert "figures" not in body
+    assert "totals" not in body
 
     whole = (await as_person(world.beheerder).get("/api/overview?year=all")).json()
     assert whole["year"] is None
@@ -285,7 +287,8 @@ async def test_overview_says_what_is_outside_the_year(world, as_person):
         r for r in body["rows"] if r["assignment_id"] == str(world.assignment.id)
     )
     assert row["in_year"] is True
-    assert "to_deliver_cents" in body and "to_invoice_cents" in body
+    assert "to_deliver_cents" in body
+    assert "to_invoice_cents" in body
     earlier = (await as_person(world.owner).get("/api/overview?year=2020")).json()
     row = next(
         r for r in earlier["rows"] if r["assignment_id"] == str(world.assignment.id)

@@ -250,7 +250,7 @@ _VERIFIERS = {"ES256": _verify_es256, "PS256": _verify_ps256}
 def jws_kid(jws: str) -> str | None:
     """The key id in the header of a compact JWS, without verifying it."""
     try:
-        header = json.loads(_b64url_decode(jws.split(".")[0]))
+        header = json.loads(_b64url_decode(jws.split(".", maxsplit=1)[0]))
     except (ValueError, IndexError):
         return None
     kid = header.get("kid") if isinstance(header, dict) else None

@@ -17,7 +17,9 @@ from grip.tasks import engine
 
 
 async def _on_event(
-    session: AsyncSession, event_type: str, payload: dict[str, Any]
+    session: AsyncSession,
+    event_type: str,  # noqa: ARG001 - the shape of an event handler
+    payload: dict[str, Any],  # noqa: ARG001 - the shape of an event handler
 ) -> None:
     await engine.invalidate(session)
 

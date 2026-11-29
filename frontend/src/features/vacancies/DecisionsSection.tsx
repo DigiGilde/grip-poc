@@ -105,7 +105,7 @@ function DecisionSheet({
     existing?.agreed === true ? 'yes' : existing?.agreed === false ? 'no' : '',
   );
   const [note, setNote] = useState(existing?.note ?? '');
-  const [day, setDay] = useState(existing?.decided_on ?? todayIso());
+  const [day, setDay] = useState(() => existing?.decided_on ?? todayIso());
   const [problem, setProblem] = useState<string | null>(null);
   const change = useVacancyChange(
     vacancy.id,

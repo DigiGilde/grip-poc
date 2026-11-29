@@ -70,7 +70,7 @@ async def _may_add(access: RequestAccess) -> bool:
 
 # Reading is for everyone in the instance: the names of roles are no secret,
 # and every screen that shows a budget line shows them.
-@router.get("", response_model=CatalogueRoleList)
+@router.get("")
 async def list_roles(
     _person: CurrentPerson,
     access: RequestAccess,
@@ -102,7 +102,7 @@ async def _sync_status(db: DbSession, settings: Settings) -> RoleSyncStatus:
     )
 
 
-@router.get("/sync", response_model=RoleSyncStatus)
+@router.get("/sync")
 async def sync_status(
     db: DbSession,
     settings: Settings = Depends(get_settings),
@@ -111,7 +111,7 @@ async def sync_status(
     return await _sync_status(db, settings)
 
 
-@router.post("/sync", response_model=RoleSyncStatus)
+@router.post("/sync")
 async def run_sync(
     db: DbSession,
     settings: Settings = Depends(get_settings),
@@ -127,7 +127,7 @@ async def run_sync(
     return await _sync_status(db, settings)
 
 
-@router.post("", response_model=CatalogueRoleOut, status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 async def create_role(
     body: CatalogueRoleCreate,
     response: Response,
@@ -155,14 +155,14 @@ async def create_role(
     return _out(await service.with_usage(db, role))
 
 
-@router.get("/{role_id}", response_model=CatalogueRoleOut)
+@router.get("/{role_id}")
 async def get_role(
     role_id: UUID, _person: CurrentPerson, db: DbSession
 ) -> CatalogueRoleOut:
     return _out(await service.with_usage(db, await service.get_role(db, role_id)))
 
 
-@router.patch("/{role_id}", response_model=CatalogueRoleOut)
+@router.patch("/{role_id}")
 async def update_role(
     role_id: UUID,
     body: CatalogueRoleUpdate,
@@ -180,7 +180,7 @@ async def update_role(
     return _out(await service.with_usage(db, role))
 
 
-@router.post("/{role_id}/merge", response_model=CatalogueRoleMergeResult)
+@router.post("/{role_id}/merge")
 async def merge_role(
     role_id: UUID,
     body: CatalogueRoleMerge,

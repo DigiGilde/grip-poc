@@ -77,7 +77,8 @@ def test_field_classes() -> None:
     }
     classes = field_classes(AssignmentOut)
     assert classes["name"] is DataClass.ASSIGNMENT_BASIC
-    assert classes["team"] is None and classes["totals"] is None
+    assert classes["team"] is None
+    assert classes["totals"] is None
 
 
 def test_schema_classes_includes_nested_schemas() -> None:
@@ -237,7 +238,8 @@ def test_hidden_nested_content_cannot_be_counted() -> None:
 def test_an_empty_list_stays_empty_for_a_reader_who_may_see_its_content() -> None:
     value = AssignmentOut(id=uuid4(), name="Opdracht Beta")
     out = build_response(value, {DataClass.ASSIGNMENT_BASIC, DataClass.STAFFING})
-    assert out["team"] == [] and out["by_role"] == {}
+    assert out["team"] == []
+    assert out["by_role"] == {}
 
 
 class LineOut(BaseModel):
@@ -300,7 +302,9 @@ def test_a_null_field_of_a_permitted_class_keeps_its_entry() -> None:
 def test_build_response_keeps_an_absent_nested_object_empty() -> None:
     value = AssignmentOut(id=uuid4(), name="Opdracht Beta")
     out = build_response(value, set(DataClass))
-    assert out["totals"] is None and out["team"] == [] and out["by_role"] == {}
+    assert out["totals"] is None
+    assert out["team"] == []
+    assert out["by_role"] == {}
 
 
 def test_build_response_takes_the_permitted_set_literally() -> None:

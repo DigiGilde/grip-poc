@@ -170,17 +170,20 @@ async def test_a_planner_knows_a_scale_changed_but_not_from_what_to_what(
         "quote.accepted",
     }
     scale = seen["person_scale"]
-    assert _hidden(scale) == {"billing_scale", "valid_from"} and not _values(scale)
+    assert _hidden(scale) == {"billing_scale", "valid_from"}
+    assert not _values(scale)
     assert all(c["old"] is None and c["new"] is None for c in scale["changes"])
     assert scale["person_name"] == "Lot Lid"
-    assert "11" not in str(scale["changes"]) and "12" not in str(scale["changes"])
+    assert "11" not in str(scale["changes"])
+    assert "12" not in str(scale["changes"])
     # Staffing yes, the rate on it no; the budget amount no, who is meant yes.
     assert _values(seen["allocation"]) == {"fte_pct": ("50", "80")}
     assert _hidden(seen["allocation"]) == {"rate_category"}
     assert _hidden(seen["budget_line"]) == {"amount_cents"}
     assert "intended_person_id" in _values(seen["budget_line"])
     assert seen["quote.accepted"]["payload"] is None
-    assert not seen["hire"]["details_visible"] and _hidden(seen["hire"])
+    assert not seen["hire"]["details_visible"]
+    assert _hidden(seen["hire"])
 
 
 async def test_a_lezer_sees_the_money_and_no_people(client, as_person, cast, history):
@@ -287,7 +290,8 @@ async def test_what_was_done_to_a_persons_data_and_by_a_person(
         params={"actor_id": str(world.beheerder.id), "type": "person_scale."},
     )
     items = answer.json()["items"]
-    assert items and {item["actor_name"] for item in items} == {"Bea Beheer"}
+    assert items
+    assert {item["actor_name"] for item in items} == {"Bea Beheer"}
     assert all(item["type"].startswith("person_scale.") for item in items)
     assert str(world.colleague.id) in {item["person_id"] for item in items}
 
@@ -329,7 +333,8 @@ async def test_paging_gives_no_total_and_no_trace_of_what_is_hidden(
         before = body["next_before"]
         if before is None:
             break
-    assert seqs == sorted(seqs, reverse=True) and len(seqs) == len(set(seqs))
+    assert seqs == sorted(seqs, reverse=True)
+    assert len(seqs) == len(set(seqs))
     assert history["rate_card"].seq in seqs
 
     # A reader who may know of none of it gets exactly what an empty stream
@@ -361,7 +366,8 @@ async def test_an_id_that_names_the_person_is_hidden_with_the_person(
         "/api/events", params={"subject_kind": "budget_line", "limit": 200}
     )
     item = next(i for i in answer.json()["items"] if i["seq"] == event.seq)
-    assert item["person_id"] is None and item["person_name"] is None
+    assert item["person_id"] is None
+    assert item["person_name"] is None
     assert str(world.member.id) not in str(item)
 
 
@@ -521,9 +527,11 @@ async def test_events_of_a_vacancy_follow_the_rules_for_vacancies(
         )
         seen[who] = answer.json()["items"]
     assert seen["beheerder"]
-    assert seen["outsider"] == [] and seen["member"] == []
+    assert seen["outsider"] == []
+    assert seen["member"] == []
     created = seen["beheerder"][-1]
-    assert created["type"] == "vacancy.created" and created["details_visible"]
+    assert created["type"] == "vacancy.created"
+    assert created["details_visible"]
     # Without names: a lezer knows the vacancy was made, not what was filled in.
     if seen["lezer"]:
         assert all(not item["details_visible"] for item in seen["lezer"])

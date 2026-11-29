@@ -133,7 +133,8 @@ def test_gap_between_cards_is_an_error_never_zero():
     for month in (Month(2026, 7), Month(2026, 8)):
         with pytest.raises(MissingRateCardError) as error:
             person_monthly_rate(book, PERSON, "p", month)
-        assert error.value.month == month and error.value.year == 2026
+        assert error.value.month == month
+        assert error.value.year == 2026
     with pytest.raises(MissingRateCardError):
         allocation_amount(
             allocation(date(2026, 1, 1), date(2026, 12, 31)), book, PERSON
@@ -174,8 +175,10 @@ def test_draft_does_not_price_and_never_wins_over_an_active_card():
 
 def test_a_card_can_start_and_end_on_any_day():
     mid = card(date(2026, 7, 15), date(2026, 12, 15), {"D": 1})
-    assert mid.valid_on(date(2026, 7, 15)) and not mid.valid_on(date(2026, 7, 14))
-    assert mid.valid_on(date(2026, 12, 15)) and not mid.valid_on(date(2026, 12, 16))
+    assert mid.valid_on(date(2026, 7, 15))
+    assert not mid.valid_on(date(2026, 7, 14))
+    assert mid.valid_on(date(2026, 12, 15))
+    assert not mid.valid_on(date(2026, 12, 16))
     with pytest.raises(InvalidInputError):
         card(date(2026, 7, 1), date(2026, 5, 31), {"D": 1})
 
@@ -223,7 +226,8 @@ def test_promotion_on_the_15th_inside_an_allocation():
     exact = Fraction(8, 10) * (
         Fraction(14, 31) * 15_600 * EUR + Fraction(17, 31) * 19_000 * EUR
     )
-    assert july.exact == exact and july.cents == round(exact)
+    assert july.exact == exact
+    assert july.cents == round(exact)
     # R14 dates the difference from the day of the promotion.
     (mismatch,) = category_mismatches(
         line(date(2026, 7, 1), date(2026, 7, 31), category="C"), [alloc], BOOK, promoted
@@ -295,11 +299,13 @@ def test_established_percentage_applies_to_each_stretch_alike():
     (july,) = allocation_months(
         alloc, MID_BOOK, PERSON, actuals={("a", Month(2026, 7)): Decimal(60)}
     )
-    assert july.fraction == 1 and july.fte_pct == Decimal(60)
+    assert july.fraction == 1
+    assert july.fte_pct == Decimal(60)
     exact = Fraction(6, 10) * (
         Fraction(14, 31) * 18_000 * EUR + Fraction(17, 31) * 19_000 * EUR
     )
-    assert july.exact == exact and july.cents == round(exact)
+    assert july.exact == exact
+    assert july.cents == round(exact)
 
 
 def test_budget_line_across_a_card_change_inside_a_month():

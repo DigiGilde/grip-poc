@@ -9,6 +9,7 @@ made once; the invoice that results is recorded against it.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -806,7 +807,7 @@ def _overview(read: _Read, today: date) -> Overview:
         terms=terms,
         periods=shown,
         upcoming=upcoming,
-        next_step=_next_step(views, billable=billable, today=today),
+        next_step=_next_step(views, billable=billable),
         closed_cents=sum(v.closed_cents or 0 for v in shown) if all_priced else None,
         delivered_cents=sum(v.delivered_cents for v in shown),
         invoiced_cents=sum(v.invoiced_cents for v in shown),
@@ -819,7 +820,7 @@ def _mail_state(status: str) -> str:
     return {"queued": "queued", "sent": "sent"}.get(status, "failed")
 
 
-def _next_step(views: list[PeriodView], *, billable: bool, today: date) -> NextStep:
+def _next_step(views: list[PeriodView], *, billable: bool) -> NextStep:
     """The one thing to do now: the oldest open step first.
 
     A naverrekening on a period that was delivered before comes after the
@@ -1020,7 +1021,7 @@ def replacements(
                 item[0] == in_force.get(month),
             )
         )
-        for (_, older), (_, newer) in zip(delivered, delivered[1:], strict=False):
+        for (_, older), (_, newer) in itertools.pairwise(delivered):
             full = next(e for e in newer if e.kind != "correction")
             before = sum(e.total_cents for e in older)
             per_delivery: dict[UUID, int] = {}
@@ -1423,8 +1424,10 @@ async def _queue_mail(
         f"Periode: {content['period_label']}",
         f"Bedrag: {amount}",
         "",
-        "Het factuurverzoek met de specificatie en het factuuradres staat in grip. "
-        "Je opent het na inloggen:",
+        (
+            "Het factuurverzoek met de specificatie en het factuuradres staat in grip. "
+            "Je opent het na inloggen:"
+        ),
         link,
         "",
         "In deze mail staan geen bijlagen. Mail is geen vertrouwelijk kanaal.",

@@ -163,7 +163,7 @@ export const saveVersion = (id: string, kind: TextKind, body: string, basedOnId:
     body,
     based_on_id: basedOnId,
   }).then(whole);
-export const useStandardText = (id: string) =>
+export const startFromStandardText = (id: string) =>
   apiPost<VacancyTextWork>(`${base(id)}/text-work/standard`).then(whole);
 export const draftTailored = (id: string, instruction: string) =>
   apiPost<VacancyTextWork>(`${base(id)}/text-work/tailored`, {

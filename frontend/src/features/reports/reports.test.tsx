@@ -103,7 +103,7 @@ describe('a topic of a report', () => {
     renderTopic('omzet');
     await screen.findByTestId('turnover');
     for (const other of ['occupancy', 'potential', 'costs', 'billability']) {
-      expect(screen.queryByTestId(other)).toBeNull();
+      expect(screen.queryByTestId(other)).not.toBeInTheDocument();
     }
   });
 
@@ -214,7 +214,7 @@ describe('a topic of a report', () => {
     await waitFor(() =>
       expect(container.textContent).toContain('Voor 2026 is hier niets te tonen.'),
     );
-    expect(screen.queryByTestId('turnover')).toBeNull();
+    expect(screen.queryByTestId('turnover')).not.toBeInTheDocument();
   });
 
   it('shows the problem the API reports', async () => {
@@ -497,7 +497,7 @@ describe('AssignmentReportPage', () => {
     );
     expect(links).toContain('/api/reports/assignments/a1/document?audience=client');
     expect(links).not.toContain('/opdrachten/a1');
-    expect(screen.queryByTestId('staffing')).toBeNull();
+    expect(screen.queryByTestId('staffing')).not.toBeInTheDocument();
   });
 
   it('shows agreed, delivered and cost', async () => {
@@ -547,9 +547,9 @@ describe('AssignmentReportPage', () => {
     respond({ '/api/reports/assignments/a1': REPORT });
     renderReport();
     await screen.findByTestId('delivered');
-    expect(screen.queryByTestId('agreed')).toBeNull();
-    expect(screen.queryByTestId('cost')).toBeNull();
-    expect(screen.queryByLabelText('De opdracht in het kort')).toBeNull();
+    expect(screen.queryByTestId('agreed')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('cost')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('De opdracht in het kort')).not.toBeInTheDocument();
   });
 
   it('says so when the assignment is not for the reader', async () => {
@@ -666,7 +666,7 @@ describe('Investeerruimte', () => {
   it('leaves the time out: that reading is at Mensen', async () => {
     const { container } = renderInvestment({ year: 2026, money: MONEY, time: TIME });
     await screen.findByTestId('investment-money');
-    expect(screen.queryByTestId('investment-time')).toBeNull();
+    expect(screen.queryByTestId('investment-time')).not.toBeInTheDocument();
     expect(cellTexts(container)).not.toContain('Vrij (FTE)');
   });
 
@@ -700,10 +700,11 @@ describe('Investeerruimte', () => {
     renderInvestment({ year: 2026, money_withheld: { reason: 'few_targets', min_persons: 5 } });
     const notice = await screen.findByTestId('investment-withheld');
     expect(notice).toHaveAttribute('text', 'De investeerruimte in geld is niet te tonen');
-    expect(notice.getAttribute('supporting-text')).toContain(
-      'Minder dan 5 mensen hebben een target',
+    expect(notice).toHaveAttribute(
+      'supporting-text',
+      expect.stringContaining('Minder dan 5 mensen hebben een target'),
     );
-    expect(screen.queryByTestId('investment-money')).toBeNull();
+    expect(screen.queryByTestId('investment-money')).not.toBeInTheDocument();
   });
 
   it('has an answer for a reader it is not for', async () => {
