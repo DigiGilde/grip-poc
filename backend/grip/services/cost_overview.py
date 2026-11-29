@@ -69,6 +69,7 @@ class CostItemOverview:
     fetched_lines: tuple[FetchedLine, ...] = ()
     # At the executor: the organisation that asked for the cost item.
     requester_name: str | None = None
+    responsible_name: str | None = None
 
     @property
     def counts(self) -> bool:
@@ -200,6 +201,16 @@ async def cost_item_overviews(
         )
         uploader_names = {person_id: name for person_id, name in people}  # noqa: C416 - a Result has keys(), so dict() would read it as a mapping
 
+    responsible_ids = {
+        item.responsible_id for item in items if item.responsible_id is not None
+    }
+    responsible_names: dict[UUID, str] = {}
+    if responsible_ids:
+        people = await session.execute(
+            select(Person.id, Person.name).where(Person.id.in_(responsible_ids))
+        )
+        responsible_names = {person_id: name for person_id, name in people}  # noqa: C416 - a Result has keys(), so dict() would read it as a mapping
+
     references = await cost_references.read(session, items)
     requester_ids = {
         item.requester_organisation_id
@@ -292,6 +303,9 @@ async def cost_item_overviews(
                 pct_total=sum((c.pct for c, _l, _a in own_coverages), Decimal(0)),
                 reference=reference,
                 fetched_lines=fetched,
+                responsible_name=responsible_names.get(item.responsible_id)
+                if item.responsible_id is not None
+                else None,
                 requester_name=requester_names.get(item.requester_organisation_id)
                 if item.requester_organisation_id is not None
                 else None,
