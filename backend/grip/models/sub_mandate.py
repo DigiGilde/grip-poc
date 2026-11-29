@@ -40,6 +40,8 @@ class SubMandate(Base):
     maximum_cents: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     may_pass_on: Mapped[bool] = mapped_column(Boolean, default=False)
     effective_from: Mapped[date] = mapped_column(Date)
+    # The last day the sub-mandate counts.
+    effective_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Typed text: kept in the row only, never in a fact.
     decision_reference: Mapped[str] = mapped_column(String(500))
     consent_function: Mapped[str | None] = mapped_column(String(200), nullable=True)

@@ -456,6 +456,7 @@ async def test_may_grant_lists_the_rights_the_asker_gives(client, world, as_pers
         "aanvrager",
         "tekenbevoegde",
         "offertegoedkeurder",
+        "administratie",
     ]
     as_person(world.lead)
     own = await client.get(f"/api/people/{world.report.id}")

@@ -80,6 +80,7 @@ from grip.models.person import Person
 from grip.models.quote import Quote
 from grip.models.role import (
     AANVRAGER,
+    ADMINISTRATIE,
     BEHEERDER,
     HR,
     LEZER,
@@ -203,6 +204,9 @@ PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("bente.beheer", "Bente Beheer", 13, functions=(BEHEERDER,)),
     ExamplePerson(
         "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
+        "adri.administratie", "Adri Administratie", None, functions=(ADMINISTRATIE,)
     ),
     ExamplePerson(
         "pim.planner",
