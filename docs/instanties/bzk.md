@@ -48,6 +48,7 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 - Als moeder mag het ministerie de klassen A, B en C van de opdrachten van MOZa lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)).
 - Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van MOZa met status, periode, begroot en uitgeput, en de totalen over de lopende opdrachten. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Alleen wie alle cijfers leest (beheerder en lezer) ziet het. Gezien tussen lokale FSC-instanties ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent.
+- Een dochter geldt ook als tegenpartij. Aanvraag, offerte, akkoord, factuurgegevens en kostenposten gaan tussen het ministerie en MOZa zoals tussen andere instanties. In de voorbeeldgegevens staat MOZa voorbeeld 2026 aan beide kanten, zonder berichten.
 
 **[ODI voorbeeld](odi.md): agentschap (`agency`)**
 
@@ -110,8 +111,7 @@ Het ministerie heeft geen tariefkaart en zet niemand in.
 
 ## Wat grip hier nog niet kan
 
-- **Meer van MOZa dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van MOZa haalt grip niet op. Een opdracht die MOZa niet kan prijzen, slaat MOZa over zonder melding, dus ontbreekt ze ook onder Onderdelen.
-- **Berichten met MOZa.** Een aanvraag, offerte of akkoord vraagt de soort opdrachtgever of opdrachtnemer. BZK en MOZa kennen elkaar als moeder en dochter, dus de opdracht MOZa voorbeeld 2026 staat alleen in de voorbeeldgegevens aan beide kanten.
+- **Meer van MOZa dan de opdrachten.** Als moeder haalt grip bezetting, capaciteit, factuurgegevens en kosten van MOZa niet op. Een opdracht die MOZa niet kan prijzen, slaat MOZa over zonder melding, dus ontbreekt ze ook onder Onderdelen.
 - **Een budget van een programma.** Het jaarbudget van MOZa is een opdracht met een offerte en een akkoord. In het echt is het een toedeling uit de begroting.
 - **GDI laten meelezen.** Dat GDI via het ministerie meeleest op MOZa, is niet gebouwd. Onderdelen leest alleen het ministerie.
 - **Een overzicht als opdrachtgever.** Wat het ministerie vroeg, tekende en uitgaf, staat niet bij elkaar.

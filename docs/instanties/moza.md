@@ -18,6 +18,7 @@ MOZa voorbeeld is een programma en heeft een eigen instantie. GDI voorbeeld keur
 - De moeder mag de klassen A, B en C van de opdrachten van MOZa lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)).
 - Het ministerie leest de opdrachten van MOZa mee onder Geld, Onderdelen, en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en vraagt de stand op als iemand daar de opdracht opent.
+- Een moeder geldt ook als tegenpartij. Aanvraag, offerte, akkoord, factuurgegevens en kostenposten gaan tussen MOZa en het ministerie zoals tussen andere instanties. Daarbovenop krijgt MOZa niets. In de voorbeeldgegevens staat MOZa voorbeeld 2026 aan beide kanten, zonder berichten.
 
 **[DigiGilde voorbeeld](digigilde.md): opdrachtgever of opdrachtnemer (`counterpart`)**
 
@@ -91,7 +92,6 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 - **Diensten.** Een programma deelt zijn werk in naar diensten; grip kent dat begrip nog niet.
 - **Een budget van een programma.** Het jaarbudget is de begroting van één opdracht van het ministerie.
 - **GDI laten meelezen.** Dat GDI op het programma meeleest, waarschijnlijk via BZK, is niet gebouwd.
-- **Berichten met BZK.** MOZa kent het ministerie als moeder, niet als opdrachtgever of opdrachtnemer. Een aanvraag of akkoord tussen de twee gaat dus niet over de lijn.
 - **Een uitvoerder zonder grip.** Alleen een organisatie met een actieve koppeling kan een kostenpost uitvoeren. Facturen van de Voorbeeldbeheerorganisatie legt het programma zelf vast.
 - **Overleg.** Besluiten en acties van het programmaoverleg staan nergens in grip.
 - **De programmamanager via DigiGilde.** Dat hij uit het team van DigiGilde komt, staat niet in grip: zijn account bij MOZa en zijn inzet bij DigiGilde zijn niet gekoppeld.

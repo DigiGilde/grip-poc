@@ -56,8 +56,17 @@ _PERSON_CLASSES = {
 
 _NO_GRANT = "no_grant"
 # The peer roles that carry assignment traffic as a counterparty: an owner
-# and its agency deal with each other as any client and contractor do.
-_COUNTERPARTY_ROLES = frozenset({PeerRole.COUNTERPART, PeerRole.OWNER, PeerRole.AGENCY})
+# and its agency, and a parent and its child, deal with each other as any
+# client and contractor do.
+_COUNTERPARTY_ROLES = frozenset(
+    {
+        PeerRole.COUNTERPART,
+        PeerRole.PARENT,
+        PeerRole.CHILD,
+        PeerRole.OWNER,
+        PeerRole.AGENCY,
+    }
+)
 
 
 def _counterparty(roles: frozenset[PeerRole]) -> bool:
@@ -978,6 +987,9 @@ class LocalDecider:
                 if not req.context.contract_allows_financial:
                     return deny("contract_excludes_financial")
                 return allow("relation:counterparty")
+            # A parent's own refusal says why, such as names it may not see.
+            if PeerRole.PARENT in roles:
+                return decision
             return deny("class_never_shared")
 
         if (
