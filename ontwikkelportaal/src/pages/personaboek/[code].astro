@@ -102,18 +102,6 @@ const list = (items: string[]) => items.join(', ');
                   </span>
                 </nldd-text>
               </nldd-container>
-              <div slot="footer" data-instance={g.instantie} hidden>
-                <nldd-container padding="16" padding-top="0" gap="4">
-                  <nldd-link text="Kijk in deze grip" />
-                  <nldd-text size="sm" color="secondary">
-                    <p>
-                      {g.voorbeeldpersoon
-                        ? `Kies daar voorbeeldpersoon ${g.voorbeeldpersoon} in het accountmenu (online: na het inloggen).`
-                        : 'Kies daar een voorbeeldpersoon in het accountmenu.'}
-                    </p>
-                  </nldd-text>
-                </nldd-container>
-              </div>
             </nldd-card>
           ))}
         </nldd-collection>

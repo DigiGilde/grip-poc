@@ -1,5 +1,0 @@
-{
-	"src/pages/personaboek/[code].astro": {
-		"link-needs-href|nldd-link": 1
-	}
-}
