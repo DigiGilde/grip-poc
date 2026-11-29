@@ -55,13 +55,14 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 - Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent. Een agentschap geldt ook als tegenpartij.
 - De uitputting als iemand erom vraagt. Als eigenaar leest het ministerie de bedragen van zijn eigen opdrachten aan ODI ook zonder financiële inzage.
 - De koppeling noemt de functie van de continuïteitsverantwoordelijke: plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk. De bootstrap vult die in als de koppeling er nog geen heeft; daarna wijzigt alleen de eigenaar van de organisatie haar, niet de beheerder, op Beheer, Mandaatregeling, onder Agentschappen ([het scherm](../mandaten.md#het-scherm) in mandaten en RegelRecht).
-- Onder Geld, Onderdelen staat ODI als eigen blok, met Van ons, Andere opdrachtgevers en Per merk. Het ministerie haalt het op als iemand de pagina opent en bewaart niets. Alleen de continuïteitsverantwoordelijke leest het; de beheerder en de lezers niet ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
+- Onder Geld, Onderdelen staat ODI als eigen blok, met Van ons, Andere opdrachtgevers en Per merk. Een merk staat in één rij, met de bedragen erin als het groot genoeg is. Het ministerie haalt het op als iemand de pagina opent en bewaart niets. Gezien tussen lokale FSC-instanties, als Vera Vastgoed. Alleen de continuïteitsverantwoordelijke leest het; de beheerder en de lezers niet ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 ## Wie werkt er
 
 - Dorien Digitalisering: directeur-generaal, beleidsverantwoordelijke ([MIN-DG](../personas/MIN-DG.md))
 - Tess Teken: directeur, budgethouder ([MIN-DIR](../personas/MIN-DIR.md))
 - Anouk Aanvraag: senior beleidsmedewerker, opdrachtgever namens de directie ([MIN-BEL](../personas/MIN-BEL.md))
+- Vera Vastgoed: plaatsvervangend directeur-generaal, continuïteitsverantwoordelijke van ODI ([MIN-VBR](../personas/MIN-VBR.md))
 - Coen Controle: controller FEZ ([MIN-FEZ](../personas/MIN-FEZ.md))
 - Astrid Administratie: medewerker financiële administratie, prestatieverklaarder ([MIN-ADM](../personas/MIN-ADM.md))
 - Ivo Informatie: adviseur CIO-office ([MIN-CIO](../personas/MIN-CIO.md))

@@ -166,21 +166,15 @@ export function agencyGroupRows(groups: readonly AgencyGroup[]): LinkRow[] {
 }
 
 /** The units of an agency: a count per unit, with the unit the row came from. */
-export function agencyUnitRows(units: readonly AgencyUnit[]): { row: LinkRow; unit: AgencyUnit }[] {
+export function agencyUnitRows(units: readonly AgencyUnit[]): LinkRow[] {
   return units
-    .map((unit, index) => ({ unit, index, notice: countsText(unit) }))
-    .filter(({ notice }) => notice !== '')
-    .map(({ unit, index, notice }) => ({
-      unit,
-      row: { key: unit.unit_key ?? `${index}-${unit.name}`, text: unit.name, notice },
+    .map((unit, index) => ({ unit, index, counts: countsText(unit) }))
+    .filter(({ counts }) => counts !== '')
+    .map(({ unit, index, counts }) => ({
+      key: unit.unit_key ?? `${index}-${unit.name}`,
+      text: unit.name,
+      notice: [counts, usedText(unit.used_cents, unit.budgeted_cents)]
+        .filter((part) => part !== '')
+        .join(', '),
     }));
-}
-
-/** Begroot and Uitgeput of a unit; null where the amounts are not there. */
-export function agencyUnitFigures(unit: AgencyUnit): { label: string; value: string }[] | null {
-  if (unit.budgeted_cents == null || unit.used_cents == null) return null;
-  return [
-    { label: 'Begroot', value: formatEuro(unit.budgeted_cents) },
-    { label: 'Uitgeput', value: formatEuro(unit.used_cents) },
-  ];
 }
