@@ -3,6 +3,9 @@ import { PATHS } from './paths';
 /** The name in `relations` for a viewer who decides on received quotes. */
 export const RECEIVED_QUOTE_DECIDER = 'received_quote_decider';
 
+/** The name in `relations` for a viewer who reads the mandate regulation. */
+export const MANDATE_REGULATION_READER = 'mandate_regulation_reader';
+
 /** Who is looking: the rights held and the kinds of relation, as the session reports them. */
 export interface Viewer {
   functions: readonly string[];
@@ -101,7 +104,9 @@ export const APP_ROUTES: readonly AppRoute[] = [
     title: 'Beheer',
     icon: 'gear',
     area: 'settings',
-    for: ['beheerder'],
+    // Who reads the mandate regulation without being a beheerder (the owner
+    // of the organisation) finds it under Beheer.
+    for: ['beheerder', MANDATE_REGULATION_READER],
     // Reached from the Beheer page, whatever their address says.
     also: [PATHS.vacancySetup, PATHS.vacancyStandardTexts],
   },
