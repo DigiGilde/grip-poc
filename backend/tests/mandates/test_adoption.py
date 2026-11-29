@@ -359,6 +359,7 @@ async def test_mag_vaststellen_is_asked_once_per_file_title_and_day(
         )
 
     monkeypatch.setattr(regelrecht, "evaluate", evaluate)
+    monkeypatch.setattr(regulations, "available", lambda: [REGULATION])
     await _choose(db_session)
     director = await _holding(
         db_session, create_person, "d@example.org", "directeur-generaal"

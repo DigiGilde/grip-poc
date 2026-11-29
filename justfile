@@ -162,6 +162,25 @@ regelrecht:
     fi
     echo "Built. Set: export REGELRECHT_EVALUATE=$out/evaluate"
 
+# The source comes from `just regelrecht`; REGELRECHT_SRC points at another
+# checkout of the pinned commit (CI). The first run compiles the runner.
+# Run the scenarios under regels/ with the BDD runner of RegelRecht
+regels-scenarios:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regelrecht.toml", "rb"))["commit"])')
+    src="${REGELRECHT_SRC:-$PWD/backend/.regelrecht/$commit/src}"
+    if [ ! -d "$src/packages/engine" ]; then
+        echo "No RegelRecht source at $src. Run: just regelrecht" >&2
+        exit 1
+    fi
+    if [ "$(git -C "$src" rev-parse HEAD)" != "$commit" ]; then
+        echo "$src is not at the pinned commit $commit" >&2
+        exit 1
+    fi
+    cd "$src/packages/engine"
+    REGULATION_PATH="{{ justfile_directory() }}/regels" BDD_BUCKET=corpus cargo test --test bdd
+
 # Every pytest-xdist worker copies a database of its own from a migrated
 # template (backend/tests/databases.py). Against another server:
 # TEST_DATABASE_URL=postgresql+asyncpg://grip:grip@localhost:5434/grip.

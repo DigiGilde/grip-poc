@@ -1,0 +1,973 @@
+$schema: https://raw.githubusercontent.com/NederlandseDigitaleDienst/regelrecht/refs/tags/schema-v0.8.24/schema/v0.8.24/schema.json
+$id: mandaatbesluit_bzk_2025
+regulatory_layer: MINISTERIELE_REGELING
+bwb_id: BWBR0051453
+stcrt_id: stcrt-2025-29696
+name: Mandaatbesluit BZK 2025
+publication_date: '2026-07-28'
+valid_from: '2026-02-23'
+url: https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.html
+competent_authority:
+  name: Minister van Binnenlandse Zaken en Koninkrijksrelaties
+  type: INSTANCE
+legal_basis:
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:3'
+    description: Een bestuursorgaan kan mandaat verlenen, tenzij bij of krachtens wettelijk voorschrift anders is bepaald of de aard van de bevoegdheid zich daartegen verzet.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:9'
+    description: De mandaatgever kan toestaan dat ondermandaat wordt verleend.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:12'
+    description: Volmacht en machtiging worden gelijkgesteld met mandaat.
+preamble:
+  text: >-
+    De Minister van Binnenlandse Zaken en Koninkrijksrelaties, handelend in overeenstemming
+    met de Staatssecretaris van Binnenlandse Zaken en Koninkrijksrelaties (Digitalisering en
+    Koninkrijksrelaties) en de Staatssecretaris van Binnenlandse Zaken en Koninkrijksrelaties
+    (Herstel Groningen); gelet op artikel 3, tweede lid, van het Coördinatiebesluit organisatie
+    en bedrijfsvoering rijksdienst; vast te stellen het navolgende Mandaatbesluit BZK:
+  url: https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.html
+
+# Versie van 23 februari 2026: de tekst van Stcrt. 2025, 29696 zoals Stcrt. 2026, 8144 en
+# Stcrt. 2026, 24207 die wijzigden (24207 werkt terug tot 23 februari 2026). 24207 vernummert
+# 5.3 tot en met 5.9 tot 5.4 tot en met 5.10 en laat Bijlage 1 opnieuw luiden. Alleen het
+# financiële deel staat hier, met wat het uitlegt; de overige artikelen zijn weggelaten.
+# Verwijzingen in de tekst die 24207 niet bijwerkte (de kop van Bijlage 1 noemt nog 5.6,
+# 5.9 lid 1 nog 5.7, vierde lid) staan zoals ze luiden.
+#
+# Grip leest de functie en het organisatieonderdeel in kleine letters, zonder spaties aan
+# de randen. Bedragen zijn eurocenten.
+
+# The RFC-042 reading of this decree (RegelRecht has no mandate construct yet), plus what
+# grip adds. The engine does not read this block; a test lays it beside the articles.
+grip_mandaat:
+  rfc: RFC-042
+  mandans: minister van binnenlandse zaken en koninkrijksrelaties
+  handeling: het aangaan van financiële verplichtingen en het doen van uitgaven
+  mandatarissen:
+    - mandataris: {function: secretaris-generaal, organisation_part: null}
+      artikel: '3.1'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: plaatsvervangend secretaris-generaal, organisation_part: bzk kerndepartement en abd}
+      artikel: '4.4'
+      maximum: 1000000000
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: bzk kerndepartement en abd}
+      artikel: '5.7'
+      maximum: 1000000000
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: aivd}
+      artikel: '5.7'
+      maximum: 1000000000
+      submandate_allowed: true
+    - mandataris: {function: algemeen directeur, organisation_part: logius}
+      artikel: '6.4'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: algemeen directeur, organisation_part: rvig}
+      artikel: '6.4'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: algemeen directeur, organisation_part: ncg}
+      artikel: '6.4'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: clusterdirecteur mensen & middelen, organisation_part: bzk kerndepartement en abd}
+      artikel: '7.6'
+      maximum: 1000000000
+      submandate_allowed: true
+    - mandataris: {function: clusterdirecteur bestuursondersteuning, organisation_part: bzk kerndepartement en abd}
+      artikel: '7.6'
+      maximum: 1000000000
+      submandate_allowed: true
+    - mandataris: {function: directeur sso-cn, organisation_part: bzk kerndepartement en abd}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: bzk kerndepartement en abd}
+      artikel: '7.6'
+      maximum: 200000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: aivd}
+      artikel: '7.6'
+      maximum: 200000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: fmhaaglanden}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: ssc-ict}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur rbl, organisation_part: rbl}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: o&p-rijk}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: odi}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: rvihh}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: ris}
+      artikel: '7.6'
+      maximum: 200000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: obf}
+      artikel: '7.6'
+      maximum: 200000000
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: dienst van de huurcommissie}
+      artikel: '7.6'
+      maximum: 500000000
+      submandate_allowed: true
+  ondermandaat:
+    artikelen: ['3.4', '4.5', '5.8', '6.5', '7.7']
+    max_schakels: 3
+    verder_alleen_als_toegestaan: true
+    verder_alleen_aan_rechtstreeks_ondergeschikte: true
+    alleen_aan_functies_uit_bijlage_1: true
+    nooit_boven_de_gever: true
+    instemming_boven: 5000000
+  samen_met:
+    - functie: secretaris-generaal
+      soort_verplichting: ict
+      boven: 1000000000
+      aantal: 1
+      uit: [plaatsvervangend secretaris-generaal, directeur-generaal]
+
+articles:
+  - number: '1.1'
+    text: |-
+      In dit besluit en de daarop berustende bepalingen wordt verstaan onder:
+
+      a. Ministerie: het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (BZK);
+      b. Minister: de Minister van Binnenlandse Zaken en Koninkrijksrelaties;
+      c. staatssecretaris: de Staatssecretaris van Binnenlandse Zaken en Koninkrijksrelaties;
+      d. bewindspersoon: de Minister van Binnenlandse Zaken en Koninkrijksrelaties, de Minister van Volkshuisvesting en Ruimtelijke Ordening of de Staatssecretaris van Binnenlandse Zaken en Koninkrijksrelaties, afhankelijk van wie het aangaat;
+      e. Staat: de Staat der Nederlanden.
+      f. directeur-generaal: een directeur-generaal en een plaatsvervangend directeur-generaal;
+      g. algemeen directeur: de algemeen directeur Logius, de algemeen directeur Rijksdienst voor Identiteitsgegevens (RvIG) en de algemeen directeur van de dienst Nationaal Coördinator Groningen (NCG);
+      h. directeur: de leidinggevende, daaronder begrepen de Nationaal Coördinator tegen Discriminatie en Racisme en de regeringscommissaris Omgevingswet, werkzaam binnen een in het Organisatiebesluit BZK 2025 genoemd dienstonderdeel die rechtstreeks ressorteert onder de secretaris-generaal, de plaatsvervangend secretaris-generaal of een directeur-generaal;
+      i. mandaat: de bevoegdheid om namens een bewindspersoon besluiten te nemen en stukken af te doen en te ondertekenen;
+      j. volmacht: volmacht als bedoeld in artikel 3:60, eerste lid, van het Burgerlijk Wetboek, om namens de Staat der Nederlanden rechtshandelingen te verrichten;
+      k. werkterrein: de taken van de betreffende functionaris en zijn dienstonderdeel overeenkomstig het Organisatiebesluit BZK 2025 en de daarop berustende bepalingen;
+      l. Cluster Mensen en Middelen: de directies Personeel & Organisatie (P&O), Financieel-Economische Zaken (FEZ), CIO & Informatiemanagement en het secretariaat van de Raad voor het Openbaar Bestuur;
+      m. Cluster Bestuursondersteuning: de directies Communicatie, Bestuursadvisering en Kennis, Internationaal, Europa en Macro-economie;
+      n. BZK Kerndepartement: de directoraten-generaal Openbaar Bestuur en Democratische Rechtsstaat, Volkshuisvesting en Bouwen, Koninkrijksrelaties, Digitalisering en Overheidsorganisatie, Ruimtelijke Ordening en de clusters Mensen en Middelen en Bestuursondersteuning.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel1.1
+    machine_readable:
+      definitions:
+        # Who has financial mandate from this decree itself, per organisational part: the
+        # functionaries of 1.1 f, g and h that hoofdstuk 4 to 7 give mandate, each with a
+        # row in Bijlage 1 (4.4, 5.7, 6.4 and 7.6, eerste lid). The secretaris-generaal
+        # (3.1, 3.2 onder b) has mandate in every part and no maximum in the decree.
+        secretaris_generaal: secretaris-generaal
+        mandaathouders:
+          value:
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: plaatsvervangend secretaris-generaal, artikel: '4.4'}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur-generaal, artikel: '5.7'}
+            - {organisatieonderdeel: aivd, functie: directeur-generaal, artikel: '5.7'}
+            - {organisatieonderdeel: logius, functie: algemeen directeur, artikel: '6.4'}
+            - {organisatieonderdeel: rvig, functie: algemeen directeur, artikel: '6.4'}
+            - {organisatieonderdeel: ncg, functie: algemeen directeur, artikel: '6.4'}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: clusterdirecteur mensen & middelen, artikel: '7.6'}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: clusterdirecteur bestuursondersteuning, artikel: '7.6'}
+            # Bijlage 1: "voor zover het de salarisbetalingen betreft"; grip cannot tell.
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur sso-cn, artikel: '7.6'}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: aivd, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: fmhaaglanden, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: ssc-ict, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: rbl, functie: directeur rbl, artikel: '7.6'}
+            - {organisatieonderdeel: o&p-rijk, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: odi, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: rvihh, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: ris, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: obf, functie: directeur, artikel: '7.6'}
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: directeur, artikel: '7.6'}
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            description: De functie, in kleine letters.
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel zoals Bijlage 1 het noemt, in kleine letters.
+        input:
+          - name: maximumbedragen
+            type: array
+            source:
+              output: maximumbedragen_bijlage
+        output:
+          - name: functies_met_mandaat_uit_besluit
+            type: array
+            description: De functies die rechtstreeks uit dit besluit financieel mandaat hebben, naast de secretaris-generaal.
+            columns:
+              - {name: organisatieonderdeel, type: string}
+              - {name: functie, type: string}
+              - {name: artikel, type: string}
+          - name: mandaat_uit_besluit
+            type: boolean
+          - name: maximum_uit_besluit
+            type: amount
+            nullable: true
+            description: Leeg als het besluit geen maximum noemt; 0 zonder mandaat uit het besluit.
+            type_spec:
+              unit: eurocent
+        actions:
+          - output: functies_met_mandaat_uit_besluit
+            value: $mandaathouders
+          - output: mandaat_uit_besluit
+            value:
+              operation: OR
+              conditions:
+                - {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                - operation: FOREACH
+                  collection: $mandaathouders
+                  as: houder
+                  filter:
+                    operation: AND
+                    conditions:
+                      - {operation: EQUALS, subject: $houder.functie, value: $functie}
+                      - {operation: EQUALS, subject: $houder.organisatieonderdeel, value: $organisatieonderdeel}
+                  body: true
+                  combine: OR
+            legal_basis:
+              law: Mandaatbesluit BZK 2025
+              bwb_id: BWBR0051453
+              article: '1.1'
+              explanation: >-
+                Mandaat uit het besluit hebben de secretaris-generaal (3.1) en de
+                plaatsvervangend secretaris-generaal, directeur-generaal, algemeen directeur en
+                directeur zoals 1.1 onder f, g en h ze omschrijft (4.1, 5.1, 6.1, 7.1), met hun
+                financiële grens in 4.4, 5.7, 6.4 en 7.6.
+          - output: maximum_uit_besluit
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                  then: null
+                - when: {operation: EQUALS, subject: $mandaat_uit_besluit, value: true}
+                  then:
+                    operation: FOREACH
+                    collection: $maximumbedragen
+                    as: rij
+                    filter:
+                      operation: AND
+                      conditions:
+                        - {operation: EQUALS, subject: $rij.functie, value: $functie}
+                        - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $organisatieonderdeel}
+                    body: $rij.maximum
+                    combine: ADD
+              default: 0
+            legal_basis:
+              law: Mandaatbesluit BZK 2025
+              bwb_id: BWBR0051453
+              article: '7.6'
+              paragraph: '1'
+              explanation: >-
+                Het mandaat is beperkt tot een maximumbedrag per (meerjarige) verplichting als
+                vermeld in bijlage 1 (zo ook 4.4, 5.7 en 6.4, eerste lid). Voor de
+                secretaris-generaal noemt het besluit geen bedrag: alleen het budget begrenst
+                hem, en dat kent grip niet.
+
+  - number: '1.2'
+    text: |-
+      Voor de toepassing van dit besluit en de daarop berustende bepalingen wordt met de verlening van mandaat gelijkgesteld de verlening van:
+
+      a. volmacht om namens een bewindspersoon privaatrechtelijke rechtshandelingen te verrichten;
+      b. machtiging om namens een bewindspersoon handelingen te verrichten die noch een besluit noch een privaatrechtelijke rechtshandeling zijn.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel1.2
+
+  - number: '3.1'
+    text: |-
+      Aan de secretaris-generaal wordt mandaat verleend ten aanzien van aangelegenheden die, gelet op het Besluit regeling functie en verantwoordelijkheid van de secretaris-generaal (Stb. 1988, 499), behoren tot het werkterrein van de secretaris-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel3.1
+
+  - number: '3.3'
+    text: |-
+      1. Het mandaat van de secretaris-generaal is niet van toepassing op:
+         a. beslissingen ten aanzien van de directeur-generaal voor de Algemene Bestuursdienst, voor zover deze samenhangen met het werkterrein van het directoraat- generaal Algemene Bestuursdienst;
+         b. het nemen van besluiten en het afdoen en ondertekenen van stukken met betrekking tot personele beheerbeslissingen op grond van het Besluit tot volmacht Colleges financieel toezicht (Stcrt. 2021, 5061).
+         c. de bevoegdheden die zijn toebedeeld aan het bestuur en de voorzitter van de Huurcommissie;
+         d. de bevoegdheden die zijn toebedeeld aan het bestuur en de voorzitter van de Toelatingsorganisatie Kwaliteitsborging Bouw.
+      2. Voor het aangaan van (meerjarige) verplichtingen op het terrein van ICT boven de 10 miljoen euro inclusief BTW per (meerjarige) verplichting heeft de secretaris-generaal volmacht samen met de plaatsvervangend secretaris-generaal respectievelijk de betreffende directeur-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel3.3
+    machine_readable:
+      definitions:
+        drempel_ict:
+          value: 1000000000
+          type: amount
+          type_spec:
+            unit: eurocent
+        medeondertekenaars_ict:
+          - plaatsvervangend secretaris-generaal
+          - directeur-generaal
+      execution:
+        parameters:
+          - name: functie
+            type: string
+          - name: soort_verplichting
+            type: string
+            description: ict of overig.
+          - name: bedrag
+            type: amount
+            type_spec:
+              unit: eurocent
+        output:
+          - name: medeondertekening_vereist
+            type: boolean
+          - name: aantal_medeondertekenaars
+            type: number
+          - name: medeondertekenaar_functies
+            type: array
+        actions:
+          - output: medeondertekening_vereist
+            value:
+              operation: AND
+              conditions:
+                - {operation: EQUALS, subject: $functie, value: secretaris-generaal}
+                - {operation: EQUALS, subject: $soort_verplichting, value: ict}
+                - {operation: GREATER_THAN, subject: $bedrag, value: $drempel_ict}
+          - output: aantal_medeondertekenaars
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $medeondertekening_vereist, value: true}
+                  then: 1
+              default: 0
+            legal_basis:
+              law: Mandaatbesluit BZK 2025
+              bwb_id: BWBR0051453
+              article: '3.3'
+              paragraph: '2'
+              explanation: >-
+                "respectievelijk": een van de genoemde functies tekent mee, afhankelijk van wie
+                voor de verplichting verantwoordelijk is; wie dat is, weet de toepassing.
+          - output: medeondertekenaar_functies
+            value:
+              operation: FOREACH
+              collection: $medeondertekenaars_ict
+              as: medeondertekenaar
+              filter: {operation: EQUALS, subject: $medeondertekening_vereist, value: true}
+              body: $medeondertekenaar
+
+  - number: '3.4'
+    text: |-
+      1. De secretaris-generaal is, voor zover niet anders is bepaald, bevoegd tot het verlenen van ondermandaat aan onder hem ressorterende functionarissen respectievelijk tot het beperken of het intrekken daarvan.
+      2. De secretaris-generaal kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris of in bijzondere gevallen aan een andere functionaris.
+      3. De secretaris-generaal is bevoegd om in bijzondere gevallen, naast of in plaats van deze paragraaf, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel3.4
+
+  - number: '4.4'
+    text: |-
+      1. Het mandaat van de plaatsvervangend secretaris-generaal met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de plaatsvervangend secretaris-generaal ter beschikking is gesteld op basis van een door de secretaris-generaal en de directeur FEZ goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de plaatsvervangend secretaris-generaal verantwoordelijk is, met een maximumbedrag per (meerjarige) verplichting als vermeld in bijlage 1 van dit besluit.
+      2. De plaatsvervangend secretaris-generaal is bevoegd om in afwijking van het eerste lid financiële verplichtingen aan te gaan en uitgaven te doen, voor zover aan hem daartoe uitdrukkelijk en schriftelijk mandaat is verleend door een bewindspersoon of de secretaris-generaal, met instemming van de directeur FEZ.
+      3. De plaatsvervangend secretaris-generaal legt over het door hem gevoerde financiële beheer verantwoording af aan de secretaris-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel4.4
+
+  - number: '4.5'
+    text: |-
+      1. De plaatsvervangend secretaris-generaal is, voor zover niet anders is bepaald, bevoegd tot het verlenen van ondermandaat aan onder hem ressorterende functionarissen ten aanzien van aangelegenheden op het werkterrein van deze functionarissen, respectievelijk tot het beperken of intrekken daarvan.
+      2. De plaatsvervangend secretaris-generaal is, voor zover de plaatsvervangend secretaris-generaal leiding geeft aan een dienst of agentschap, tevens bevoegd tot het verlenen van ondermandaat aan rechtstreeks onder de plaatsvervangend secretaris-generaal ressorterende functionarissen van de betreffende dienst of het agentschap voor het uitoefenen van integraal management met inbegrip van aangelegenheden op organisatorisch, personeel, financieel en materieel gebied.
+      3. De plaatsvervangend secretaris-generaal kan bij toepassing van de bevoegdheid tot het verlenen van ondermandaat, bedoeld in het eerste lid, afwijken van hetgeen in artikel 7.5 van dit besluit is bepaald over het mandaat van de directeur, met uitzondering van het bepaalde in artikel 7.6 van dit besluit.
+      4. De plaatsvervangend secretaris-generaal is bevoegd om in bijzondere gevallen, naast of in plaats van het bepaalde in het eerste, tweede en derde lid, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
+      5. De plaatsvervangend secretaris-generaal kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris of in bijzondere gevallen aan een andere functionaris.
+      6. Het verlenen van ondermandaat door de plaatsvervangend secretaris-generaal voor het aangaan van financiële verplichtingen en het doen van uitgaven is enkel mogelijk aan in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen met inachtneming van het aldaar genoemde maximumgrensbedrag per (meerjarige) verplichting.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel4.5
+
+  - number: '4.6'
+    text: |-
+      1. De plaatsvervangend secretaris-generaal verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 4.5, vierde lid, beschreven situatie, in overeenstemming met de secretaris-generaal en na advies van de directeur FEZ en de directeur P&O.
+      2. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de plaatsvervangend secretaris-generaal aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel4.6
+
+  - number: '5.7'
+    text: |-
+      1. Het mandaat van de directeur-generaal met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de directeur-generaal ter beschikking is gesteld op basis van een door de secretaris-generaal en de directeur FEZ goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de directeur-generaal verantwoordelijk is, met een maximumbedrag per (meerjarige) verplichting als vermeld in de bijlage 1 van dit besluit.
+      2. De directeur-generaal is bevoegd om in afwijking van het eerste lid financiële verplichtingen aan te gaan en uitgaven te doen, voor zover aan hem daartoe uitdrukkelijk en schriftelijk mandaat is verleend door een bewindspersoon of de secretaris-generaal, met instemming van de directeur FEZ.
+      3. De directeur-generaal legt over het door hem gevoerde financiële beheer verantwoording af aan de secretaris-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel5.7
+
+  - number: '5.8'
+    text: |-
+      1. De directeur-generaal is, voor zover niet anders is bepaald, bevoegd tot het verlenen van ondermandaat aan onder hem ressorterende functionarissen ten aanzien van aangelegenheden op het werkterrein van deze functionarissen, respectievelijk tot het beperken of het intrekken daarvan.
+      2. De directeur-generaal die leiding geeft aan een agentschap is tevens bevoegd tot het verlenen van ondermandaat voor het uitoefenen van integraal management met inbegrip van aangelegenheden op organisatorisch, personeel, financieel en materieel gebied.
+      3. De directeur-generaal kan bij toepassing van de bevoegdheid tot het verlenen van ondermandaat, bedoeld in het eerste lid, afwijken van hetgeen in artikel 7.5 van dit besluit is bepaald over het mandaat van de directeur, met uitzondering van het bepaalde in artikel 7.6 van dit besluit.
+      4. De directeur-generaal is bevoegd om in bijzondere gevallen, naast of in plaats van het bepaalde in het eerste, tweede en derde lid, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
+      5. De directeur-generaal kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris of in bijzondere gevallen aan een andere functionaris.
+      6. Het verlenen van ondermandaat door de directeur-generaal, niet zijnde een directeur-generaal die leiding geeft aan een agentschap, voor het aangaan van financiële verplichtingen en het doen van uitgaven is enkel mogelijk aan in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen met inachtneming van het aldaar genoemde maximumgrensbedrag per (meerjarige) verplichting.
+      7. In aanvulling op het eerste lid kan de directeur-generaal van de Algemene Inlichtingen- en Veiligheidsdienst ondermandaat verlenen aan daartoe aangewezen niet-ondergeschikte functionarissen, werkzaam bij het Ministerie van Defensie, voor het uitoefenen van daartoe aangewezen personele en financiële bevoegdheden met toestemming van de gemandateerde en met toestemming van de Minister van Defensie.
+      8. In aanvulling op het eerste lid kan de directeur-generaal van de Algemene Inlichtingen- en Veiligheidsdienst ondermandaat verlenen aan daartoe aangewezen niet-ondergeschikte functionarissen, werkzaam bij het Ministerie van Defensie, voor het uitoefenen van daartoe aangewezen bevoegdheden betreffende het afgeven van Verklaringen van geen bezwaar met toestemming van de gemandateerde en met toestemming van de Minister van Defensie.
+      9. De directeur-generaal kan voor de in artikel 5.3 genoemde bevoegdheden uitsluitend ondermandaat verlenen aan directeuren, afdelingshoofden en sectiehoofden van het Rijksvastgoedbedrijf.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel5.8
+
+  - number: '5.9'
+    text: |-
+      1. De directeur-generaal verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 5.7, vierde lid, beschreven situatie, in overeenstemming met de secretaris-generaal en na advies van de directeur FEZ en de directeur P&O.
+      2. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de directeur-generaal aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel5.9
+
+  - number: '6.4'
+    text: |-
+      1. Het mandaat van de algemeen directeur met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de algemeen directeur ter beschikking is gesteld op basis van een door de secretaris-generaal en de directeur FEZ goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de algemeen directeur verantwoordelijk is, met een maximumbedrag per (meerjarige) verplichting als vermeld in de bijlage 1 van dit besluit.
+      2. De algemeen directeur is bevoegd om in afwijking van het eerste lid financiële verplichtingen aan te gaan en uitgaven te doen, voor zover aan hem daartoe uitdrukkelijk en schriftelijk mandaat is verleend door een bewindspersoon of de secretaris-generaal, met instemming van de directeur FEZ.
+      3. De algemeen directeur legt over het door hem gevoerde financiële beheer verantwoording af aan de secretaris-generaal.
+      4. De algemeen directeur van een agentschap is verantwoordelijk voor een kostendekkende exploitatie binnen de afspraken die hij met opdrachtgevers en de eigenaar heeft gemaakt. Voor het aangaan van financiële verplichtingen en het doen van uitgaven geldt voor de algemeen directeur een maximum bedrag per (meerjarige) verplichting als vermeld in bijlage 1 van dit besluit.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel6.4
+
+  - number: '6.5'
+    text: |-
+      1. De algemeen directeur is, voor zover niet anders is bepaald, bevoegd tot het verlenen van ondermandaat aan onder hem ressorterende functionarissen ten aanzien van aangelegenheden op het werkterrein van deze functionarissen, respectievelijk tot het beperken of het intrekken daarvan.
+      2. De algemeen directeur is tevens bevoegd tot het verlenen van ondermandaat voor het uitoefenen van integraal management met inbegrip van aangelegenheden op organisatorisch, personeel, financieel en materieel gebied.
+      3. De algemeen directeur kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris ten aanzien van aangelegenheden op het werkterrein van de functionaris.
+      4. De algemeen directeur is bevoegd om in bijzondere gevallen, naast het bepaalde in het eerste, tweede en derde lid, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
+      5. Het verlenen van ondermandaat door de algemeen directeur voor het aangaan van financiële verplichtingen en het doen van uitgaven is enkel mogelijk aan in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen met inachtneming van het aldaar genoemde maximumgrensbedrag per (meerjarige) verplichting.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel6.5
+
+  - number: '6.6'
+    text: |-
+      1. De algemeen directeur verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 6.5, vierde lid, beschreven situatie, in overeenstemming met de secretaris-generaal en na advies van de directeur P&O en de directeur FEZ.
+      2. De door de algemeen directeur gemandateerde, bedoeld in artikel 6.6, eerste lid, verleent ondermandaat bij schriftelijk besluit, in overeenstemming met de algemeen directeur en na advies van de directeur P&O en de directeur FEZ.
+      3. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de algemeen directeur aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel6.6
+
+  - number: '7.6'
+    text: |-
+      1. Het mandaat van de directeur met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de directeur ter beschikking is gesteld op basis van een door de plaatsvervangend secretaris-generaal respectievelijk de directeur-generaal en de FEZ-controller goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de directeur verantwoordelijk is met een maximum bedrag per (meerjarige) verplichting als vermeld in bijlage 1 van dit besluit.
+      2. De directeur is bevoegd om in afwijking van het eerste lid financiële verplichtingen aan te gaan en uitgaven te doen, voor zover aan hem daartoe uitdrukkelijk en schriftelijk mandaat is verleend door een bewindspersoon, de secretaris-generaal, de plaatsvervangend secretaris-generaal of de directeur-generaal, met instemming van de FEZ-Controller en binnen het vastgestelde budget dat aan de plaatsvervangend secretaris-generaal respectievelijk de directeur-generaal ter beschikking is gesteld.
+      3. De directeur legt over het door hem gevoerde financiële beheer verantwoording af aan zijn leidinggevende.
+      4. In afwijking van het derde lid legt de directeur binnen het cluster Mensen en Middelen respectievelijk binnen het cluster Bestuursondersteuning over het door hem gevoerde financiële beheer verantwoording af aan de plaatsvervangend secretaris-generaal, met uitzondering van de directeur FEZ.
+      5. De directeur van een agentschap is verantwoordelijk voor een kostendekkende exploitatie binnen de afspraken die hij met opdrachtgevers en de eigenaar heeft gemaakt. Voor het aangaan van financiële verplichtingen en het doen van uitgaven geldt voor de directeur een maximum bedrag per (meerjarige) verplichting als vermeld in bijlage 1 van dit besluit.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel7.6
+
+  - number: '7.7'
+    text: |-
+      1. De directeur is, voor zover niet anders is bepaald, bevoegd tot het verlenen van ondermandaat aan onder hem ressorterende functionarissen ten aanzien van aangelegenheden op het werkterrein van deze functionarissen, respectievelijk tot het beperken of het intrekken daarvan.
+      2. De directeur die leiding geeft aan een agentschap of kasdienst is tevens bevoegd tot het verlenen van ondermandaat voor het uitoefenen van integraal management met inbegrip van aangelegenheden op organisatorisch, personeel, financieel en materieel gebied.
+      3. De directeur kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris ten aanzien van aangelegenheden op het werkterrein van de functionaris.
+      4. De directeur is bevoegd om in bijzondere gevallen, naast het bepaalde in het eerste, tweede en derde lid, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
+      5. Het verlenen van ondermandaat door de directeur, niet zijnde een directeur die leiding geeft aan een agentschap, voor het aangaan van financiële verplichtingen en het doen van uitgaven is enkel mogelijk aan in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen met inachtneming van het aldaar genoemde maximumgrensbedrag per (meerjarige) verplichting.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel7.7
+    machine_readable:
+      requires:
+        - fact: schriftelijk_ondermandaatbesluit
+          description: >-
+            Het schriftelijke besluit waarbij ondermandaat is verleend (3.5, 4.6, 5.9, 6.6,
+            7.8): aan welke functie, tot welk bedrag, of verder ondermandaat is toegestaan, en
+            de instemming die het vraagt.
+          parameters:
+            - keten
+      definitions:
+        secretaris_generaal: secretaris-generaal
+        # 4.6 lid 2, 5.9 lid 2, 6.6 lid 3 and 7.8 lid 3: no overeenstemming up to and
+        # including EUR 50.000.
+        grens_instemming:
+          value: 5000000
+          type: amount
+          type_spec:
+            unit: eurocent
+      execution:
+        parameters:
+          - name: handeling
+            type: string
+            description: >-
+              De handeling in grip (offerte_aanvaarden, uitgave_doen, offerte_uitgeven). Het
+              besluit kent alleen het aangaan van financiële verplichtingen en het doen van
+              uitgaven, en elke handeling valt daaronder; de uitkomst hangt er niet van af.
+          - name: keten
+            type: array
+            description: >-
+              De schakels van mandaat naar handelende functionaris, een rij per schakel.
+              Positie 0 heeft mandaat uit dit besluit, 1 ondermandaat van positie 0, 2 verder
+              ondermandaat van positie 1. Grip stelt de rijen samen uit de vastgelegde
+              ondermandaten; functie en organisatieonderdeel in kleine letters.
+            columns:
+              - {name: positie, type: number}
+              - {name: functie, type: string}
+              - {name: organisatieonderdeel, type: string}
+              - {name: maximum_in_besluit, type: amount, description: Het lagere bedrag dat het ondermandaatbesluit noemt; leeg als het geen bedrag noemt.}
+              - {name: mag_verder_ondermandateren, type: boolean}
+              - {name: rechtstreeks_ondergeschikt, type: boolean}
+              - {name: instemming_vastgelegd, type: boolean}
+          - name: bedrag
+            type: amount
+            type_spec:
+              unit: eurocent
+        input:
+          - name: maximumbedragen
+            type: array
+            source:
+              output: maximumbedragen_bijlage
+          - name: mandaathouders
+            type: array
+            source:
+              output: functies_met_mandaat_uit_besluit
+        output:
+          - name: schakels
+            type: array
+            description: Per schakel wat het besluit erover zegt.
+            columns:
+              - {name: positie, type: number}
+              - {name: uit_besluit, type: boolean}
+              - {name: in_bijlage, type: boolean}
+              - {name: maximum, type: amount}
+              - {name: mag_verder_ondermandateren, type: boolean}
+              - {name: rechtstreeks_ondergeschikt, type: boolean}
+              - {name: instemming_vastgelegd, type: boolean}
+          - name: keten_toegestaan
+            type: boolean
+          - name: maximum_via_keten
+            type: amount
+            nullable: true
+            description: Het laagste maximum over de schakels; leeg als geen schakel een maximum heeft, 0 als de keten niet mag.
+            type_spec:
+              unit: eurocent
+          - name: bedrag_binnen_mandaat
+            type: boolean
+        actions:
+          - output: schakels
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: schakel
+              body:
+                operation: RECORD
+                fields:
+                  positie: $schakel.positie
+                  uit_besluit:
+                    operation: OR
+                    conditions:
+                      - {operation: EQUALS, subject: $schakel.functie, value: $secretaris_generaal}
+                      - operation: FOREACH
+                        collection: $mandaathouders
+                        as: houder
+                        filter:
+                          operation: AND
+                          conditions:
+                            - {operation: EQUALS, subject: $houder.functie, value: $schakel.functie}
+                            - {operation: EQUALS, subject: $houder.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                        body: true
+                        combine: OR
+                  in_bijlage:
+                    operation: FOREACH
+                    collection: $maximumbedragen
+                    as: rij
+                    filter:
+                      operation: AND
+                      conditions:
+                        - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                        - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                    body: true
+                    combine: OR
+                  # The secretaris-generaal at position 0 has no maximum in the decree.
+                  # Every other link has its Bijlage 1 row (0 without one), lowered to the
+                  # amount its sub-mandate names.
+                  maximum:
+                    operation: IF
+                    cases:
+                      - when:
+                          operation: AND
+                          conditions:
+                            - {operation: EQUALS, subject: $schakel.positie, value: 0}
+                            - {operation: EQUALS, subject: $schakel.functie, value: $secretaris_generaal}
+                        then: $schakel.maximum_in_besluit
+                      - when: {operation: EQUALS, subject: $schakel.maximum_in_besluit, value: null}
+                        then:
+                          operation: FOREACH
+                          collection: $maximumbedragen
+                          as: rij
+                          filter:
+                            operation: AND
+                            conditions:
+                              - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                              - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                          body: $rij.maximum
+                          combine: ADD
+                    default:
+                      operation: MIN
+                      values:
+                        - $schakel.maximum_in_besluit
+                        - operation: FOREACH
+                          collection: $maximumbedragen
+                          as: rij
+                          filter:
+                            operation: AND
+                            conditions:
+                              - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                              - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                          body: $rij.maximum
+                          combine: ADD
+                  mag_verder_ondermandateren: {operation: EQUALS, subject: $schakel.mag_verder_ondermandateren, value: true}
+                  rechtstreeks_ondergeschikt: {operation: EQUALS, subject: $schakel.rechtstreeks_ondergeschikt, value: true}
+                  instemming_vastgelegd: {operation: EQUALS, subject: $schakel.instemming_vastgelegd, value: true}
+          - output: keten_toegestaan
+            value:
+              operation: AND
+              conditions:
+                # One holder of mandate from the decree, then at most two sub-mandates
+                # (lid 1 and 3): positions 0, 1 and 2, each once.
+                - operation: EQUALS
+                  subject: {operation: FOREACH, collection: $schakels, as: s, filter: {operation: EQUALS, subject: $s.positie, value: 0}, body: 1, combine: ADD}
+                  value: 1
+                - operation: LESS_THAN_OR_EQUAL
+                  subject: {operation: FOREACH, collection: $schakels, as: s, filter: {operation: EQUALS, subject: $s.positie, value: 1}, body: 1, combine: ADD}
+                  value: 1
+                - operation: LESS_THAN_OR_EQUAL
+                  subject: {operation: FOREACH, collection: $schakels, as: s, filter: {operation: EQUALS, subject: $s.positie, value: 2}, body: 1, combine: ADD}
+                  value: 1
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  body: {operation: IN, subject: $s.positie, values: [0, 1, 2]}
+                  combine: AND
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  filter: {operation: EQUALS, subject: $s.positie, value: 0}
+                  body: $s.uit_besluit
+                  combine: AND
+                # Lid 5 (and 4.5 lid 6, 5.8 lid 6, 6.5 lid 5): financial sub-mandate only
+                # to a function in Bijlage 1. Above EUR 50.000 the grant needs the
+                # overeenstemming of 7.8 lid 1 (4.6, 5.9, 6.6).
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  filter: {operation: GREATER_THAN_OR_EQUAL, subject: $s.positie, value: 1}
+                  body:
+                    operation: AND
+                    conditions:
+                      - $s.in_bijlage
+                      - operation: OR
+                        conditions:
+                          - {operation: LESS_THAN_OR_EQUAL, subject: $s.maximum, value: $grens_instemming}
+                          - $s.instemming_vastgelegd
+                  combine: AND
+                # Lid 3: a second sub-mandate only if the first allowed it, and only to a
+                # direct report of its holder.
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  filter: {operation: EQUALS, subject: $s.positie, value: 2}
+                  body:
+                    operation: AND
+                    conditions:
+                      - $s.rechtstreeks_ondergeschikt
+                      - operation: FOREACH
+                        collection: $schakels
+                        as: gever
+                        filter: {operation: EQUALS, subject: $gever.positie, value: 1}
+                        body: $gever.mag_verder_ondermandateren
+                        combine: OR
+                  combine: AND
+          # Never above any giver: the lowest maximum over the links that have one.
+          - output: maximum_via_keten
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                  then:
+                    operation: FOREACH
+                    collection: $schakels
+                    as: s
+                    filter:
+                      operation: NOT
+                      value: {operation: EQUALS, subject: $s.maximum, value: null}
+                    body: $s.maximum
+                    combine: MIN
+              default: 0
+          - output: bedrag_binnen_mandaat
+            value:
+              operation: AND
+              conditions:
+                - {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                - operation: IF
+                  cases:
+                    - when: {operation: EQUALS, subject: $maximum_via_keten, value: null}
+                      then: true
+                  default: {operation: LESS_THAN_OR_EQUAL, subject: $bedrag, value: $maximum_via_keten}
+            legal_basis:
+              law: Mandaatbesluit BZK 2025
+              bwb_id: BWBR0051453
+              article: '7.6'
+              paragraph: '1'
+              explanation: >-
+                Het besluit begrenst het aangaan van financiële verplichtingen en het doen van
+                uitgaven. Elke handeling van grip (een offerte aanvaarden, een uitgave doen,
+                een offerte uitgeven) valt daaronder; een offerte aanvaarden is een
+                privaatrechtelijke rechtshandeling, waarvoor volmacht met mandaat is
+                gelijkgesteld (1.2 onder a). De parameter handeling verandert de uitkomst
+                daarom niet.
+
+  - number: '7.8'
+    text: |-
+      1. De directeur verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 7.7, vierde lid, beschreven situatie, in overeenstemming met de directeur-generaal en na advies van de directeur P&O en de directeur FEZ.
+      2. De door de directeur gemandateerde, bedoeld in artikel 7.9, eerste lid, verleent ondermandaat bij schriftelijk besluit, in overeenstemming met de directeur en na advies van de directeur P&O en de directeur FEZ.
+      3. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de directeur aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel7.8
+
+  - number: '9.4'
+    text: |-
+      1. Ondertekening van besluiten en stukken op grond van mandaat vindt plaats op de volgende wijze:
+
+         De Minister van Binnenlandse Zaken en Koninkrijksrelaties/in voorkomend geval een van de overige bewindspersonen van het ministerie,
+         namens deze,
+         (handtekening)
+         (naam)
+         (aanduiding functie gemandateerde)
+      2. Bij ondertekening van besluiten en stukken op grond van volmacht wordt de aanduiding van de bewindspersoon voorafgegaan door: Namens de Staat der Nederlanden.
+      3. Bij ondertekening van besluiten en stukken door een plaatsvervanger wordt de handtekening voorafgegaan door: b/a.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel9.4
+
+  - number: B1
+    text: |-
+      Bijlage 1
+
+      Maximumbedragen voor het aangaan van financiële verplichtingen en het doen van uitgaven, als bedoeld in de artikelen 5.6, eerste lid, 6.4, eerste en vierde lid, en 7.6 eerste en vijfde lid, van het Mandaatbesluit BZK 2025.
+
+      Bedragen zijn per (meerjarige) verplichting, in euro’s en inclusief BTW.
+
+      Deze bijlage is niet van toepassing op het Rijksvastgoedbedrijf. Deze bijlage is ook niet van toepassing op de dienst Nationaal Coördinator Groningen, voor zover het beslissingen betreft die zien op de taakuitvoering van de dienst Nationaal Coördinator Groningen (zie artikel 6.2a Mandaatbesluit BZK 2025).
+
+      **BZK Kerndepartement en Algemene Bestuursdienst (ABD)**
+      - Plaatsvervangend secretaris-generaal, directeur-generaal, clusterdirecteur Mensen & Middelen en clusterdirecteur Bestuursondersteuning: tot € 10.000.000
+      - Directeur SSO-CN[^1], voor zover het de salarisbetalingen betreft: tot € 5.000.000
+      - Directeur: tot € 2.000.000
+      - Manager SSO-CN: tot € 230.000
+      - Middenmanager, programmamanager, afdelingshoofd en bureauhoofd: tot € 50.000
+      - Team- en projectleiders SSO-CN: tot € 46.000
+      - Managementondersteuner, (directie)secretaresse, directiesecretaris: tot € 2.000
+
+      **Algemene Inlichtingen- en Veiligheidsdienst (AIVD)**
+      - Directeur-generaal: tot € 10.000.000
+      - Directeur: tot € 2.000.000
+      - Unit-huishoofden: tot € 250.000
+      - Afdelingshoofd: tot € 50.000
+      - Teamhoofd en bureauhoofd: tot € 5.000
+
+      **FMHaaglanden**
+      - Directeur: tot € 5.000.000
+      - Manager: tot € 125.000
+      - Facilitair manager (op locatie), centraal afdelingshoofd, leveranciersmanager: tot € 125.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider (op locatie): tot € 30.000
+
+      **Logius**
+      - Algemeen directeur: tot € 5.000.000
+      - Directeur, Chief information Officer (CIO), algemeen manager van de directie KOOP: tot € 500.000
+      - Productmanager, afdelingshoofd Resourcing & Flow, manager/business owner van de waardestroom/stafonderdeel van de directie KOOP: tot € 145.000
+      - HR manager: tot € 100.000
+      - Afdelingshoofd: tot € 30.000
+      - Clustermanager, ondersteuner secretariaat van de directie KOOP: tot € 2.500
+
+      **SSC-ICT**
+      - Directeur: tot € 5.000.000
+      - Chief Operations Officer (COO): tot € 5.000.000
+      - Chief Technology Officer (CTO), Chief Financial Officer (CFO) en Business Unit Manager (BUM): tot € 1.000.000
+      - Afdelingsmanager: tot € 50.000
+      - Teammanager: tot € 15.000
+
+      **Rijksdienst voor Identiteitsgegevens (RvIG)**
+      - Algemeen directeur: tot € 5.000.000
+      - Directeur: tot € 500.000
+      - Afdelingsmanager: tot € 10.000
+
+      **Rijksorganisatie Beveiliging en Logistiek (RBL)**
+      - Directeur RBL: tot € 5.000.000
+      - Manager IPKD, Manager RBO/Operatie, Manager Bedrijfsvoering, Manager SBZ: tot € 500.000
+      - Regiomanager RBO, Manager K&T/RD, Coördinerend specialistisch adviseurs en operationeel manager binnen Bedrijfsvoering, Teamleiders SBZ: tot € 150.000
+      - Managementondersteuners en de daartoe door de directeur RBL aangewezen overige functionarissen binnen RBL: tot € 1.000
+
+      **Organisatie & Personeel Rijk (O&P-Rijk)**
+      - Directeur: tot € 5.000.000
+      - Manager organisatie-eenheid: tot € 500.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider: tot € 15.000
+
+      **Rijksorganisatie voor Ontwikkeling Digitalisering en Innovatie (ODI)**
+      - Directeur: tot € 5.000.000
+      - Manager organisatie-eenheid: tot € 500.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider: tot € 15.000
+
+      **Kasdienst Rijksorganisatie voor Informatiehuishouding (RvIHH)**
+      - Directeur: tot € 5.000.000
+      - Plaatsvervangend directeur RvIHH: tot € 5.000.000
+      - Manager organisatie-eenheid: tot € 500.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider: tot € 15.000
+
+      **Kasdienst Rijksinkoopsamenwerking (RIS)**
+      - Directeur: tot € 2.000.000
+      - Manager organisatie-eenheid: tot € 500.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider: tot € 15.000
+
+      **Kasdienst Organisatie voor Bedrijfsvoering en Financiën (OBF)**
+      - Directeur: tot € 2.000.000
+      - Manager organisatie-eenheid: tot € 500.000
+      - Afdelingshoofd: tot € 30.000
+      - Teamleider: tot € 15.000
+
+      **De dienst Nationaal Coördinator Groningen (NCG)**
+      - Algemeen directeur: tot € 5.000.000
+
+      **Dienst van de Huurcommissie**
+      - Directeur: tot € 5.000.000
+      - Plaatsvervangend directeur: tot € 500,000
+      - Strategisch manager: tot € 150.000
+      - Teammanager: tot € 5.000
+      - Managementondersteuners: tot € 2.000
+
+      [^1]: De functiebenaming directeur SSO-CN, zoals in deze bijlage 1 opgenomen, is in lijn met het Organisatiebesluit BZK 2025. De werktitel behorend bij deze functie betreft Directeur-generaal SSO-CN.
+    url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24207.html
+    machine_readable:
+      definitions:
+        # One row per function. A row of the annex that names several functions becomes a
+        # row per function with the same amount; a plural becomes its singular.
+        tabel:
+          value:
+            # BZK Kerndepartement en Algemene Bestuursdienst (ABD)
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: plaatsvervangend secretaris-generaal, maximum: 1000000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur-generaal, maximum: 1000000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: clusterdirecteur mensen & middelen, maximum: 1000000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: clusterdirecteur bestuursondersteuning, maximum: 1000000000}
+            # "voor zover het de salarisbetalingen betreft"
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur sso-cn, maximum: 500000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directeur, maximum: 200000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: manager sso-cn, maximum: 23000000}
+            # "Middenmanager, programmamanager, afdelingshoofd en bureauhoofd"
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: middenmanager, maximum: 5000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: programmamanager, maximum: 5000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: afdelingshoofd, maximum: 5000000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: bureauhoofd, maximum: 5000000}
+            # "Team- en projectleiders SSO-CN"
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: teamleider sso-cn, maximum: 4600000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: projectleider sso-cn, maximum: 4600000}
+            # "Managementondersteuner, (directie)secretaresse, directiesecretaris"
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: managementondersteuner, maximum: 200000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: secretaresse, maximum: 200000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directiesecretaresse, maximum: 200000}
+            - {organisatieonderdeel: bzk kerndepartement en abd, functie: directiesecretaris, maximum: 200000}
+            # Algemene Inlichtingen- en Veiligheidsdienst (AIVD)
+            - {organisatieonderdeel: aivd, functie: directeur-generaal, maximum: 1000000000}
+            - {organisatieonderdeel: aivd, functie: directeur, maximum: 200000000}
+            - {organisatieonderdeel: aivd, functie: unit-huishoofd, maximum: 25000000}
+            - {organisatieonderdeel: aivd, functie: afdelingshoofd, maximum: 5000000}
+            # "Teamhoofd en bureauhoofd"
+            - {organisatieonderdeel: aivd, functie: teamhoofd, maximum: 500000}
+            - {organisatieonderdeel: aivd, functie: bureauhoofd, maximum: 500000}
+            # FMHaaglanden
+            - {organisatieonderdeel: fmhaaglanden, functie: directeur, maximum: 500000000}
+            - {organisatieonderdeel: fmhaaglanden, functie: manager, maximum: 12500000}
+            # "Facilitair manager (op locatie), centraal afdelingshoofd, leveranciersmanager"
+            - {organisatieonderdeel: fmhaaglanden, functie: facilitair manager (op locatie), maximum: 12500000}
+            - {organisatieonderdeel: fmhaaglanden, functie: centraal afdelingshoofd, maximum: 12500000}
+            - {organisatieonderdeel: fmhaaglanden, functie: leveranciersmanager, maximum: 12500000}
+            - {organisatieonderdeel: fmhaaglanden, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: fmhaaglanden, functie: teamleider (op locatie), maximum: 3000000}
+            # Logius
+            - {organisatieonderdeel: logius, functie: algemeen directeur, maximum: 500000000}
+            # "Directeur, Chief information Officer (CIO), algemeen manager van de directie KOOP"
+            - {organisatieonderdeel: logius, functie: directeur, maximum: 50000000}
+            - {organisatieonderdeel: logius, functie: chief information officer (cio), maximum: 50000000}
+            - {organisatieonderdeel: logius, functie: algemeen manager van de directie koop, maximum: 50000000}
+            # "Productmanager, afdelingshoofd Resourcing & Flow, manager/business owner van de
+            # waardestroom/stafonderdeel van de directie KOOP"
+            - {organisatieonderdeel: logius, functie: productmanager, maximum: 14500000}
+            - {organisatieonderdeel: logius, functie: afdelingshoofd resourcing & flow, maximum: 14500000}
+            - {organisatieonderdeel: logius, functie: manager/business owner van de waardestroom/stafonderdeel van de directie koop, maximum: 14500000}
+            - {organisatieonderdeel: logius, functie: hr manager, maximum: 10000000}
+            - {organisatieonderdeel: logius, functie: afdelingshoofd, maximum: 3000000}
+            # "Clustermanager, ondersteuner secretariaat van de directie KOOP"
+            - {organisatieonderdeel: logius, functie: clustermanager, maximum: 250000}
+            - {organisatieonderdeel: logius, functie: ondersteuner secretariaat van de directie koop, maximum: 250000}
+            # SSC-ICT
+            - {organisatieonderdeel: ssc-ict, functie: directeur, maximum: 500000000}
+            - {organisatieonderdeel: ssc-ict, functie: chief operations officer (coo), maximum: 500000000}
+            # "Chief Technology Officer (CTO), Chief Financial Officer (CFO) en Business Unit
+            # Manager (BUM)"
+            - {organisatieonderdeel: ssc-ict, functie: chief technology officer (cto), maximum: 100000000}
+            - {organisatieonderdeel: ssc-ict, functie: chief financial officer (cfo), maximum: 100000000}
+            - {organisatieonderdeel: ssc-ict, functie: business unit manager (bum), maximum: 100000000}
+            - {organisatieonderdeel: ssc-ict, functie: afdelingsmanager, maximum: 5000000}
+            - {organisatieonderdeel: ssc-ict, functie: teammanager, maximum: 1500000}
+            # Rijksdienst voor Identiteitsgegevens (RvIG)
+            - {organisatieonderdeel: rvig, functie: algemeen directeur, maximum: 500000000}
+            - {organisatieonderdeel: rvig, functie: directeur, maximum: 50000000}
+            - {organisatieonderdeel: rvig, functie: afdelingsmanager, maximum: 1000000}
+            # Rijksorganisatie Beveiliging en Logistiek (RBL)
+            - {organisatieonderdeel: rbl, functie: directeur rbl, maximum: 500000000}
+            # "Manager IPKD, Manager RBO/Operatie, Manager Bedrijfsvoering, Manager SBZ"
+            - {organisatieonderdeel: rbl, functie: manager ipkd, maximum: 50000000}
+            - {organisatieonderdeel: rbl, functie: manager rbo/operatie, maximum: 50000000}
+            - {organisatieonderdeel: rbl, functie: manager bedrijfsvoering, maximum: 50000000}
+            - {organisatieonderdeel: rbl, functie: manager sbz, maximum: 50000000}
+            # "Regiomanager RBO, Manager K&T/RD, Coördinerend specialistisch adviseurs en
+            # operationeel manager binnen Bedrijfsvoering, Teamleiders SBZ"
+            - {organisatieonderdeel: rbl, functie: regiomanager rbo, maximum: 15000000}
+            - {organisatieonderdeel: rbl, functie: manager k&t/rd, maximum: 15000000}
+            - {organisatieonderdeel: rbl, functie: coördinerend specialistisch adviseur binnen bedrijfsvoering, maximum: 15000000}
+            - {organisatieonderdeel: rbl, functie: operationeel manager binnen bedrijfsvoering, maximum: 15000000}
+            - {organisatieonderdeel: rbl, functie: teamleider sbz, maximum: 15000000}
+            # "Managementondersteuners en de daartoe door de directeur RBL aangewezen overige
+            # functionarissen binnen RBL": the designated others are no function grip can name.
+            - {organisatieonderdeel: rbl, functie: managementondersteuner, maximum: 100000}
+            # Organisatie & Personeel Rijk (O&P-Rijk)
+            - {organisatieonderdeel: o&p-rijk, functie: directeur, maximum: 500000000}
+            - {organisatieonderdeel: o&p-rijk, functie: manager organisatie-eenheid, maximum: 50000000}
+            - {organisatieonderdeel: o&p-rijk, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: o&p-rijk, functie: teamleider, maximum: 1500000}
+            # Rijksorganisatie voor Ontwikkeling Digitalisering en Innovatie (ODI)
+            - {organisatieonderdeel: odi, functie: directeur, maximum: 500000000}
+            - {organisatieonderdeel: odi, functie: manager organisatie-eenheid, maximum: 50000000}
+            - {organisatieonderdeel: odi, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: odi, functie: teamleider, maximum: 1500000}
+            # Kasdienst Rijksorganisatie voor Informatiehuishouding (RvIHH)
+            - {organisatieonderdeel: rvihh, functie: directeur, maximum: 500000000}
+            - {organisatieonderdeel: rvihh, functie: plaatsvervangend directeur rvihh, maximum: 500000000}
+            - {organisatieonderdeel: rvihh, functie: manager organisatie-eenheid, maximum: 50000000}
+            - {organisatieonderdeel: rvihh, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: rvihh, functie: teamleider, maximum: 1500000}
+            # Kasdienst Rijksinkoopsamenwerking (RIS)
+            - {organisatieonderdeel: ris, functie: directeur, maximum: 200000000}
+            - {organisatieonderdeel: ris, functie: manager organisatie-eenheid, maximum: 50000000}
+            - {organisatieonderdeel: ris, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: ris, functie: teamleider, maximum: 1500000}
+            # Kasdienst Organisatie voor Bedrijfsvoering en Financiën (OBF)
+            - {organisatieonderdeel: obf, functie: directeur, maximum: 200000000}
+            - {organisatieonderdeel: obf, functie: manager organisatie-eenheid, maximum: 50000000}
+            - {organisatieonderdeel: obf, functie: afdelingshoofd, maximum: 3000000}
+            - {organisatieonderdeel: obf, functie: teamleider, maximum: 1500000}
+            # De dienst Nationaal Coördinator Groningen (NCG)
+            - {organisatieonderdeel: ncg, functie: algemeen directeur, maximum: 500000000}
+            # Dienst van de Huurcommissie
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: directeur, maximum: 500000000}
+            # The Staatscourant prints "€ 500,000"; read as EUR 500.000, between the
+            # directeur and the strategisch manager.
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: plaatsvervangend directeur, maximum: 50000000}
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: strategisch manager, maximum: 15000000}
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: teammanager, maximum: 500000}
+            - {organisatieonderdeel: dienst van de huurcommissie, functie: managementondersteuner, maximum: 200000}
+      execution:
+        output:
+          - name: maximumbedragen_bijlage
+            type: array
+            description: Bijlage 1, een rij per organisatieonderdeel en functie, bedragen in eurocent.
+            columns:
+              - {name: organisatieonderdeel, type: string}
+              - {name: functie, type: string}
+              - {name: maximum, type: amount}
+        actions:
+          - output: maximumbedragen_bijlage
+            value: $tabel
