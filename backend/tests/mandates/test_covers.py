@@ -115,7 +115,8 @@ async def test_exactly_at_the_maximum_is_covered_one_cent_over_is_not(
     assert ok.function_title == "afdelingshoofd"
     assert ok.title_since == today - timedelta(days=30)
     assert ok.title_recorded_by_id == person.id
-    assert ok.regulation_id == REGULATION and ok.version == VALID_FROM
+    assert ok.regulation_id == REGULATION
+    assert ok.version == VALID_FROM
     assert ok.regulation_sha256 == regulations.version(REGULATION, VALID_FROM).sha256
     assert ok.engine_version == "test-engine"
 
@@ -126,7 +127,9 @@ async def test_without_a_function_title_there_is_no_mandate(
     person = await _adopted(db_session, create_person, title=None)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "insufficient", 0)
-    assert out.function_title is None and out.chain == () and calls == []
+    assert out.function_title is None
+    assert out.chain == ()
+    assert calls == []
 
 
 async def test_a_function_that_ended_yesterday_gives_no_mandate(
@@ -140,7 +143,9 @@ async def test_a_function_that_ended_yesterday_gives_no_mandate(
         end=today - timedelta(days=1),
     )
     out = await service.covers(db_session, person.id, ACT, 1, today)
-    assert out.reason == "insufficient" and not out.covered and out.chain == ()
+    assert out.reason == "insufficient"
+    assert not out.covered
+    assert out.chain == ()
 
 
 async def test_a_function_ending_today_still_counts_today(
@@ -163,7 +168,8 @@ async def test_changed_file_after_adoption_is_unavailable(
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
-    assert out.regulation_id == REGULATION and out.version is None
+    assert out.regulation_id == REGULATION
+    assert out.version is None
     assert calls == []
 
 
@@ -207,7 +213,8 @@ async def test_non_integral_maximum_is_unavailable(
         ),
     )
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
-    assert out.reason == "unavailable" and not out.covered
+    assert out.reason == "unavailable"
+    assert not out.covered
 
 
 async def test_outcomes_are_remembered_per_hash_title_act_amount(
@@ -228,7 +235,8 @@ async def test_a_bad_amount_is_unavailable_and_never_reaches_the_engine(
     person = await _adopted(db_session, create_person)
     out = await service.covers(db_session, person.id, ACT, amount, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
-    assert calls == [] and _remembered() == 0
+    assert calls == []
+    assert _remembered() == 0
 
 
 async def test_the_day_is_part_of_what_is_remembered(db_session, create_person, calls):
@@ -270,5 +278,7 @@ async def test_real_engine_boundary(db_session, create_person):
     today = clock.today()
     ok = await service.covers(db_session, person.id, ACT, 500_000_000, today)
     over = await service.covers(db_session, person.id, ACT, 500_000_001, today)
-    assert ok.covered and ok.maximum_cents == 500_000_000 and ok.engine_version
+    assert ok.covered
+    assert ok.maximum_cents == 500_000_000
+    assert ok.engine_version
     assert over.reason == "insufficient"

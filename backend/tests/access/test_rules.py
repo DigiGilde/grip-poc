@@ -1253,14 +1253,16 @@ async def test_sub_mandate_rules():
     # A decision that went in earlier is the owner's to record.
     earlier = replace(from_director, properties=((PROPERTY_BACKDATED, "true"),))
     got = await decide(decider, director, grant, earlier)
-    assert not got.allowed and got.reason == "backdated"
+    assert not got.allowed
+    assert got.reason == "backdated"
     assert await reason(boss, grant, earlier) == "organisation:owner"
     later = replace(from_manager, properties=((PROPERTY_BACKDATED, "true"),))
     assert (await decide(decider, manager, grant, later)).reason == "no_grant"
     # While the regulation cannot say, the giver is told so, the owner not.
     unsure = LocalDecider(replace(relations, passing_on_unknown={director.person_id}))
     got = await decide(unsure, director, grant, from_director)
-    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert not got.allowed
+    assert got.reason == "mandate_unavailable"
     assert (await decide(unsure, boss, grant, from_director)).allowed
     got = await decide(unsure, stranger, grant, from_director)
     assert got.reason == "no_grant"
@@ -1328,7 +1330,8 @@ async def test_record_function_title_rule_for_an_adopting_title():
     for subject in (boss, hr):
         for title in ("jurist", "directeur-generaal"):
             got = await decide(bare, subject, record, titled(about, title))
-            assert not got.allowed and got.reason == "mandate_not_configured"
+            assert not got.allowed
+            assert got.reason == "mandate_not_configured"
 
 
 async def test_who_decides_on_received_quotes_at_all() -> None:

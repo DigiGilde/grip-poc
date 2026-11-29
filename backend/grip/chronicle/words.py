@@ -163,7 +163,7 @@ def _dossier_kept_open(fields: Fields, actor: str | None) -> str:  # noqa: ARG00
     return "Vastgelegd dat het dossier open blijft."
 
 
-def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:
+def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     part = fields.get("organisation_part")
     where = f" voor {part}" if part else ""
     return (
@@ -172,7 +172,7 @@ def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:
     )
 
 
-def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:
+def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return f"Ondermandaat ingetrokken per {day_words(fields['withdrawn_on'])}."
 
 

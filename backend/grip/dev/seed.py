@@ -51,6 +51,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select, text
@@ -73,8 +74,10 @@ from grip.mandates import owner as mandate_owner
 from grip.mandates import regulations, sub_mandates
 from grip.mandates import service as mandates
 from grip.mandates.sub_mandates import Consent
-from grip.models.assignment import Assignment
+from grip.models.assignment import Allocation, Assignment, BudgetLine
+from grip.models.organisation import Organisation
 from grip.models.person import Person
+from grip.models.quote import Quote
 from grip.models.role import (
     AANVRAGER,
     BEHEERDER,
@@ -604,7 +607,7 @@ async def _personnel(
     start: date,
     end: date,
     actor: Person,
-):
+) -> BudgetLine:
     return await assignments.add_budget_line(
         db,
         assignment.id,
@@ -626,7 +629,7 @@ async def _fixed(
     amount_cents: int,
     year: int,
     actor: Person,
-):
+) -> BudgetLine:
     return await assignments.add_budget_line(
         db,
         assignment.id,
@@ -641,13 +644,13 @@ async def _fixed(
 async def _allocate(
     db: AsyncSession,
     result: SeedResult,
-    line,
+    line: BudgetLine,
     person: str,
     start: date,
     end: date,
     pct: str,
     actor: Person,
-):
+) -> Allocation:
     result.counts["allocations"] = result.counts.get("allocations", 0) + 1
     return await assignments.add_allocation(
         db,
@@ -661,7 +664,12 @@ async def _allocate(
 
 
 async def _accept_by_pdf(
-    db: AsyncSession, quote, organisation: dict, signer: str, day: date, actor: Person
+    db: AsyncSession,
+    quote: Quote,
+    organisation: dict,
+    signer: str,
+    day: date,
+    actor: Person,
 ) -> None:
     await quotes.accept_quote(
         db,
@@ -1153,7 +1161,7 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
     approver = result.people["dana.directie"]
 
     async def decide(
-        vacancy_id: UUID, kind: str, name: str, day: date, **kwargs
+        vacancy_id: UUID, kind: str, name: str, day: date, **kwargs: Any
     ) -> None:
         await vacancies.record_decision(
             db,
@@ -1348,8 +1356,8 @@ async def _nldd_work(
     db: AsyncSession,
     settings: Settings,
     result: SeedResult,
-    own,
-    client,
+    own: Organisation,
+    client: Organisation,
     actor: Person,
 ) -> dict[str, Assignment]:
     """The contractor's half of the two assignments of NLDD voorbeeld.

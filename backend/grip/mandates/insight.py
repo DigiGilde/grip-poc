@@ -266,11 +266,11 @@ def _annex_functions(outputs: Mapping[str, Any], part: str) -> dict[str, int | N
     """The functions the annex names for the part, in order, with their maximum."""
     rows = outputs.get("maximumbedragen_bijlage")
     if not isinstance(rows, list):
-        raise ValueError("maximumbedragen_bijlage is not a list")
+        raise ValueError("maximumbedragen_bijlage is not a list")  # noqa: TRY004 - bad content, caught as ValueError
     found: dict[str, int | None] = {}
     for row in rows:
         if not isinstance(row, Mapping):
-            raise ValueError("a row of the annex is not a mapping")
+            raise ValueError("a row of the annex is not a mapping")  # noqa: TRY004 - bad content, caught as ValueError
         if normalised(str(row.get("organisatieonderdeel", ""))) != part:
             continue
         title = normalised(str(row.get("functie", "")))
