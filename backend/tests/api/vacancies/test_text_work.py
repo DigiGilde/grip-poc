@@ -512,7 +512,7 @@ def test_the_local_model_is_refused_outside_development() -> None:
             _env_file=None,
         )
     # Deployed: refused whatever else is set (another check fires first).
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="niet aan staan in een gedeployde omgeving"):
         Settings(
             LLM_PROVIDER="claude_cli",
             DEV_NO_AUTH=True,

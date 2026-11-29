@@ -144,6 +144,7 @@ async def _build(conn: asyncpg.Connection, base: URL, template: str) -> None:
             },
             capture_output=True,
             text=True,
+            check=False,
         )
         if result.returncode != 0:
             raise RuntimeError(f"migrating the test template failed:\n{result.stderr}")

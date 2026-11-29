@@ -68,7 +68,7 @@ def allocation():
         end=date(2026, 12, 31),
         fte_pct="100",
         budget_line_id="line-1",
-        id="alloc-1",
+        id="alloc-1",  # noqa: A002 - callers pass id by keyword
     ):
         return Allocation(id, person_id, budget_line_id, start, end, Decimal(fte_pct))
 
@@ -82,7 +82,7 @@ def personnel_line():
         category="D",
         start=date(2026, 1, 1),
         end=date(2026, 12, 31),
-        id="line-1",
+        id="line-1",  # noqa: A002 - callers pass id by keyword
         assignment_id="assignment-1",
     ):
         return BudgetLine(
@@ -101,7 +101,10 @@ def personnel_line():
 @pytest.fixture
 def fixed_line():
     def build(
-        amount=10_000 * EUR, year=2026, id="line-fixed", assignment_id="assignment-1"
+        amount=10_000 * EUR,
+        year=2026,
+        id="line-fixed",  # noqa: A002 - callers pass id by keyword
+        assignment_id="assignment-1",
     ):
         return BudgetLine(
             id=id,

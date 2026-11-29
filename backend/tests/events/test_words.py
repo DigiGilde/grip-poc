@@ -180,7 +180,8 @@ async def test_what_the_api_gives_of_real_events_has_no_code_names(
             break
     assert len(seen) > 10
     for item in seen:
-        assert item["title"] and not _has_code(item["title"]), item["type"]
+        assert item["title"], item["type"]
+        assert not _has_code(item["title"]), item["type"]
         for line in item["lines"]:
             assert not _has_code(line), (item["type"], line)
     text = next(item for item in seen if item["type"] == "vacancy_text.created")

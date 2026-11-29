@@ -551,7 +551,8 @@ def test_no_sentence_template_holds_a_code_name():
             plain = (
                 plain.replace("{n}", "3").replace("{ref}", "").replace("{detail}", "x")
             )
-            assert not words.CODE.search(plain) and "{" not in plain, template
+            assert not words.CODE.search(plain), template
+            assert "{" not in plain, template
 
 
 async def test_a_link_to_a_part_goes_only_to_a_part_the_reader_has(

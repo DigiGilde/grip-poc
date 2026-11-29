@@ -64,7 +64,7 @@ def _require_configured(settings: Settings) -> None:
         )
 
 
-def _may_register(request: Request, settings: Settings) -> bool:
+def _may_register(request: Request, settings: Settings) -> bool:  # noqa: ARG001 - unused, kept as found
     """A new passkey needs a session that began at the identity provider.
 
     A session that began with a passkey cannot make another one: every

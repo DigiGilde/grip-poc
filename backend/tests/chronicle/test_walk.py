@@ -520,7 +520,8 @@ async def test_a_look_back_after_a_text_was_taken_out_is_whole(walk):
     for moment in moments:
         stand = await walk.stand(moment["seq"])
         told = json.dumps({**stand, "quotes": None})
-        assert name not in told and notes not in told, moment["fact"]
+        assert name not in told, moment["fact"]
+        assert notes not in told, moment["fact"]
     first = await walk.stand(walk.seen[0].seq)
     assert [item["removed"] for item in first["restated"]] == [["Naam", "Notities"]]
     # A quote is a frozen snapshot: it keeps the name it was made with.
@@ -1326,7 +1327,8 @@ async def test_the_dev_walk_takes_every_step(db_session, create_person):
         taken.append(step)
         await db_session.flush()
         report = await differences(db_session, case.id)
-        assert report.checked and report.differences == [], step
+        assert report.checked, step
+        assert report.differences == [], step
         assert len(taken) <= len(chronicle_walk.STEPS)
     assert tuple(taken) == chronicle_walk.STEPS
     assert case.status == "in_progress"

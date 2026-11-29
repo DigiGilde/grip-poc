@@ -97,7 +97,7 @@ async def test_invalid_message_never_enters_the_outbox(db_session, client_peer, 
 
 
 async def test_pull_operation_cannot_be_queued(db_session, client_peer):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="is not a pushed operation"):
         await enqueue(db_session, client_peer, "getProgress", {})
 
 

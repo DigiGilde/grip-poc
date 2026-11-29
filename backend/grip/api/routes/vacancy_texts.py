@@ -1390,7 +1390,7 @@ async def model_status(
 async def test_model(
     subject: CurrentSubject,
     decider: AccessDecider,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(get_settings),  # noqa: PT028 - a route, not a test
 ) -> dict[str, Any]:
     """Send one line to the model and say whether it answered."""
     await require(decider, subject, Action.EDIT, language_model_resource())

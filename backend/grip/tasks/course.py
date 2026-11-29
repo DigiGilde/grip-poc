@@ -181,7 +181,7 @@ def _belongs(view: service.TaskView, course: Course, subject: Subject | None) ->
 
 
 def _next(
-    course: Course,
+    course: Course,  # noqa: ARG001 - unused, kept as found
     states: list[tuple[CourseStep, str]],
     views: list[service.TaskView],
 ) -> tuple[NextView | None, int, int]:

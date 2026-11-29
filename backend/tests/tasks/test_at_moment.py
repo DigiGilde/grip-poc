@@ -35,6 +35,7 @@ from grip.tasks.plan import current_plan
 TODAY = date(2026, 11, 4)
 ASSIGNMENT = uuid.uuid4()
 QUOTE = uuid.uuid4()
+REQUEST = uuid.UUID(int=1)
 LINE = uuid.uuid4()
 MAKER = uuid.uuid4()
 HASH = "a" * 64
@@ -67,7 +68,7 @@ class _Quote:
 
 @dataclass(frozen=True)
 class _Request:
-    id: uuid.UUID = uuid.UUID(int=1)
+    id: uuid.UUID = REQUEST
     quote_id: uuid.UUID = QUOTE
     status: str = "requested"
     quote_hash: str = HASH

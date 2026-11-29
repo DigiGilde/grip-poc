@@ -233,7 +233,7 @@ def set_read_observer(
     observer: Callable[[BaseModel, DataClass], None] | None,
     data_classes: Iterable[DataClass] = (),
 ) -> None:
-    global _read_observer, _observed
+    global _read_observer, _observed  # noqa: PLW0603 - a test seam
     _read_observer = observer
     _observed = frozenset(data_classes)
 

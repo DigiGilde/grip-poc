@@ -374,7 +374,7 @@ def _check_identity(
     try:
         meta = _fetch_json(f"{issuer.rstrip('/')}/.well-known/openid-configuration")
         published = _fetch_json(str(meta.get("jwks_uri")))
-    except Exception as exc:  # any network or parsing failure
+    except Exception as exc:  # noqa: BLE001 - any network or parsing failure
         report.not_proven(
             "De sleutels van de identiteitsprovider konden niet worden "
             f"opgehaald ({exc})."

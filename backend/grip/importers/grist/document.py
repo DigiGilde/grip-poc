@@ -278,14 +278,14 @@ class GristDocument:
         summary = "summarySourceTable" if "summarySourceTable" in table_cols else "0"
         tables: dict[str, GristTable] = {}
         for row in self._db.execute(
-            f"SELECT id, tableId, {summary} AS summary FROM {TABLES_META} ORDER BY id"
+            f"SELECT id, tableId, {summary} AS summary FROM {TABLES_META} ORDER BY id"  # noqa: S608 - identifiers are module constants
         ):
             table_id = row["tableId"]
             if not table_id or table_id not in self._sql_tables:
                 continue
             columns = []
             for col in self._db.execute(
-                f"SELECT colId, type, isFormula, formula, label, parentPos "
+                f"SELECT colId, type, isFormula, formula, label, parentPos "  # noqa: S608 - identifiers are module constants
                 f"FROM {COLUMNS_META} WHERE parentId = ? ORDER BY parentPos, id",
                 (row["id"],),
             ):
@@ -300,7 +300,7 @@ class GristDocument:
                     )
                 )
             count = int(
-                self._db.execute(f"SELECT COUNT(*) FROM {_quote(table_id)}").fetchone()[
+                self._db.execute(f"SELECT COUNT(*) FROM {_quote(table_id)}").fetchone()[  # noqa: S608 - the table name is quoted
                     0
                 ]
             )
@@ -329,7 +329,7 @@ class GristDocument:
         select = ", ".join([ROW_ID, *(_quote(c.col_id) for c in columns)])
         result = []
         for row in self._db.execute(
-            f"SELECT {select} FROM {_quote(table_id)} ORDER BY {order}"
+            f"SELECT {select} FROM {_quote(table_id)} ORDER BY {order}"  # noqa: S608 - names are quoted, order is fixed
         ):
             values = {
                 column.col_id: decode_value(row[column.col_id], column)

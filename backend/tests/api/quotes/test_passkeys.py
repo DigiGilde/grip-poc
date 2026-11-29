@@ -248,7 +248,7 @@ async def test_a_passkey_logs_in_for_a_while_after_the_identity_provider(
     person = await passkeys.login(
         db_session,
         settings,
-        credential=device.assert_(options_json),
+        credential=device.get_assertion(options_json),
         challenge_hex=challenge,
     )
     assert person.id == world.manager.id
@@ -268,7 +268,7 @@ async def test_a_passkey_does_not_outlive_the_identity_provider(world, db_sessio
         return await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=challenge,
         )
 
@@ -302,7 +302,7 @@ async def test_an_assertion_for_another_challenge_or_host_is_refused(world, db_s
         await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=other_challenge,
         )
     # A page on another host that got the person to use the key.
@@ -312,7 +312,7 @@ async def test_an_assertion_for_another_challenge_or_host_is_refused(world, db_s
         await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=challenge,
         )
 
@@ -426,7 +426,7 @@ async def test_a_passkey_signs_for_exactly_this_decision_and_the_bundle_proves_i
 
     confirmed = await client.post(
         intent["passkey"]["verify_url"],
-        json={"credential": device.assert_(options.json()["options_json"])},
+        json={"credential": device.get_assertion(options.json()["options_json"])},
     )
     assert confirmed.status_code == 200, confirmed.text
 
@@ -488,7 +488,7 @@ async def test_an_assertion_for_another_decision_is_refused(
     first = await _intent(client, quote)
     second = await _intent(client, quote)
     options = await client.post(first["passkey"]["options_url"])
-    assertion = device.assert_(options.json()["options_json"])
+    assertion = device.get_assertion(options.json()["options_json"])
     # Same quote, same person, same decision: another random value, so
     # another challenge.
     refused = await client.post(

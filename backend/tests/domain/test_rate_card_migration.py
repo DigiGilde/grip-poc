@@ -45,6 +45,7 @@ async def test_year_cards_become_cards_with_a_validity_and_back():
             env=env,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert (result.returncode == 0) is ok, result.stderr
         return result

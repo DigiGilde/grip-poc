@@ -53,7 +53,7 @@ def rewrite_targets(
                 if target is None:
                     text = Token("text", "", 0)
                     text.content = child.content
-                    child = text
+                    child = text  # noqa: PLW2901 - replaced in place
                 else:
                     child.attrSet("src", target)
             out.append(child)

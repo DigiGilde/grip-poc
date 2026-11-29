@@ -5,6 +5,7 @@ from __future__ import annotations
 import smtplib
 import uuid
 from datetime import UTC, datetime
+from typing import ClassVar
 
 import pytest
 
@@ -57,7 +58,7 @@ class FakeSMTP:
     calls: list[str]
     fail_at: str | None = None
     error: Exception | None = None
-    refused: dict = {}
+    refused: ClassVar[dict] = {}
 
     def __init__(self, host, port, timeout=None, **kwargs):
         type(self).calls = [f"connect {host}:{port}"]
@@ -111,7 +112,7 @@ def test_mail_is_off_without_host_and_sender(monkeypatch):
     assert config.port == 587
     assert config.tls == "starttls"
     monkeypatch.setattr(settings, "SMTP_TLS", "anders")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="SMTP_TLS is one of"):
         mail_config(settings)
 
 

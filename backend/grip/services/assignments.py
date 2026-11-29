@@ -369,7 +369,7 @@ async def create_assignment(
     name: str,
     actor: Person | None,
     kind: str = "external",
-    traffic_form: str | None = None,
+    traffic_form: str | None = None,  # noqa: ARG001 - accepted and ignored for older callers
     client_organisation_id: UUID | None = None,
     contractor_organisation_id: UUID | None = None,
     parent_assignment_uri: str | None = None,
@@ -789,7 +789,7 @@ async def create_assignment_request(
     parent_assignment_uri: str | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
-    traffic_form: str | None = None,
+    traffic_form: str | None = None,  # noqa: ARG001 - accepted and ignored for older callers
 ) -> tuple[Assignment, UUID]:
     """Client side: ask a contractor for a quote.
 

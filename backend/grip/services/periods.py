@@ -57,10 +57,11 @@ class PeriodChangeBlockedError(MonthClosedError):
         super().__init__(month)
         self.args = (
             (
-                f"De periode kan niet zo wijzigen: de inzet op '{line_description}' zou "
-                f"dan in de afgesloten maand {month} beginnen of eruit verdwijnen. Wat "
-                "in een afgesloten maand is vastgesteld blijft staan. Heropen de "
-                "maand, of geef die inzet een eigen periode."
+                "De periode kan niet zo wijzigen: de inzet op "
+                f"'{line_description}' zou dan in de afgesloten maand {month} "
+                "beginnen of eruit verdwijnen. Wat in een afgesloten maand is "
+                "vastgesteld blijft staan. Heropen de maand, of geef die inzet een "
+                "eigen periode."
             ),
         )
         self.line_description = line_description

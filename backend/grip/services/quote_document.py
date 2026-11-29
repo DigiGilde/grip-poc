@@ -854,7 +854,7 @@ def _find_homebrew_libraries() -> None:
     adds that directory to the lookup the loader falls back on. It does
     nothing on Linux, where the libraries are on the normal path.
     """
-    global _library_lookup_patched
+    global _library_lookup_patched  # noqa: PLW0603 - patched once per process
     if _library_lookup_patched or sys.platform != "darwin":
         return
     _library_lookup_patched = True
@@ -870,9 +870,9 @@ def _find_homebrew_libraries() -> None:
                 f"lib{stem}.dylib",
                 f"lib{stem.rsplit('-', 1)[0]}.dylib",
             ):
-                path = os.path.join(directory, candidate)
-                if os.path.exists(path):
-                    return path
+                path = Path(directory) / candidate
+                if path.exists():
+                    return str(path)
         return None
 
     ctypes.util.find_library = find_library

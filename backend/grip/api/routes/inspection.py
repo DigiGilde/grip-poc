@@ -128,7 +128,7 @@ async def _pull(
         return PullResult(problem=NOT_CONNECTED)
     except MissingGrantError:
         return PullResult(problem=NO_INSTANCE)
-    except Exception:
+    except Exception:  # noqa: BLE001 - any transport failure is unreachable
         return PullResult(problem=UNREACHABLE)
     if response.status_code == 403:
         return PullResult(forbidden=True)

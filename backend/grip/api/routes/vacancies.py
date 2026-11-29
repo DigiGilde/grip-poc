@@ -1181,7 +1181,7 @@ async def draft_text(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(get_settings),  # noqa: ARG001 - unused, kept as found
 ) -> Any:
     """Ask the language model for a draft.
 

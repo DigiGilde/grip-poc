@@ -92,7 +92,7 @@ class PushService:
         self.requests: list[tuple[str, dict, bytes]] = []
         self.status: dict[str, int] = {}
 
-    async def post(self, url, *, content, headers, timeout):
+    async def post(self, url, *, content, headers, timeout):  # noqa: ASYNC109 - mirrors the httpx signature
         self.requests.append((url, headers, content))
 
         class Answer:
@@ -170,7 +170,7 @@ def test_a_message_is_encrypted_for_one_browser_and_says_who_sends(settings):
     )
     # Only this browser reads it; another one cannot.
     assert browser.read(body) == {"k": "tasks", "n": 2}
-    with pytest.raises(Exception):
+    with pytest.raises(http_ece.ECEException):
         Browser().read(body)
     assert b"tasks" not in body
     assert headers["Content-Encoding"] == "aes128gcm"

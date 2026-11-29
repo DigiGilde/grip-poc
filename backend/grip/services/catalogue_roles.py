@@ -260,7 +260,7 @@ async def update_role(
     new: dict[str, Any] = {}
     for key, value in changes.items():
         if key == "name":
-            value = canonical_role_name(str(value or ""))
+            value = canonical_role_name(str(value or ""))  # noqa: PLW2901 - normalised in place
             if not value:
                 raise DomainValidationError("Geef de rol een naam.")
             twin = await find_by_name(db, value)
@@ -270,9 +270,9 @@ async def update_role(
                     "hetzelfde betekenen."
                 )
         elif key == "description":
-            value = (value or "").strip() or None
+            value = (value or "").strip() or None  # noqa: PLW2901 - normalised in place
         else:
-            value = bool(value)
+            value = bool(value)  # noqa: PLW2901 - normalised in place
         if getattr(role, key) != value:
             old[key] = getattr(role, key)
             new[key] = value

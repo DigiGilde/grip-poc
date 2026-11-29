@@ -820,7 +820,7 @@ def _mail_state(status: str) -> str:
     return {"queued": "queued", "sent": "sent"}.get(status, "failed")
 
 
-def _next_step(views: list[PeriodView], *, billable: bool, today: date) -> NextStep:
+def _next_step(views: list[PeriodView], *, billable: bool, today: date) -> NextStep:  # noqa: ARG001 - unused, kept as found
     """The one thing to do now: the oldest open step first.
 
     A naverrekening on a period that was delivered before comes after the

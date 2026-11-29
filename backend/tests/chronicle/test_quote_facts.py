@@ -413,7 +413,7 @@ async def test_a_moment_without_a_zone_is_read_as_utc(db_session, case):
         quote_id=quote_id,
         uri=f"https://grip.ander.example/id/offerte/{quote_id}",
         claimed_hash=claimed,
-        issued_at=datetime(2026, 3, 2, 9, 0),
+        issued_at=datetime(2026, 3, 2, 9, 0),  # noqa: DTZ001 - a naive moment is the input under test
         snapshot=snapshot,
     )
     assert quote.issued_at == datetime(2026, 3, 2, 9, 0, tzinfo=UTC)

@@ -216,7 +216,7 @@ async def _ask(peer: Peer, uris: list[str]) -> dict[str, FetchedItem | None] | N
             operation(READ).url_path(),
             params={terms.contract_parameter("referenceUri"): uris},
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - an unreachable peer is no answer
         return None
     if response.status_code != 200:
         return None

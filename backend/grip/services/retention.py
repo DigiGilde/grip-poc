@@ -114,7 +114,7 @@ class Outcome:
 
 async def run_once(
     session_factory: async_sessionmaker[AsyncSession],
-    settings: Settings,
+    settings: Settings,  # noqa: ARG001 - unused, kept as found
     *,
     now: datetime | None = None,
 ) -> Outcome:

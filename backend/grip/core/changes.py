@@ -18,7 +18,7 @@ _GENERATION = "grip_change_generation"
 
 
 @sa_event.listens_for(Session, "before_flush")
-def _count(session: Session, flush_context: Any, instances: Any) -> None:
+def _count(session: Session, flush_context: Any, instances: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     if session.new or session.dirty or session.deleted:
         session.info[_GENERATION] = session.info.get(_GENERATION, 0) + 1
 

@@ -502,6 +502,7 @@ async def test_migration_sorts_existing_rows_into_following_and_deviating():
             env=env,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
 

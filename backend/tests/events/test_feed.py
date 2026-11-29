@@ -137,7 +137,8 @@ def test_every_known_type_has_a_dutch_name():
         translated = cloudevents.event_type(internal)
         assert _TYPE.match(translated), (internal, translated)
         kind, _, verb = internal.partition(".")
-        assert kind in cloudevents.KINDS and verb in cloudevents.VERBS, internal
+        assert kind in cloudevents.KINDS, internal
+        assert verb in cloudevents.VERBS, internal
 
 
 def test_without_an_oin_the_source_is_the_address_of_the_instance():

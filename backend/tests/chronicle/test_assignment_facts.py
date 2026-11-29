@@ -478,11 +478,13 @@ async def test_a_stale_role_change_is_refused(db_session, owner, other):
     await assignments.set_assignment_role(
         db_session, assignment.id, other.id, "manager", actor=owner
     )
-    with stale.expecting(f'"{assignment.id}:{started_from}"'):
-        with pytest.raises(stale.StaleWriteError):
-            await assignments.set_assignment_role(
-                db_session, assignment.id, other.id, "owner", actor=owner
-            )
+    with (
+        stale.expecting(f'"{assignment.id}:{started_from}"'),
+        pytest.raises(stale.StaleWriteError),
+    ):
+        await assignments.set_assignment_role(
+            db_session, assignment.id, other.id, "owner", actor=owner
+        )
 
 
 async def test_removing_a_manager_is_a_fact_before_its_audit_row(
@@ -1028,11 +1030,13 @@ async def test_a_conflict_after_a_role_merge_names_who_merged(db_session, owner,
     by, at = await stale.last_change(db_session, line.id)
     assert by == "Wim Voorbeeld"
     assert at is not None
-    with stale.expecting(f'"{line.id}:{started_from}"'):
-        with pytest.raises(stale.StaleWriteError) as caught:
-            await assignments.update_budget_line(
-                db_session, line.id, actor=owner, fte=Decimal("0.7")
-            )
+    with (
+        stale.expecting(f'"{line.id}:{started_from}"'),
+        pytest.raises(stale.StaleWriteError) as caught,
+    ):
+        await assignments.update_budget_line(
+            db_session, line.id, actor=owner, fte=Decimal("0.7")
+        )
     assert caught.value.changed_by == "Wim Voorbeeld"
 
 
@@ -1051,15 +1055,17 @@ async def test_a_stale_save_with_an_unusable_person_is_a_conflict(
     facts = await _facts(db_session, assignment.id)
 
     for person_id in (gone.id, uuid4()):
-        with stale.expecting(f'"{line.id}:{started_from}"'):
-            with pytest.raises(stale.StaleWriteError):
-                await budget_intent.update_line(
-                    db_session,
-                    line.id,
-                    actor=owner,
-                    fte=Decimal("0.6"),
-                    intended_person_id=person_id,
-                )
+        with (
+            stale.expecting(f'"{line.id}:{started_from}"'),
+            pytest.raises(stale.StaleWriteError),
+        ):
+            await budget_intent.update_line(
+                db_session,
+                line.id,
+                actor=owner,
+                fte=Decimal("0.6"),
+                intended_person_id=person_id,
+            )
     assert await _facts(db_session, assignment.id) == facts
 
 

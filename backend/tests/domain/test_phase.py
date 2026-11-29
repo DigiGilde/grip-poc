@@ -22,7 +22,7 @@ def test_every_status_has_a_phase_a_commitment_and_a_label():
         assert isinstance(phase.commitment_of(status), Commitment)
         assert phase.STATUS_LABELS[status]
     assert set(phase.STATUS_LABELS) == set(ASSIGNMENT_STATUSES)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unknown assignment status"):
         phase.phase_of("klaar")
 
 

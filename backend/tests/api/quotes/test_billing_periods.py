@@ -737,7 +737,8 @@ async def test_invoicing_a_replaced_month_in_full_again_is_signalled(
         assert (await _deliver(client, world, "2026-01")).status_code == 201
     except DocumentEngineError:
         pytest.skip("the PDF engine's system libraries are not installed here")
-    for number, amount in (("F-2026-020", MONTH_CENTS), ("F-2026-031", None)):
+    for number, planned in (("F-2026-020", MONTH_CENTS), ("F-2026-031", None)):
+        amount = planned
         if amount is None:
             await _reopen_and_close_cheaper(act_as, world, db_session, "2026-01")
             assert (await _deliver(client, world, "2026-01")).status_code == 201

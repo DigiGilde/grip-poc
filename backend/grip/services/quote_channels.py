@@ -50,12 +50,12 @@ _delivery_lookup: DeliveryLookup | None = None
 
 
 def register_connection_check(check: ConnectionCheck | None) -> None:
-    global _connection_check
+    global _connection_check  # noqa: PLW0603 - a registered hook
     _connection_check = check
 
 
 def register_delivery_lookup(lookup: DeliveryLookup | None) -> None:
-    global _delivery_lookup
+    global _delivery_lookup  # noqa: PLW0603 - a registered hook
     _delivery_lookup = lookup
 
 

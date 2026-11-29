@@ -317,7 +317,7 @@ async def search_nodes(
     client: Corpus,
     corpus: Annotated[str, Query(min_length=8, max_length=500)],
     q: Annotated[str | None, Query(max_length=200)] = None,
-    type: Annotated[list[str] | None, Query()] = None,
+    type: Annotated[list[str] | None, Query()] = None,  # noqa: A002 - the query parameter is called type
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> dict[str, Any]:

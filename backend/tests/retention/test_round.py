@@ -151,12 +151,12 @@ def _at(year: int, month: int, day: int, hour: int, minute: int = 0) -> datetime
 @pytest.mark.parametrize(
     ("moment", "due"),
     [
-        # Winter: Amsterdam is UTC+1.
+        # In winter Amsterdam is UTC+1.
         (_at(2026, 1, 15, 2, 59), False),
         (_at(2026, 1, 15, 3, 0), True),
         (_at(2026, 1, 15, 3, 59), True),
         (_at(2026, 1, 15, 4, 0), False),
-        # Summer: Amsterdam is UTC+2.
+        # In summer Amsterdam is UTC+2.
         (_at(2026, 7, 15, 1, 59), False),
         (_at(2026, 7, 15, 2, 0), True),
         (_at(2026, 7, 15, 3, 0), False),

@@ -401,7 +401,9 @@ async def test_every_write_path_refuses_a_closed_dossier(
         ),
     }
     for name, write in writes.items():
-        with pytest.raises(DossierClosedError, match="de beheerder het heropent"):
+        with pytest.raises(  # noqa: PT012 - the fail message names the write
+            DossierClosedError, match="de beheerder het heropent"
+        ):
             await write()
             pytest.fail(f"{name} changed a closed dossier")
 

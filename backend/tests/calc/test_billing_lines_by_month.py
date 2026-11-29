@@ -77,7 +77,7 @@ def _together(months, allocations, lines, rates, scales, actuals, partial):
 
 
 def _case(seed: int):
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded for reproducible cases
     # A card may be missing for a year, and a person may lack a scale for a
     # while: both make months that cannot be priced.
     years = [2026, 2027] if rng.random() < 0.7 else [2026]

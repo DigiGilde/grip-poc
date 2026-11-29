@@ -734,7 +734,7 @@ async def seed_scale(
 
     settings = settings or get_settings()
     ensure_local_instance(settings)
-    rng = random.Random(random_seed)
+    rng = random.Random(random_seed)  # noqa: S311 - seed data, not security
     result = ScaleResult()
     today = clock.today()
     quote_files.render_quote_pdf = _KeptPdf(quote_files.render_quote_pdf)

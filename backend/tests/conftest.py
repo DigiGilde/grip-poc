@@ -216,7 +216,7 @@ async def client(db_session: AsyncSession, _test_app, chronicle_proof: Proof):
     session_mw.store = original_store
     report = os.environ.get("GRIP_COMPLETENESS_REPORT")
     if report and unrecorded:
-        with open(report, "a") as out:
+        with Path(report).open("a") as out:
             out.writelines(f"{line}\n" for line in unrecorded)
     elif not report:
         assert not unrecorded, "changes without an event: " + "; ".join(

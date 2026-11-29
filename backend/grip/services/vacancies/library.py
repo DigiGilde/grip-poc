@@ -951,7 +951,7 @@ async def rekey_library(db: AsyncSession) -> int:
             if "body" in entry:
                 body, places = rekey(entry["body"])
                 found += places
-                entry = {**entry, "body": body}
+                entry = {**entry, "body": body}  # noqa: PLW2901 - replaced in place
             sections.append(entry)
         if found:
             template.sections = sections

@@ -627,7 +627,7 @@ _forgotten = 0
 
 def forget_evaluation() -> None:
     """Look again at the next read, whatever was evaluated before."""
-    global _forgotten
+    global _forgotten  # noqa: PLW0603 - a process-wide set
     _forgotten += 1
     _evaluated.clear()
 

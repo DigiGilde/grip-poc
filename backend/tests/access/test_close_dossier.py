@@ -78,7 +78,8 @@ async def test_the_owner_and_a_manager_close_but_do_not_reopen(world) -> None:
         subject = world.subject(name)
         assert await decide(world.decider, subject, Action.CLOSE_DOSSIER, own), name
         refused = await decide(world.decider, subject, Action.REOPEN_DOSSIER, own)
-        assert not refused.allowed and refused.reason == "no_grant", name
+        assert not refused.allowed, name
+        assert refused.reason == "no_grant", name
 
 
 async def test_the_beheerder_reopens_on_the_function(world) -> None:
@@ -108,7 +109,8 @@ async def test_reopening_a_dossier_needs_one_assignment(world) -> None:
         decision = await decide(
             world.decider, beheerder, Action.REOPEN_DOSSIER, resource
         )
-        assert not decision.allowed and decision.reason == "not_applicable", resource
+        assert not decision.allowed, resource
+        assert decision.reason == "not_applicable", resource
     nobody = await _allowed(world, Resource.assignment(None), Action.REOPEN_DOSSIER)
     assert nobody == set()
 

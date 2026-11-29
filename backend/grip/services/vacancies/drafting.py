@@ -484,7 +484,7 @@ def clean_passage(answer: str) -> str:
     open place of its own, on one line per paragraph."""
     kept = []
     for line in answer.strip().splitlines():
-        line = line.strip()
+        line = line.strip()  # noqa: PLW2901 - normalised in place
         if not line or line.startswith("#"):
             continue
         kept.append(line.lstrip("-*• ").strip())

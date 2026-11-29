@@ -991,8 +991,9 @@ class _Builder:
             remarks=(
                 *proposed.remarks,
                 (
-                    f"Begroot in Grist ({budgeted / 100:.0f} euro) wijkt af van FTE maal "
-                    f"maandtarief maal {months} maanden ({expected / 100:.0f} euro)."
+                    f"Begroot in Grist ({budgeted / 100:.0f} euro) wijkt af van FTE "
+                    f"maal maandtarief maal {months} maanden ({expected / 100:.0f} "
+                    "euro)."
                 ),
             ),
         )

@@ -294,7 +294,7 @@ def _prune_deepest(chain: list[_Entry]) -> int:
 def build(
     linked_nodes: list[LinkedNode],
     *,
-    corpus_name: Callable[[str], str | None] = lambda uri: None,
+    corpus_name: Callable[[str], str | None] = lambda uri: None,  # noqa: ARG005 - the shape of the lookup
     budget: int = DEFAULT_BUDGET,
 ) -> ContextBrief:
     """The context of an assignment as a block of text within the budget.

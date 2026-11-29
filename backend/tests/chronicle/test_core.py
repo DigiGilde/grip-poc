@@ -222,8 +222,8 @@ def test_plain_has_one_form_for_one_value():
 
 
 def test_plain_refuses_a_moment_without_a_zone():
-    with pytest.raises(ValueError):
-        plain(datetime(2026, 1, 1))
+    with pytest.raises(ValueError, match="needs a time zone"):
+        plain(datetime(2026, 1, 1))  # noqa: DTZ001 - a naive moment is the input under test
 
 
 def test_a_float_stands_only_in_what_a_peer_sent():

@@ -223,7 +223,7 @@ class TestR2R3Allocation:
         )
 
     def test_end_before_start_is_rejected(self, rates, scales, allocation):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="before it starts"):
             allocation_amount(
                 allocation(start=date(2026, 3, 1), end=date(2026, 2, 1)), rates, scales
             )
