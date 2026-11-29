@@ -162,6 +162,15 @@
       "then": "Daarna sluit je elke maand de inzet af.",
       "destination": "assignment.overview"
     },
+    "uitvoering.begroting_ontbreekt": {
+      "title": "Maak de begroting",
+      "awaited": "De begroting",
+      "do": "Maak de begroting: voeg de rollen en de vaste bedragen toe. Zonder begroting zie je niet wat er van het geld over is.",
+      "wait": "Je wacht op {wie}, die de begroting maakt. Jij hoeft nu niets te doen.",
+      "action": "Maak de begroting",
+      "why": "Deze opdracht loopt en heeft geen begroting.",
+      "destination": "assignment.budget"
+    },
     "uitvoering.maand_afsluiten": {
       "title": "Sluit {maand} af",
       "awaited": "De afsluiting van {maand}",

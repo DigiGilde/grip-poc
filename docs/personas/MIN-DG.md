@@ -17,7 +17,7 @@ grips:
   - instantie: Ministerie van BZK voorbeeld
     toegang: account
     rechten: [lezer]
-    relaties: [eigenaar]
+    relaties: [eigenaar, leidinggevende]
     voorbeeldpersoon: Dorien Digitalisering
     dataset: bzk
 ---
@@ -26,7 +26,7 @@ grips:
 
 ## Wie
 
-Dorien is directeur-generaal en draagt de politieke opdracht voor digitalisering van de overheid. Ze stuurt drie directies aan, praat wekelijks met de bewindspersoon en ziet het programma vooral via de directeur en de stuurgroep.
+Dorien is directeur-generaal en draagt de politieke opdracht voor digitalisering van de overheid. Boven haar staat de secretaris-generaal, daarboven de bewindspersonen; wie waarover beslist, staat bij [het ministerie](../instanties/bzk.md). Ze stuurt drie directies aan, praat wekelijks met de bewindspersoon en ziet het programma vooral via de directeur en de stuurgroep.
 
 ## Verantwoordelijk voor
 
@@ -52,7 +52,9 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, lezer). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Als lezer leest ze de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Haar functie in grip is directeur-generaal: zij is de eigenaar van de organisatie, stelde de voorbeeldregeling vast en heeft een mandaat tot € 10 miljoen. Daarom staat Aanvragen, de plek waar de ontvangen offertes en aanvragen van het ministerie staan, in haar balk (ADR 0063). Ze doet geen stap in een werkstroom; ze kijkt mee zoals de lezer in "Een opdracht winnen". Zij is de eigenaar van de opdracht die het ministerie van GDI voorbeeld kreeg (gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026); de opdrachten naar MOZa voorbeeld en ODI voorbeeld staan bij haar in de lijst en openen onder Aanvragen. De voorbeeldpersoon is Dorien Digitalisering in de dataset `bzk`.
+**Ministerie van BZK voorbeeld** (account, lezer). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Als lezer leest ze de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Haar functie in grip is directeur-generaal: zij is de eigenaar van de organisatie, stelde de voorbeeldregeling vast en heeft een mandaat tot € 10 miljoen. Daarom staat Aanvragen, de plek waar de ontvangen offertes en aanvragen van het ministerie staan, in haar balk (ADR 0063). Ze doet geen stap in een werkstroom; ze kijkt mee zoals de lezer in "Een opdracht winnen". Zij is de eigenaar van de opdracht die het ministerie van GDI voorbeeld kreeg (gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026); de opdrachten naar MOZa voorbeeld en ODI voorbeeld staan bij haar in de lijst en openen onder Aanvragen. De voorbeeldpersoon is Dorien Digitalisering in de dataset `bzk`. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (MOZa voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 

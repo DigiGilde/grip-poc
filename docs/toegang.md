@@ -36,6 +36,7 @@ Een relatie wordt niet toegekend. Ze volgt uit de gegevens.
 | Gast-ondertekenaar | Een uitnodiging voor een offerte |
 | Tegenpartij (peer) | Het peer-id is opdrachtgever van die opdracht |
 | Moeder (peer) | Het peer-id is de moederinstantie |
+| Opdrachtgeverslijn van een dochter | Eigenaar van een opdracht die deze instantie aan de organisatie van de dochter gaf en die is overeengekomen (aanvaard, in uitvoering, afgerond of verantwoord; de organisatie met de basis-URI van de peer, en met haar TOOI-URI als de koppeling die noemt), en wie daarboven staat via `manager_id`, tot en met de eerste boven de eigenaar met de functie directeur op de dag van lezen; is de eigenaar zelf directeur of hoger, of is er geen directeur, dan tot de top |
 
 ### Gegevensklasse
 
@@ -72,6 +73,8 @@ b = bewerken, l = lezen, leeg = geen toegang.
 | Moeder | l | l | l (aantallen) | | | |
 
 De beheerder bewerkt daarnaast de stamgegevens uit de tabel hierboven: tarievenkaarten, gebruikers en rechten in grip.
+
+Onder Geld, Onderdelen leest een moeder van haar dochters alleen de klassen A en B: opdrachten met status, periode, organisaties en bedragen. Geen namen van mensen ([ADR 0064](adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). Wie de cijfers over alle opdrachten leest, leest elke dochter. De opdrachtgeverslijn van een dochter leest alleen die dochter; de beslissing gaat over de resource `child_instance` met het peer-id als eigenschap.
 
 Functies en relaties tellen op. Wie planner is en ook leidinggevende, heeft de rechten van beide.
 

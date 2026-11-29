@@ -52,7 +52,9 @@ Hij verplicht niets zelf. Zijn instemming is een voorwaarde voor wat boven de gr
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, lezer; voorbeeldpersoon Coen Controle in de dataset `bzk`). Hij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest hij de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Aanvragen staat niet in zijn balk. Hij doet geen stap in een werkstroom.
+**Ministerie van BZK voorbeeld** (account, lezer; voorbeeldpersoon Coen Controle in de dataset `bzk`). Hij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest hij de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Aanvragen staat niet in zijn balk. Hij doet geen stap in een werkstroom. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (MOZa voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 

@@ -11,6 +11,12 @@ DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maan
 - BZK stuurt de aanvraag naar DigiGilde, als merk van ODI. Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet; iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van DigiGilde tot een grens.
 - De grip van DigiGilde doet het werk: begroting, team, maanden en eindrapport. In dat team zit de programmamanager van MOZa ([GLD-PGM](../personas/GLD-PGM.md)). Er is geen tweede opdracht van ODI aan DigiGilde.
 - ODI is de moeder en houdt de facturen, de goedkeuringen en het betaalbaar stellen.
+- ODI is de eigenaar van het werk; de managers van DigiGilde hebben de dagelijkse leiding. In de grip van DigiGilde heeft een manager van DigiGilde de rol eigenaar van de opdracht.
+- De programmamanager is in dienst bij ODI en werkt vanuit DigiGilde. De kosten komen ten laste van MOZa en BZK, tegen de vastgestelde tarieven.
+
+**Wie koppelt met wie**
+
+Een koppeling loopt tussen twee grips. Het werk staat in de grip van DigiGilde, dus koppelt een opdrachtgever technisch met DigiGilde. Juridisch is de partij ODI: DigiGilde is een merk en geen eigen rechtspersoon. In het echt draait de grip van DigiGilde daarom onder de identiteit van ODI, bijvoorbeeld met een sub-OIN die Logius voor een organisatieonderdeel van ODI uitgeeft. In de demo heeft elke instantie een eigen peer-id.
 
 ## Hoort bij
 
@@ -22,7 +28,7 @@ DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maan
 **[ODI voorbeeld](odi.md): moeder (`parent`)**
 
 - De moeder mag de klassen A, B en C van de opdrachten van DigiGilde lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen gaan alleen mee als de beheerder dat aanzet.
-- Er gaat nu niets over de lijn: ODI heeft geen scherm dat het ophaalt.
+- ODI leest de opdrachten van DigiGilde mee onder Geld, Onderdelen, en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). Meer haalt ODI nog niet op.
 
 **[NLDD voorbeeld](nldd.md): opdrachtgever of opdrachtnemer (`counterpart`), met financiële inzage**
 
@@ -96,6 +102,7 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 - [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md)
 - [Twee instanties raken gekoppeld](../scenarios/koppeling.md)
 - [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md)
+- [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md)
 
 ## Wat grip hier nog niet kan
 

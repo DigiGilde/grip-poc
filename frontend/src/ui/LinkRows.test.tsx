@@ -60,4 +60,23 @@ describe('LinkRows', () => {
     expect(row?.querySelector('nldd-badge')).toHaveAttribute('color', 'critical');
     expect(row).toHaveTextContent('€ 3.000');
   });
+
+  it('sets the tag apart from the end value, and only when the row has both', () => {
+    const { container } = renderApp(
+      <LinkRows
+        label="Onderdelen"
+        rows={[
+          { key: 'a', text: 'Beide', tag: { text: 'Te laat', color: 'critical' }, end: '3' },
+          { key: 'b', text: 'Label', tag: { text: 'Klaar', color: 'success' } },
+          { key: 'c', text: 'Waarde', end: '3' },
+        ]}
+      />,
+    );
+    const [both, tagOnly, endOnly] = [...container.querySelectorAll('nldd-list-item')];
+    const cells = [...(both?.children ?? [])].map((cell) => cell.tagName.toLowerCase());
+    expect(cells.slice(1, 4)).toEqual(['nldd-cell', 'nldd-spacer-cell', 'nldd-cell']);
+    expect(both?.querySelector('nldd-spacer-cell')).toHaveAttribute('size', '8');
+    expect(tagOnly?.querySelector('nldd-spacer-cell')).toBeNull();
+    expect(endOnly?.querySelector('nldd-spacer-cell')).toBeNull();
+  });
 });

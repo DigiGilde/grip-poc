@@ -61,6 +61,8 @@ De raad adviseert en programmeert; zij gaat zelf geen verplichtingen aan. In het
 
 **Ministerie van BZK voorbeeld** (via federatie). Zij komt daar nooit binnen. De opdracht loopt via de koppeling tussen de twee grips.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **Een goedgekeurd programma.** Er is geen begrip voor een programma dat een raad goedkeurt, met voorwaarden en een besluit; de opdracht van GDI aan BZK staat ervoor.

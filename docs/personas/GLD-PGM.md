@@ -70,6 +70,8 @@ Hij heeft geen mandaat van BZK: hij is ingehuurd, geen ambtenaar van het ministe
 
 Hij is het voorbeeld van een lid zonder bekend aandeel in een dienst. Zodra diensten bestaan, bereiken zijn kosten de diensten via de algemene verdeelsleutel: standaard het aandeel directe kosten, met de hand aan te passen.
 
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
+
 ## Wat Grip nog niet kan
 
 - **De opdracht via ODI.** De opdracht van BZK aan ODI, met DigiGilde als merk dat het werk doet, staat niet in de voorbeelddata van DigiGilde. Er is dus geen opdracht voor MOZa waar hij lid van is.

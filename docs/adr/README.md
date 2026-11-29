@@ -67,6 +67,7 @@ Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, beslui
 | [0061](0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md) | Een bericht dat niet aankomt, blijft het proberen en valt op | voorgesteld |
 | [0062](0062-de-bootstrap-zet-de-koppelingen-van-de-voorbeeldgroep.md) | De bootstrap zet de koppelingen van de voorbeeldgroep | voorgesteld |
 | [0063](0063-een-mandaat-volgt-uit-regeling-en-functie.md) | Een mandaat volgt uit regeling en functie | voorgesteld |
+| [0064](0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md) | Een moeder leest de opdrachten van haar dochters live onder Geld | voorgesteld |
 
 ## Welke besluiten later zijn bijgesteld
 

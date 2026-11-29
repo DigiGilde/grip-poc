@@ -17,7 +17,7 @@ grips:
   - instantie: Ministerie van BZK voorbeeld
     toegang: account
     rechten: [tekenbevoegde]
-    relaties: []
+    relaties: [leidinggevende]
     voorbeeldpersoon: Tess Teken
     dataset: bzk
   - instantie: DigiGilde voorbeeld
@@ -58,11 +58,13 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een directeur verplichti
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, tekenbevoegde). Ze landt op Start en ziet Start, Taken, Aanvragen en Vacatures. Haar functie in grip is directeur. De voorbeeldregeling is vastgesteld, dus het mandaat van de functie beslist over een ontvangen offerte, niet het recht tekenbevoegde (ADR 0063). Onder Taken staat "Beoordeel de ontvangen offerte" voor een offerte die haar mandaat van € 2 miljoen dekt; de knop brengt haar naar de ontvangen offerte, waar ze akkoord geeft of afwijst. Dat is de werkstroom "Ontvangen offerte bij de opdrachtgever". Bij het akkoord geeft ze ook de factuurinformatie op, en het adres kan ze later zelf wijzigen. Bij een aanvraag kan zij de uitputting opvragen bij de grip van de opdrachtnemer, als die dat toestaat. De voorbeeldpersoon is Tess Teken in de dataset `bzk`.
+**Ministerie van BZK voorbeeld** (account, tekenbevoegde, leidinggevende). Ze landt op Start en ziet Start, Taken, Aanvragen, Vacatures, Mensen en Geld; Mensen omdat Anouk Aanvraag ([MIN-BEL](MIN-BEL.md)) haar als leidinggevende heeft, Geld omdat ze een onderdeel mag lezen. Haar functie in grip is directeur. De voorbeeldregeling is vastgesteld, dus het mandaat van de functie beslist over een ontvangen offerte, niet het recht tekenbevoegde (ADR 0063). Onder Taken staat "Beoordeel de ontvangen offerte" voor een offerte die haar mandaat van € 2 miljoen dekt; de knop brengt haar naar de ontvangen offerte, waar ze akkoord geeft of afwijst. Dat is de werkstroom "Ontvangen offerte bij de opdrachtgever". Bij het akkoord geeft ze ook de factuurinformatie op, en het adres kan ze later zelf wijzigen. Bij een aanvraag kan zij de uitputting opvragen bij de grip van de opdrachtnemer, als die dat toestaat. Als directeur boven Anouk leest ze ook wat MOZa voorbeeld aan het ministerie doorgeeft: onder Geld staat alleen de rij Onderdelen, en op de pagina Onderdelen staat MOZa voorbeeld met de opdrachten onder Lopend, Potentieel en Afgerond, met status, periode, begroot en uitgeput. Andere onderdelen ziet ze niet ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De voorbeeldpersoon is Tess Teken in de dataset `bzk`, met Dorien Digitalisering ([MIN-DG](MIN-DG.md)) als leidinggevende.
 
 **DigiGilde voorbeeld** (gast). Biedt het gilde een offerte aan met een tekenlink, dan logt zij in, krijgt een gastsessie en tekent op de tekenpagina. Ze ziet alleen die offerte en geeft op de tekenpagina ook de factuurinformatie op. In de dataset `voorbeeld` gaat Opdracht Delta 2026-2027 zo naar een tekenaar van het ministerie.
 
 Tess Teken staat ook in de dataset `voorbeeld`, waar ze de tekenbevoegde van de opdrachtgever binnen DigiGilde voorbeeld naspeelt, ook daar met de functie directeur; zie de [README](README.md).
+
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 

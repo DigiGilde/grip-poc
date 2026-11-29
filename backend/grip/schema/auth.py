@@ -33,6 +33,9 @@ class AuthStatus(BaseModel):
     # reaches some amount, or without a regulation the right tekenbevoegde.
     # For the navigation only; each quote is decided on its own.
     decides_received_quotes: bool = False
+    # Whether the person may read at least one child instance under Geld,
+    # Onderdelen (ADR 0064). For the navigation only.
+    reads_children: bool = False
     # Whether the person reads the mandate regulation. For the navigation only.
     reads_mandate_regulation: bool = False
     guest: GuestSummary | None = None

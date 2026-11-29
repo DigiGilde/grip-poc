@@ -25,6 +25,8 @@ export interface AuthStatus {
    * reaches some amount, or without a regulation the right tekenbevoegde.
    */
   decides_received_quotes?: boolean;
+  /** Whether the person may read at least one child instance under Geld, Onderdelen. */
+  reads_children?: boolean;
   /** Whether the person reads the mandate regulation. For the navigation only. */
   reads_mandate_regulation?: boolean;
   /**

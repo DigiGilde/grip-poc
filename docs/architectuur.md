@@ -149,6 +149,8 @@ Naast het horizontale verkeer tussen opdrachtgever en opdrachtnemer is er vertic
 
 Wat naar de moeder gaat: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit, en kosten met overhead en dekking. De moeder haalt het op.
 
+Van die doorgifte gebruikt grip nu de opdrachten. Onder Geld, Onderdelen haalt de moeder ze live bij alle dochters tegelijk op, elk met een grens van 8 seconden, en bewaart niets. Een dochter die niet antwoordt, staat er met "Niet op te halen"; de andere staan er gewoon ([ADR 0064](adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
 Twee vormen komen voor:
 
 - De opdracht loopt via de moeder, die haar doorzet. Doorzetten in een keten (bijvoorbeeld BZK naar ODI naar DigiGilde) is een opdracht met een verwijzing naar de URI van de bovenliggende opdracht.

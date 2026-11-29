@@ -67,7 +67,7 @@ Naar het voorbeeld van art. 7.8 van het Mandaatbesluit BZK 2025 kan een directeu
 
 **DigiGilde voorbeeld** (via federatie). Voor een kostenpost die het gilde uitvoert, vraagt haar grip het gilde om de kostenpost aan te maken. Zij houdt een verwijzing met de eigen dekking en leest omschrijving, bedrag en factuurregels bij het gilde. Is het gilde niet bereikbaar, dan heet de uitputting "onvolledig" (ADR 0052, 0053).
 
-Scenario's: [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md).
+Scenario's: [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 

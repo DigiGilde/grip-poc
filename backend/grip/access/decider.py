@@ -12,6 +12,7 @@ grants the request.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from typing import Protocol
 
 from grip.access import quote_approval, vacancies
@@ -59,6 +60,7 @@ _NO_GRANT = "no_grant"
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
 PROPERTY_EXAMPLE_DATA = "example_data"
 PROPERTY_FUNCTION_TITLE = "function_title"
+PROPERTY_PEER_ID = "peer_id"
 
 
 class Decider(Protocol):
@@ -480,6 +482,9 @@ class LocalDecider:
                 return allow("relation:manager")
             return deny(_NO_GRANT)
 
+        if res.kind is ResourceKind.CHILD_INSTANCE:
+            return await self._person_reads_child(req)
+
         if res.kind not in (ResourceKind.ASSIGNMENT, ResourceKind.QUOTE):
             return deny("not_applicable")
 
@@ -529,6 +534,33 @@ class LocalDecider:
                 res.id, person_id=person_id
             ):
                 return allow("relation:guest_signer")
+        return deny(_NO_GRANT)
+
+    async def _person_reads_child(self, req: AccessRequest) -> Decision:
+        """What a child hands over, classes A and B (ADR 0064).
+
+        Whoever reads the amounts of every assignment here reads every child.
+        Otherwise the client side of the child: the owner of an assignment
+        this instance gave it and agreed, and the line above that owner up to
+        the director.
+        """
+        everything = await self._person_reads_assignment(
+            replace(
+                req,
+                resource=Resource.assignment(),
+                data_class=DataClass.ASSIGNMENT_FINANCIAL,
+            ),
+            DataClass.ASSIGNMENT_FINANCIAL,
+        )
+        if everything.allowed:
+            return everything
+        person_id = req.subject.person_id
+        peer_id = req.resource.property(PROPERTY_PEER_ID)
+        assert person_id is not None
+        if peer_id and await self._relations.is_client_line_of_child(
+            person_id, peer_id, req.context.effective_today()
+        ):
+            return allow("relation:client_line")
         return deny(_NO_GRANT)
 
     async def _person_reads_staffing(

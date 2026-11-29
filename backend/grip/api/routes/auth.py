@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from grip.access import Action, Resource, Subject
+from grip.access import Action, DataClass, Resource, Subject
 from grip.access.deps import get_decider, get_relation_source
 from grip.access.guest_deps import has_open_invitation
 from grip.api.reference_support import may
@@ -49,6 +49,7 @@ from grip.schema.auth import (
     GuestSummary,
     PersonSummary,
 )
+from grip.services import children
 
 logger = logging.getLogger(__name__)
 
@@ -552,6 +553,14 @@ async def auth_status(
         relations=await people.relation_names(person.id),
         decides_received_quotes=await may(
             decider, subject, Action.DECIDE_RECEIVED_QUOTES, Resource.instance()
+        ),
+        reads_children=bool(
+            await children.readable_children(
+                db,
+                lambda child: may(
+                    decider, subject, Action.READ, child, DataClass.ASSIGNMENT_BASIC
+                ),
+            )
         ),
         reads_mandate_regulation=await may(
             decider, subject, Action.READ_MANDATE_REGULATION, Resource.instance()

@@ -6,6 +6,8 @@
 
 GDI voorbeeld staat voor de partij die beslist welk werk aan de generieke digitale infrastructuur wordt gedaan. De echte Programmeringsraad GDI stelt elk jaar het programmeringsplan op en adviseert over de ontwikkeling van de GDI; de staatssecretaris van BZK besluit erover ([instellingsbesluit](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf)). In de demo keurt GDI voorbeeld het voorstel en het programma MOZa goed. Dat is een bewuste vereenvoudiging: de raad en het besluit van de staatssecretaris zijn hier één stap, omdat de demo laat zien hoe informatie door de keten gaat en niet hoe de raad vergadert. GDI geeft het programma niet zelf op: het legt het opdrachtgeverschap bij het Ministerie van BZK voorbeeld, als gedelegeerd opdrachtgever. GDI wil op het programma kunnen meelezen, waarschijnlijk via BZK; dat is niet gebouwd.
 
+De begroting gaat door de keten: het toegekende bedrag is de begroting van BZK, en de offertes van MOZa en ODI vullen er elk een deel van in. Hoe dat gaat en wat grip daarvan nog mist, staat in [Een begroting in de keten](../domein.md).
+
 ## Hoort bij
 
 - **Moeder:** geen moeder in de demo
@@ -51,7 +53,7 @@ Dataset `gdi`.
 
 ## Scenario's
 
-Nog geen.
+- [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md)
 
 ## Wat grip hier nog niet kan
 

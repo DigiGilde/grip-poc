@@ -20,7 +20,7 @@ export const CHAPTERS = [
       },
       {
         title: "Scenario's",
-        docs: ['scenarios', 'scenarios/fundament-offerte', 'scenarios/moza-kostenpost', 'scenarios/koppeling', 'scenarios/fundament-afronden'],
+        docs: ['scenarios', 'scenarios/fundament-offerte', 'scenarios/moza-kostenpost', 'scenarios/koppeling', 'scenarios/fundament-afronden', 'scenarios/gdi-bzk-moza'],
       },
       {
         title: 'Instanties',
@@ -82,6 +82,8 @@ export const CHAPTERS = [
           'superpowers/plans/2026-11-28-mandaat-uit-functie',
           'superpowers/specs/2026-11-29-scherm-mandaatregeling-design',
           'superpowers/plans/2026-11-29-scherm-mandaatregeling',
+          'superpowers/specs/2026-11-29-moeder-leest-mee-design',
+          'superpowers/plans/2026-11-29-moeder-leest-mee',
         ],
       },
     ],

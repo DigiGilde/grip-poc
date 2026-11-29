@@ -1,6 +1,10 @@
 import type { AuthStatus } from '@/api/auth';
 import type { AuthState } from './context';
-import { MANDATE_REGULATION_READER, RECEIVED_QUOTE_DECIDER } from '@/routes';
+import {
+  CHILD_READER,
+  MANDATE_REGULATION_READER,
+  RECEIVED_QUOTE_DECIDER,
+} from '@/routes';
 
 export const AUTH_STATUS_KEY = ['auth', 'status'] as const;
 
@@ -18,6 +22,7 @@ export function toAuthState(status: AuthStatus): AuthState {
   const relations = [
     ...(status.relations ?? []),
     ...(status.decides_received_quotes ? [RECEIVED_QUOTE_DECIDER] : []),
+    ...(status.reads_children ? [CHILD_READER] : []),
     ...(status.reads_mandate_regulation ? [MANDATE_REGULATION_READER] : []),
   ];
   return {

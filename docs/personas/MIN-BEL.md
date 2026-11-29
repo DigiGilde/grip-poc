@@ -68,7 +68,11 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Zij vraagt aan; de d
 
 **MOZa voorbeeld en ODI voorbeeld** (via federatie). Ze komt daar nooit binnen. Haar grip haalt de stand en, op verzoek, de uitputting en de factuurgegevens op; namen van mensen gaan nooit mee naar een opdrachtgever.
 
-In de dataset `bzk` is Anouk Aanvraag de eigenaar van de opdrachten die het ministerie geeft (MOZa voorbeeld 2026 en Uitvoering MOZa voorbeeld 2026). Ze staat ook in de dataset `voorbeeld`, waar ze deze rol binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
+Onder Geld staat de rij Onderdelen met het aantal. Omdat zij de opdracht aan MOZa voorbeeld bezit, en MOZa voorbeeld een onderdeel van het ministerie is, toont de pagina Onderdelen haar MOZa voorbeeld: de opdrachten onder Lopend, Potentieel en Afgerond met status, periode, begroot en uitgeput, live opgehaald en niet bewaard. Andere onderdelen ziet ze niet ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+
+In de dataset `bzk` is Anouk Aanvraag de eigenaar van de opdrachten die het ministerie geeft (MOZa voorbeeld 2026 en Uitvoering MOZa voorbeeld 2026). Haar leidinggevende is Tess Teken. Ze staat ook in de dataset `voorbeeld`, waar ze deze rol binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
+
+Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 

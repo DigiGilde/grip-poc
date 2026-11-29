@@ -11,11 +11,30 @@ Het Ministerie van BZK voorbeeld is gedelegeerd opdrachtgever namens GDI voorbee
 - BZK stuurt de aanvraag naar DigiGilde, als merk van ODI. Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet; iemand met mandaat binnen ODI tekent.
 - Het werk, ook de programmamanager van MOZa, staat in de grip van DigiGilde. ODI is daar de moeder van en houdt de facturen, de goedkeuringen en het betaalbaar stellen.
 
+## Wie beslist waarover
+
+Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo volgt er een deel van.
+
+- **De lijn.** Een directeur valt onder een directeur-generaal (DG). De secretaris-generaal (SG) geeft hiërarchisch leiding aan alle onderdelen, ook aan de DG's ([Organisatiebesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29668.pdf), art. 2 lid 3). De SG heeft de ambtelijke leiding van het hele ministerie en geeft leiding aan de plaatsvervangend SG, de DG's en de directeur FEZ (art. 4). Boven de SG staan de bewindspersonen: de minister en de staatssecretaris.
+- **Mandaat.** Een DG gaat verplichtingen aan tot € 10 miljoen, een directeur tot € 2 miljoen en een directeur bij ODI tot € 5 miljoen ([Mandaatbesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.pdf), bijlage 1, [gewijzigd in 2026](https://zoek.officielebekendmakingen.nl/stcrt-2026-8144.pdf)). Een DG blijft binnen het budget van een budgettaire uitwerking die de SG en de directeur FEZ goedkeurden (art. 5.6). Een ICT-verplichting boven € 10 miljoen gaat de SG aan, samen met de plaatsvervangend SG of de DG (art. 3.2). Ondermandaat gaat schriftelijk langs de lijn, binnen de bedragen van bijlage 1.
+- **Wat bij de bewindspersoon blijft.** Onder meer regels die voor iedereen gelden, het instellen van een agentschap en de organisatie van het ministerie. Ook stukken aan de ministerraad, de Staten-Generaal of een andere minister tekent een ambtenaar niet (Mandaatbesluit, art. 2.1 en 2.2).
+- **De ministerraad.** Die beraadslaagt en besluit over het algemene regeringsbeleid. Daaronder valt beleid met belangrijke financiële gevolgen, en beleid dat dat van andere ministers raakt als zij het niet eens zijn ([Reglement van orde voor de ministerraad](https://zoek.officielebekendmakingen.nl/stb-1994-203.pdf), art. 4; de tekst van 1994, art. 4 is in 2011 gewijzigd). Een ICT-project staat daar niet apart in.
+- **De begroting.** Elke minister is verantwoordelijk voor het beleid achter zijn begroting. De minister die een ministerie leidt, is verantwoordelijk voor het begrotings- en financieel beheer ([Comptabiliteitswet 2016](https://wetten.overheid.nl/BWBR0039429/), art. 4.1). De directie FEZ stelt de begroting op en houdt toezicht ([Besluit FEZ van het Rijk](https://zoek.officielebekendmakingen.nl/stb-2019-54.pdf), art. 4).
+- **Grote ICT.** Een ICT-project van ten minste € 5 miljoen legt de minister vóór de start voor aan het Adviescollege ICT-toetsing ([Wet Adviescollege ICT-toetsing](https://zoek.officielebekendmakingen.nl/stb-2024-42.pdf), art. 1 en 11). Een project met een grote ICT-component vraagt een positief oordeel van de CIO, of een beargumenteerde afwijking door de SG ([Besluit CIO-stelsel Rijksdienst](https://zoek.officielebekendmakingen.nl/stcrt-2025-40208.pdf), art. 5 lid 3).
+- **De GDI.** De staatssecretaris besluit over het GDI-programmeringsplan in het gewone begrotingsproces, na het zwaarwegende advies van het OBDO ([Besluit sturing digitale overheid 2022](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf), toelichting bij art. 4).
+- **Eigenaar van ODI.** BZK is eigenaar van het agentschap ODI. De Regeling agentschappen 2024 noemt die rol nu continuïteitsverantwoordelijke; vroeger heette dat eigenaar. Dat is de SG of diens plaatsvervanger. De continuïteitsverantwoordelijke toetst en keurt onder meer de begroting, de tarieven, het jaarplan en de jaarrekening van het agentschap goed ([Regeling agentschappen 2024](https://zoek.officielebekendmakingen.nl/stcrt-2024-32572.pdf), art. 1 en 6). ODI hoort bij het DG Vastgoed en Bedrijfsvoering Rijk, niet bij het DG van de digitale overheid. De plaatsvervangend DG Vastgoed en Bedrijfsvoering Rijk treedt op als gemandateerd continuïteitsverantwoordelijke (Organisatiebesluit, art. 14). Wie ODI om werk vraagt, is beleidsverantwoordelijke; vroeger heette dat opdrachtgever. Dat is een DG of een directeur.
+
+**Wat de demo daarvan volgt**
+
+- De lijn in de voorbeelddata loopt van Anouk Aanvraag via Tess Teken (directeur) naar Dorien Digitalisering (DG). Een SG en de bewindspersonen staan er niet in.
+- De voorbeeldregeling volgt de bedragen van bijlage 1 voor de directeur en de DG ([ADR 0063](../adr/0063-een-mandaat-volgt-uit-regeling-en-functie.md)).
+- Het ministerie vraagt ODI om werk met de opdracht Uitvoering MOZa voorbeeld 2026; dat is de rol van beleidsverantwoordelijke. De rol van eigenaar staat niet in grip: BZK leest de begroting en de cijfers van ODI niet mee.
+
 ## Hoort bij
 
 - **Moeder:** geen moeder in de demo
 - **Dochters:** [MOZa voorbeeld](moza.md)
-- ODI voorbeeld hangt in het personaboek onder het ministerie, maar is in grip geen dochter: het is opdrachtnemer.
+- ODI voorbeeld hangt in het personaboek onder het ministerie, en BZK is in het echt de eigenaar van ODI. In grip is ODI geen dochter van BZK: het is opdrachtnemer.
 
 ## Koppelingen
 
@@ -26,6 +45,7 @@ Het Ministerie van BZK voorbeeld is gedelegeerd opdrachtgever namens GDI voorbee
 **[MOZa voorbeeld](moza.md): dochter (`child`)**
 
 - Als moeder mag het ministerie de klassen A, B en C van de opdrachten van MOZa lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)).
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van MOZa met status, periode, begroot en uitgeput, en de totalen over de lopende opdrachten. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Alleen wie alle cijfers leest (beheerder en lezer) ziet het. Gezien tussen lokale FSC-instanties ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent.
 
 **[ODI voorbeeld](odi.md): opdrachtgever of opdrachtnemer (`counterpart`)**
@@ -80,14 +100,14 @@ Het ministerie heeft geen tariefkaart en zet niemand in.
 
 ## Scenario's
 
-Nog geen.
+- [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md)
 
 ## Wat grip hier nog niet kan
 
-- **Een scherm voor een moeder.** Het ministerie ziet niet wat MOZa doorgeeft.
+- **Meer van MOZa dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van MOZa haalt grip niet op. Een opdracht die MOZa niet kan prijzen, slaat MOZa over zonder melding, dus ontbreekt ze ook onder Onderdelen.
 - **Berichten met MOZa.** Een aanvraag, offerte of akkoord vraagt de soort opdrachtgever of opdrachtnemer. BZK en MOZa kennen elkaar als moeder en dochter, dus de opdracht MOZa voorbeeld 2026 staat alleen in de voorbeeldgegevens aan beide kanten.
 - **Een budget van een programma.** Het jaarbudget van MOZa is een opdracht met een offerte en een akkoord. In het echt is het een toedeling uit de begroting.
-- **GDI laten meelezen.** Dat GDI via het ministerie meeleest op MOZa, is niet gebouwd.
+- **GDI laten meelezen.** Dat GDI via het ministerie meeleest op MOZa, is niet gebouwd. Onderdelen leest alleen het ministerie.
 - **Een overzicht als opdrachtgever.** Wat het ministerie vroeg, tekende en uitgaf, staat niet bij elkaar.
 - **De route via het merk van ODI.** Dat de aanvraag naar DigiGilde als merk van ODI gaat en de offerte ODI als opdrachtnemer noemt, is ontwerp. In de voorbeelddata gaat de opdracht naar ODI en ligt het werk niet bij DigiGilde.
 - **Prestatieverklaring en verrekenen.** Grip legt niet vast dat geleverd is wat gefactureerd wordt, en kent geen doorbelasting tussen onderdelen van het Rijk.
@@ -95,3 +115,11 @@ Nog geen.
 ## Bronnen
 
 - [Logius, financiering](https://www.logius.nl/financiering): de GDI wordt vanaf 2023 betaald uit een centraal budget, dat BZK beheert
+- [Organisatiebesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29668.pdf): de SG boven de DG's (art. 2 en 4), ODI bij het DG Vastgoed en Bedrijfsvoering Rijk (art. 14)
+- [Mandaatbesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.pdf) en [de wijziging van bijlage 1](https://zoek.officielebekendmakingen.nl/stcrt-2026-8144.pdf): wat niet gemandateerd is (art. 2.1 en 2.2), de bedragen per functie
+- [Reglement van orde voor de ministerraad](https://zoek.officielebekendmakingen.nl/stb-1994-203.pdf): wat de ministerraad beslist (art. 4)
+- [Besluit FEZ van het Rijk](https://zoek.officielebekendmakingen.nl/stb-2019-54.pdf): de taken van de directie FEZ (art. 4)
+- [Wet Adviescollege ICT-toetsing](https://zoek.officielebekendmakingen.nl/stb-2024-42.pdf): ICT-projecten vanaf € 5 miljoen (art. 1 en 11)
+- [Besluit CIO-stelsel Rijksdienst](https://zoek.officielebekendmakingen.nl/stcrt-2025-40208.pdf): het oordeel van de CIO (art. 5)
+- [Regeling agentschappen 2024](https://zoek.officielebekendmakingen.nl/stcrt-2024-32572.pdf): continuïteits-, beleids- en eindverantwoordelijke (art. 1 en 6)
+- [Besluit sturing digitale overheid 2022](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf): de staatssecretaris besluit over het GDI-programmeringsplan na advies van het OBDO (toelichting bij art. 4)

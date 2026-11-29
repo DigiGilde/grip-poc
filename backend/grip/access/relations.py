@@ -8,6 +8,7 @@ decision function gets them from.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import TYPE_CHECKING, Protocol
@@ -129,6 +130,52 @@ class RelationSource(Protocol):
         """The assignment refers to a node in the corpus the peer manages."""
         ...
 
+    async def is_client_line_of_child(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        """The person owns an assignment this instance gave the child's
+        organisation and agreed, or stands above such an owner in the line up
+        to the director (``in_line_up_to_director``)."""
+        ...
+
+
+DIRECTOR_TITLE = "directeur"
+MAX_LINE_STEPS = 20
+
+
+async def in_line_up_to_director(
+    person_id: UUID,
+    owners: Iterable[UUID],
+    manager_of: Callable[[UUID], Awaitable[UUID | None]],
+    title_on: Callable[[UUID], Awaitable[str | None]],
+) -> bool:
+    """The person is one of the owners, or above one of them in the line.
+
+    From each owner the walk goes up one manager at a time and stops at the
+    first person above the owner whose function on the day is "directeur",
+    who still counts. An owner who is a director herself has the line above
+    her to the top: the DG, the SG. Without a director the walk goes to the
+    top as well. A cycle or ``MAX_LINE_STEPS`` steps end it.
+    """
+    for owner in owners:
+        current: UUID | None = owner
+        seen: set[UUID] = set()
+        for _ in range(MAX_LINE_STEPS + 1):
+            if current is None or current in seen:
+                break
+            if current == person_id:
+                return True
+            seen.add(current)
+            if current != owner:
+                title = await title_on(current)
+                if (
+                    title is not None
+                    and " ".join(title.split()).lower() == DIRECTOR_TITLE
+                ):
+                    break
+            current = await manager_of(current)
+    return False
+
 
 def _overlaps(start: date, end: date | None, period: Period | None) -> bool:
     if period is None:
@@ -174,6 +221,13 @@ class InMemoryRelationSource:
     )
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
+    # (owner_id, peer_id): the person owns an assignment this instance gave
+    # the organisation of the child peer and agreed.
+    child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
+    # person_id -> [(title, start, end)]; an open end is None.
+    function_titles: dict[UUID, list[tuple[str, date, date | None]]] = field(
+        default_factory=dict
+    )
 
     async def assignment_role(
         self, person_id: UUID, assignment_id: UUID
@@ -265,3 +319,22 @@ class InMemoryRelationSource:
         self, peer_id: str, assignment_id: UUID
     ) -> bool:
         return (peer_id, assignment_id) in self.corpus_references
+
+    async def is_client_line_of_child(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        async def manager_of(someone: UUID) -> UUID | None:
+            return next((m for m, p in self.line_managers if p == someone), None)
+
+        async def title_on(someone: UUID) -> str | None:
+            return next(
+                (
+                    title
+                    for title, start, end in self.function_titles.get(someone, [])
+                    if start <= day and (end is None or end >= day)
+                ),
+                None,
+            )
+
+        owners = [owner for owner, peer in self.child_client_owners if peer == peer_id]
+        return await in_line_up_to_director(person_id, owners, manager_of, title_on)
