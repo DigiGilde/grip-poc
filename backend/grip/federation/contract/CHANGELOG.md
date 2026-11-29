@@ -9,7 +9,7 @@ Dit bestand volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/). De v
 
 ### Toegevoegd in grip-opdrachtverkeer
 
-- `GET /doorgifte/eigenaar` (`getOwnerOverview`): een agentschap geeft zijn eigenaar de eigen opdrachten en tellingen per opdrachtgever (`overheid` of `derden`) en per merk. Een groep met minder dan 3 lopende opdrachten heeft geen bedragen. Gegevensklasse A en B.
+- `GET /doorgifte/eigenaar` (`getOwnerOverview`): een agentschap geeft zijn eigenaar de eigen opdrachten, tellingen per soort opdrachtgever (`overheid` of `derden`) en tellingen met bedragen per merk. Alleen een merk heeft bedragen. Een merk met 1 of 2 lopende opdrachten met een bedrag heeft ze niet; zolang de merken zonder bedragen samen 1 of 2 van die opdrachten hebben, verliest ook het kleinste andere merk met een bedrag de zijne. Gegevensklasse A en B.
 - `x-grip-caller: owner`: de organisatie die het agentschap als zijn eigenaar heeft vastgelegd.
 - Schema `doorgifte-eigenaar`.
 

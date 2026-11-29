@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Doorgifte: eigenaar",
-  "description": "Overzicht van een agentschap voor zijn eigenaar (gegevensklassen A en B): de eigen opdrachten en tellingen per opdrachtgever en per merk. Een groep met minder dan 3 lopende opdrachten heeft geen bedragen; is in een indeling precies een groep klein, dan verliest ook de kleinste andere groep haar bedragen.",
+  "description": "Overzicht van een agentschap voor zijn eigenaar (gegevensklassen A en B): de eigen opdrachten, tellingen per soort opdrachtgever en tellingen met bedragen per merk. Alleen een merk heeft bedragen. Een merk met 1 of 2 lopende opdrachten met een bedrag heeft geen bedragen; zolang de merken zonder bedragen samen 1 of 2 lopende opdrachten met een bedrag hebben, verliest ook het kleinste andere merk met een bedrag de zijne.",
   "type": "object",
   "properties": {
     "peilmoment": {
@@ -48,7 +48,7 @@
     },
     "per_opdrachtgever": {
       "type": "array",
-      "description": "Tellingen per soort opdrachtgever.",
+      "description": "Tellingen per soort opdrachtgever, zonder bedragen.",
       "items": {
         "$ref": "#/$defs/groep_opdrachtgever"
       }
@@ -70,6 +70,7 @@
   "$defs": {
     "groep_opdrachtgever": {
       "type": "object",
+      "description": "Een soort opdrachtgever met alleen aantallen. Bedragen staan alleen per merk: twee indelingen met bedragen over dezelfde opdrachten laten een kleine groep terugrekenen uit het verschil.",
       "properties": {
         "soort": {
           "type": "string",
@@ -97,15 +98,7 @@
         "zonder_bedrag": {
           "type": "integer",
           "minimum": 0,
-          "description": "Opdrachten zonder bedrag in dit overzicht."
-        },
-        "begroot": {
-          "$ref": "bedrag.schema.json",
-          "description": "Begroot bedrag van de lopende opdrachten. Ontbreekt bij een kleine of onderdrukte groep."
-        },
-        "uitputting": {
-          "$ref": "bedrag.schema.json",
-          "description": "Uitputting van de lopende opdrachten. Ontbreekt bij een kleine of onderdrukte groep."
+          "description": "Lopende opdrachten die niet te prijzen zijn: ze tellen mee in lopend, niet in de bedragen."
         }
       },
       "required": [
@@ -114,7 +107,21 @@
         "potentieel",
         "afgerond",
         "zonder_bedrag"
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "begroot"
+            ]
+          },
+          {
+            "required": [
+              "uitputting"
+            ]
+          }
+        ]
+      }
     },
     "groep_merk": {
       "type": "object",
@@ -141,15 +148,15 @@
         "zonder_bedrag": {
           "type": "integer",
           "minimum": 0,
-          "description": "Opdrachten zonder bedrag in dit overzicht."
+          "description": "Lopende opdrachten die niet te prijzen zijn: ze tellen mee in lopend, niet in de bedragen."
         },
         "begroot": {
           "$ref": "bedrag.schema.json",
-          "description": "Begroot bedrag van de lopende opdrachten. Ontbreekt bij een kleine of onderdrukte groep."
+          "description": "Begroot bedrag van de lopende opdrachten. Ontbreekt bij een klein of onderdrukt merk, en bij een merk zonder lopende opdracht met een bedrag."
         },
         "uitputting": {
           "$ref": "bedrag.schema.json",
-          "description": "Uitputting van de lopende opdrachten. Ontbreekt bij een kleine of onderdrukte groep."
+          "description": "Uitputting van de lopende opdrachten. Ontbreekt bij een klein of onderdrukt merk, en bij een merk zonder lopende opdracht met een bedrag."
         }
       },
       "required": [

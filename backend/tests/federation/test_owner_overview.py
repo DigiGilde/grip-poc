@@ -3,8 +3,8 @@
 Two instances in this process, as in ``test_two_instances``: the owner pulls
 ``getOwnerOverview`` from the agency through a stand-in outway. The owner
 must never be able to recognise an assignment of another client, so the
-totals leave out the owner's own assignments and a small group loses its
-amounts.
+totals leave out the owner's own assignments, only the brands carry amounts
+and a small brand loses them.
 """
 
 from __future__ import annotations
@@ -141,6 +141,13 @@ class Parties:
             unit_key="voorbeeldmerk",
             parent_id=self.agency.id,
         )
+        self.second_brand = await assignments.upsert_organisation(
+            db,
+            name="Tweede voorbeeldmerk",
+            tooi_uri=self.agency.tooi_uri,
+            unit_key="tweede-voorbeeldmerk",
+            parent_id=self.agency.id,
+        )
         return self
 
 
@@ -242,12 +249,13 @@ async def test_owner_gets_own_assignments_and_totals(pair):
     government, third = clients["overheid"], clients["derden"]
     assert (government["lopend"], government["potentieel"]) == (3, 2)
     assert (government["afgerond"], government["zonder_bedrag"]) == (1, 0)
-    assert government["begroot"]["bedrag_centen"] == 3 * AMOUNT
     assert (third["lopend"], third["potentieel"], third["afgerond"]) == (3, 0, 0)
-    assert third["begroot"]["bedrag_centen"] == 3 * AMOUNT
+    # Counts only per kind of client.
+    for group in clients.values():
+        assert "begroot" not in group and "uitputting" not in group
 
-    # Per brand: the agency 4 running, the brand 2. The brand is small, and
-    # as the only small one it takes the agency's amounts along.
+    # Per brand: the agency 4 running, the brand 2. The brand is small and
+    # takes the agency's amounts along.
     brands = _by(body["per_merk"], "merk")
     assert set(brands) == {agency.name, "Voorbeeldmerk"}
     assert brands[agency.name]["lopend"] == 4
@@ -370,4 +378,61 @@ async def test_unpriceable_assignment_does_not_fail(pair):
     assert body["eigen"] == []
     (government,) = body["per_opdrachtgever"]
     assert (government["lopend"], government["zonder_bedrag"]) == (4, 1)
-    assert government["begroot"]["bedrag_centen"] == 3 * AMOUNT
+    (brand,) = body["per_merk"]
+    assert (brand["lopend"], brand["zonder_bedrag"]) == (4, 1)
+    assert brand["begroot"]["bedrag_centen"] == 3 * AMOUNT
+
+
+async def test_amounts_follow_from_neither_grouping(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        # The reviewer's case: one brand without a running assignment, one
+        # with one, the agency with five; government 3 and third parties 3.
+        await _assignment(db, "Merk aanvraag", p.ministry, p.brand, "requested")
+        await _assignment(db, "Merk twee", p.foundation, p.second_brand, "accepted")
+        for n in range(3):
+            await _assignment(
+                db, f"Ministerie {n}", p.ministry, p.agency, "in_progress"
+            )
+        for n in range(2):
+            await _assignment(db, f"Stichting {n}", p.foundation, p.agency, "accepted")
+
+    body = await _overview(owner, agency)
+
+    clients = _by(body["per_opdrachtgever"], "soort")
+    assert (clients["overheid"]["lopend"], clients["derden"]["lopend"]) == (3, 3)
+    for group in clients.values():
+        assert "begroot" not in group and "uitputting" not in group
+    brands = _by(body["per_merk"], "merk")
+    assert {name: group["lopend"] for name, group in brands.items()} == {
+        agency.name: 5,
+        "Voorbeeldmerk": 0,
+        "Tweede voorbeeldmerk": 1,
+    }
+    # One priced assignment in a hidden brand would follow from the
+    # agency's total, so the agency loses its amounts too.
+    for group in brands.values():
+        assert "begroot" not in group and "uitputting" not in group
+
+
+async def test_brands_large_enough_show_their_amounts(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        for n in range(4):
+            await _assignment(
+                db, f"Ministerie {n}", p.ministry, p.agency, "in_progress"
+            )
+        for n in range(3):
+            await _assignment(db, f"Stichting {n}", p.foundation, p.brand, "accepted")
+
+    body = await _overview(owner, agency)
+
+    brands = _by(body["per_merk"], "merk")
+    assert brands[agency.name]["begroot"]["bedrag_centen"] == 4 * AMOUNT
+    assert brands["Voorbeeldmerk"]["begroot"]["bedrag_centen"] == 3 * AMOUNT
+    for group in body["per_opdrachtgever"]:
+        assert "begroot" not in group and "uitputting" not in group

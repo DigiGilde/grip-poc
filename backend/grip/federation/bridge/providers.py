@@ -31,6 +31,7 @@ from grip.access import DataClass, Resource
 from grip.access.peer_deps import PeerAccess
 from grip.calc import CalcError, Month
 from grip.core import clock
+from grip.core.config import get_settings
 from grip.federation.bridge.access import peer_access, pull_context
 from grip.federation.bridge.organisations import (
     organisation_by_id,
@@ -41,6 +42,7 @@ from grip.federation.models import Peer
 from grip.federation.problems import FederationProblem
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.cost import CostItem
+from grip.models.organisation import Organisation
 from grip.models.person import Person
 from grip.models.person_details import PersonScale
 from grip.models.vacancy import Vacancy
@@ -408,7 +410,59 @@ async def get_owner_overview(
         raise FederationProblem(
             403, "Geen toegang", "Dit overzicht is alleen voor de eigenaar."
         )
-    return await agency_overview.owner_overview(db, peer, _handover_entry)
+    overview = await agency_overview.owner_overview(db, peer)
+    return {
+        "as_of": overview.as_of.isoformat(),
+        "custom": [
+            await _handover_entry(db, assignment, totals)
+            for assignment, totals in overview.own
+        ],
+        # Counts only: amounts in a second grouping would let a small brand
+        # follow from the difference.
+        "per_client": [
+            {"kind": group.key, **_group_counts(group)} for group in overview.per_client
+        ],
+        "per_brand": [
+            {
+                "brand": _brand_reference(brand),
+                **_group_counts(group),
+                **_group_amounts(group),
+            }
+            for brand, group in overview.per_brand
+        ],
+    }
+
+
+def _group_counts(group: agency_overview.GroupTotals) -> dict[str, Any]:
+    return {
+        "running_count": group.running,
+        "potential_count": group.potential,
+        "completed_count": group.done,
+        "without_amount_count": group.without_amount,
+    }
+
+
+def _group_amounts(group: agency_overview.GroupTotals) -> dict[str, Any]:
+    if group.budgeted_cents is None or group.used_cents is None:
+        return {}
+    return {
+        "budgeted": _money(group.budgeted_cents),
+        "used": _money(group.used_cents),
+    }
+
+
+def _brand_reference(organisation: Organisation) -> dict[str, Any]:
+    """A brand as a reference; a unit without a TOOI URI takes the agency's."""
+    found = reference(organisation)
+    if found is not None:
+        return found
+    result: dict[str, Any] = {
+        "tooi_uri": get_settings().INSTANCE_TOOI_URI,
+        "name": organisation.name,
+    }
+    if organisation.unit_key:
+        result["unit_key"] = organisation.unit_key
+    return result
 
 
 async def get_handover_billing_data(

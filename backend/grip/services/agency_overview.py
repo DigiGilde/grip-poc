@@ -4,20 +4,22 @@ Only assignments that the agency carries out count: the agency itself is the
 contractor, or a brand of it, a unit below it without a grip instance of its
 own. An assignment the agency gives to another, or one within the house, is
 no work for a client. The owner's own assignments go one by one under
-``custom`` and never into a group, so the owner cannot subtract a known
+``own`` and never into a group, so the owner cannot subtract a known
 assignment from a total.
 
-The other assignments are counted per kind of client and per brand. Amounts
-are those of the running assignments, and a small group shows none: the
-owner must never be able to recognise another client's assignment. Grouping
-and suppression are pure; ``owner_overview`` reads the database.
+The other assignments are counted per kind of client and per brand. Only the
+brands carry amounts, those of the running assignments: two groupings with
+amounts over the same assignments would let a small group follow from the
+difference between them. A small brand shows none: the owner must never be
+able to recognise another client's assignment. Grouping and suppression are
+pure; ``owner_overview`` reads the database, the provider shapes the answer.
 """
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from typing import Any
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,7 +30,6 @@ from grip.calc import CalcError
 from grip.core import clock
 from grip.core.config import get_settings
 from grip.federation.bridge.access import peer_access, pull_context
-from grip.federation.bridge.organisations import reference
 from grip.federation.models import Peer
 from grip.models.assignment import Assignment
 from grip.models.organisation import Organisation, normal_instance_uri
@@ -43,15 +44,14 @@ POTENTIAL = frozenset({"requested", "quoted"})
 DONE = frozenset({"completed", "accounted"})
 COUNTED = RUNNING | POTENTIAL | DONE
 
-# A group with fewer running assignments than this shows no amounts.
+# A brand with fewer running assignments with an amount than this, but at
+# least one, shows no amounts.
 SMALL_GROUP = 3
 
 # The kinds of client: in the register of government organisations (it has
 # a TOOI URI), or not.
 GOVERNMENT = "government"
 THIRD_PARTY = "third_party"
-
-CURRENCY = "EUR"
 
 
 @dataclass(frozen=True)
@@ -80,8 +80,14 @@ class GroupTotals:
     done: int
     # Running assignments that are counted but not in the amounts.
     without_amount: int
+    # None for a group without a priced running assignment, or suppressed.
     budgeted_cents: int | None
     used_cents: int | None
+
+    @property
+    def priced(self) -> int:
+        """Running assignments that are in the amounts."""
+        return self.running - self.without_amount
 
 
 def group_totals(
@@ -107,8 +113,12 @@ def group_totals(
                 potential=sum(row.status in POTENTIAL for row in members[name]),
                 done=sum(row.status in DONE for row in members[name]),
                 without_amount=len(running) - len(priced),
-                budgeted_cents=sum(row.budgeted_cents or 0 for row in priced),
-                used_cents=sum(row.used_cents or 0 for row in priced),
+                budgeted_cents=sum(row.budgeted_cents or 0 for row in priced)
+                if priced
+                else None,
+                used_cents=sum(row.used_cents or 0 for row in priced)
+                if priced
+                else None,
             )
         )
     return groups
@@ -117,21 +127,24 @@ def group_totals(
 def suppress(
     groups: list[GroupTotals], minimum: int = SMALL_GROUP
 ) -> list[GroupTotals]:
-    """The groups of one grouping, without the amounts of a small group. Pure.
+    """The brands, without the amounts of a small one. Pure.
 
-    A group with fewer than ``minimum`` running assignments loses its
-    amounts. When exactly one group is small, the smallest other group loses
-    them too, or the small one follows from the total of the other grouping.
-    Among equally small others the first key goes.
+    The threshold counts the running assignments with an amount: one priced
+    assignment between two unpriced ones is still one. A brand with 1 up to
+    ``minimum - 1`` of them loses its amounts. As long as the hidden brands
+    together hold 1 up to ``minimum - 1``, the smallest visible brand with an
+    amount is hidden too, or the hidden ones follow from the visible ones.
+    Among equally small brands the first key goes.
     """
-    hidden = {group.key for group in groups if group.running < minimum}
-    if len(hidden) == 1:
-        others = sorted(
-            (group for group in groups if group.key not in hidden),
-            key=lambda group: (group.running, group.key),
+    hidden = {group.key for group in groups if 0 < group.priced < minimum}
+    while 0 < sum(group.priced for group in groups if group.key in hidden) < minimum:
+        visible = sorted(
+            (group for group in groups if group.key not in hidden and group.priced),
+            key=lambda group: (group.priced, group.key),
         )
-        if others:
-            hidden.add(others[0].key)
+        if not visible:
+            break
+        hidden.add(visible[0].key)
     return [
         replace(group, budgeted_cents=None, used_cents=None)
         if group.key in hidden
@@ -140,43 +153,35 @@ def suppress(
     ]
 
 
+def per_client(rows: Sequence[OverviewRow]) -> list[GroupTotals]:
+    """The groups per kind of client: counts only, never amounts. Pure."""
+    return [
+        replace(group, budgeted_cents=None, used_cents=None)
+        for group in group_totals(rows, lambda row: row.client_kind)
+    ]
+
+
+def per_brand(rows: Sequence[OverviewRow]) -> list[GroupTotals]:
+    """The groups per brand, a small one without amounts. Pure."""
+    return suppress(group_totals(rows, lambda row: row.brand))
+
+
 # --- reading the database ---------------------------------------------------
 
-# Builds an entry of ``custom`` as in the hand-over of assignments.
-OwnEntry = Callable[
-    [AsyncSession, Assignment, pricing.AssignmentOverview], Awaitable[dict[str, Any]]
-]
 
+@dataclass(frozen=True)
+class OwnerOverview:
+    """What the owner gets, before it is shaped into a message.
 
-def _money(cents: int) -> dict[str, Any]:
-    return {"amount_cents": cents, "currency": CURRENCY}
+    ``own`` holds the owner's own assignments with their amounts, in the
+    order of their name; ``per_brand`` the brands in their order with their
+    group, the agency itself first.
+    """
 
-
-def _counts(group: GroupTotals) -> dict[str, Any]:
-    body: dict[str, Any] = {
-        "running_count": group.running,
-        "potential_count": group.potential,
-        "completed_count": group.done,
-        "without_amount_count": group.without_amount,
-    }
-    if group.budgeted_cents is not None and group.used_cents is not None:
-        body["budgeted"] = _money(group.budgeted_cents)
-        body["used"] = _money(group.used_cents)
-    return body
-
-
-def _brand_reference(organisation: Organisation) -> dict[str, Any]:
-    """A brand as a reference; a unit without a TOOI URI takes the agency's."""
-    found = reference(organisation)
-    if found is not None:
-        return found
-    result: dict[str, Any] = {
-        "tooi_uri": get_settings().INSTANCE_TOOI_URI,
-        "name": organisation.name,
-    }
-    if organisation.unit_key:
-        result["unit_key"] = organisation.unit_key
-    return result
+    as_of: date
+    own: list[tuple[Assignment, pricing.AssignmentOverview]]
+    per_client: list[GroupTotals]
+    per_brand: list[tuple[Organisation, GroupTotals]]
 
 
 async def _brands(db: AsyncSession) -> list[Organisation]:
@@ -209,10 +214,8 @@ async def _priced(
         return None
 
 
-async def owner_overview(
-    db: AsyncSession, owner_peer: Peer, own_entry: OwnEntry
-) -> dict[str, Any]:
-    """The overview for the owner's peer, in code names.
+async def owner_overview(db: AsyncSession, owner_peer: Peer) -> OwnerOverview:
+    """The overview for the owner's peer.
 
     The caller has decided that this peer reads the agency totals. Whether
     it reads an own assignment is decided here, per assignment.
@@ -236,7 +239,7 @@ async def owner_overview(
         )
     ).all()
 
-    custom: list[dict[str, Any]] = []
+    own: list[tuple[Assignment, pricing.AssignmentOverview]] = []
     rows: list[OverviewRow] = []
     for assignment, organisation in found:
         if organisation is not None and organisation.id in house:
@@ -257,7 +260,7 @@ async def owner_overview(
             overview = await _priced(db, assignment)
             # An own assignment that cannot be priced is left out, not guessed.
             if overview is not None:
-                custom.append(await own_entry(db, assignment, overview))
+                own.append((assignment, overview))
             continue
 
         status = counterparty_status(assignment.status)
@@ -274,18 +277,14 @@ async def owner_overview(
             )
         )
 
-    per_client = suppress(group_totals(rows, lambda row: row.client_kind))
-    per_brand = {
-        group.key: group
-        for group in suppress(group_totals(rows, lambda row: row.brand))
-    }
-    return {
-        "as_of": clock.today().isoformat(),
-        "custom": custom,
-        "per_client": [{"kind": group.key, **_counts(group)} for group in per_client],
-        "per_brand": [
-            {"brand": _brand_reference(brand), **_counts(per_brand[str(brand.id)])}
+    groups = {group.key: group for group in per_brand(rows)}
+    return OwnerOverview(
+        as_of=clock.today(),
+        own=own,
+        per_client=per_client(rows),
+        per_brand=[
+            (brand, groups[str(brand.id)])
             for brand in brands
-            if str(brand.id) in per_brand
+            if str(brand.id) in groups
         ],
-    }
+    )
