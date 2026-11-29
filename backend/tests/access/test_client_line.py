@@ -9,6 +9,7 @@ from grip.access import (
     DataClass,
     InMemoryRelationSource,
     LocalDecider,
+    PeerRole,
     Resource,
     Subject,
     decide,
@@ -31,7 +32,13 @@ def _source(
     owners: set[tuple[UUID, str]],
 ) -> InMemoryRelationSource:
     return InMemoryRelationSource(
-        line_managers=line, function_titles=titles, child_client_owners=owners
+        peers={
+            CHILD: frozenset({PeerRole.CHILD}),
+            OTHER_CHILD: frozenset({PeerRole.CHILD}),
+        },
+        line_managers=line,
+        function_titles=titles,
+        child_client_owners=owners,
     )
 
 
@@ -218,3 +225,18 @@ async def test_a_peer_does_not_read_a_child_resource():
         DataClass.ASSIGNMENT_BASIC,
     )
     assert not got.allowed
+
+
+async def test_an_inactive_or_unknown_peer_is_read_by_nobody():
+    lezer = Subject.for_person(uuid4(), frozenset({"lezer"}))
+    beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
+    owner = Subject.for_person(uuid4(), frozenset({"aanvrager"}))
+    assert owner.person_id
+    # The relation source knows no role for a peer that is not active.
+    decider = LocalDecider(
+        InMemoryRelationSource(child_client_owners={(owner.person_id, CHILD)})
+    )
+
+    for subject in (lezer, beheerder, owner):
+        got = await _decide(decider, subject, CHILD, DataClass.ASSIGNMENT_BASIC)
+        assert not got.allowed and got.reason == "no_grant"

@@ -638,12 +638,16 @@ class LocalDecider:
         the director.
 
         An agency is read only by whoever holds its continuity function on
-        the day (ADR 0066); neither of the above reads it.
+        the day (ADR 0066); neither of the above reads it. An inactive or
+        unknown peer is read by nobody.
         """
         person_id = req.subject.person_id
         peer_id = req.resource.property(PROPERTY_PEER_ID)
         assert person_id is not None
-        if peer_id and PeerRole.AGENCY in await self._relations.peer_roles(peer_id):
+        roles = await self._relations.peer_roles(peer_id) if peer_id else frozenset()
+        if peer_id and not roles:
+            return deny(_NO_GRANT)
+        if peer_id and PeerRole.AGENCY in roles:
             if await self._relations.holds_continuity_function(
                 person_id, peer_id, req.context.effective_today()
             ):
