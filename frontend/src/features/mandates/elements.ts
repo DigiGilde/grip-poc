@@ -4,6 +4,8 @@
  * module twice is harmless.
  */
 import '@/features/assignments/register';
+import '@nldd/design-system/accordion';
+import '@nldd/design-system/accordion-item';
 import '@nldd/design-system/code-viewer';
 import '@nldd/design-system/combo-box';
 import '@nldd/design-system/menu';
