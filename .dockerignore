@@ -19,11 +19,13 @@ Grip.html
 /*.pdf
 
 # Only the ontwikkelportaal builds from the repository root, and it needs
-# nothing but its own directory and docs/. Everything else stays out,
-# including local secrets and state.
+# nothing but its own directory, docs/, README.md and CLAUDE.md. Everything
+# else stays out, including local secrets and state.
 *
 !docs
 !ontwikkelportaal
+!README.md
+!CLAUDE.md
 **/.env
 **/.env.*
 ontwikkelportaal/node_modules

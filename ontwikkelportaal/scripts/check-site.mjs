@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAPTERS, chapterDocs } from '../src/lib/chapters.mjs';
+import { REPO_PAGES } from '../src/lib/docs.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -166,9 +167,10 @@ for (const name of readdirSync(join(DOCS, 'adr'))) {
 // Every document in exactly one chapter, and a page per chapter.
 const docIds = [
   ...readdirSync(DOCS).filter((n) => n.endsWith('.md') && n !== 'README.md').map((n) => n.slice(0, -3)),
-  ...['hierarchie', 'scenarios', 'instanties'].flatMap((dir) =>
+  ...['hierarchie', 'scenarios', 'instanties', 'superpowers/specs', 'superpowers/plans'].flatMap((dir) =>
     readdirSync(join(DOCS, dir)).filter((n) => n.endsWith('.md')).map((n) => `${dir}/${n.slice(0, -3)}`),
   ),
+  ...Object.values(REPO_PAGES).map((p) => p.id),
 ];
 for (const id of docIds) {
   const count = CHAPTERS.filter((c) => chapterDocs(c).includes(id)).length;

@@ -2,8 +2,10 @@
 // - the first level-one heading goes (the page renders its own title);
 // - in a decision record the "Status:" line goes (the page shows it as a tag);
 // - raw HTML is shown as text;
-// - a link to another document becomes a link to its page, fragment kept;
-//   a link to anything else in or outside the repository becomes plain text;
+// - a link to another document becomes a link to its page, fragment kept; a
+//   link to a file of the repository without a page goes to GitHub; a link to
+//   anything else becomes plain text;
+// - a paragraph of badges goes;
 // - an image outside docs/ becomes its alt text; an SVG image on its own line
 //   becomes a diagram (see .diagram in site.css);
 // - in docs/adr/README.md the index table goes and what follows it is handed
@@ -14,7 +16,7 @@ import GithubSlugger from 'github-slugger';
 import { toHtml } from 'hast-util-to-html';
 import { toHast } from 'mdast-util-to-hast';
 import { SKIP, visit } from 'unist-util-visit';
-import { ROUTES, docsRelative, routeFor } from './docs.mjs';
+import { REPO_FILE_URL, ROUTES, docsRelative, repoPageRoute, repoRelative, routeFor } from './docs.mjs';
 
 const EXTERNAL = /^(https?:|mailto:)/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
@@ -41,13 +43,34 @@ function linkTarget(url, fileDir) {
     return null;
   }
   const absolute = resolve(fileDir, decoded);
+  const withFragment = (to) => (fragment ? `${to}#${fragment}` : to);
   const rel = docsRelative(absolute);
-  if (rel === null) return null;
-  const route = routeFor(rel, absolute);
-  if (!route) return null;
-  // The table of all personas is generated on the overview, not on the page about the book.
-  if (route === ROUTES.bookAbout && fragment === 'alle-personas') return ROUTES.book;
-  return fragment ? `${route}#${fragment}` : route;
+  const route = rel === null ? repoPageRoute(absolute) : routeFor(rel, absolute);
+  if (route) {
+    // The table of all personas is generated on the overview, not on the page about the book.
+    if (route === ROUTES.bookAbout && fragment === 'alle-personas') return ROUTES.book;
+    return withFragment(route);
+  }
+  // Outside docs/ the build (in a container) has no copy of the file to check against.
+  const repoRel = repoRelative(absolute);
+  if (repoRel === null || (rel !== null && !existsSync(absolute))) return null;
+  return withFragment(`${REPO_FILE_URL}${encodeURI(repoRel)}`);
+}
+
+const externalImage = (node) => node.type === 'image' && EXTERNAL.test(node.url);
+
+/** Badges (external images, linked or not, alone in a paragraph): the CSP would block them anyway. */
+function removeBadges(tree) {
+  tree.children = tree.children.filter(
+    (n) =>
+      n.type !== 'paragraph' ||
+      !n.children.every(
+        (c) =>
+          externalImage(c) ||
+          (c.type === 'link' && c.children.length === 1 && externalImage(c.children[0])) ||
+          (c.type === 'text' && !c.value.trim()),
+      ),
+  );
 }
 
 function removeFirstTitle(tree) {
@@ -87,7 +110,7 @@ export function remarkPortal() {
   return (tree, file) => {
     if (!file.path) return;
     const rel = docsRelative(file.path);
-    if (rel === null) return;
+    if (rel === null && !repoPageRoute(file.path)) return;
     const fileDir = dirname(file.path);
 
     visit(tree, 'html', (node, index, parent) => {
@@ -95,7 +118,8 @@ export function remarkPortal() {
     });
 
     removeFirstTitle(tree);
-    if (/^adr\/\d{4}-/.test(rel)) removeStatusLine(tree);
+    removeBadges(tree);
+    if (rel !== null && /^adr\/\d{4}-/.test(rel)) removeStatusLine(tree);
 
     visit(tree, (node, index, parent) => {
       if (node.type === 'link' || node.type === 'definition') {
