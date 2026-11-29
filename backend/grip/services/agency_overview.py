@@ -5,7 +5,9 @@ contractor, or a brand of it, a unit below it without a grip instance of its
 own. An assignment the agency gives to another, or one within the house, is
 no work for a client. The owner's own assignments go one by one under
 ``own`` and never into a group, so the owner cannot subtract a known
-assignment from a total.
+assignment from a total. For the same reason an assignment of another client
+on the owner's side, a unit or daughter recorded under it or a unit with its
+TOOI URI and no instance, goes nowhere.
 
 The other assignments are counted per kind of client and per brand. Only the
 brands carry amounts, those of the running assignments: two groupings with
@@ -17,9 +19,11 @@ pure; ``owner_overview`` reads the database, the provider shapes the answer.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -206,6 +210,48 @@ async def _brands(db: AsyncSession) -> list[Organisation]:
     return [agency, *units]
 
 
+async def _owner_side(
+    db: AsyncSession, owner_peer: Peer, house: set[UUID]
+) -> set[UUID]:
+    """The organisations here that belong to the owner.
+
+    The one with the owner's instance, one without an instance that has the
+    TOOI URI of the owner's peer, and everything recorded below these. The
+    walk does not enter the house: the agency may be recorded below its
+    owner.
+    """
+    owner_uri = normal_instance_uri(owner_peer.base_uri)
+    owner_tooi = (owner_peer.organisation_tooi_uri or "").strip()
+    organisations = (await db.scalars(select(Organisation))).all()
+    below: dict[UUID, list[UUID]] = defaultdict(list)
+    for organisation in organisations:
+        if organisation.parent_id is not None:
+            below[organisation.parent_id].append(organisation.id)
+    side = {
+        organisation.id
+        for organisation in organisations
+        if organisation.id not in house
+        and (
+            (
+                owner_uri is not None
+                and normal_instance_uri(organisation.instance_uri) == owner_uri
+            )
+            or (
+                owner_tooi
+                and not organisation.instance_uri
+                and organisation.tooi_uri == owner_tooi
+            )
+        )
+    }
+    todo = list(side)
+    while todo:
+        for found in below[todo.pop()]:
+            if found not in side and found not in house:
+                side.add(found)
+                todo.append(found)
+    return side
+
+
 async def _priced(
     db: AsyncSession, assignment: Assignment
 ) -> pricing.AssignmentOverview | None:
@@ -224,6 +270,7 @@ async def owner_overview(db: AsyncSession, owner_peer: Peer) -> OwnerOverview:
     brands = await _brands(db)
     house = {brand.id for brand in brands}
     owner_uri = normal_instance_uri(owner_peer.base_uri)
+    owner_side = await _owner_side(db, owner_peer, house)
     access = peer_access(db, owner_peer)
     context = pull_context(owner_peer)
 
@@ -262,6 +309,8 @@ async def owner_overview(db: AsyncSession, owner_peer: Peer) -> OwnerOverview:
             # An own assignment that cannot be priced is left out, not guessed.
             if overview is not None:
                 own.append((assignment, overview))
+            continue
+        if organisation is not None and organisation.id in owner_side:
             continue
 
         status = counterparty_status(assignment.status)

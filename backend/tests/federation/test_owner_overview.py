@@ -270,6 +270,100 @@ async def test_owner_gets_own_assignments_and_totals(pair):
         assert leak not in text
 
 
+async def test_a_unit_of_the_owner_lets_no_other_client_be_derived(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        unit = await assignments.upsert_organisation(
+            db,
+            name="Directie van de eigenaar",
+            tooi_uri=owner.tooi_uri,
+            unit_key="directie",
+            parent_id=p.owner.id,
+        )
+        for n in range(2):
+            await _assignment(db, f"Directie {n}", unit, p.brand, "in_progress")
+        await _assignment(db, "Ministerie 0", p.ministry, p.brand, "in_progress")
+
+    body = await _overview(owner, agency)
+
+    # Not under own: the decider gives the owner only its own instance.
+    assert body["eigen"] == []
+    # Only the other client counts. The brand then holds one priced
+    # assignment and shows no amounts, so the owner, who knows its two,
+    # cannot subtract them from a total of three.
+    (government,) = body["per_opdrachtgever"]
+    assert government["lopend"] == 1
+    (brand,) = body["per_merk"]
+    assert brand["lopend"] == 1
+    assert "begroot" not in brand and "uitputting" not in brand
+    assert "Directie" not in str(body)
+
+
+async def test_every_organisation_on_the_owner_side_is_left_out(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        daughter = await assignments.upsert_organisation(
+            db,
+            name="Dochter van de eigenaar",
+            tooi_uri="https://identifier.overheid.nl/tooi/id/oorg/oorg11111",
+            instance_uri="https://grip.dochter.example",
+            parent_id=p.owner.id,
+        )
+        below_daughter = await assignments.upsert_organisation(
+            db,
+            name="Team van de dochter",
+            tooi_uri=daughter.tooi_uri,
+            unit_key="team",
+            parent_id=daughter.id,
+        )
+        # Recorded without a parent, but with the owner's TOOI URI.
+        loose = await assignments.upsert_organisation(
+            db, name="Los onderdeel", tooi_uri=owner.tooi_uri, unit_key="los"
+        )
+        for client in (daughter, below_daughter, loose):
+            await _assignment(db, f"Van {client.name}", client, p.agency, "accepted")
+        for n in range(3):
+            await _assignment(
+                db, f"Ministerie {n}", p.ministry, p.agency, "in_progress"
+            )
+
+    body = await _overview(owner, agency)
+
+    assert body["eigen"] == []
+    (government,) = body["per_opdrachtgever"]
+    assert government["lopend"] == 3
+    (brand,) = body["per_merk"]
+    assert brand["lopend"] == 3
+    assert brand["begroot"]["bedrag_centen"] == 3 * AMOUNT
+
+
+async def test_an_agency_recorded_below_its_owner_keeps_its_clients(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        p.agency.parent_id = p.owner.id
+        daughter = await assignments.upsert_organisation(
+            db,
+            name="Dochter van het agentschap",
+            tooi_uri=p.agency.tooi_uri,
+            unit_key="dochter",
+            instance_uri="https://grip.agentschapsdochter.example",
+            parent_id=p.agency.id,
+        )
+        for n in range(3):
+            await _assignment(db, f"Dochter {n}", daughter, p.agency, "in_progress")
+
+    body = await _overview(owner, agency)
+
+    (brand,) = body["per_merk"]
+    assert brand["lopend"] == 3
+
+
 async def test_a_contractor_unit_with_its_own_grip_does_not_count(pair):
     owner, agency = pair
     await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
