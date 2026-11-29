@@ -8,6 +8,7 @@ import {
   isCurrentRoute,
   landingPath,
   navLabel,
+  RECEIVED_QUOTE_DECIDER,
   routesFor,
 } from './routes';
 import { AUTHENTICATED, renderApp } from './test/utils';
@@ -59,7 +60,14 @@ describe('route table', () => {
     expect(labels(['lezer'])).toEqual(['Start', 'Taken', 'Opdrachten', 'Vacatures', 'Geld']);
     expect(labels([], ['team_member'])).toEqual(['Start', 'Taken', 'Opdrachten', 'Vacatures']);
     expect(labels(['aanvrager'])).toEqual(['Start', 'Taken', 'Aanvragen', 'Vacatures']);
-    expect(labels(['tekenbevoegde'])).toEqual(['Start', 'Taken', 'Aanvragen', 'Vacatures']);
+    // Who decides on received quotes, as the server says: a mandate or the right.
+    expect(labels(['tekenbevoegde'])).toEqual(['Start', 'Taken', 'Vacatures']);
+    expect(labels([], [RECEIVED_QUOTE_DECIDER])).toEqual([
+      'Start',
+      'Taken',
+      'Aanvragen',
+      'Vacatures',
+    ]);
     expect(labels([])).toEqual(['Start', 'Taken', 'Vacatures']);
   });
 

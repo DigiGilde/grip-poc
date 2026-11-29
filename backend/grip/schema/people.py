@@ -70,6 +70,8 @@ class PersonOut(BaseModel):
     can_log_in: Annotated[bool, _ROSTER]
     manager_id: Annotated[UUID | None, _ROSTER]
     manager_name: Annotated[str | None, _ROSTER]
+    # The rights in grip the asker may give this person or end.
+    may_grant: Annotated[list[str], _ROSTER] = []
 
     functions: Annotated[list[str], _STAFFING]
     function_grants: Annotated[list[FunctionGrantOut], nested()]

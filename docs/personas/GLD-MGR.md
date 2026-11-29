@@ -53,7 +53,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een manager van een orga
 
 ## In Grip
 
-**DigiGilde voorbeeld** (account, lezer en interne goedkeurder van offertes). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld.
+**DigiGilde voorbeeld** (account, lezer en interne goedkeurder van offertes). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is manager organisatie-eenheid, met een mandaat tot € 500.000 uit de voorbeeldregeling; daarom staat Aanvragen in haar balk (ADR 0063).
 
 - In "Een opdracht winnen" krijgt zij de taak "Beoordeel offerte {kenmerk}, binnen 3 werkdagen" als de instantie interne goedkeuring heeft aangezet. Zij keurt goed of stuurt terug met een reden.
 - In "Iemand werven" geeft zij akkoord op een vacature waarop zij is genoemd.

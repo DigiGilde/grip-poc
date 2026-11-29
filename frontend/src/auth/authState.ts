@@ -1,5 +1,6 @@
 import type { AuthStatus } from '@/api/auth';
 import type { AuthState } from './context';
+import { RECEIVED_QUOTE_DECIDER } from '@/routes';
 
 export const AUTH_STATUS_KEY = ['auth', 'status'] as const;
 
@@ -14,10 +15,14 @@ export function toAuthState(status: AuthStatus): AuthState {
     };
   }
   if (!status.person) return { status: 'no-access' };
+  const relations = [
+    ...(status.relations ?? []),
+    ...(status.decides_received_quotes ? [RECEIVED_QUOTE_DECIDER] : []),
+  ];
   return {
     status: 'authenticated',
     person: status.person,
     functions: status.functions,
-    ...(status.relations ? { relations: status.relations } : {}),
+    ...(status.relations || relations.length > 0 ? { relations } : {}),
   };
 }

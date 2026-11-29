@@ -107,6 +107,13 @@ async def end(
     return row
 
 
+async def title_of(session: AsyncSession, person_id: UUID, title_id: UUID) -> str:
+    row = await FunctionTitleRepository(session).get(title_id)
+    if row is None or row.person_id != person_id:
+        raise NotFoundError("Functie", title_id)
+    return row.title
+
+
 async def person_exists(session: AsyncSession, person_id: UUID) -> bool:
     return await session.get(Person, person_id) is not None
 

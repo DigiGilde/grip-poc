@@ -38,6 +38,7 @@ from grip.api.routes.quotes import document_response
 from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
+from grip.mandates import service as mandates
 from grip.models.assignment import Assignment
 from grip.models.organisation import Organisation
 from grip.models.quote import (
@@ -479,8 +480,19 @@ async def set_instance_settings(
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
 ) -> InstanceSettingsOut:
-    """Change settings. For the beheerder; every change leaves an audit row."""
-    await require(decider, subject, Action.MANAGE_USERS, Resource.instance())
+    """Change settings. For the beheerder; every change leaves an audit row.
+
+    Choosing another mandate regulation is the owner's once a version was
+    adopted.
+    """
+    key = mandates.MANDATE_REGULATION.key
+    switching = key in body.values and body.values[key] != await mandates.chosen(db)
+    if switching:
+        await require(
+            decider, subject, Action.CHOOSE_MANDATE_REGULATION, Resource.instance()
+        )
+    if not switching or set(body.values) - {key}:
+        await require(decider, subject, Action.MANAGE_USERS, Resource.instance())
     values = await instance_settings.set_values(db, body.values, actor=person)
     return _settings_out(
         values,

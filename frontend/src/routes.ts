@@ -1,5 +1,8 @@
 import { PATHS } from './paths';
 
+/** The name in `relations` for a viewer who decides on received quotes. */
+export const RECEIVED_QUOTE_DECIDER = 'received_quote_decider';
+
 /** Who is looking: the rights held and the kinds of relation, as the session reports them. */
 export interface Viewer {
   functions: readonly string[];
@@ -68,11 +71,13 @@ export const APP_ROUTES: readonly AppRoute[] = [
   },
   {
     // The role of client. A beheerder without that role reaches it from Beheer.
+    // Who decides on received quotes (a mandate, or without a regulation the
+    // right tekenbevoegde) is told by the server.
     path: PATHS.client,
     title: 'Aanvragen',
     icon: 'paper-plane',
     area: 'work',
-    for: ['aanvrager', 'tekenbevoegde'],
+    for: ['aanvrager', RECEIVED_QUOTE_DECIDER],
   },
   { path: PATHS.vacancies, title: 'Vacatures', icon: 'person-badge-plus', area: 'work' },
   {

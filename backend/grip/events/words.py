@@ -81,6 +81,7 @@ KIND_LABELS: dict[str, str] = {
     "function_group": "Functiegroep",
     "form_template": "Aanvraagformulier",
     "instance_setting": "Instelling",
+    "mandate_adoption": "Vaststelling van de mandaatregeling",
     "peer": "Koppeling",
     "delivery_trouble": "Berichten die niet aankomen",
     "billing_delivery": "Aanlevering van factuurgegevens",

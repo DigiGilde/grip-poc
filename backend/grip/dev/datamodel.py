@@ -150,6 +150,7 @@ CLUSTERS: tuple[Cluster, ...] = (
             "http_session",
             "passkey_credential",
             "instance_setting",
+            "mandate_adoption",
             "stored_document",
             "grist_import_ref",
         ),

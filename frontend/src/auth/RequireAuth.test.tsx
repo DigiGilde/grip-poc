@@ -95,6 +95,24 @@ describe('toAuthState', () => {
       toAuthState({ authenticated: true, oidc_configured: true, person, functions: ['planner'] }),
     ).toEqual({ status: 'authenticated', person, functions: ['planner'] });
   });
+
+  it('names a viewer who decides on received quotes for the navigation', () => {
+    expect(
+      toAuthState({
+        authenticated: true,
+        oidc_configured: true,
+        person,
+        functions: [],
+        relations: ['team_member'],
+        decides_received_quotes: true,
+      }),
+    ).toEqual({
+      status: 'authenticated',
+      person,
+      functions: [],
+      relations: ['team_member', 'received_quote_decider'],
+    });
+  });
 });
 
 const GUEST: AuthState = {

@@ -51,7 +51,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures en Geld. Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is directeur-generaal: zij is de eigenaar van de organisatie en heeft een mandaat tot € 10 miljoen uit de voorbeeldregeling, daarom staat Aanvragen in haar balk (ADR 0063). Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wat Grip nog niet kan
 

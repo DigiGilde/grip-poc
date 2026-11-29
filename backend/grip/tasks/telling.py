@@ -373,6 +373,10 @@ class _Context:
     candidates: dict[UUID, str] = field(default_factory=dict)
     # Rights in grip that nobody holds today.
     unheld: set[str] = field(default_factory=set)
+    # Received quotes whose decision rests on the mandate (ADR 0063), and
+    # those of them that nobody's mandate covers today.
+    on_mandate: set[str] = field(default_factory=set)
+    uncovered: set[str] = field(default_factory=set)
     # Approval requests on which nobody but the maker or asker could decide.
     no_second: set[str] = field(default_factory=set)
     # Messages that do not arrive, by peer.
@@ -577,7 +581,31 @@ async def _load_context(
             .distinct()
         )
         context.unheld = {role for role in asked if role} - {row[0] for row in rows}
+    await _load_mandates(db, tasks, context, today)
     return context
+
+
+async def _load_mandates(
+    db: AsyncSession, tasks: list[Task], context: _Context, today: date
+) -> None:
+    """Which received quotes nobody may accept on a mandate today."""
+    from grip.mandates import service as mandates
+
+    for task in tasks:
+        quote = context.quotes.get(task.subject_id or "")
+        if (
+            task.subject_kind != "received_quote"
+            or task.assignee_person_id is not None
+            or task.assignee_role != "tekenbevoegde"
+            or quote is None
+        ):
+            continue
+        deciders = await mandates.quote_deciders(db, quote.total_cents, today)
+        if deciders is None:
+            return
+        context.on_mandate.add(str(quote.id))
+        if not deciders:
+            context.uncovered.add(str(quote.id))
 
 
 def _month_words(key: str) -> str | None:
@@ -784,7 +812,18 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
         situation = task.situation
     told = guide.in_situation(situation)
     blocked = None
-    if (
+    on_mandate = (
+        task.subject_kind == "received_quote"
+        and (task.subject_id or "") in context.on_mandate
+    )
+    if on_mandate:
+        if (task.subject_id or "") in context.uncovered and not mine:
+            blocked = (
+                "Niemand heeft een mandaat dat deze offerte dekt. HR legt de "
+                "functie van een persoon vast onder Mensen, op de pagina van "
+                "die persoon."
+            )
+    elif (
         task.assignee_person_id is None
         and task.assignee_role in context.unheld
         and not mine

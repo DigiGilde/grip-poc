@@ -57,7 +57,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een afdelingshoofd bij O
 
 ## In Grip
 
-**DigiGilde voorbeeld** (account, geen recht in grip, eigenaar en leidinggevende). Zij landt op Start en ziet Start, Taken, Opdrachten, Vacatures, Mensen en Geld.
+**DigiGilde voorbeeld** (account, geen recht in grip, eigenaar en leidinggevende). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Haar functie in grip is afdelingshoofd, met een mandaat tot € 30.000 uit de voorbeeldregeling; daarom staat Aanvragen in haar balk (ADR 0063).
 
 - Als leidinggevende leest zij bemensing, inzetschaal, tarief en declarabiliteit van haar eigen mensen, niet hun kostprijs tenzij ze op haar opdracht staan.
 - Als eigenaar loopt zij "Een opdracht winnen" en "Een opdracht uitvoeren en factureren"; de interne opdracht heeft het korte verloop Begroting, Starten, Uitvoeren.

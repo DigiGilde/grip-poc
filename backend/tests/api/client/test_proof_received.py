@@ -7,18 +7,25 @@ message of the contract, signed as before, and nothing more.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
+from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from sqlalchemy import select
 
+from grip.core import clock
 from grip.federation import signing, terms
 from grip.federation.events import register_event_handlers
 from grip.federation.models import FederationOutbox
+from grip.mandates import regulations
 from grip.models.decision_proof import DecisionEvidence
 from grip.models.quote import QuoteAcceptance, QuoteRejection
-from grip.proof.statement import columns, parse_statement
-from grip.proof.verify import verify_bundle
+from grip.proof.statement import MANDATE_BASIS_NOTE, columns, parse_statement
+from grip.proof.verify import format_report, verify_bundle
 from grip.services import events as domain_events
+
+from .conftest import MANDATE_REGULATION, adopt_mandate
 
 
 def _evidence_id(response) -> str:
@@ -172,3 +179,135 @@ async def test_only_a_tekenbevoegde_starts_the_decision(client, cast, act_as, re
         assert response.status_code == 404, person.name
     act_as(cast.signer)
     assert (await client.post("/api/proof/intents", json=body)).status_code == 201
+
+
+async def test_an_acceptance_on_the_mandate_names_the_mandate(
+    client, db_session, cast, act_as, received, mandate_engine, tmp_path
+):
+    register_event_handlers()
+    await adopt_mandate(db_session, cast, [(cast.requester, "directeur")])
+    act_as(cast.requester)
+    evidence_id = await _decide(
+        client, received.quote, "accept_received", signer_function="Directeur"
+    )
+    evidence = await db_session.get(DecisionEvidence, evidence_id)
+    statement = parse_statement(bytes(evidence.statement))
+    authority = statement["bevoegdheid"]
+    found = regulations.version(MANDATE_REGULATION, date(2026, 1, 1))
+    assert authority == {
+        "grondslag": "mandaat",
+        "recht": "directeur",
+        "sinds": (clock.today() - timedelta(days=30)).isoformat(),
+        "toegekend_door": cast.beheerder.name,
+        "verklaring_ondertekenaar": None,
+        "regeling": MANDATE_REGULATION,
+        "regeling_versie": "2026-01-01",
+        "regeling_sha256": found.sha256,
+        "engine": "test-engine",
+        "toelichting": MANDATE_BASIS_NOTE,
+    }
+
+    bundle = (await client.get(f"/api/proof/evidence/{evidence_id}/bundle")).json()
+    report = verify_bundle(bundle)
+    assert report.sound
+    assert "mandaatregeling_voorbeeld" in format_report(report)
+    path = tmp_path / "bundel.json"
+    path.write_text(json.dumps(bundle))
+    checked = subprocess.run(
+        [sys.executable, "-m", "grip.proof.verify", str(path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+    assert "regeling mandaatregeling_voorbeeld" in checked.stdout
+
+
+async def test_a_rejection_on_the_mandate_names_the_mandate(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    register_event_handlers()
+    await adopt_mandate(db_session, cast, [(cast.requester, "directeur")])
+    act_as(cast.requester)
+    evidence_id = await _decide(
+        client, received.quote, "reject_received", note="Te duur voor dit jaar."
+    )
+    evidence = await db_session.get(DecisionEvidence, evidence_id)
+    authority = parse_statement(bytes(evidence.statement))["bevoegdheid"]
+    assert authority["grondslag"] == "mandaat" and authority["recht"] == "directeur"
+
+
+async def test_a_statement_on_the_right_has_no_mandate_members(
+    client, db_session, cast, act_as, received
+):
+    register_event_handlers()
+    act_as(cast.signer)
+    evidence_id = await _decide(client, received.quote, "accept_received")
+    evidence = await db_session.get(DecisionEvidence, evidence_id)
+    authority = parse_statement(bytes(evidence.statement))["bevoegdheid"]
+    assert authority["grondslag"] == "recht"
+    assert not {"regeling", "regeling_versie", "regeling_sha256", "engine"} & set(
+        authority
+    )
+
+
+async def _intent_on_the_mandate(client, db_session, cast, act_as, received):
+    """A tekenbevoegde with a covering mandate starts an acceptance."""
+    register_event_handlers()
+    await adopt_mandate(db_session, cast, [(cast.signer, "directeur")])
+    act_as(cast.signer)
+    created = await client.post(
+        "/api/proof/intents",
+        json={
+            "kind": "accept_received",
+            "quote_id": str(received.quote.id),
+            "quote_hash": received.quote.snapshot_hash,
+        },
+    )
+    assert created.status_code == 201, created.text
+    return created.json()["authorize_url"]
+
+
+async def _refused_with(client, db_session, received, authorize_url, code):
+    back = await client.get(authorize_url)
+    assert back.status_code == 302, back.text
+    query = parse_qs(urlsplit(back.headers["location"]).query)
+    assert query.get("besluit_fout") == [code], query
+    accepted = await db_session.scalar(
+        select(QuoteAcceptance).where(QuoteAcceptance.quote_id == received.quote.id)
+    )
+    assert accepted is None
+
+
+async def test_a_mandate_gone_before_completion_refuses_and_never_uses_the_right(
+    client, db_session, cast, act_as, received, mandate_engine, monkeypatch
+):
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+
+    authorize_url = await _intent_on_the_mandate(
+        client, db_session, cast, act_as, received
+    )
+
+    # Between the button and the return from the login, the engine is gone.
+    def gone(*_args, **_kwargs):
+        raise regelrecht.RuleEngineUnavailable("gone")
+
+    service.clear_covers_cache()
+    monkeypatch.setattr(regelrecht, "evaluate", gone)
+    await _refused_with(
+        client, db_session, received, authorize_url, "mandate_unavailable"
+    )
+
+
+async def test_a_mandate_short_at_completion_refuses(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    authorize_url = await _intent_on_the_mandate(
+        client, db_session, cast, act_as, received
+    )
+    received.quote.total_cents = 200_000_001
+    await db_session.flush()
+    await _refused_with(
+        client, db_session, received, authorize_url, "mandate_insufficient"
+    )

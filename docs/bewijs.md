@@ -47,12 +47,28 @@ De controle rekent de uitdaging na uit die gegevens, vergelijkt haar met wat het
 
 Een bundel zonder passkey zegt er niets over. Zie [passkeys-en-installeren.md](passkeys-en-installeren.md).
 
+## Een besluit op een mandaat
+
+Heeft de instantie een mandaatregeling vastgesteld (ADR 0063), dan beslist een persoon in de eigen instantie over een ontvangen offerte op het mandaat van haar functie. De verklaring zegt dat onder `bevoegdheid`:
+
+| Veld | Inhoud |
+|---|---|
+| `grondslag` | `mandaat` |
+| `recht` | De functie in de organisatie, zoals `afdelingshoofd` |
+| `sinds` | Het begin van de functie |
+| `toegekend_door` | Wie de functie vastlegde |
+| `regeling`, `regeling_versie` | De vastgestelde regeling en de versie die op de dag van het besluit gold |
+| `regeling_sha256` | De hash van het regelingbestand zoals het is vastgesteld |
+| `engine` | De versie van de engine van RegelRecht die de regeling uitvoerde |
+
+Een verklaring op een recht of een uitnodiging heeft deze vier laatste velden niet, en blijft zoals ze was. Bewezen is dat de instantie verklaarde zich op dit mandaat te baseren, met deze regeling en deze engine. Niet bewezen is dat de vaststelling en de functie juist zijn vastgelegd; wie dat wil nagaan, voert het regelingbestand met deze hash zelf uit met de functie en het totaal van de offerte.
+
 ## Wat een bundel niet bewijst
 
 Het commando zegt het zelf, per bundel. De vaste punten:
 
 - **De sleutel van de instantie is niet aan een organisatie gebonden.** De instantie heeft hem zelf gemaakt.
-- **Het mandaat.** De verklaring noemt het recht of de uitnodiging waarop grip zich baseerde. Of de persoon namens de organisatie mocht beslissen, ligt buiten grip vast.
+- **Het mandaat.** De verklaring noemt het recht, de uitnodiging of het mandaat waarop grip zich baseerde. Bij een recht of een uitnodiging ligt buiten grip vast of de persoon namens de organisatie mocht beslissen. Bij een mandaat (zie [Een besluit op een mandaat](#een-besluit-op-een-mandaat)) volgt het uit de regeling en de functie, maar beide zijn door de instantie zelf vastgelegd: dat de vaststelling en de functie kloppen, bewijst de bundel niet.
 - **De tijd, zonder tijdstempelautoriteit.** Dan is het de klok van de instantie die het besluit vastlegde.
 - **Opnieuw inloggen achter een doorgevende provider.** Meldt de provider de persoon door aan een andere partij, zoals SSO Rijk, dan zegt het tijdstip van aanmelden iets over de sessie bij de provider waar grip mee praat.
 - **De sleutels van de provider**, zolang ze niet met `--online` zijn vergeleken of op een andere manier zijn vastgesteld.

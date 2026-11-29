@@ -11,7 +11,7 @@ import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -217,3 +217,67 @@ async def received(db_session: AsyncSession, cast: Cast) -> Received:
     )
     await db_session.flush()
     return Received(assignment=assignment, quote=quote)
+
+
+MANDATE_REGULATION = "mandaatregeling_voorbeeld"
+MANDATE_MAXIMA = {"programmadirecteur": 5_000_000, "directeur": 200_000_000}
+
+
+@pytest.fixture
+def mandate_engine(monkeypatch):
+    """Stub engine with two maxima from the example regulation."""
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+
+    service.clear_covers_cache()
+
+    def evaluate(law_yaml, outputs, params, on, **_):
+        maximum = MANDATE_MAXIMA.get(params["functie"], 0)
+        return regelrecht.Evaluation(
+            outputs={"maximum": maximum, "mandaat_dekt": params["bedrag"] <= maximum},
+            law_id=MANDATE_REGULATION,
+            article=None,
+            engine_version="test-engine",
+            regulation_hash=None,
+            receipt={},
+        )
+
+    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
+    yield
+    service.clear_covers_cache()
+
+
+async def adopt_mandate(
+    db_session: AsyncSession, cast: Cast, titles: list[tuple[Person, str]]
+) -> None:
+    """Choose and adopt the example regulation, and give people a function."""
+    from grip.core import clock
+    from grip.mandates import regulations, service
+    from grip.models.mandate_adoption import MandateAdoption
+    from grip.repositories.mandate_adoption import MandateAdoptionRepository
+    from grip.services import function_titles, instance_settings
+
+    for person, title in titles:
+        await function_titles.record(
+            db_session,
+            person.id,
+            title,
+            clock.today() - timedelta(days=30),
+            None,
+            actor=cast.beheerder,
+        )
+    await instance_settings.set_values(
+        db_session, {service.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=None
+    )
+    found = regulations.version(MANDATE_REGULATION, date(2026, 1, 1))
+    await MandateAdoptionRepository(db_session).add(
+        MandateAdoption(
+            regulation_id=MANDATE_REGULATION,
+            version=found.valid_from,
+            regulation_sha256=found.sha256,
+            effective_from=found.valid_from,
+            function_title="directeur-generaal",
+            adopted_by_id=None,
+        )
+    )
+    await db_session.flush()

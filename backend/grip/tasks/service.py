@@ -265,6 +265,10 @@ async def _mine_condition(access: TaskAccess) -> Any:
     by_role = Task.assignee_person_id.is_(None)
     if held:
         conditions.append(by_role & Task.assignee_role.in_(held))
+    if "tekenbevoegde" not in held and await access.decides_received_quotes():
+        # A mandate decides on received quotes without the right;
+        # ``is_for_reader`` says which of them.
+        conditions.append(by_role & (Task.assignee_role == "tekenbevoegde"))
     owned = [a for a, role in roles.items() if role == "owner"]
     if owned:
         conditions.append(

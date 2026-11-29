@@ -58,17 +58,17 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een directeur verplichti
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, tekenbevoegde). Ze landt op Start en ziet Start, Taken, Aanvragen en Vacatures. Onder Taken staat "Beoordeel de ontvangen offerte"; de knop brengt haar naar de ontvangen offerte, waar ze akkoord geeft of afwijst. Dat is de werkstroom "Ontvangen offerte bij de opdrachtgever". Bij het akkoord geeft ze ook de factuurinformatie op, en het adres kan ze later zelf wijzigen. Bij een aanvraag kan zij de uitputting opvragen bij de grip van de opdrachtnemer, als die dat toestaat. De voorbeeldpersoon is Tess Teken in de dataset `bzk`.
+**Ministerie van BZK voorbeeld** (account, tekenbevoegde). Ze landt op Start en ziet Start, Taken, Aanvragen en Vacatures. Haar functie in grip is directeur. De voorbeeldregeling is vastgesteld, dus het mandaat van de functie beslist over een ontvangen offerte, niet het recht tekenbevoegde (ADR 0063). Onder Taken staat "Beoordeel de ontvangen offerte" voor een offerte die haar mandaat van € 2 miljoen dekt; de knop brengt haar naar de ontvangen offerte, waar ze akkoord geeft of afwijst. Dat is de werkstroom "Ontvangen offerte bij de opdrachtgever". Bij het akkoord geeft ze ook de factuurinformatie op, en het adres kan ze later zelf wijzigen. Bij een aanvraag kan zij de uitputting opvragen bij de grip van de opdrachtnemer, als die dat toestaat. De voorbeeldpersoon is Tess Teken in de dataset `bzk`.
 
 **DigiGilde voorbeeld** (gast). Biedt het gilde een offerte aan met een tekenlink, dan logt zij in, krijgt een gastsessie en tekent op de tekenpagina. Ze ziet alleen die offerte en geeft op de tekenpagina ook de factuurinformatie op. In de dataset `voorbeeld` gaat Opdracht Delta 2026-2027 zo naar een tekenaar van het ministerie.
 
-Tess Teken staat ook in de dataset `voorbeeld`, waar ze de tekenbevoegde van de opdrachtgever binnen DigiGilde voorbeeld naspeelt; zie de [README](README.md).
+Tess Teken staat ook in de dataset `voorbeeld`, waar ze de tekenbevoegde van de opdrachtgever binnen DigiGilde voorbeeld naspeelt, ook daar met de functie directeur; zie de [README](README.md).
 
 Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 
-- **Mandaatgrenzen.** Grip kent haar grens van € 2 miljoen niet en waarschuwt niet als een offerte erboven ligt of de instemming van FEZ nodig is.
+- **Mandaatgrenzen.** Grip kent haar grens van € 2 miljoen uit de voorbeeldregeling en zegt het als een offerte erboven ligt. De instemming van FEZ boven die grens en het ondermandaat kent grip niet.
 - **Verplichtingen met kasprognose.** Het akkoord wordt geen verplichting met einddatum en kasritme per jaar.
 - **Budget van een programma.** Geen budget boven de opdrachten van het programma.
 - **Verlengen of groeien na akkoord.** Een aanvullende offerte bestaat nog niet; een verlenging is een nieuwe opdracht of een nieuwe offerte.

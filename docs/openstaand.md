@@ -45,6 +45,9 @@ Beslissingen over wat grip moet doen.
 | Het Grist-document | De import wacht op een download van het document | [import-grist.md](import-grist.md) |
 | Keuzes voor Wies | Of de privacyverklaring van Wies de uitwisseling met grip noemt, welk merk collega's uit grip krijgen, wie als actief telt, en hoe vaak er wordt gesynchroniseerd | [wies.md](wies.md) |
 | Bestaande interne opdrachten | Een interne opdracht krijgt nu taken ("Maak de begroting", "Start de opdracht"). Bestaande concepten tonen die vanaf de volgende beoordeling | [werkstromen.md](werkstromen.md) |
+| Een scherm om een mandaatregeling vast te stellen | De eigenaar van de organisatie stelt een versie van de mandaatregeling nu alleen via de API vast. Hoort daar een scherm bij, en waar? | ADR 0063, [toegang.md](toegang.md) |
+| Een offerte van nul euro | Zodra een mandaatregeling geldt, kan niemand een ontvangen offerte van € 0 aanvaarden: het mandaat geldt dan als niet te controleren, en het scherm zegt dat het mandaat nu niet te controleren is. Dat misleidt. Hoe hoort zo'n offerte te lopen? | ADR 0063 |
+| Functies als vrije tekst | HR typt de functie van een persoon. Alleen een functie die precies zo in de mandaatregeling staat, geeft een mandaat. De functies uit de regeling aanbieden is een latere verbetering | ADR 0063 |
 | Een lijst-inzage en de persoon zelf | Het bekijken van een lijst met mensen wordt als een gebeurtenis vastgelegd en is alleen voor de beheerder zichtbaar. Een persoon ziet het niet onder "wie las mijn gegevens" | [gebeurtenissen.md](gebeurtenissen.md) |
 
 ## HR
@@ -148,6 +151,16 @@ Voorstellen en fouten die uit het bouwen kwamen. Waar grip eromheen werkt, doet 
 | De plek van `nldd-status-bar` in een applicatie met `nldd-bar-split-view`, en `status-bar-goes-above-top-bar` ook voor een werkbalk in die split view | De documentatie en de controle noemen alleen `nldd-top-navigation-bar` en `nldd-top-title-bar`, en het patroon voor de opbouw van een pagina (`page-structure`) alleen de vorm van een website, in het slot `header` van `nldd-page`. Dat de balk in een applicatie als eerste kind van de split view een eigen slot krijgt, zoals `slot="status-bar"`, volgt alleen uit een voorbeeld in de beschrijving van `nldd-bar-split-view`. In 0.29.3 zoekt de controle in een dev-build nog alleen naar die twee titelbalken: een statusbalk onder een `nldd-toolbar` krijgt geen waarschuwing | `layout/AppShell.tsx` | [#530](https://github.com/NederlandseDigitaleDienst/design-system/issues/530) |
 | Een lange `details` op `nldd-menu-item` laat de tekst ruimte | De tekst groeit vanaf nul (`flex: 1 1 0`), `details` begint op zijn volle breedte (`flex: 0 1 auto`) en breekt pas als de tekst geen breedte meer heeft. In 0.29.3 gemeten met een korte tekst en een functie van drie woorden als `details`: in een item van 300 px breed krijgt de tekst 0 px en staat ze letter voor letter onder elkaar; op 358 px krijgt ze 41 px. Grip zet de functie daarom achter de naam in `text`, dat gewoon afbreekt, en houdt `details` kort | `layout/ExampleMode.tsx` | [#520](https://github.com/NederlandseDigitaleDienst/design-system/issues/520) |
 | De kopieerknop van `nldd-code-viewer` laat een lange eerste regel leesbaar | De knop staat vast op het kader en de ruimte die hij vrijhoudt, zit aan het eind van de regel; op 390 staat hij over de tekst van een lange eerste regel. Gezien in het ontwikkelportaal, op Lokale omgeving; niet omzeild | `ontwikkelportaal/src/lib/rehype-code-viewer.mjs` | [#521](https://github.com/NederlandseDigitaleDienst/design-system/issues/521) |
+
+## De makers van RegelRecht en van wallets
+
+Punten uit het bouwen van mandaten (ADR 0063) en het onderzoek ernaar. Ze zijn nog niet gemeld: de opdrachtgever van grip wil ze eerst hier verzamelen en later melden.
+
+| Voorstel | Waarom | Waar | Issue |
+|---|---|---|---|
+| Een uitgave van de engine van RegelRecht die het huidige schema kent | Er is geen uitgave die schema v0.8.24 leest. Grip bouwt de `evaluate`-CLI daarom zelf uit de broncode, op een vaste commit, in een eigen stap van het image en in CI. Met een uitgave kan die stap weg | `backend/regels/engine.toml`, `backend/Dockerfile` | Niet gemeld |
+| Een mandaat met een bedrag en een soort handeling in `yivi-businesswallet` | Het ontwerp van Privacy by Design kent ketens van mandaten, een periode en intrekken dat doorwerkt, maar geen bedrag, geen soort handeling, geen gezamenlijke bevoegdheid en geen bewijs dat een andere partij kan nalopen. Grip controleert het bedrag nu zelf, met de regeling en de functie; nodig zodra het mandaat met het akkoord meegaat naar een andere instantie | ADR 0063, [bouwstenen.md](bouwstenen.md) | Niet gemeld |
+| Een veld voor een bedrag in de rulebooks van WE BUILD | Het schema voor de EU-volmacht heeft een reikwijdte uit een vaste lijst, doorgeven, geldigheid en status, maar geen bedrag en geen soort handeling. Een inkoopbevoegdheid tot een bedrag is daar een Power of Employee, met een betekenis die partijen vooraf afspreken. Grip zou bedrag en soort handeling in een eigen rulebook zetten, vastgelegd in het contract tussen instanties | [bouwstenen.md](bouwstenen.md) | Niet gemeld |
 
 ## Gebruikers
 

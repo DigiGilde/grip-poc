@@ -71,7 +71,7 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 - **Prestatieverklaring.** Zij kan het eindrapport lezen, maar er is nog geen stap waarin de opdrachtgever het aanvaardt of afwijst. Dat is ontworpen, niet gebouwd ([het ontwerp](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)): de taak "Beoordeel het eindrapport" is van haar als eigenaar van de opdracht.
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Volgen.** Zij kan niet inrichten dat NLDD andere opdrachten volgt.
-- **Het akkoord voorbereiden.** Tussen de ontvangen offerte en het besluit van de directeur heeft grip geen stap voor haar: zij kan de offerte lezen, de taak is van de tekenbevoegde.
+- **Het akkoord voorbereiden.** Tussen de ontvangen offerte en het besluit van de directeur heeft grip geen stap voor haar: zij kan de offerte lezen, de taak is van wie een mandaat heeft dat de offerte dekt.
 
 ## Bronnen
 
