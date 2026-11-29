@@ -264,6 +264,8 @@ async def test_a_lezer_gets_403_and_none_of_the_new_fields(
     resp = await client.get(URL)
     assert resp.status_code == 403
     assert not NEW_FIELDS & set(resp.json())
+    for field in ("organisation_part", "head_function", "sources", "regulations"):
+        assert field not in resp.json()
 
 
 async def test_the_regulation_names_itself_what_is_available_and_what_applies(

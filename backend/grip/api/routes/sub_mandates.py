@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
@@ -14,9 +15,11 @@ from grip.access import (
     Resource,
     Subject,
     build_response,
+    decide,
     permitted_classes,
     schema_classes,
 )
+from grip.access.decider import BACKDATED, PROPERTY_BACKDATED
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.reference_support import may
 from grip.core import clock
@@ -32,10 +35,16 @@ from grip.schema.mandates import (
     SubMandateWithdrawalIn,
 )
 from grip.services import function_titles
+from grip.services.errors import NotFoundError
 
 router = APIRouter(tags=["mandates"])
 
 CANNOT_CALCULATE = "De regeling kan nu niet worden uitgerekend."
+BACKDATED_TEXT = (
+    "Een ondermandaat gaat vandaag of later in. Een eerder besluit op papier "
+    "legt de eigenaar van de organisatie vast."
+)
+MANDATE_UNAVAILABLE = "mandate_unavailable"
 FORBIDDEN = "Je hebt hier geen toegang toe"
 
 
@@ -149,13 +158,18 @@ async def grant_sub_mandate(
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
 ) -> Any:
-    """Give the person a sub-mandate, as the giver or, for a giver, the owner."""
-    await require(
-        decider,
-        subject,
-        Action.GRANT_SUB_MANDATE,
-        Resource.sub_mandate(None, body.giver_id),
-    )
+    """Give the person a sub-mandate, as the giver from today or, for a giver,
+    the owner, also for a decision on paper that went in earlier."""
+    resource = Resource.sub_mandate(None, body.giver_id)
+    if body.effective_from < clock.today():
+        resource = replace(resource, properties=((PROPERTY_BACKDATED, "true"),))
+    decision = await decide(decider, subject, Action.GRANT_SUB_MANDATE, resource)
+    if not decision.allowed:
+        if decision.reason == BACKDATED:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, BACKDATED_TEXT)
+        if decision.reason == MANDATE_UNAVAILABLE:
+            raise _unavailable()
+        raise HTTPException(status.HTTP_403_FORBIDDEN, FORBIDDEN)
     consent = (
         Consent(
             function=body.consent.function,
@@ -195,7 +209,18 @@ async def withdraw_sub_mandate(
     db: AsyncSession = Depends(get_db),
 ) -> Any:
     """Withdraw a sub-mandate from a date: the first day it no longer counts."""
-    row = await grants.get(db, sub_mandate_id)
+    try:
+        row = await grants.get(db, sub_mandate_id)
+    except NotFoundError:
+        # Unknown to the asker: the strictest rule first, so whether the id
+        # exists only shows to whoever may withdraw any sub-mandate.
+        await require(
+            decider,
+            subject,
+            Action.WITHDRAW_SUB_MANDATE,
+            Resource.sub_mandate(sub_mandate_id, sub_mandate_id),
+        )
+        raise
     await require(
         decider,
         subject,

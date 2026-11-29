@@ -1193,7 +1193,10 @@ async def test_grant_hr_and_choose_regulation_rules():
 
 
 async def test_sub_mandate_rules():
+    from dataclasses import replace
+
     from grip.access import InMemoryRelationSource, LocalDecider
+    from grip.access.decider import PROPERTY_BACKDATED
 
     def person(*functions):
         return Subject.for_person(uuid4(), frozenset(functions))
@@ -1225,6 +1228,20 @@ async def test_sub_mandate_rules():
     from_manager = Resource.sub_mandate(None, manager.person_id)
     assert await reason(manager, grant, from_manager) is None
     assert await reason(director, grant, Resource.person(director.person_id)) is None
+    # A decision that went in earlier is the owner's to record.
+    earlier = replace(from_director, properties=((PROPERTY_BACKDATED, "true"),))
+    got = await decide(decider, director, grant, earlier)
+    assert not got.allowed and got.reason == "backdated"
+    assert await reason(boss, grant, earlier) == "organisation:owner"
+    later = replace(from_manager, properties=((PROPERTY_BACKDATED, "true"),))
+    assert (await decide(decider, manager, grant, later)).reason == "no_grant"
+    # While the regulation cannot say, the giver is told so, the owner not.
+    unsure = LocalDecider(replace(relations, passing_on_unknown={director.person_id}))
+    got = await decide(unsure, director, grant, from_director)
+    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert (await decide(unsure, boss, grant, from_director)).allowed
+    got = await decide(unsure, stranger, grant, from_director)
+    assert got.reason == "no_grant"
 
     withdraw = Action.WITHDRAW_SUB_MANDATE
     given = Resource.sub_mandate(uuid4(), manager.person_id)

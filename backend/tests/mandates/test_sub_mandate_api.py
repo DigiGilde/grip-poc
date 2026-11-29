@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
@@ -377,23 +378,101 @@ async def test_withdraw_by_someone_above_in_the_chain(
     }
 
 
-async def test_a_withdrawal_happens_once_and_not_before_it_started(
+async def test_a_withdrawal_happens_once_from_today_and_not_before_it_started(
     client, db_session, as_person, odi
 ):
-    assert (await _give_manager(client, as_person, odi)).status_code == 201
+    tomorrow = clock.today() + timedelta(days=1)
+    assert (await _give_manager(client, as_person, odi, on=tomorrow)).status_code == 201
     row = await db_session.scalar(select(SubMandate))
     url = f"/api/sub-mandates/{row.id}/withdrawal"
-    yesterday = clock.today() - timedelta(days=1)
-    resp = await client.post(url, json={"on": yesterday.isoformat()})
+    resp = await client.post(url, json={"on": clock.today().isoformat()})
     assert resp.status_code == 422
     assert "ingangsdatum" in resp.json()["detail"]
-    tomorrow = clock.today() + timedelta(days=1)
+    # Not backwards, for the owner neither.
+    yesterday = clock.today() - timedelta(days=1)
+    for person in (odi.director, odi.owner):
+        as_person(person)
+        resp = await client.post(url, json={"on": yesterday.isoformat()})
+        assert resp.status_code == 422
+        assert resp.json()["detail"] == (
+            "Een ondermandaat trek je in per vandaag of later."
+        )
+    assert row.withdrawn_on is None
     resp = await client.post(url, json={"on": tomorrow.isoformat()})
     assert resp.status_code == 200, resp.text
     resp = await client.post(url, json={"on": tomorrow.isoformat()})
     assert resp.status_code == 409
     assert resp.json()["detail"] == "Dit ondermandaat is al ingetrokken."
     assert row.withdrawn_on == tomorrow
+
+
+async def test_an_unknown_sub_mandate_shows_as_a_known_one_to_who_may_not(
+    client, db_session, as_person, odi
+):
+    assert (await _give_manager(client, as_person, odi)).status_code == 201
+    row = await db_session.scalar(select(SubMandate))
+    today = {"on": clock.today().isoformat()}
+    known = f"/api/sub-mandates/{row.id}/withdrawal"
+    unknown = f"/api/sub-mandates/{uuid4()}/withdrawal"
+    for person in (odi.lezer, odi.lead, odi.director):
+        as_person(person)
+        assert (await client.post(unknown, json=today)).status_code == 403
+    as_person(odi.lezer)
+    assert (await client.post(known, json=today)).status_code == 403
+    as_person(odi.owner)
+    assert (await client.post(unknown, json=today)).status_code == 404
+
+
+async def test_only_the_owner_records_a_sub_mandate_that_went_in_earlier(
+    client, db_session, as_person, odi
+):
+    earlier = clock.today() - timedelta(days=10)
+    resp = await _give_manager(client, as_person, odi, on=earlier)
+    assert resp.status_code == 422
+    assert resp.json()["detail"] == (
+        "Een ondermandaat gaat vandaag of later in. Een eerder besluit op papier "
+        "legt de eigenaar van de organisatie vast."
+    )
+    # Who may not give at all gets no hint about the date.
+    as_person(odi.lead)
+    resp = await client.post(
+        f"/api/people/{odi.manager.id}/sub-mandates",
+        json=_body(odi.lead, "teamleider", "manager organisatie-eenheid", on=earlier),
+    )
+    assert resp.status_code == 403
+    assert await _rows(db_session) == 0
+
+    as_person(odi.owner)
+    resp = await client.post(
+        f"/api/people/{odi.manager.id}/sub-mandates",
+        json=_body(
+            odi.director,
+            "directeur",
+            "manager organisatie-eenheid",
+            maximum=5_000_000,
+            on=earlier,
+        ),
+    )
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    assert (row.effective_from, row.recorded_by_id) == (earlier, odi.owner.id)
+    assert row.recorded_at is not None
+
+
+async def test_without_a_part_a_grant_names_what_is_missing(
+    client, db_session, as_person, odi
+):
+    await instance_settings.set_values(
+        db_session, {service.ORGANISATION_PART.key: ""}, actor=None
+    )
+    as_person(odi.owner)
+    resp = await client.post(
+        f"/api/people/{odi.manager.id}/sub-mandates",
+        json=_body(odi.director, "directeur", "manager organisatie-eenheid"),
+    )
+    assert resp.status_code == 422
+    assert "organisatieonderdeel" in resp.json()["detail"]
+    assert "platform" in resp.json()["detail"]
 
 
 async def test_without_the_engine_a_grant_is_503_and_writes_nothing(
@@ -414,6 +493,18 @@ async def test_without_the_engine_a_grant_is_503_and_writes_nothing(
     resp = await client.get(f"/api/people/{odi.manager.id}/mandate")
     assert resp.status_code == 503
     assert "chains" not in resp.json()
+    # The giver himself hears the same, not that he may not.
+    service.reset_engine_breaker()
+    resp = await _give_manager(client, as_person, odi)
+    assert resp.status_code == 503
+    assert await _rows(db_session) == 0
+    # Who has no part in it still gets no more than a 403.
+    as_person(odi.lezer)
+    resp = await client.post(
+        f"/api/people/{odi.lead.id}/sub-mandates",
+        json=_body(odi.manager, "manager organisatie-eenheid", "teamleider"),
+    )
+    assert resp.status_code == 403
     service.reset_engine_breaker()
 
 

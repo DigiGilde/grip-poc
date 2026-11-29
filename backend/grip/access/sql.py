@@ -386,15 +386,14 @@ class SqlRelationSource:
         )
         return found
 
-    async def passes_mandate_on(self, person_id: UUID) -> bool:
+    async def passes_mandate_on(self, person_id: UUID) -> bool | None:
         from grip.mandates import grants
 
-        return bool(
-            await self._once(
-                ("passes_mandate_on", person_id),
-                lambda: grants.passes_on(self._db, person_id, clock.today()),
-            )
+        found: bool | None = await self._once(
+            ("passes_mandate_on", person_id),
+            lambda: grants.passes_on(self._db, person_id, clock.today()),
         )
+        return found
 
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(

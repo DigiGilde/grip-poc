@@ -66,6 +66,9 @@ _MANDATE_REFUSALS = {
     "joint_required": "mandate_joint_required",
 }
 PROPERTY_PEER_ID = "peer_id"
+# A sub-mandate that goes in before today: only the owner records one.
+PROPERTY_BACKDATED = "backdated"
+BACKDATED = "backdated"
 
 
 class Decider(Protocol):
@@ -374,22 +377,29 @@ class LocalDecider:
     async def _person_grants_sub_mandate(self, req: AccessRequest) -> Decision:
         """A new sub-mandate from the giver in ``person_id`` (spec, Ondermandaat).
 
-        The giver himself, while one of his chains lets him pass his mandate
-        on; the owner of the organisation records one for any giver. Whether
-        the new chain fits the decree is the engine's, when it is written.
+        The giver himself, from today, while one of his chains lets him pass
+        his mandate on; the owner of the organisation records one for any
+        giver, also a decision on paper that went in earlier
+        (``PROPERTY_BACKDATED``). Whether the new chain fits the decree is the
+        engine's, when it is written.
         """
         res = req.resource
         person_id = req.subject.person_id
         assert person_id is not None
         if res.kind is not ResourceKind.SUB_MANDATE or res.person_id is None:
             return deny("not_applicable")
-        if res.person_id == person_id and await self._relations.passes_mandate_on(
-            person_id
-        ):
-            return allow("mandate:giver")
         if await self._relations.is_organisation_owner(person_id):
             return allow("organisation:owner")
-        return deny(_NO_GRANT)
+        if res.person_id != person_id:
+            return deny(_NO_GRANT)
+        passes = await self._relations.passes_mandate_on(person_id)
+        if passes is None:
+            return deny("mandate_unavailable")
+        if not passes:
+            return deny(_NO_GRANT)
+        if res.property(PROPERTY_BACKDATED) == "true":
+            return deny(BACKDATED)
+        return allow("mandate:giver")
 
     async def _person_withdraws_sub_mandate(self, req: AccessRequest) -> Decision:
         """The giver, who stands above him in one of his chains, the owner."""

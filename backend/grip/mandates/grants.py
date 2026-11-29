@@ -14,6 +14,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.core import clock
 from grip.mandates import chain, insight, service, sub_mandates
 from grip.mandates.chain import Link, normalised
 from grip.mandates.sub_mandates import Consent
@@ -45,9 +46,9 @@ async def chain_members(
     return tuple(tuple(link.person_id for link in links) for links in found)
 
 
-async def passes_on(session: AsyncSession, person_id: UUID, day: date) -> bool:
+async def passes_on(session: AsyncSession, person_id: UUID, day: date) -> bool | None:
     """Whether one of the person's chains, allowed by the regulation, lets him
-    pass his mandate on. False when the engine cannot say."""
+    pass his mandate on. None when the engine cannot say."""
     try:
         for links in await chain.chains_of(session, person_id, day):
             if not links[-1].may_pass_on:
@@ -58,7 +59,7 @@ async def passes_on(session: AsyncSession, person_id: UUID, day: date) -> bool:
             if judged.chain_allowed:
                 return True
     except service._UNAVAILABLE:
-        return False
+        return None
     return False
 
 
@@ -143,10 +144,15 @@ async def grant(
             "ondermandaat noemt."
         )
     own = await service.organisation_part(session)
+    if not own:
+        raise DomainValidationError(
+            "Het platform heeft het organisatieonderdeel van deze organisatie nog "
+            "niet ingericht."
+        )
     part = normalised(organisation_part or "") or own
     try:
         laws = await service.laws_in_force(session, effective_from)
-        if laws is None or not own:
+        if laws is None:
             raise DomainValidationError(
                 "Op de ingangsdatum geldt geen vastgestelde mandaatregeling."
             )
@@ -219,6 +225,8 @@ async def withdraw(
     """The sub-mandate no longer counts from ``on``; once only."""
     if row.withdrawn_on is not None:
         raise AlreadyWithdrawnError()
+    if on < clock.today():
+        raise DomainValidationError("Een ondermandaat trek je in per vandaag of later.")
     if on < row.effective_from:
         raise DomainValidationError(
             "Een ondermandaat kan niet worden ingetrokken vóór de ingangsdatum."
