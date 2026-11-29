@@ -22,7 +22,7 @@ Een besluit krijgt bewijs dat buiten grip is na te rekenen. Het bestaat uit vijf
 
 **4. Een bewijs voor beide partijen.** De bundel bevat de offerte in canonieke vorm, het pdf-bestand, de verklaring, het ID-token, de sleutels en een eventuele tijdstempel. Wie tekent kan hem downloaden, samen met een leesbare pagina, de akkoordverklaring. Het is hetzelfde bestand dat de opdrachtnemer bewaart.
 
-**5. Narekenen zonder grip.** `python -m grip.proof.verify bewijs.json` controleert een bundel zonder database en zonder netwerk, en zegt wat bewezen is en wat niet. Zie [bewijs.md](../bewijs.md).
+**5. Narekenen zonder grip.** `python -m grip.proof.verify bewijs.json` controleert een bundel zonder database en zonder netwerk, en zegt wat bewezen is en wat niet. Zie [bewijs van een besluit](../bewijs.md).
 
 Daarnaast:
 

@@ -34,4 +34,4 @@ Bij het herstel bleek dat de handelingen zelf de scheiding ook niet overal afdwo
 - Het overnemen blijft zichtbaar en terug te draaien: de taak zegt van wie ze is overgenomen en de oorspronkelijke eigenaar kan haar terugnemen.
 - Een organisatie met maar een persoon die mag goedkeuren en die ook offertes maakt, loopt vast tot er een tweede is of de instelling voor zelf goedkeuren aan staat. Het scherm zegt dan wie het recht kan toekennen.
 - Een nieuwe stap in het plan waar een ander moet beslissen krijgt het kenmerk `separation`, en de service van die handeling dwingt de scheiding zelf af. Een test loopt de gemarkeerde stappen na.
-- De toegangsmatrix in `docs/toegang.md` noemt de scheiding als nadere regel.
+- De toegangsmatrix in [toegang](../toegang.md) noemt de scheiding als nadere regel.

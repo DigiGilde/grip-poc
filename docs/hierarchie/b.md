@@ -1,6 +1,6 @@
 # Visuele hiërarchie: vacatures, team, taken, functiegebouw en rollen
 
-Deel B van de ronde over alle schermen. De regels staan in `docs/ontwerp.md`; dit is wat er per scherm is bekeken, wat er is veranderd en waar het oog nu landt.
+Deel B van de ronde over alle schermen. De regels staan in [ontwerp van de schermen](../ontwerp.md); dit is wat er per scherm is bekeken, wat er is veranderd en waar het oog nu landt.
 
 ## Hoe er is gekeken
 
@@ -80,7 +80,7 @@ Het scherm haalt dat woord nu uit de lijst met vacatures. Beter is dat de taak h
 
 ## Vervolg: tekst schrijven, knoppen en velden
 
-Na de ronde kwamen drie dingen terug uit gebruik; de regels staan in `docs/ontwerp.md` onder "Een actie ziet eruit als een knop" en "Tekst invoeren".
+Na de ronde kwamen drie dingen terug uit gebruik; de regels staan in [ontwerp van de schermen](../ontwerp.md) onder "Een actie ziet eruit als een knop" en "Tekst invoeren".
 
 - **De vacaturetekst schrijf je op een eigen pagina**, in de editor van het designsysteem, op een leesbare breedte. Plekken die nog ingevuld moeten worden zijn gemarkeerd en geteld, met een stap naar de volgende. De uitleg over tekens voor opmaak is weg; de werkbalk biedt wat de tekst kan bevatten.
 - **Dezelfde editor** staat bij een onderdeel van een offerte, bij de standaardteksten voor vacatures en bij de standaardteksten en de afsluiting van de offertebrief. Een bewaarde tekst wordt overal met dezelfde bouwsteen getoond.

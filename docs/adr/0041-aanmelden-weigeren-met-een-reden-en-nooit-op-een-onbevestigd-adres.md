@@ -26,4 +26,4 @@ Bouwmeester logt al langer zo in. De code, de geschiedenis en de configuratie va
 - Het aangeboden adres van iemand zonder toegang wordt bewaard zolang gebeurtenissen worden bewaard.
 - Wie bij de provider afbreekt krijgt een eigen code (`geannuleerd`); het scherm toont daar nu de loginpagina zonder melding.
 - De rem op aanmelden staat in het geheugen van een proces. Een rem aan de rand blijft nodig.
-- Wat het platform voor de client van grip moet inrichten staat in [sso-rijk.md](../sso-rijk.md).
+- Wat het platform voor de client van grip moet inrichten staat in [inloggen met SSO Rijk](../sso-rijk.md).

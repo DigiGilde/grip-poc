@@ -8,7 +8,7 @@ Vult aan: [0033 De hoofdnavigatie volgt het werk en de lezer](0033-hoofdnavigati
 
 Met Factureren telde de balk elf onderdelen. Gemeten in een browser pasten er negen op 1280 pixels en zes op 1024; de rest stond achter een knop. De balk was gegroeid in de volgorde van het bouwen.
 
-De evaluatie in `docs/navigatie-evaluatie.md` legde vijf varianten naast elkaar, elk getekend voor de beheerder, een eigenaar en een planner op vier breedtes. Het bewijs in het kort:
+De [evaluatie van het hoofdmenu](../navigatie-evaluatie.md) legde vijf varianten naast elkaar, elk getekend voor de beheerder, een eigenaar en een planner op vier breedtes. Het bewijs in het kort:
 
 - Van de 29 taaksjablonen sturen er 26 naar een tab van een opdracht of een vacature. Geen enkele stuurt naar Inzet, Team, Kosten, Factureren of Beheer. Het menu is er voor oriëntatie, niet voor het werk zelf.
 - Team en Inzet gaan over hetzelfde: de mensen, als lijst en over de tijd. Kosten en Factureren gaan allebei over geld over opdrachten heen.

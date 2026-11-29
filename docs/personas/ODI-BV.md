@@ -61,7 +61,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 (bijlage 1) gaat een directeu
 
 **DigiGilde voorbeeld** (via federatie). Hij leest de kosten met overhead en dekking en de factuurgegevens die het gilde doorgeeft, naast de omzet.
 
-De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, `docs/architectuur.md`). Klasse D t/m F blijven in het gilde. De routes bestaan met tests en worden nog niet gebruikt.
+De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, [architectuur](../architectuur.md)). Klasse D t/m F blijven in het gilde. De routes bestaan met tests en worden nog niet gebruikt.
 
 ## Wat Grip nog niet kan
 

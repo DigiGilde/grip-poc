@@ -6,7 +6,7 @@ Floor Fundament leidt het traject Fundament van NLDD voorbeeld. Het traject heef
 
 Bij DigiGilde komt de vraag binnen als potentiële opdracht. Priya Product wordt eigenaar, begroot de rollen en maakt de offerte. DigiGilde heeft ingesteld dat een offerte eerst intern wordt nagekeken, dus Sem Senior kijkt mee voor ze de deur uit gaat. Lars Lezer volgt de aanvraag als accountmanager.
 
-De offerte gaat via de koppeling naar de grip van NLDD. Daphne leest haar, meldt zich opnieuw aan en geeft akkoord. Het akkoord gaat terug en Priya zet de opdracht in uitvoering. Daar eindigt het scenario. Daarna sluit Priya elke maand af en levert ze per factuurperiode aan ([werkstromen.md](../werkstromen.md#een-opdracht-uitvoeren-en-factureren)).
+De offerte gaat via de koppeling naar de grip van NLDD. Daphne leest haar, meldt zich opnieuw aan en geeft akkoord. Het akkoord gaat terug en Priya zet de opdracht in uitvoering. Daar eindigt het scenario. Daarna sluit Priya elke maand af en levert ze per factuurperiode aan ([werkstromen](../werkstromen.md#een-opdracht-uitvoeren-en-factureren)).
 
 Bedragen en data komen uit de voorbeeldgegevens van beide instanties. De opdracht heet Fundament 2026-2027 en loopt van 1 augustus 2026 tot en met 31 juli 2027. De offerte is van 6 juli 2026, geldig tot en met 31 juli 2026, en telt € 426.960: € 173.000 in 2026 en € 253.960 in 2027. De voorbeeldgegevens zetten beide kanten klaar op de dag van het akkoord (20 juli 2026); hieronder staat wat er tussen de twee gebeurt als het werkelijk loopt.
 
@@ -58,11 +58,11 @@ Deels.
 - **Floor in het besluit.** Floor bereidt het akkoord voor, maar grip heeft daar geen stap voor. Het besluit en de taak zijn van Daphne. Overleg tussen Floor en Priya gaat buiten grip.
 - **Een grens aan de goedkeuring.** De interne goedkeuring bij DigiGilde kent geen bedrag waarboven iemand anders moet kijken, en bij NLDD is tekenbevoegd ja of nee, zonder bedrag.
 - **Afronden.** De opdracht loopt hier. Het eindrapport opstellen en versturen werkt; dat de opdrachtgever het goedkeurt, wordt ontworpen ([scenario Fundament afronden](fundament-afronden.md)).
-- **Verlengen of groeien.** Een aanvullende offerte op een lopende opdracht is ontworpen, niet gebouwd ([werkstromen.md](../werkstromen.md#ontwerp-verlengen-of-groeien-na-akkoord)).
+- **Verlengen of groeien.** Een aanvullende offerte op een lopende opdracht is ontworpen, niet gebouwd ([werkstromen](../werkstromen.md#ontwerp-verlengen-of-groeien-na-akkoord)).
 
 ## Zie ook
 
 - [ADR 0021](../adr/0021-kanaal-per-aanbieding-van-een-offerte.md), [ADR 0025](../adr/0025-interne-goedkeuring-van-een-offerte.md), [ADR 0029](../adr/0029-bewijs-van-een-akkoord.md), [ADR 0058](../adr/0058-factuurinformatie-bij-het-akkoord.md), [ADR 0060](../adr/0060-het-contract-staat-in-grip.md), [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)
-- [werkstromen.md](../werkstromen.md): "Een opdracht winnen" en de takentabellen
-- [taken.md](../taken.md) en [organisaties.md](../organisaties.md)
+- [Werkstromen](../werkstromen.md): "Een opdracht winnen" en de takentabellen
+- [Taken](../taken.md) en [organisaties](../organisaties.md)
 - Personas: [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md), [GLD-EIG](../personas/GLD-EIG.md), [GLD-GOED](../personas/GLD-GOED.md), [GLD-ACC](../personas/GLD-ACC.md), [GLD-BEH](../personas/GLD-BEH.md)

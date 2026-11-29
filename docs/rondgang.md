@@ -447,7 +447,7 @@ Gedaan na de herstellingen van ronde een, op de werkmap met een eigen database e
 
 | Nr | Ernst | Waar, als wie | Wat er gebeurde | Wat je verwacht | Stand |
 |---|---|---|---|---|---|
-| G001 | Kapot | reis 6, kostenpost; beheerder maakt een kostenpost | de beheerder kreeg een lege lijst begrotingsregels om te laten dekken, en geen manager kon de post zien: niemand kon hem dekken | wie een opdracht beheert ziet een ongedekte kostenpost en laat een eigen regel dekken | Hersteld: toegangsregel, test en `docs/toegang.md` |
+| G001 | Kapot | reis 6, kostenpost; beheerder maakt een kostenpost | de beheerder kreeg een lege lijst begrotingsregels om te laten dekken, en geen manager kon de post zien: niemand kon hem dekken | wie een opdracht beheert ziet een ongedekte kostenpost en laat een eigen regel dekken | Hersteld: toegangsregel, test en [toegang](toegang.md) |
 | G002 | Verwarrend | reis 2, tab Offerte; eigenaar; begroting gewijzigd na de offerte | de kaart van de oude offerte hield "Bied aan" als hoofdknop, terwijl de kop zei dat er een nieuwe offerte nodig is | de volgende stap van de kaart is de nieuwe offerte | Hersteld |
 | G003 | Verwarrend | reis 2, tab Offerte na een afwijzing; eigenaar | de tab opent met "Nieuwe offerte" en "Ga verder met de offerte"; dat de laatste offerte is afgewezen, door wie en waarom, staat niet bovenaan | de afwijzing met de reden bovenaan, daarna de weg naar een nieuwe offerte | Opgelost: de zin in de kop zegt wie afwees, wanneer en waarom, met de stap naar een nieuwe offerte |
 | G004 | Ruw | reis 6, kostenpost; afwijking | "€ -1.000" met het woord "Overschrijding" ernaast | het bedrag zonder minteken; het woord zegt de richting | Hersteld |
@@ -472,7 +472,7 @@ Bedragen in ronde twee nagerekend: kostenpost 4.000 ontvangen plus 9.000 verwach
 
 Gedaan op de werkmap, met een eigen database en eigen servers. Eerst de oorzaak hersteld, daarna alle adressen opnieuw nagelopen als acht soorten lezers, en de reizen gelopen die ronde een niet haalde: de dag van de beheerder (persoon toevoegen, een recht toekennen en intrekken, zichzelf manager maken op een opdracht van een ander, organisaties, een gedeeld onderdeel van de standaardteksten, het formulier met een ingevuld voorbeeld, Activiteit, Meldingen), de terugknop na een paneel en na bewaren, diepe links die koud worden geopend (de bestemming van een taak, een tab zonder recht, een onbekend adres), en de kant van de opdrachtgever als aanvrager tot aan het aanvraagformulier.
 
-**De oorzaak van het eindeloze laden.** Een verzoek dat de server weigerde (403, 404) werd drie keer opnieuw gevraagd met oplopende pauzes. Zeven seconden lang stond er "Bezig met laden", terwijl het antwoord er al was. Een antwoord over de lezer wordt nu niet meer herhaald; alleen een uitblijvend antwoord, een keer. Daarnaast toonde elk scherm een weigering op zijn eigen manier. Er is nu een plek voor geen toegang, niet gevonden en niet bereikbaar; zie `docs/toegang.md`.
+**De oorzaak van het eindeloze laden.** Een verzoek dat de server weigerde (403, 404) werd drie keer opnieuw gevraagd met oplopende pauzes. Zeven seconden lang stond er "Bezig met laden", terwijl het antwoord er al was. Een antwoord over de lezer wordt nu niet meer herhaald; alleen een uitblijvend antwoord, een keer. Daarnaast toonde elk scherm een weigering op zijn eigen manier. Er is nu een plek voor geen toegang, niet gevonden en niet bereikbaar; zie [toegang](toegang.md).
 
 **De meting** (`just check-access`): 78 adressen, 8 lezers, 624 pagina's.
 

@@ -45,7 +45,7 @@ Heeft de persoon een passkey, dan bevat de bundel ook wat het eigen apparaat voo
 
 De controle rekent de uitdaging na uit die gegevens, vergelijkt haar met wat het apparaat ondertekende en controleert de handtekening met de publieke sleutel. Bewezen is dan dat een apparaat met deze vastgelegde passkey voor precies dit besluit tekende en zijn gebruiker verifieerde. Niet bewezen is welke mens het apparaat bediende; dat de passkey bij de persoon hoort, berust op de registratie van de instantie.
 
-Een bundel zonder passkey zegt er niets over. Zie [passkeys-en-installeren.md](passkeys-en-installeren.md).
+Een bundel zonder passkey zegt er niets over. Zie [passkeys en grip installeren](passkeys-en-installeren.md).
 
 ## Een besluit op een mandaat
 

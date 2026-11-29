@@ -1,6 +1,6 @@
 // Checks the built site in dist/ and exits non-zero on any problem:
 // - every internal link and asset resolves, and every #fragment exists;
-// - no link points at a .md file;
+// - no link points at a .md file or shows a file name as its text;
 // - no inline script and no inline event handler (the CSP allows neither);
 // - the top bar has no section items; every page but the start page has a back
 //   button to an existing page and breadcrumbs ending in itself;
@@ -85,6 +85,9 @@ for (const [file, text] of html) {
     } else if (fragment && target.endsWith('.html') && !ids.get(target)?.has(decodeURIComponent(fragment))) {
       problem(file, `anker ontbreekt: ${ref}`);
     }
+  }
+  for (const m of text.matchAll(/<a\s[^>]*>([^<]*\.md(?:#[^<]*)?)<\/a>/g)) {
+    problem(file, `bestandsnaam als linktekst: ${decode(m[1])}`);
   }
 
   // Scripts the policy would block.

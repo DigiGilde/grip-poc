@@ -62,6 +62,6 @@ Hoe iemand verteld wil worden dat er iets wacht, is een voorkeur per persoon: me
 ## Gevolgen
 
 - Migratie `0033_push`: apparaten, de voorkeur, de wachtrij, wat al gemeld is, en de cursor.
-- Het platform levert een geheim (het sleutelpaar) en moet uitgaand https toestaan naar de diensten van de browserleveranciers. Zie [meldingen.md](../meldingen.md).
+- Het platform levert een geheim (het sleutelpaar) en moet uitgaand https toestaan naar de diensten van de browserleveranciers. Zie [meldingen](../meldingen.md).
 - Een ander sleutelpaar beeindigt alle aanmeldingen: mensen zetten meldingen dan opnieuw aan.
 - De worker moet draaien; zonder worker wordt er niets gemeld.

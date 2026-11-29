@@ -30,4 +30,4 @@ Het rijkslogo en de huisstijl zijn voorbehouden aan de Rijksoverheid en aan wie 
 
 ## Later gewijzigd (2026-10-09)
 
-De keuze voor richting a is voorlopig. De beslissing over het merk ligt nog bij de opdrachtgever van grip; zie `docs/openstaand.md`.
+De keuze voor richting a is voorlopig. De beslissing over het merk ligt nog bij de opdrachtgever van grip; zie [wat op iemand wacht](../openstaand.md).

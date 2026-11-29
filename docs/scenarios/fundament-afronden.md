@@ -66,7 +66,7 @@ Deels.
 ## Zie ook
 
 - [Het ontwerp van afronden met akkoord](../superpowers/specs/2026-11-28-afronden-met-akkoord-design.md)
-- [werkstromen.md](../werkstromen.md): "Een opdracht uitvoeren en factureren" en de tabel van Uitvoering
-- [kroniek.md](../kroniek.md): het moment "Eindrapport uitgebracht"
+- [Werkstromen](../werkstromen.md): "Een opdracht uitvoeren en factureren" en de tabel van Uitvoering
+- [Kroniek van een opdracht](../kroniek.md): het moment "Eindrapport uitgebracht"
 - [ADR 0057](../adr/0057-bewaren-en-vernietigen-per-zaak.md), [ADR 0060](../adr/0060-het-contract-staat-in-grip.md)
 - Personas: [GLD-EIG](../personas/GLD-EIG.md), [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md)

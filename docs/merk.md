@@ -1,6 +1,6 @@
 # Het merk van grip
 
-Dit document zegt hoe grip zich laat zien: het beeldmerk, de naam, de zin, en waar het product staat ten opzichte van de organisatie die het gebruikt. De regels voor schermen staan in [ontwerp.md](ontwerp.md). Het besluit staat in [ADR 0036](adr/0036-een-productmerk-naast-de-organisatie.md).
+Dit document zegt hoe grip zich laat zien: het beeldmerk, de naam, de zin, en waar het product staat ten opzichte van de organisatie die het gebruikt. De regels voor schermen staan in [ontwerp van de schermen](ontwerp.md). Het besluit staat in [ADR 0036](adr/0036-een-productmerk-naast-de-organisatie.md).
 
 ![Het beeldmerk met de naam](merk/grip.png)
 
@@ -109,7 +109,7 @@ De pagina staat voorop, want dat is wat tussen tabbladen verschilt en wat overbl
 
 ## Hoe grip praat
 
-Dit vult de vaste woorden in [ontwerp.md](ontwerp.md) aan.
+Dit vult de vaste woorden in [ontwerp van de schermen](ontwerp.md) aan.
 
 - Gewoon Nederlands, met je.
 - Zegt wat waar is, ook als dat niet mooi is: "Er is niets vastgelegd."

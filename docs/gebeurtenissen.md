@@ -79,7 +79,7 @@ Een wijziging van domeingegevens zonder gebeurtenis is een fout. De testsuite vo
 
 ## De kroniek
 
-Op het pad naar een opdracht schrijft een handeling eerst een feit: een gebeurtenis met onderwerp `chronolexogram` en type `chronolexogram.<feit>`, gevuld door `grip.chronicle.writer.establish`. De tabellen op dat pad worden uit de feiten afgeleid en de stand op elk eerder moment ook. De wijzigingsregels en domeingebeurtenissen hierboven blijven erachteraan komen. Zie [kroniek.md](kroniek.md) en ADR 0056.
+Op het pad naar een opdracht schrijft een handeling eerst een feit: een gebeurtenis met onderwerp `chronolexogram` en type `chronolexogram.<feit>`, gevuld door `grip.chronicle.writer.establish`. De tabellen op dat pad worden uit de feiten afgeleid en de stand op elk eerder moment ook. De wijzigingsregels en domeingebeurtenissen hierboven blijven erachteraan komen. Zie [kroniek van een opdracht](kroniek.md) en ADR 0056.
 
 Een feit staat niet in de lijst wijzigingen (`kind=changes`) en valt niet onder het nieuws. Het is alleen voor de beheerder te lezen via `/api/events`, omdat het waarden van meer klassen onder één sleutel heeft; de routes van de kroniek bouwen hun antwoord per klasse op. In de feed heet het `nl.grip.vastlegging.vastgelegd`, zonder waarden.
 
@@ -120,7 +120,7 @@ Naast de geschiedenis is er een overzicht voor de vraag "wat heb ik gemist" (ADR
 
 `GET /api/updates?limiet=<aantal>&na=<cursor>` geeft berichten, nieuwste eerst. Een bericht heeft een zin in delen (`parts`, waarvan het onderwerp een `href` naar de plek in grip heeft), de zin als platte tekst (`text`), de tijd in woorden (`when_text`), de dag waaronder het staat (`day`), de soort (`kind`), het aantal gebeurtenissen dat erin is samengenomen (`count`) en of het nieuw is (`new`). Het antwoord bevat ook `new_count`, het aantal nieuwe berichten, en `next`, de cursor om verder terug te lezen. `POST /api/updates/seen` legt vast dat de lezer heeft gekeken. Een deel zonder link heeft `href` null.
 
-`GET /api/updates` neemt ook `opdracht` (de berichten over die opdracht en haar onderdelen) en `persoon` (de berichten waarvan de zin zegt dat die persoon het deed). `GET /api/updates/filters` geeft de opdrachten en mensen waarop het overzicht van de lezer te filteren is. Wat een filter wel en niet laat zien staat in [toegang.md](toegang.md), "Rijen, Start en zoeken" (ADR 0059).
+`GET /api/updates` neemt ook `opdracht` (de berichten over die opdracht en haar onderdelen) en `persoon` (de berichten waarvan de zin zegt dat die persoon het deed). `GET /api/updates/filters` geeft de opdrachten en mensen waarop het overzicht van de lezer te filteren is. Wat een filter wel en niet laat zien staat in [toegang](toegang.md), "Rijen, Start en zoeken" (ADR 0059).
 
 Wat nieuws is, staat in `grip.events.news`:
 
@@ -210,7 +210,7 @@ De worker onthoudt alleen in het geheugen dat de ronde die dag al liep. Start hi
 
 Wissen haalt de waarden en het zout van een gebeurtenis weg. De gebeurtenis zelf blijft, met haar afdrukken, zodat de keten controleerbaar blijft. Voor een verzoek om verwijdering van één persoon is er `retention.erase_person`, voor gegeven gebeurtenissen `retention.erase_events`. Elke wisactie is een gebeurtenis `stream.erased` met de reden en het bereik.
 
-Haalt een beheerder een getypte tekst uit een moment van een opdracht (ADR 0057, zie [kroniek.md](kroniek.md)), dan wist Grip met reden `restated` de feiten die de tekst hielden, nadat elk een herstelfeit kreeg, en elke andere gebeurtenis van die opdracht die de tekst als getypte tekst bevat, onder de sleutel van een naam, notities, toelichting, omschrijving of reden, of in haar notitie; vooral wijzigingsregels met de oude en de nieuwe waarde. Een gebeurtenis die de tekst alleen ergens anders noemt, houdt haar waarden, zodat een besluit, een status of bewijs nooit verdwijnt door een toevallige overeenkomst. Een wijzigingsregel van wie op een regel staat blijft staan. De wijzigingsregels die de rijen gelijk zetten met het herstelfeit schrijft Grip zelf (`restatement`). De gebeurtenis `stream.erased` noemt de opdracht (`assignment_id`) en de herstelfeiten (`restated_by`), zodat ze bij de zaak hoort.
+Haalt een beheerder een getypte tekst uit een moment van een opdracht (ADR 0057, zie [kroniek van een opdracht](kroniek.md)), dan wist Grip met reden `restated` de feiten die de tekst hielden, nadat elk een herstelfeit kreeg, en elke andere gebeurtenis van die opdracht die de tekst als getypte tekst bevat, onder de sleutel van een naam, notities, toelichting, omschrijving of reden, of in haar notitie; vooral wijzigingsregels met de oude en de nieuwe waarde. Een gebeurtenis die de tekst alleen ergens anders noemt, houdt haar waarden, zodat een besluit, een status of bewijs nooit verdwijnt door een toevallige overeenkomst. Een wijzigingsregel van wie op een regel staat blijft staan. De wijzigingsregels die de rijen gelijk zetten met het herstelfeit schrijft Grip zelf (`restatement`). De gebeurtenis `stream.erased` noemt de opdracht (`assignment_id`) en de herstelfeiten (`restated_by`), zodat ze bij de zaak hoort.
 
 Wat blijft staan na wissen: dat er iets gebeurde, wanneer, over welk onderwerp en door wie, als id. Het id van een persoon verwijst na verwijdering van die persoon nergens meer naar.
 

@@ -13,18 +13,18 @@ Niet vereist voor deze mijlpaal: een tweede organisatie op eigen infrastructuur,
 
 ## Waar het staat (9 oktober 2026)
 
-De mijlpaal is niet gehaald. Grip is gebouwd en draait lokaal met fictieve voorbeeldgegevens; het is niet in gebruik, staat niet op het hostingplatform, en er is nooit via het echte SSO Rijk ingelogd. Wat lokaal is aangetoond staat in [lokaal.md](lokaal.md); wat het zelf gebruiken van grip opleverde staat in [rondgang.md](rondgang.md); wat op een beslissing of antwoord wacht staat in [openstaand.md](openstaand.md).
+De mijlpaal is niet gehaald. Grip is gebouwd en draait lokaal met fictieve voorbeeldgegevens; het is niet in gebruik, staat niet op het hostingplatform, en er is nooit via het echte SSO Rijk ingelogd. Wat lokaal is aangetoond staat in [lokale omgeving](lokaal.md); wat het zelf gebruiken van grip opleverde staat in [rondgang door de interface](rondgang.md); wat op een beslissing of antwoord wacht staat in [wat op iemand wacht](openstaand.md).
 
 | Eis van de mijlpaal | Stand |
 |---|---|
 | DigiGilde in dagelijks gebruik, Grist op alleen-lezen | Niet begonnen. De import wacht op het document |
 | Een opdrachtgever buiten de eigen lijn heeft een echte offerte ontvangen en getekend | Niet begonnen. Tussen twee lokale instanties is het verkeer aangetoond |
-| Medewerkers loggen in met SSO Rijk | Voorbereid, nooit uitgevoerd. Er ligt een diagnose klaar voor de eerste echte aanmelding ([sso-rijk.md](sso-rijk.md)) |
+| Medewerkers loggen in met SSO Rijk | Voorbereid, nooit uitgevoerd. Er ligt een diagnose klaar voor de eerste echte aanmelding ([inloggen met SSO Rijk](sso-rijk.md)) |
 | Een context-URI opent in de Bouwmeester van het corpus | Lokaal aangetoond tegen een lokale Bouwmeester; de wijzigingen in Bouwmeester staan op lokale branches en zijn niet voorgelegd |
 
 ## Twee sporen
 
-De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wat ze van elkaar mogen weten staat in [architectuur.md](architectuur.md) onder "De naad tussen de twee sporen".
+De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wat ze van elkaar mogen weten staat in [architectuur](architectuur.md) onder "De naad tussen de twee sporen".
 
 ### Spoor A: Grist vervangen
 
@@ -32,7 +32,7 @@ De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wa
 |---|---|---|
 | 1. Skelet | Deels | Applicatie, configuratie, aanmelden, sessies, CSRF, justfile, compose en CI staan. Uitrol naar het hostingplatform is niet gedaan |
 | 2. Kern | Klaar | Schema met migraties; de rekenmodule met tests voor R1 t/m R14. Tarieven gelden sindsdien per periode en de prijs volgt de dag (ADR 0027) |
-| 3. Import | Deels | Gebouwd en getest op een nagemaakt document. Het echte document is niet gelezen; de koppeling van kolommen en de formules zijn daardoor onbevestigd ([import-grist.md](import-grist.md)) |
+| 3. Import | Deels | Gebouwd en getest op een nagemaakt document. Het echte document is niet gelezen; de koppeling van kolommen en de formules zijn daardoor onbevestigd ([import uit Grist](import-grist.md)) |
 | 4. Toegang | Deels | De beslisfunctie, antwoorden per gegevensklasse, lektests en een meting die elke pagina als elke soort lezer opent. SSO Rijk zelf is niet beproefd |
 | 5. Schermen | Klaar | Alle genoemde schermen, en meer: zie "Wat het plan niet voorzag" |
 | 6. Offerte | Klaar | Uit de begroting, als brief met tekst, met kenmerk, bewaard pdf-bestand, interne goedkeuring, aanbieden per kanaal en een bewijs bij het akkoord |
@@ -59,18 +59,18 @@ Tijdens het bouwen is meer ontstaan dan het plan noemde, meestal omdat het gebru
 
 | Onderdeel | Wat het is | Meer |
 |---|---|---|
-| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [taken.md](taken.md), [werkstromen.md](werkstromen.md) |
-| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [gebeurtenissen.md](gebeurtenissen.md) |
-| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [bewijs.md](bewijs.md) |
-| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [offerte-document.md](offerte-document.md) |
+| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [Taken](taken.md), [werkstromen](werkstromen.md) |
+| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [Gebeurtenissen](gebeurtenissen.md) |
+| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [Bewijs van een besluit](bewijs.md) |
+| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [De offerte als document](offerte-document.md) |
 | Potentiële opdracht | Een opdracht bestaat voor het akkoord; een afgewezen offerte sluit haar niet | ADR 0045 |
 | Aanleveren per factuurperiode | Een factuurverzoek per periode, en naverrekeningen als opgeslagen feit | ADR 0039, ADR 0047 |
 | Tarieven per periode | Een kaart geldt van datum tot datum; een promotie midden in een maand prijst goed | ADR 0027 |
-| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [rollen.md](rollen.md), [organisaties.md](organisaties.md) |
-| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [vacatureteksten.md](vacatureteksten.md) |
+| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [Rollen](rollen.md), [organisaties](organisaties.md) |
+| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [Vacatureteksten](vacatureteksten.md) |
 | Mail, meldingen, passkeys, installeerbaar | De tekenlink per mail; meldingen voor taken; passkeys; grip als applicatie | ADR 0031, ADR 0037, ADR 0040 |
 | Scheiding van taken en een klok | Wie het werk maakte beslist er niet over; een datum is de dag van de instantie | ADR 0048, ADR 0046 |
-| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [ontwerp.md](ontwerp.md), [merk.md](merk.md), ADR 0055 en 0059 |
+| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [Ontwerp van de schermen](ontwerp.md), [het merk van grip](merk.md), ADR 0055 en 0059 |
 | Lokaal ontwikkelmodel | Teksten laten opstellen zonder VLAM, alleen in de ontwikkelmodus | ADR 0035 |
 
 ## Rapportages
@@ -122,7 +122,7 @@ Stand: de drie wijzigingen zijn gebouwd op een lokale branch van Wies en lokaal 
 
 **Omvang van FSC.** Een deelnemer draait manager, inway, outway, controller en transactielog, met tot drie databases. Met een opdrachtgever, DigiGilde, ODI en Bouwmeester gaat het om ruim twintig componenten. Elke extra Bouwmeester-instantie is weer een deelnemer.
 
-**Juridische waarde van het akkoord.** Bij een akkoord hoort nu een bewijs dat buiten grip te controleren is. Welk niveau van elektronische handtekening dat is, bepaalt grip niet. Mandaat en bewijskracht moeten met juristen zijn afgestemd voor de eerste echte offerte; de vragen staan in [bewijs.md](bewijs.md).
+**Juridische waarde van het akkoord.** Bij een akkoord hoort nu een bewijs dat buiten grip te controleren is. Welk niveau van elektronische handtekening dat is, bepaalt grip niet. Mandaat en bewijskracht moeten met juristen zijn afgestemd voor de eerste echte offerte; de vragen staan in [bewijs van een besluit](bewijs.md).
 
 **Welke opdrachtgever.** NLDD of EZK is niet gekozen. Onbekend is ook of die opdrachtgever een corpus in Bouwmeester heeft. Zonder corpus is de context leeg; dat mag, maar dan toont de mijlpaal geen context-URI.
 
@@ -130,7 +130,7 @@ Stand: de drie wijzigingen zijn gebouwd op een lokale branch van Wies en lokaal 
 
 **Toegang tot Grist.** De import heeft een API-sleutel en het document-id nodig.
 
-**Vragen aan de Grist-formules.** Hoe gedeeltelijke maanden geprijsd worden, wat de grondslag van het dekkingspercentage is, en of begrote bedragen op personeelsregels berekend of ingevoerd zijn. Zie [domein.md](domein.md).
+**Vragen aan de Grist-formules.** Hoe gedeeltelijke maanden geprijsd worden, wat de grondslag van het dekkingspercentage is, en of begrote bedragen op personeelsregels berekend of ingevoerd zijn. Zie [domein](domein.md).
 
 **Woordenlijst van typen.** Bouwmeester kent vrije node-typen en zelfgemaakte edge-typen. Welke tot de gedeelde kern horen moet met de beheerders van het corpus worden vastgesteld.
 
@@ -140,6 +140,6 @@ Stand: de drie wijzigingen zijn gebouwd op een lokale branch van Wies en lokaal 
 
 **Persoonskoppeling met Wies.** De koppeling gaat op e-mailadres. Na te gaan: of beide systemen in dezelfde Keycloak-realm zitten.
 
-**Echte aanmelding.** De aanmelding is aangetoond tegen een lokale Keycloak. Tegen SSO Rijk is ze nooit uitgevoerd; daarvoor is het geheim van de ontwikkelclient nodig. Of opnieuw aanmelden bij een besluit doorwerkt tot bij SSO Rijk is niet bekend. Zie [sso-rijk.md](sso-rijk.md).
+**Echte aanmelding.** De aanmelding is aangetoond tegen een lokale Keycloak. Tegen SSO Rijk is ze nooit uitgevoerd; daarvoor is het geheim van de ontwikkelclient nodig. Of opnieuw aanmelden bij een besluit doorwerkt tot bij SSO Rijk is niet bekend. Zie [inloggen met SSO Rijk](sso-rijk.md).
 
-**Getest door de bouwers, niet door gebruikers.** De schermen zijn in een echte browser doorlopen en gemeten, maar niemand die het werk doet heeft grip gebruikt. Hoe vaak iemand een pagina nodig heeft is afgeleid uit het domein, niet gemeten ([navigatie-evaluatie.md](navigatie-evaluatie.md)).
+**Getest door de bouwers, niet door gebruikers.** De schermen zijn in een echte browser doorlopen en gemeten, maar niemand die het werk doet heeft grip gebruikt. Hoe vaak iemand een pagina nodig heeft is afgeleid uit het domein, niet gemeten ([evaluatie van het hoofdmenu](navigatie-evaluatie.md)).

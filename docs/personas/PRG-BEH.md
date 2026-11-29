@@ -65,4 +65,4 @@ Scenario's: [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpo
 ## Bronnen
 
 - [Functiegebouw Rijk, Senior Medewerker IV](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/uitvoering/senior-medewerker-iv)
-- [toegang.md](../toegang.md)
+- [Toegang](../toegang.md)

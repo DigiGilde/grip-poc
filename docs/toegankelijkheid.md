@@ -162,7 +162,7 @@ Voldoet betekent: in dit eigen onderzoek geen afwijking gevonden. Het is geen ve
 | 3.2.1 Bij focus | Voldoet | |
 | 3.2.2 Bij invoer | Voldoet | Een filter boven een lijst past de lijst direct aan; dat staat bij het filter |
 | 3.2.3 Consistente navigatie | Voldoet | |
-| 3.2.4 Consistente identificatie | Voldoet | Vaste woorden uit `docs/ontwerp.md`, één patroon voor rijhandelingen |
+| 3.2.4 Consistente identificatie | Voldoet | Vaste woorden uit [ontwerp van de schermen](ontwerp.md), één patroon voor rijhandelingen |
 | 3.3.1 Foutidentificatie | Voldoet | De fout staat boven het formulier, in woorden die het veld noemen, en wordt voorgelezen. Het veld zelf wordt niet gemarkeerd, zie "Bekende punten" |
 | 3.3.2 Labels of instructies | Voldoet | Elk veld heeft een label; wat niet hoeft heet "Optioneel" |
 | 3.3.3 Foutsuggestie | Voldoet | |

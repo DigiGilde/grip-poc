@@ -39,7 +39,7 @@ Het gedeelde stempel wordt per proces bijgehouden: een proces leest alleen de ge
 
 - Een wijziging aan domeingegevens zonder gebeurtenis geeft een verouderd bedrag. De volledigheidstest (`grip.events.completeness`) bewaakt dat al; hij is nu ook voor de bedragen dragend.
 - Een nieuw leesmodel dat onthouden wordt mag alleen rusten op gegevens met gebeurtenissen, en op de dag alleen als die in de sleutel zit.
-- Na een wijziging die alle opdrachten raakt (een tarief, een kostenpost) leest de eerste lezer alle invoer opnieuw en rekent alleen wat anders is: een halve tot een hele seconde op ware grootte. Na een herstart wordt alles één keer gerekend: een tot twee seconden per pagina. De cijfers staan in `docs/snelheid.md`.
+- Na een wijziging die alle opdrachten raakt (een tarief, een kostenpost) leest de eerste lezer alle invoer opnieuw en rekent alleen wat anders is: een halve tot een hele seconde op ware grootte. Na een herstart wordt alles één keer gerekend: een tot twee seconden per pagina. De cijfers staan in [snelheid op ware grootte](../snelheid.md).
 - Het geheugen is begrensd op een aantal waarden (`READ_CACHE_MAX_ENTRIES`, standaard 8000); de oudste gaan eerst.
 - Elk proces heeft zijn eigen geheugen; na een herstart is het leeg.
 - `READ_CACHE=off` zet het onthouden uit.
