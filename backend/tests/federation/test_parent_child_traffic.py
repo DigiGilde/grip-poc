@@ -8,6 +8,7 @@ client.
 
 from __future__ import annotations
 
+import uuid
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -28,9 +29,14 @@ from grip.services.client_side import contractor_peers
 from grip.services.cost_references import ReferenceState
 from tests.federation import test_two_instances
 from tests.federation.test_cost_item_two_instances import (
+    OTHER_BASE,
+    OTHER_PEER_ID,
+    _call,
+    _connected,
     _outway_of_the_acting_instance,  # noqa: F401
     _overview,
     _programme,
+    _request,
 )
 from tests.federation.test_two_instances import (
     RATE_D,
@@ -195,3 +201,47 @@ async def test_a_cost_item_between_parent_and_child(instances, roles):
     overview = await _overview(client, item_id)
     assert overview.reference.state is ReferenceState.FOUND
     assert overview.description == "Zaal en catering"
+
+
+@pytest.mark.parametrize("role", ["parent", "child"])
+async def test_a_parent_or_child_reads_only_the_cost_items_it_asked_for(
+    instances, role
+):
+    """A parent reads class B of every cost item of its child, but
+    getCostItems answers per asker: what another asked is not there."""
+    client, contractor = instances
+    executor_id = await _connected(client, contractor)
+    _, item_id = await _programme(client, executor_id)
+    await _deliver(client)
+    async with contractor.session() as db:
+        db.add(
+            Peer(
+                peer_id=OTHER_PEER_ID,
+                name="Ander voorbeeld",
+                base_uri=OTHER_BASE,
+                role=role,
+                grant_hashes={SERVICE_OPDRACHTVERKEER: "$1$4$naar-ander"},
+            )
+        )
+    theirs = f"{client.base_uri}/id/kostenpost/{item_id}"
+    own = f"{OTHER_BASE}/id/kostenpost/{uuid.uuid4()}"
+
+    asked = await _call(
+        contractor,
+        OTHER_PEER_ID,
+        "POST",
+        "/kostenpostverzoeken",
+        _request(own, OTHER_BASE),
+    )
+    assert asked.status_code == 201, asked.text
+    response = await _call(
+        contractor,
+        OTHER_PEER_ID,
+        "GET",
+        "/kostenposten",
+        params={"verwijzingUri": [own, theirs]},
+    )
+    assert response.status_code == 200, response.text
+    mine, other = response.json()["kostenposten"]
+    assert (mine["verwijzing_uri"], mine["aangemaakt"]) == (own, True)
+    assert other == {"verwijzing_uri": theirs, "aangemaakt": False}

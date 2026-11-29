@@ -19,4 +19,7 @@ Een instantie kan een moederinstantie hebben. De moeder haalt op: opdrachten met
 - Een opdracht die in een keten wordt doorgezet verwijst naar de URI van de bovenliggende opdracht.
 - Een instantie heeft naast de TOOI-URI van de dichtstbijzijnde geregistreerde organisatie een eigen kenmerk nodig. De vorm daarvan is niet uitgewerkt.
 - Twee instanties binnen dezelfde organisatie delen een OIN. Hoe zij in FSC als aparte deelnemers worden onderscheiden moet bij de proef blijken.
-- Een moeder en een dochter zijn ook elkaars tegenpartij: aanvraag, offerte, akkoord, factuurgegevens en kostenposten gaan tussen hen zoals tussen andere instanties. Wat de moeder als moeder leest, komt daarbovenop; de dochter krijgt er niets bij. De eigenaar van grip stemde daarmee in op 29 november 2026.
+
+## Aanvulling (29 november 2026): een moeder en een dochter zijn ook elkaars tegenpartij
+
+Een moeder en een dochter zijn ook elkaars tegenpartij. Aanvraag, offerte, akkoord, eindrapport, factuurgegevens en kostenposten gaan tussen hen zoals tussen opdrachtgever en opdrachtnemer. Wat de moeder als moeder leest, komt daarbovenop; de dochter krijgt er niets bij. De eigenaar van grip stemde daarmee in.

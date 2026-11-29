@@ -111,7 +111,7 @@ Het ministerie heeft geen tariefkaart en zet niemand in.
 
 ## Wat grip hier nog niet kan
 
-- **Meer van MOZa dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van MOZa haalt grip niet op. Een opdracht die MOZa niet kan prijzen, slaat MOZa over zonder melding, dus ontbreekt ze ook onder Onderdelen.
+- **Meer van MOZa dan de opdrachten.** Als moeder haalt grip bezetting, capaciteit, factuurgegevens en kosten van MOZa niet op. Een opdracht die MOZa niet kan prijzen, slaat MOZa over zonder melding, dus ontbreekt ze ook onder Onderdelen.
 - **Een budget van een programma.** Het jaarbudget van MOZa is een opdracht met een offerte en een akkoord. In het echt is het een toedeling uit de begroting.
 - **GDI laten meelezen.** Dat GDI via het ministerie meeleest op MOZa, is niet gebouwd. Onderdelen leest alleen het ministerie.
 - **Een overzicht als opdrachtgever.** Wat het ministerie vroeg, tekende en uitgaf, staat niet bij elkaar.
