@@ -50,7 +50,8 @@ Besluit van de eigenaar van grip (29 november 2026): BZK wordt de eigenaar van O
   - `per_merk`: dezelfde andere opdrachten, per opdrachtnemer: het agentschap zelf of een merk, met naam en `unit_key`.
 - De eigen opdrachten staan dus niet in de totalen; ze staan per stuk onder `eigen`. Zo kan de eigenaar niet een bekende opdracht van een groep aftrekken.
 - Per groep staan het aantal lopende opdrachten (aanvaard en in uitvoering) met begroot en uitgeput, en het aantal potentiële (aanvraag en offerte) en afgeronde opdrachten, zonder bedragen.
-- **Kleine groepen:** een groep met minder dan drie lopende opdrachten toont alleen het aantal, zonder bedragen. Valt in een indeling precies één groep onder die grens, dan verliest ook de kleinste andere groep van die indeling haar bedragen. Anders volgt de kleine groep uit het verschil met de andere indeling, die over dezelfde opdrachten gaat.
+- **Bedragen alleen per merk:** `per_opdrachtgever` toont alleen aantallen. Twee indelingen met bedragen over dezelfde opdrachten laten een kleine groep terugrekenen uit het verschil tussen de indelingen, ook na onderdrukking (bevinding van de beveiligingscontrole, 29 november 2026). Per merk zegt meer over het agentschap, dus daar staan de bedragen.
+- **Kleine groepen:** een merk met één of twee lopende opdrachten met een bedrag toont alleen het aantal, zonder bedragen. De grens telt de opdrachten met een bedrag, niet alle lopende: anders staat één opdracht met een bedrag tussen twee zonder. Valt precies één merk onder die grens, dan verliest ook het kleinste andere merk zijn bedragen.
 - Een opdracht die niet te prijzen is, telt mee in het aantal en niet in de bedragen. De groep zegt hoeveel dat er zijn (`zonder_bedrag`), zodat een te laag totaal niet stil blijft.
 - De beslissing aan de kant van het agentschap loopt via `decide()`. Een peer met rol `owner` leest A en B van een opdracht alleen als hij de opdrachtgever is. Net als bij `parent` geldt de schakelaar voor financiële inzage (`financial_inspection`) dan niet: de Regeling agentschappen geeft de eigenaar het recht. De totalen zijn een eigen resource (`agency_totals`, klasse B) die alleen `owner` leest. `getHandoverAssignments` blijft alleen voor `parent`.
 
@@ -65,7 +66,7 @@ Besluit van de eigenaar van grip (29 november 2026): BZK wordt de eigenaar van O
 
 - Het blok voor het agentschap heeft als titel de naam van het agentschap, met "Stand van {datum}".
 - Onder **Van ons** staan de eigen opdrachten, zoals bij een dochter: Lopend, Potentieel en Afgerond.
-- Onder **Andere opdrachtgevers** en **Per merk** staat per groep een rij met het aantal, en `KeyFigures` met Begroot en Uitgeput als die er zijn. Een groep zonder bedragen toont alleen het aantal, zonder uitleg waarom.
+- Onder **Andere opdrachtgevers** staat per groep een rij met het aantal. Onder **Per merk** staat per merk een rij met het aantal, en `KeyFigures` met Begroot en Uitgeput als die er zijn. Een merk zonder bedragen toont alleen het aantal, zonder uitleg waarom.
 - Als het agentschap niet te bereiken is: dezelfde melding als bij een dochter.
 
 ### 4.5 Voorbeelddata en uitrol
@@ -100,6 +101,6 @@ Besluit van de eigenaar van grip (29 november 2026): BZK wordt de eigenaar van O
 2. Wie continuïteitsverantwoordelijke is, staat bij de peer van het agentschap als functie. Het organisatiebesluit bepaalt het, en per agentschap kan het anders zijn. Wie de organisatie leidt vult het in, niet de beheerder, en het auditlog houdt bij wie het wijzigde.
 3. Alleen de continuïteitsverantwoordelijke leest. De lezers van alle cijfers bij BZK lezen een agentschap niet.
 4. De groepen van andere opdrachtgevers zijn overheid (in het register) en derden. De Rijksbegrotingsvoorschriften spreken van overige departementen en derden. Grip kan een departement niet betrouwbaar herkennen, dus overheid staat voor overige departementen.
-5. De eigen opdrachten staan alleen per stuk, niet in de totalen. Een groep met minder dan drie lopende opdrachten toont geen bedragen, en dan verliest ook de kleinste andere groep van die indeling haar bedragen.
+5. De eigen opdrachten staan alleen per stuk, niet in de totalen. Bedragen staan alleen per merk; per opdrachtgever staan alleen aantallen (gewijzigd na de beveiligingscontrole, 29 november 2026). Een merk met één of twee lopende opdrachten met een bedrag toont geen bedragen, en dan verliest ook het kleinste andere merk zijn bedragen.
 6. Alleen opdrachten waarvan het agentschap opdrachtnemer is tellen mee. Een merk is een eenheid zonder eigen grip; een eenheid met een eigen grip, zoals Voorbeeldgilde, is een dochter en telt niet mee.
 7. De eigenaar krijgt klasse B van zijn eigen opdrachten ook als de financiële inzage bij de peer uit staat, net als een moeder.
