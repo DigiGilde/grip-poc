@@ -91,9 +91,11 @@ async def test_held_on_includes_the_end_date(db_session, hr, worker):
     await service.end(db_session, worker.id, row.id, date(2026, 6, 30), actor=hr)
     assert await service.held_on(db_session, worker.id, date(2025, 12, 31)) is None
     held = await service.held_on(db_session, worker.id, date(2026, 1, 1))
-    assert held is not None and held.id == row.id
+    assert held is not None
+    assert held.id == row.id
     held = await service.held_on(db_session, worker.id, date(2026, 6, 30))
-    assert held is not None and held.id == row.id
+    assert held is not None
+    assert held.id == row.id
     assert await service.held_on(db_session, worker.id, date(2026, 7, 1)) is None
 
 

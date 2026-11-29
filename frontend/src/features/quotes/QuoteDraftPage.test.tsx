@@ -204,9 +204,10 @@ describe('QuoteDraftPage', () => {
     expect(container.textContent).toContain('Waarom deze opdracht, in een paar zinnen.');
     type(container, 'De opdracht in het kort.');
     await waitFor(() => expect(field(container).value).toBe('De opdracht in het kort.'));
-    expect(JSON.parse(localStorage.getItem('grip.offertetekst.a-1.inleiding') ?? '{}').text).toBe(
-      'De opdracht in het kort.',
-    );
+    const stored = JSON.parse(localStorage.getItem('grip.offertetekst.a-1.inleiding') ?? '{}') as {
+      text?: string;
+    };
+    expect(stored.text).toBe('De opdracht in het kort.');
     expect(container.textContent).toContain('Nog niet bewaard');
     clickButton(container, 'Bewaar');
     await waitFor(() => expect(calls.some((call) => call.method === 'PUT')).toBe(true));
@@ -374,9 +375,10 @@ describe('QuoteDraftPage', () => {
     // Their text is shown; mine is still in the field and in this browser.
     expect(container.querySelector('[data-their-text]')?.textContent).toBe('Tekst van een collega');
     expect(field(container).value).toBe('Mijn tekst');
-    expect(JSON.parse(localStorage.getItem('grip.offertetekst.a-1.inleiding') ?? '{}').text).toBe(
-      'Mijn tekst',
-    );
+    const stored = JSON.parse(localStorage.getItem('grip.offertetekst.a-1.inleiding') ?? '{}') as {
+      text?: string;
+    };
+    expect(stored.text).toBe('Mijn tekst');
 
     // Keeping mine is a new save on top of theirs.
     const kept = {
@@ -461,7 +463,7 @@ describe('QuoteDraftPage', () => {
     );
     expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ head_version: 2 });
     // Still open, with what was typed; the page behind it shows the latest.
-    expect(sheet.hasAttribute('open')).toBe(true);
+    expect(sheet).toHaveAttribute('open');
     expect(sheet.querySelector('nldd-text-field')?.getAttribute('value')).toBe('Mijn betreft');
     expect(texts(container, 'nldd-list nldd-text-cell')).toContain('Offerte van de collega');
   });

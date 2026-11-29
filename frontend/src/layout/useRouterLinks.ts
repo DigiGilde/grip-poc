@@ -36,7 +36,7 @@ export function useRouterLinks(ref: RefObject<HTMLElement | null>): void {
       const href = internalHref(event);
       if (href === null) return;
       event.preventDefault();
-      navigate(href);
+      void navigate(href);
     },
     [navigate],
   );

@@ -48,7 +48,7 @@ function SentRequests() {
           <Button
             text="Offerte aanvragen"
             appearance="primary"
-            onClick={() => navigate(PATHS.clientRequest)}
+            onClick={() => void navigate(PATHS.clientRequest)}
           />
         </div>
       ) : null}

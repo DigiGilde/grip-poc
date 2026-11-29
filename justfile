@@ -235,7 +235,7 @@ test-frontend:
 # Lint backend and frontend
 lint:
     cd backend && uv run ruff check . && uv run ruff format --check .
-    cd frontend && npm run lint
+    cd frontend && npm run lint && npm run lint:nldd
 
 # Install the checks that run on every commit (.pre-commit-config.yaml)
 hooks:

@@ -340,7 +340,7 @@ export function QuoteDraftPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['quotes'] });
       await queryClient.invalidateQueries({ queryKey: ['assignments'] });
-      navigate(assignmentPartPath(assignmentId, 'quote'));
+      void navigate(assignmentPartPath(assignmentId, 'quote'));
     },
     onError: (failure) => setError(errorMessage(failure)),
   });
@@ -357,7 +357,7 @@ export function QuoteDraftPage() {
   const problems = [
     ...(preview.data?.problem ? [{ key: null, problem: preview.data.problem }] : []),
     ...(draft?.problems ?? []).map((item) => ({
-      key: item.key as string | null,
+      key: item.key,
       problem: item.problem,
     })),
   ];

@@ -43,12 +43,13 @@ def test_the_tasks_know_nothing_of_how_messages_travel():
 def test_the_audit_imports_on_its_own():
     """grip.core.audit reaches the outbox through the models; the outbox must
     not need audit's names while audit is still being read."""
-    result = subprocess.run(  # noqa: S603 - fixed command, own interpreter
+    result = subprocess.run(
         [sys.executable, "-c", "import grip.core.audit"],
         cwd=GRIP.parent,
         env={**os.environ, "DEV_NO_AUTH": "1"},
         capture_output=True,
         text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
 
@@ -81,7 +82,8 @@ async def test_one_row_per_peer_while_messages_do_not_arrive(db_session):
     await delivery_trouble.report(db_session, [_trouble(gilde)])
     await db_session.flush()
     row = await db_session.get(DeliveryTrouble, gilde)
-    assert row is not None and (row.message_count, row.final) == (1, False)
+    assert row is not None
+    assert (row.message_count, row.final) == (1, False)
 
     # The same report again changes nothing and says nothing.
     await delivery_trouble.report(db_session, [_trouble(gilde)])

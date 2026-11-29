@@ -43,8 +43,10 @@ async def test_progress_as_the_contractor_reports_it(
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["available"] is True and body["problem"] is None
-    assert body["status"] == "in_progress" and body["as_of"] == "2026-09-30"
+    assert body["available"] is True
+    assert body["problem"] is None
+    assert body["status"] == "in_progress"
+    assert body["as_of"] == "2026-09-30"
     assert body["summary"] == "Eerste versie opgeleverd."
     assert [m["state"] for m in body["milestones"]] == ["done", "planned"]
     assert body["delivered"] == ["Eerste versie"]
@@ -68,7 +70,8 @@ async def test_progress_says_why_there_is_none(client, cast, act_as, outway, rec
     body = (
         await client.get(f"/api/client/assignments/{received.assignment.id}/progress")
     ).json()
-    assert body["available"] is False and "niet bereikbaar" in body["problem"]
+    assert body["available"] is False
+    assert "niet bereikbaar" in body["problem"]
 
     outway.handler = lambda _request: httpx.Response(404, json={"status": 404})
     body = (
@@ -94,9 +97,12 @@ async def test_spending_is_asked_explicitly_and_logged(
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["available"] is True and body["not_in_contract"] is False
-    assert body["budgeted_cents"] == 125000000 and body["used_cents"] == 110000000
-    assert body["available_cents"] == 15000000 and body["year"] == 2026
+    assert body["available"] is True
+    assert body["not_in_contract"] is False
+    assert body["budgeted_cents"] == 125000000
+    assert body["used_cents"] == 110000000
+    assert body["available_cents"] == 15000000
+    assert body["year"] == 2026
     (line,) = body["lines"]
     assert line["description"] == "Productmanager"
     assert line["available_cents"] == -720000
@@ -112,7 +118,8 @@ async def test_spending_is_asked_explicitly_and_logged(
         .scalars()
         .all()
     )
-    assert len(logged) == 1 and logged[0].actor_id == cast.requester.id
+    assert len(logged) == 1
+    assert logged[0].actor_id == cast.requester.id
     assert logged[0].new_value["answered"] is True
 
 
@@ -156,7 +163,8 @@ async def test_spending_refused_by_the_contract_is_said_as_such(
             f"/api/client/assignments/{received.assignment.id}/budget-usage", json={}
         )
     ).json()
-    assert body["available"] is False and body["not_in_contract"] is True
+    assert body["available"] is False
+    assert body["not_in_contract"] is True
     assert "financiële inzage" in body["problem"]
     assert "budgeted_cents" not in body or body["budgeted_cents"] is None
 
@@ -183,7 +191,8 @@ async def test_final_report_when_it_came_in(client, db_session, cast, act_as, re
     act_as(cast.requester)
     url = f"/api/client/assignments/{received.assignment.id}/final-report"
     empty = (await client.get(url)).json()
-    assert empty["received"] is False and not empty.get("summary")
+    assert empty["received"] is False
+    assert not empty.get("summary")
 
     report = terms.from_contract(example("eindrapport"))
     record_audit(
@@ -196,7 +205,8 @@ async def test_final_report_when_it_came_in(client, db_session, cast, act_as, re
     )
     await db_session.flush()
     body = (await client.get(url)).json()
-    assert body["received"] is True and body["summary"] == "Fictief eindrapport."
+    assert body["received"] is True
+    assert body["summary"] == "Fictief eindrapport."
     assert body["delivered"] == ["Bouwsteen Alfa in productie"]
     assert body["not_delivered"] == [
         {
@@ -210,7 +220,8 @@ async def test_final_report_when_it_came_in(client, db_session, cast, act_as, re
     # The cost is financial; a planner gets the report without it.
     act_as(cast.planner)
     body = (await client.get(url)).json()
-    assert body["received"] is True and "total_cost_cents" not in body
+    assert body["received"] is True
+    assert "total_cost_cents" not in body
 
 
 async def test_inspection_is_only_for_assignments_this_instance_is_client_of(

@@ -174,7 +174,7 @@ export function LineSheet({
   const derivation = form.personId ? derived.data : undefined;
   // A newly chosen person fills in what follows from them, once; after that
   // the fields are the user's to change.
-  if (applyFor && derivation && derivation.intended_person_id === applyFor) {
+  if (applyFor && derivation?.intended_person_id === applyFor) {
     setApplyFor('');
     // A scale that was already chosen and now changes is said, not swapped
     // in silence.

@@ -31,7 +31,7 @@ import {
   setPublication,
   settleVersion,
   splitSections,
-  useStandardText as startFromStandardText,
+  startFromStandardText,
   wantVacancyText,
   withdrawReview,
   type Publication,
@@ -336,7 +336,7 @@ function PublicationSheet({ vacancy, onClose }: { vacancy: Vacancy; onClose: () 
   const queryClient = useQueryClient();
   const [place, setPlace] = useState<Publication['place']>('government_wide');
   const [url, setUrl] = useState('');
-  const [day, setDay] = useState(todayIso());
+  const [day, setDay] = useState(() => todayIso());
   const [problem, setProblem] = useState<string | null>(null);
   const change = useStaleForm({
     recordKey: vacancy.id,
@@ -483,7 +483,7 @@ function TextBlock({
   // The vacancy text is written on a page of its own; the motivation, a few
   // plain sentences for the request form, in a sheet.
   function write(startText: string, basedOn: string | null) {
-    if (isVacancyText) navigate(vacancyTextWritePath(vacancy.id));
+    if (isVacancyText) void navigate(vacancyTextWritePath(vacancy.id));
     else open({ kind: 'write', text: work.kind, start: startText, basedOn });
   }
 
@@ -779,7 +779,7 @@ export function TextWork({ vacancy }: { vacancy: Vacancy }) {
   }
   const toPage = asked?.kind === 'vacancy_text';
   useEffect(() => {
-    if (toPage) navigate(vacancyTextWritePath(vacancy.id), { replace: true });
+    if (toPage) void navigate(vacancyTextWritePath(vacancy.id), { replace: true });
     else if (wanted !== null && query.isSuccess) arrived();
   }, [toPage, wanted, query.isSuccess, arrived, navigate, vacancy.id]);
   if (query.isPending) return <Loading />;

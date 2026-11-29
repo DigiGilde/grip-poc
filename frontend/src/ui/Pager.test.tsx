@@ -11,7 +11,7 @@ let navigateTo: (path: string) => void = () => {};
 function List({ total }: { total: number | undefined }) {
   const navigate = useNavigate();
   useEffect(() => {
-    navigateTo = navigate;
+    navigateTo = (path) => void navigate(path);
   }, [navigate]);
   const paging = usePaging(total, 50);
   return (

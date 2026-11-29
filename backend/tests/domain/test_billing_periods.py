@@ -58,5 +58,5 @@ def test_months_outside_the_plan_still_get_a_period():
 
 
 def test_an_unknown_rhythm_is_refused():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unknown billing rhythm"):
         billing_periods.periods_of([Month(2026, 1)], "year")

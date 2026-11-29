@@ -106,7 +106,7 @@ export function WiesProposalsPage() {
   const instance = useInstance();
   const adminBack = useAdminBack();
   const queryClient = useQueryClient();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const query = useQuery({
     queryKey: WIES_KEYS.reconciliation,
     queryFn: fetchReconciliation,

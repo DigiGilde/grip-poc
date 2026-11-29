@@ -139,7 +139,8 @@ async def test_invoiced_then_a_late_promotion_the_task_the_delivery_and_the_invo
 
     # The screens read the stored row.
     quarter = await _quarter(client, world)
-    assert quarter["state"] == "ready" and quarter["correction"] is True
+    assert quarter["state"] == "ready"
+    assert quarter["correction"] is True
     assert quarter["to_deliver_cents"] == -240_000
     assert (
         quarter["correction_cause"]
@@ -268,7 +269,8 @@ async def test_a_change_that_is_undone_before_delivery_leaves_nothing(
     await db_session.flush()
     assert await _rows(db_session, world) == []
     quarter = await _quarter(client, world)
-    assert quarter["correction"] is False and quarter["state"] == "delivered"
+    assert quarter["correction"] is False
+    assert quarter["state"] == "delivered"
     assert TITLE not in await _open_titles(client, world)
 
 

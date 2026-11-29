@@ -121,7 +121,8 @@ async def test_a_case_on_plan_2026_3_moves_to_the_current_plan(
     await db_session.flush()
     await evaluate(today=since + timedelta(days=365))
     row = await db_session.get(TaskCase, ("assignment", assignment.id))
-    assert row is not None and row.plan_version == "2026.6"
+    assert row is not None
+    assert row.plan_version == "2026.6"
     assert [t.status for t in await tasks(db_session, key=KEY)] == ["todo"]
 
 

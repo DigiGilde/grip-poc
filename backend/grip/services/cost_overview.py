@@ -198,7 +198,7 @@ async def cost_item_overviews(
         people = await session.execute(
             select(Person.id, Person.name).where(Person.id.in_(uploader_ids))
         )
-        uploader_names = {person_id: name for person_id, name in people}
+        uploader_names = {person_id: name for person_id, name in people}  # noqa: C416 - a Result has keys(), so dict() would read it as a mapping
 
     references = await cost_references.read(session, items)
     requester_ids = {

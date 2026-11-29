@@ -289,7 +289,7 @@ def _dossier_reopened(fields: Fields) -> tuple[Effect, ...]:
     )
 
 
-def _nothing(fields: Fields) -> tuple[Effect, ...]:
+def _nothing(fields: Fields) -> tuple[Effect, ...]:  # noqa: ARG001 - the shape of an effects function
     return ()
 
 

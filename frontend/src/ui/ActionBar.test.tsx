@@ -128,6 +128,6 @@ describe('ActionBar', () => {
 
   it('renders nothing without filters or actions', () => {
     const { container } = render(<ActionBar label="x" />);
-    expect(container.firstChild).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 });

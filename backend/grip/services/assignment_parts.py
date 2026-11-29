@@ -9,7 +9,8 @@ class that is not permitted cannot come out.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence, Set
+from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -74,7 +75,7 @@ PART_OF_DESTINATION = {
 }
 
 
-def reads_part(key: str, classes: Set[DataClass]) -> bool:
+def reads_part(key: str, classes: AbstractSet[DataClass]) -> bool:
     return any(data_class in classes for data_class in PART_NEEDS[key])
 
 
@@ -185,7 +186,7 @@ def _billing_words(billing: BillingFacts) -> str:
     return f"{billing.period} aan te leveren"
 
 
-def _close(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
+def _close(facts: PartsFacts, classes: AbstractSet[DataClass]) -> Part | None:
     if facts.is_client or not reads_part("close", classes):
         return None
     months = facts.months or MonthFacts()
@@ -229,7 +230,7 @@ def _budget_notice(facts: PartsFacts) -> str | None:
     return _sentence(pieces)
 
 
-def _budget(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
+def _budget(facts: PartsFacts, classes: AbstractSet[DataClass]) -> Part | None:
     if facts.is_client or not reads_part("budget", classes):
         return None
     return Part("budget", "Begroting", _budget_notice(facts))
@@ -262,7 +263,7 @@ def _quote_notice(facts: PartsFacts) -> str | None:
     return f"{words} {day(quote.on)}" if quote.on else words.rsplit(" ", 1)[0]
 
 
-def _quote(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
+def _quote(facts: PartsFacts, classes: AbstractSet[DataClass]) -> Part | None:
     if not reads_part("quote", classes):
         return None
     # The kind of an assignment can change after a quote; its tasks stay.
@@ -272,7 +273,7 @@ def _quote(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
     return Part("quote", "Offerte", _quote_notice(facts))
 
 
-def _team(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
+def _team(facts: PartsFacts, classes: AbstractSet[DataClass]) -> Part | None:
     if (
         facts.is_client
         or not reads_part("team", classes)
@@ -290,7 +291,7 @@ def _team(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
     return Part("team", "Team", _sentence(pieces))
 
 
-def _report(facts: PartsFacts, classes: Set[DataClass]) -> Part | None:
+def _report(facts: PartsFacts, classes: AbstractSet[DataClass]) -> Part | None:
     if facts.is_client or not reads_part("report", classes):
         return None
     if facts.status not in _REPORTED and not facts.report_issued:
@@ -311,7 +312,7 @@ def _details(facts: PartsFacts) -> Part:
     )
 
 
-def parts_of(facts: PartsFacts, classes: Set[DataClass]) -> tuple[Part, ...]:
+def parts_of(facts: PartsFacts, classes: AbstractSet[DataClass]) -> tuple[Part, ...]:
     """The rows for a reader of these classes, always in the same order."""
     if A not in classes:
         return ()
@@ -421,7 +422,7 @@ async def _billing_facts(
 async def load_facts(
     session: AsyncSession,
     assignment_id: UUID,
-    classes: Set[DataClass],
+    classes: AbstractSet[DataClass],
     *,
     today: date | None = None,
 ) -> PartsFacts:
@@ -538,7 +539,7 @@ async def own_line(
 
 
 async def part_keys_of(
-    session: AsyncSession, classes: Mapping[UUID, Set[DataClass]]
+    session: AsyncSession, classes: Mapping[UUID, AbstractSet[DataClass]]
 ) -> dict[UUID, set[str]]:
     """The keys of the rows each assignment has for its reader, without what
     the rows report. ``parts_of`` decides, from only the facts it reads for
@@ -553,7 +554,7 @@ async def part_keys_of(
     own = await own_organisation_ids(session)
     cared = [i for i in ids if A in classes[i] and i in assignments]
 
-    def wanting(wanted: Set[DataClass]) -> list[UUID]:
+    def wanting(wanted: AbstractSet[DataClass]) -> list[UUID]:
         return [i for i in cared if classes[i] & wanted]
 
     team_ids = wanting({C, ROSTER})

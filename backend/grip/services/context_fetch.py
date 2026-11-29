@@ -58,7 +58,7 @@ async def for_assignment(
     *,
     corpus: Corpus,
     reachable: bool,
-    corpus_name: Callable[[str], str | None] = lambda uri: None,
+    corpus_name: Callable[[str], str | None] = lambda uri: None,  # noqa: ARG005 - the shape of the lookup
     budget: int = context_brief.DEFAULT_BUDGET,
 ) -> FetchedContext:
     """The context block for this assignment and what became of asking."""

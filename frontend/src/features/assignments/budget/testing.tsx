@@ -17,11 +17,11 @@ export function renderBudgetPart(shell: AssignmentDetail, rows = BUDGET_ROW) {
     own_line: null,
   };
   return renderApp(
-    <AssignmentShellContext.Provider value={shell}>
-      <AssignmentFrameContext.Provider value={{ parts, course: null }}>
+    <AssignmentShellContext value={shell}>
+      <AssignmentFrameContext value={{ parts, course: null }}>
         <BudgetPart />
-      </AssignmentFrameContext.Provider>
-    </AssignmentShellContext.Provider>,
+      </AssignmentFrameContext>
+    </AssignmentShellContext>,
   );
 }
 

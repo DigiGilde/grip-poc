@@ -180,7 +180,8 @@ async def test_what_the_api_gives_of_real_events_has_no_code_names(
             break
     assert len(seen) > 10
     for item in seen:
-        assert item["title"] and not _has_code(item["title"]), item["type"]
+        assert item["title"], item["type"]
+        assert not _has_code(item["title"]), item["type"]
         for line in item["lines"]:
             assert not _has_code(line), (item["type"], line)
     text = next(item for item in seen if item["type"] == "vacancy_text.created")
@@ -268,7 +269,8 @@ async def test_changes_are_found_among_a_hundred_times_as_many_reads(
     reads = (
         await reader.get("/api/events", params={"limit": 200, "kind": "reads"})
     ).json()
-    assert len(reads["items"]) == 200 and reads["next_before"] is not None
+    assert len(reads["items"]) == 200
+    assert reads["next_before"] is not None
     assert {item["type"] for item in reads["items"]} == {"data.read"}
     assert reads["items"][0]["title"] == "Gegevens van Lot Lid ingezien"
 

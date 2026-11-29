@@ -30,8 +30,10 @@ const FOR_READERS = 'De mandaatregeling is voor de eigenaar van de organisatie e
 
 function headLine(regulation: MandateRegulation, today: string): string | undefined {
   if (!regulation.regulation_id) return undefined;
-  const parts = [regulation.name || regulation.regulation_id];
-  if (regulation.organisation_part) parts[0] += ` voor ${regulation.organisation_part}`;
+  const name = regulation.name || regulation.regulation_id;
+  const parts = [
+    regulation.organisation_part ? `${name} voor ${regulation.organisation_part}` : name,
+  ];
   if (regulation.head_function) parts.push(`met als hoofd de ${regulation.head_function}`);
   const adoption = adoptionInForce(regulation, today);
   if (adoption) parts.push(`geldt sinds ${formatDate(adoption.effective_from)}`);

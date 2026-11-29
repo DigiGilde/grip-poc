@@ -262,8 +262,10 @@ async def test_children_are_read_at_the_same_time_and_a_slow_one_does_not_hold_t
     ]
     slow, answered = readings
     assert slow.problem == "unreachable"
-    assert slow.assignments == () and slow.as_of is None
-    assert answered.problem is None and len(answered.assignments) == 2
+    assert slow.assignments == ()
+    assert slow.as_of is None
+    assert answered.problem is None
+    assert len(answered.assignments) == 2
     # The second child is asked while the slow one is still pending.
     assert set(asked_at) == {"answering", "slow"}
     assert max(asked_at.values()) < min(asked_at.values()) + timeout
@@ -279,7 +281,8 @@ async def test_a_child_that_does_not_know_us_as_parent_is_refused(family):
     (reading,) = await _read(parent, outway)
 
     assert reading.problem == "refused"
-    assert reading.assignments == () and reading.as_of is None
+    assert reading.assignments == ()
+    assert reading.as_of is None
 
 
 async def test_an_answer_outside_the_contract_is_a_bad_answer(family):
@@ -312,7 +315,8 @@ async def test_a_child_answering_500_is_unreachable_and_logged(family, caplog):
         (reading,) = await _read(parent, outway)
 
     assert reading.problem == "unreachable"
-    assert reading.assignments == () and reading.as_of is None
+    assert reading.assignments == ()
+    assert reading.as_of is None
     (record,) = caplog.records
     assert "00000000000000000096" in record.getMessage()
     assert "HTTP 500" in record.getMessage()
@@ -327,7 +331,8 @@ async def test_a_200_that_is_not_json_is_a_bad_answer_and_logged(family, caplog)
         (reading,) = await _read(parent, outway)
 
     assert reading.problem == "bad_answer"
-    assert reading.assignments == () and reading.as_of is None
+    assert reading.assignments == ()
+    assert reading.as_of is None
     (record,) = caplog.records
     assert "00000000000000000097" in record.getMessage()
     assert "not JSON" in record.getMessage()

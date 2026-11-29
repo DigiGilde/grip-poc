@@ -63,6 +63,7 @@ export function TermsSheet({ overview, open, onClose }: TermsSheetProps) {
     recordKey: termsKey(overview.assignment_id),
     version: overview.terms.version,
     restart: open,
+    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- a save without input, so mutate() takes no argument
     save: (_: void, headers) =>
       saveTerms(
         overview.assignment_id,
@@ -285,8 +286,8 @@ export function PeriodInvoiceSheet({ overview, period, onClose }: InvoiceSheetPr
   const open = (target: BillingPeriod | null) =>
     target ? centsToInput((target.delivered_cents ?? 0) - (target.invoiced_cents ?? 0)) : '';
   const [number, setNumber] = useState('');
-  const [date, setDate] = useState(today());
-  const [amount, setAmount] = useState(open(period));
+  const [date, setDate] = useState(() => today());
+  const [amount, setAmount] = useState(() => open(period));
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   if (period !== null && period !== last) {

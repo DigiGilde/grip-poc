@@ -181,6 +181,20 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
     assert body["outside_chains"] == []
 
 
+async def test_a_line_manager_reads_a_report_without_a_chain_to_give_the_first(
+    client, as_person, odi
+):
+    as_person(odi.director)
+    resp = await client.get(f"/api/people/{odi.manager.id}/mandate")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert (body["chains"], body["outside_chains"]) == ([], [])
+    assert body["may_grant"] is True
+    # Not his report: nothing, until a chain runs through him.
+    resp = await client.get(f"/api/people/{odi.lead.id}/mandate")
+    assert resp.status_code == 403
+
+
 async def test_owner_and_beheerder_read_and_the_owner_records_for_a_giver(
     client, db_session, as_person, odi
 ):

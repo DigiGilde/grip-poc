@@ -77,7 +77,7 @@ _executor_lookup: ExecutorLookup | None = None
 
 
 def register_executor_lookup(lookup: ExecutorLookup | None) -> None:
-    global _executor_lookup
+    global _executor_lookup  # noqa: PLW0603 - a registered hook
     _executor_lookup = lookup
 
 
@@ -135,7 +135,7 @@ _reader: Reader | None = None
 
 
 def register_reader(reader: Reader | None) -> None:
-    global _reader
+    global _reader  # noqa: PLW0603 - a registered hook
     _reader = reader
 
 

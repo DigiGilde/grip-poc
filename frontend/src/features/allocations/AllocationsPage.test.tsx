@@ -137,7 +137,7 @@ describe('Inzet board', () => {
     const tentative = table.querySelector('[data-bar="x2"]')!;
     expect(tentative).toHaveAttribute('data-tentative');
     expect(tentative).toHaveAttribute('data-mark', 'mismatch');
-    expect(tentative.getAttribute('title')).toContain('onder voorbehoud');
+    expect(tentative).toHaveAttribute('title', expect.stringContaining('onder voorbehoud'));
     expect(table.querySelector('[data-bar="role-l9"]')).toHaveAttribute('data-open');
     expect(table.querySelector('[data-bar="x3"]')).toHaveAttribute('data-clipped-start');
   });

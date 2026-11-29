@@ -45,9 +45,11 @@ async def test_loading_is_idempotent_and_keeps_what_a_person_changed(
     db_session, beheerder
 ) -> None:
     first = await library.load_profile(db_session, "digigilde")
-    assert first.added > 10 and first.updated == 0
+    assert first.added > 10
+    assert first.updated == 0
     again = await library.load_profile(db_session, "digigilde")
-    assert again.added == 0 and again.updated == 0
+    assert again.added == 0
+    assert again.updated == 0
 
     template = (await library.list_templates(db_session))[0]
     await library.save_template(
@@ -111,7 +113,8 @@ async def test_library_is_read_by_who_makes_vacancies_and_changed_by_the_beheerd
     assert (await client.get("/api/vacancy-texts")).status_code == 403
     act_as(planner)
     seen = await client.get("/api/vacancy-texts")
-    assert seen.status_code == 200 and seen.json()["may_manage"] is False
+    assert seen.status_code == 200
+    assert seen.json()["may_manage"] is False
     key = seen.json()["shared_sections"][0]["key"]
     refused = await client.put(
         f"/api/vacancy-texts/shared/{key}", json={"heading": "Kop", "body": "Tekst"}
@@ -331,7 +334,8 @@ async def test_rounds_of_review_until_settled(
 
     act_as(manager)
     work = await _work(client, vid)
-    assert work["state"] == "agreed" and work["action"]["key"] == "settle"
+    assert work["state"] == "agreed"
+    assert work["action"]["key"] == "settle"
     assert [r["outcome"] for r in work["rounds"]] == ["returned", "agreed"]
     latest = work["versions"][-1]["id"]
     old = await client.post(f"{BASE}/{vid}/text-work/versions/{v1}/settle")
@@ -348,7 +352,8 @@ async def test_rounds_of_review_until_settled(
     reopened = await _save(client, vid, "## Dit ga je doen\n\nDerde versie.", latest)
     assert reopened.status_code == 201
     work = await _work(client, vid)
-    assert work["state"] == "draft" and work["revising"] is True
+    assert work["state"] == "draft"
+    assert work["revising"] is True
     detail = (await client.get(f"{BASE}/{vid}")).json()
     assert [t["id"] for t in detail["texts"] if t["is_current"]] == [latest]
 
@@ -370,7 +375,8 @@ async def test_the_writer_takes_the_text_back(
     taken = await client.post(f"{BASE}/{vid}/text-work/reviews/{review_id}/withdraw")
     assert taken.status_code == 200
     work = await _work(client, vid, "motivation")
-    assert work["state"] == "draft" and work["rounds"][0]["outcome"] == "withdrawn"
+    assert work["state"] == "draft"
+    assert work["rounds"][0]["outcome"] == "withdrawn"
     # The reviewer is no longer asked, and no longer reads the vacancy.
     act_as(adviser)
     assert (await client.get(f"{BASE}/{vid}/text-work")).status_code == 404
@@ -445,7 +451,8 @@ async def test_tailored_draft_sends_examples_and_facts_and_never_boilerplate(
         f"{BASE}/{vid}/text-work/tailored",
         json={"instruction": "Schrijf het zoals Karel Kandidaatsma het zou willen."},
     )
-    assert named.status_code == 422 and not tailored_model.calls
+    assert named.status_code == 422
+    assert not tailored_model.calls
 
     response = await client.post(
         f"{BASE}/{vid}/text-work/tailored",
@@ -454,17 +461,21 @@ async def test_tailored_draft_sends_examples_and_facts_and_never_boilerplate(
     assert response.status_code == 201, response.text
     sent = tailored_model.calls[0]
     user = sent["user"]
-    assert "<gegevens>" in user and "Rol: Software engineer" in user
-    assert "Schaal: schaal 12" in user and "Opdracht: Opdracht Alfa" in user
+    assert "<gegevens>" in user
+    assert "Rol: Software engineer" in user
+    assert "Schaal: schaal 12" in user
+    assert "Opdracht: Opdracht Alfa" in user
     assert "<aanwijzing>\nLeg nadruk op open source.\n</aanwijzing>" in user
     assert '<voorbeeld nummer="1" rol="Software engineer">' in user
     # The shared sections are never sent and never asked for.
-    assert "keuzebudget" not in user and "Dit bieden we nog meer" not in user
+    assert "keuzebudget" not in user
+    assert "Dit bieden we nog meer" not in user
     assert "sollicitatieknop" not in user
     # No rate, no cost, no name of a colleague.
     for forbidden in ("tarief", "€", "Fictieve Eigenaar", "Karel", "eigenaar@"):
         assert forbidden not in user, forbidden
-    assert "je-vorm" in sent["system"] and "Beloof niets over salaris" in sent["system"]
+    assert "je-vorm" in sent["system"]
+    assert "Beloof niets over salaris" in sent["system"]
 
     work = await _work(client, vid)
     version = work["versions"][-1]
@@ -501,7 +512,7 @@ def test_the_local_model_is_refused_outside_development() -> None:
             _env_file=None,
         )
     # Deployed: refused whatever else is set (another check fires first).
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="niet aan staan in een gedeployde omgeving"):
         Settings(
             LLM_PROVIDER="claude_cli",
             DEV_NO_AUTH=True,
@@ -519,12 +530,14 @@ def test_the_local_model_is_refused_outside_development() -> None:
     assert provider_label("testmodel-1") == "VLAM, testmodel-1"
     arguments = client._arguments("systeem")
     assert arguments[arguments.index("--tools") + 1] == ""
-    assert "--no-session-persistence" in arguments and "--print" in arguments
+    assert "--no-session-persistence" in arguments
+    assert "--print" in arguments
     text = client._parse(
         '{"type":"result","is_error":false,"result":"Hallo","modelUsage":{"model-x":{}}}',
         "",
     )
-    assert text == "Hallo" and client.model_id == "claude-cli:model-x"
+    assert text == "Hallo"
+    assert client.model_id == "claude-cli:model-x"
 
 
 # --- where the vacancy is published --------------------------------------------
@@ -549,9 +562,8 @@ async def test_public_address_is_recorded_once_the_vacancy_is_open(
     row.status = "open"
     await db_session.flush()
     seen = (await client.get(f"{BASE}/{vid}/text-work")).json()
-    assert (
-        seen["publication_missing"] is True and seen["may_record_publication"] is True
-    )
+    assert seen["publication_missing"] is True
+    assert seen["may_record_publication"] is True
     plain = await client.put(
         f"{BASE}/{vid}/publications",
         json={**link, "url": "http://onveilig.example/v/1"},

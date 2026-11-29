@@ -125,10 +125,13 @@ def test_a_chain_into_another_corpus_ends_there_as_an_external_step():
         "external_node_uris": [ELSEWHERE],
     }
     summary = summarise(chain, INSTRUMENT)
-    assert summary.origins == () and summary.steps_to_origin is None
+    assert summary.origins == ()
+    assert summary.steps_to_origin is None
     (path,) = summary.paths
     last = path.steps[-1]
-    assert last.uri == ELSEWHERE and last.external is True and last.title is None
+    assert last.uri == ELSEWHERE
+    assert last.external is True
+    assert last.title is None
     assert path.steps[1].edge_type == "draagt_bij_aan"
 
 
@@ -136,7 +139,8 @@ def test_no_chain_or_a_node_on_its_own_gives_nothing():
     assert summarise(None, INSTRUMENT).paths == ()
     alone = {"start": GOAL, "nodes": [node(GOAL, "doel", "Een doel")], "edges": []}
     summary = summarise(alone, GOAL)
-    assert summary.paths == () and summary.origins == ()
+    assert summary.paths == ()
+    assert summary.origins == ()
 
 
 def test_a_political_input_itself_has_no_path():

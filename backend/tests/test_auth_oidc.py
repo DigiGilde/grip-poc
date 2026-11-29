@@ -118,7 +118,8 @@ async def test_resolve_person_loads_the_person_from_the_session(
 
     found = await resolve_person(_request(session), db_session, _oidc_settings())
 
-    assert found is not None and found.id == person.id
+    assert found is not None
+    assert found.id == person.id
 
 
 async def test_deactivated_person_loses_the_session(db_session, create_person):
@@ -175,7 +176,8 @@ async def test_startup_refuses_a_provider_that_publishes_http_endpoints(monkeypa
     with pytest.raises(auth.InsecureOidcEndpointError) as excinfo:
         await auth.check_oidc_transport(_oidc_settings())
     message = str(excinfo.value)
-    assert "jwks_uri" in message and "userinfo_endpoint" in message
+    assert "jwks_uri" in message
+    assert "userinfo_endpoint" in message
     assert "token_endpoint" not in message
     assert "OIDC_ALLOW_INSECURE_HTTP" in message
 

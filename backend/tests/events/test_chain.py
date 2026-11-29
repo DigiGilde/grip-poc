@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -101,11 +102,12 @@ def test_a_number_below_the_form_rfc8785_changes_at_keeps_its_digest(number):
 
 async def test_each_event_points_at_the_one_before(db_session):
     events = await _write(db_session)
-    for previous, event in zip(events, events[1:], strict=False):
+    for previous, event in itertools.pairwise(events):
         assert event.seq == previous.seq + 1
         assert event.prev_hash == previous.hash
     verdict = await check.verify_stream(db_session, from_seq=events[0].seq)
-    assert verdict.intact and verdict.checked == len(events)
+    assert verdict.intact
+    assert verdict.checked == len(events)
     assert verdict.head_hash == events[-1].hash
     assert "De keten klopt" in check.describe(verdict)[0]
 
@@ -193,12 +195,16 @@ async def test_erasing_values_keeps_the_chain(db_session, create_person):
 
     rows = await _rows(db_session, first.seq)
     gone, kept, record = rows[0], rows[1], rows[-1]
-    assert gone["old_value"] is None and gone["new_value"] is None
-    assert gone["note"] is None and gone["salt"] is None
+    assert gone["old_value"] is None
+    assert gone["new_value"] is None
+    assert gone["note"] is None
+    assert gone["salt"] is None
     assert gone["erased_at"] is not None
     # What was hashed is still there: the digests, and the fact itself.
-    assert gone["new_digest"] and gone["hash"] == first.hash
-    assert kept["new_value"] == {"x": 1} and kept["seq"] == other.seq
+    assert gone["new_digest"]
+    assert gone["hash"] == first.hash
+    assert kept["new_value"] == {"x": 1}
+    assert kept["seq"] == other.seq
     # The erasure is itself an event.
     assert record["type"] == "stream.erased"
     assert record["new_value"]["person_id"] == str(person.id)
@@ -356,7 +362,9 @@ async def test_the_beheerder_can_have_the_chain_checked(client, as_person, world
     answer = await as_person(world.beheerder).get("/api/events/chain")
     assert answer.status_code == 200
     body = answer.json()
-    assert body["intact"] is True and body["checked"] > 0 and body["breaks"] == []
+    assert body["intact"] is True
+    assert body["checked"] > 0
+    assert body["breaks"] == []
     assert (await as_person(world.planner).get("/api/events/chain")).status_code == 403
 
 

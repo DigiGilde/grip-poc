@@ -204,7 +204,7 @@ async def _send_one(
         if row.attempts >= settings.MAIL_MAX_ATTEMPTS:
             _close(db, row, MAIL_FAILED)
             stats.failed += 1
-            logger.error(
+            logger.error(  # noqa: TRY400 - an expected failure, no traceback
                 "Mail %s (%s) gave up after %d attempts: %s",
                 row.id,
                 row.kind,

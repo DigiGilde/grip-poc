@@ -189,7 +189,8 @@ async def test_who_reads_only_the_basics_gets_titles(walked):
         "actor_kind",
         "erased",
     }
-    assert "statement" not in str(moments) and NOTE not in str(moments)
+    assert "statement" not in str(moments)
+    assert NOTE not in str(moments)
 
     for seen in walked.seen:
         stand = await walked.stand(seen.seq, member)
@@ -313,14 +314,18 @@ async def test_each_reader_sees_lines_and_amounts_of_any_moment_by_their_live_cl
         then = await walked.stand(seen[label].seq, person)
         return [line["description"] for line in then["budget"]["lines"]]
 
-    assert old in await names_at("losse post") and gone in await names_at("losse post")
-    assert old not in await names_at("hernoemd") and new in await names_at("hernoemd")
+    assert old in await names_at("losse post")
+    assert gone in await names_at("losse post")
+    assert old not in await names_at("hernoemd")
+    assert new in await names_at("hernoemd")
     removal = await walked.stand(seen["weg"].seq, person)
     assert removal["budget"]["removed"] == [gone]
     assert gone not in await names_at("weg")
     live = await walked.call(person, "get", f"/api/assignments/{aid}/budget")
     live_names = [line["description"] for line in live["lines"]]
-    assert new in live_names and old not in live_names and gone not in live_names
+    assert new in live_names
+    assert old not in live_names
+    assert gone not in live_names
     # The history is stricter, and stays so: it keeps these for who reads class B.
     history = await walked.call(
         person, "get", "/api/events", params={"limit": 200, "case_id": aid}
@@ -349,7 +354,8 @@ async def test_who_reads_the_money_sees_no_staffing(walked):
     stand = await walked.stand(walked.seen[-1].seq, walked.cast.reader)
     line = stand["budget"]["lines"][0]
     assert line["budgeted_cents"] == 10800000
-    assert "role" not in line and "fte" not in line
+    assert "role" not in line
+    assert "fte" not in line
     assert stand["moment"]["statement"]
     assert stand["quotes"][0]["content"]["total_cents"] == 10800000
 
@@ -433,7 +439,8 @@ async def test_what_changed_around_a_case_takes_its_values_to_who_reads_them(
         assert stand["outside"] == without_values
         assert "outside_values" not in stand
         told = json.dumps(stand["outside"], ensure_ascii=False)
-        assert "123.456" not in told and "categorie" not in told
+        assert "123.456" not in told
+        assert "categorie" not in told
     for person in (cast.reader, cast.owner, cast.beheerder):
         stand = await walked.stand(seq, person)
         assert stand["outside"] == without_values
@@ -548,7 +555,8 @@ async def test_erased_values_leave_the_stand_incomplete_and_the_chain_whole(
 
     assert (await verify_stream(db_session)).intact
     report = await differences(db_session, case)
-    assert report.checked is False and report.reason == "er zijn waarden gewist"
+    assert report.checked is False
+    assert report.reason == "er zijn waarden gewist"
     with pytest.raises(ValueError, match="niet te herstellen: er zijn waarden gewist"):
         await rebuild(db_session, case)
 

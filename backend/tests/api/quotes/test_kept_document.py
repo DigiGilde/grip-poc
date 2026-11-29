@@ -194,7 +194,8 @@ async def test_the_origin_of_the_file_is_in_the_quote_response(
         await act_as(world.signer).get(f"/api/signing/quotes/{quote['id']}")
     ).json()
     assert shown["document_sha256"] == stored.document_sha256
-    assert shown["document_origin"] == "issue" and shown["document_note"] is None
+    assert shown["document_origin"] == "issue"
+    assert shown["document_note"] is None
 
     # A quote whose file was fixed later says so, to both readers.
     stored.document_origin = "afterwards"

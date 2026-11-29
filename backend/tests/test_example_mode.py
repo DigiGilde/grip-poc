@@ -77,13 +77,16 @@ def test_an_example_instance_never_mails_notifies_or_carries_the_logo() -> None:
         LETTERHEAD_LOGO_PATH="/app/huisstijl/rijkslogo.svg",
         DOCUMENT_FONT_DIR="/app/huisstijl/fonts",
     )
-    assert s.SMTP_HOST == "" and s.PUSH_VAPID_PRIVATE_KEY == ""
-    assert s.LETTERHEAD_LOGO_PATH == "" and s.DOCUMENT_FONT_DIR == ""
+    assert s.SMTP_HOST == ""
+    assert s.PUSH_VAPID_PRIVATE_KEY == ""
+    assert s.LETTERHEAD_LOGO_PATH == ""
+    assert s.DOCUMENT_FONT_DIR == ""
 
     from grip.services.quote_document import letterhead_from_settings
 
     head = letterhead_from_settings(s)
-    assert head.example is True and head.ribbon_data_uri is None
+    assert head.example is True
+    assert head.ribbon_data_uri is None
 
 
 def test_the_development_provider_stays_refused_when_deployed() -> None:
@@ -257,7 +260,8 @@ async def test_a_listed_visitor_comes_in_as_an_example_person(db_session, provid
     assert b"voorbeeld.example" not in chain.canonical_form(stream.columns_of(event))
 
     status = await auth_routes.auth_status(_request(session), db_session, settings)
-    assert status.authenticated and status.example
+    assert status.authenticated
+    assert status.example
     assert status.example_visitor == "Be Zoeker"
     assert status.person.id == default.id
 
@@ -323,7 +327,8 @@ async def test_a_visitor_chooses_whom_to_look_as(db_session, provider):
         ExamplePersonChoice(person_id=other.id), request, None, db_session, settings
     )
     assert session["person_id"] == str(other.id)
-    assert status.person.id == other.id and status.example_visitor == "Be Zoeker"
+    assert status.person.id == other.id
+    assert status.example_visitor == "Be Zoeker"
     (event,) = await _login_events(db_session)
     assert event.type == "login.switched"
     # The key of the visit, as on what the visitor does: the address stays in
@@ -570,5 +575,6 @@ async def test_reset_keeps_how_the_example_is_connected(db_session):
     peer = await db_session.scalar(
         select(Peer).where(Peer.peer_id == "01800000000000000004")
     )
-    assert peer is not None and peer.is_example
+    assert peer is not None
+    assert peer.is_example
     assert peer.grant_hashes == {"grip-opdrachtverkeer": "$1$4$grant"}

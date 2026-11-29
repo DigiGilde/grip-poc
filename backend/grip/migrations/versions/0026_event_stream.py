@@ -90,7 +90,7 @@ _FIELDS: dict[str, dict[str, str]] = {
 def _canonical(value) -> bytes:
     try:
         return rfc8785.dumps(value)
-    except Exception:
+    except Exception:  # noqa: BLE001 - any refusal falls back to sorted JSON
         return json.dumps(
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode()
@@ -204,7 +204,7 @@ def _case_lookups(bind) -> dict[str, dict[str, dict[str, str]]]:
         if "id" not in names or not wanted or table in ("audit_log", "stream_event"):
             continue
         rows = bind.execute(
-            sa.text(f'SELECT id::text, {", ".join(wanted)} FROM "{table}"')  # noqa: S608
+            sa.text(f'SELECT id::text, {", ".join(wanted)} FROM "{table}"')
         ).all()
         lookups[table] = {
             row[0]: {
@@ -288,7 +288,7 @@ def upgrade() -> None:
     batch: list[dict] = []
     seq = 0
     for row in rows:
-        seq += 1
+        seq += 1  # noqa: SIM113 - a migration, kept as written
         entity, entity_id = row["entity"], row["entity_id"]
         existence, values_class = _CLASSES.get(entity, (None, None))
         field_classes: dict[str, str | None] = {"*": values_class}

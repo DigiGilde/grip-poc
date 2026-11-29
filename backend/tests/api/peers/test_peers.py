@@ -76,7 +76,8 @@ async def test_create_list_update_and_deactivate(client, db_session, beheerder, 
     peer = created.json()
     assert peer["base_uri"] == "https://grip.opdrachtnemer.example"
     assert peer["grant_hashes"] == {"grip-opdrachtverkeer": "$1$4$grant"}
-    assert peer["financial_inspection"] is False and peer["key_count"] == 0
+    assert peer["financial_inspection"] is False
+    assert peer["key_count"] == 0
 
     listed = (await client.get("/api/peers")).json()
     assert [item["peer_id"] for item in listed["items"]] == [PEER["peer_id"]]
@@ -135,15 +136,17 @@ async def test_connection_test_fetches_and_keeps_the_keys(
     _test_app.dependency_overrides[get_outway_client] = lambda: _outway(answer)
     result = await client.post(f"/api/peers/{peer['id']}/test-connection")
     assert result.status_code == 200, result.text
-    assert result.json()["ok"] is True and result.json()["key_count"] == 1
+    assert result.json()["ok"] is True
+    assert result.json()["key_count"] == 1
     assert seen[0].url.path == "/v1/jwks"
     assert seen[0].headers["Fsc-Grant-Hash"] == "$1$4$grant"
     row = await db_session.scalar(select(Peer).where(Peer.peer_id == PEER["peer_id"]))
-    assert row.jwks == jwks and row.jwks_fetched_at is not None
+    assert row.jwks == jwks
+    assert row.jwks_fetched_at is not None
 
 
 @pytest.mark.parametrize(
-    "status,body,expected",
+    ("status", "body", "expected"),
     [
         (403, {"title": "Geen toegang"}, "status 403"),
         (200, {"geen": "sleutels"}, "geen geldige sleutelset"),
@@ -158,7 +161,8 @@ async def test_connection_test_says_what_went_wrong(
         lambda _request: httpx.Response(status, json=body)
     )
     result = (await client.post(f"/api/peers/{peer['id']}/test-connection")).json()
-    assert result["ok"] is False and expected in result["detail"]
+    assert result["ok"] is False
+    assert expected in result["detail"]
 
 
 async def test_connection_test_without_grant_or_outway(
@@ -170,13 +174,15 @@ async def test_connection_test_without_grant_or_outway(
         lambda _request: httpx.Response(200, json={})
     )
     result = (await client.post(f"/api/peers/{peer['id']}/test-connection")).json()
-    assert result["ok"] is False and "grant hash" in result["detail"]
+    assert result["ok"] is False
+    assert "grant hash" in result["detail"]
 
     _test_app.dependency_overrides[get_outway_client] = lambda: OutwayClient(
         get_settings().model_copy(update={"OUTWAY_URL": ""})
     )
     result = (await client.post(f"/api/peers/{peer['id']}/test-connection")).json()
-    assert result["ok"] is False and "outway" in result["detail"]
+    assert result["ok"] is False
+    assert "outway" in result["detail"]
 
 
 async def test_a_peer_is_marked_as_example_and_nothing_crosses(
@@ -200,7 +206,8 @@ async def test_a_peer_is_marked_as_example_and_nothing_crosses(
         lambda request: seen.append(request) or httpx.Response(200, json={})
     )
     result = (await client.post(f"/api/peers/{created['id']}/test-connection")).json()
-    assert result["ok"] is False and "voorbeeld" in result["detail"]
+    assert result["ok"] is False
+    assert "voorbeeld" in result["detail"]
     assert seen == []
 
 
@@ -301,14 +308,14 @@ async def test_tekenbevoegde_accepts_and_the_signed_message_is_queued(
     )
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["decision"] == "accepted" and body["sent_to_contractor"] is True
+    assert body["decision"] == "accepted"
+    assert body["sent_to_contractor"] is True
 
     acceptance = await db_session.scalar(
         select(QuoteAcceptance).where(QuoteAcceptance.quote_id == received_quote.id)
     )
-    assert (
-        acceptance.form == "own_instance" and acceptance.signer_person_id == signer.id
-    )
+    assert acceptance.form == "own_instance"
+    assert acceptance.signer_person_id == signer.id
     (queued,) = (await db_session.execute(select(FederationOutbox))).scalars().all()
     assert queued.operation == "sendAcceptance"
     assert queued.path == f"/v1/offertes/{received_quote.id}/akkoorden"

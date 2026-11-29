@@ -133,7 +133,7 @@ async def _build(conn: asyncpg.Connection, base: URL, template: str) -> None:
         building = f"{template}_new"
         await conn.execute(f'DROP DATABASE IF EXISTS "{building}" WITH (FORCE)')
         await conn.execute(f'CREATE DATABASE "{building}"')
-        result = subprocess.run(  # noqa: S603 - fixed command, own interpreter
+        result = subprocess.run(
             [sys.executable, "-m", "alembic", "upgrade", "head"],
             cwd=BACKEND,
             env={
@@ -144,6 +144,7 @@ async def _build(conn: asyncpg.Connection, base: URL, template: str) -> None:
             },
             capture_output=True,
             text=True,
+            check=False,
         )
         if result.returncode != 0:
             raise RuntimeError(f"migrating the test template failed:\n{result.stderr}")

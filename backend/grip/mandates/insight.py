@@ -50,7 +50,7 @@ class Article:
 def _document(version: regulations.RegulationVersion) -> dict[str, Any]:
     loaded = yaml.safe_load(version.yaml)
     if not isinstance(loaded, dict):
-        raise ValueError("the regulation is not a mapping")
+        raise ValueError("the regulation is not a mapping")  # noqa: TRY004 - bad content, caught as ValueError
     return loaded
 
 
@@ -62,7 +62,7 @@ def regulation_name(version: regulations.RegulationVersion) -> str:
 def articles(version: regulations.RegulationVersion) -> list[Article]:
     found = _document(version).get("articles") or []
     if not isinstance(found, list):
-        raise ValueError("the articles are not a list")
+        raise ValueError("the articles are not a list")  # noqa: TRY004 - bad content, caught as ValueError
     return [
         Article(number=str(item.get("number", "")), text=str(item.get("text", "")))
         for item in found
@@ -215,7 +215,7 @@ async def _chosen_version(
 def _boolean(outputs: Mapping[str, Any], name: str) -> bool:
     value = outputs.get(name)
     if not isinstance(value, bool):
-        raise ValueError(f"{name} is not a boolean")
+        raise ValueError(f"{name} is not a boolean")  # noqa: TRY004 - bad content, caught as ValueError
     return value
 
 
@@ -231,19 +231,49 @@ def article_of(
     return None if node is None else str(node)
 
 
-def _evaluation_day(law: regulations.RegulationVersion) -> date:
-    """The day a version of the decree is asked about: today while it is in
-    force, its last day in force once a later version took over, its first
-    day while it is still to come."""
+async def _evaluation_day(
+    session: AsyncSession, law: regulations.RegulationVersion
+) -> date:
+    """The day a version of the decree is asked about, by its adoptions: today
+    while it is in force, its last day in force once a later adoption took
+    over, its first day while its adoption is still to come. A version never
+    adopted: its first day while that is to come, else today."""
     today = clock.today()
-    if law.valid_from > today:
-        return law.valid_from
-    later = [
-        found.valid_from
-        for found in regulations.versions(law.regulation_id)
-        if found.valid_from > law.valid_from
-    ]
-    return min(today, min(later) - timedelta(days=1)) if later else today
+    history = sorted(
+        (
+            found
+            for found in await service.adoptions(session)
+            if found.regulation_id == law.regulation_id
+        ),
+        key=lambda found: (found.effective_from, found.adopted_at),
+    )
+    # Each adoption holds from its day until the next one with a later day;
+    # of two on the same day the later adopted holds.
+    spans: list[tuple[date, date | None]] = []
+    for index, found in enumerate(history):
+        nexts = [
+            other.effective_from
+            for other in history[index + 1 :]
+            if other.effective_from > found.effective_from
+        ]
+        superseded = any(
+            other.effective_from == found.effective_from
+            for other in history[index + 1 :]
+        )
+        if found.version != law.valid_from or superseded:
+            continue
+        spans.append(
+            (found.effective_from, min(nexts) - timedelta(days=1) if nexts else None)
+        )
+    if not spans:
+        return max(today, law.valid_from)
+    for start, end in spans:
+        if start <= today and (end is None or today <= end):
+            return today
+    past = [end for _, end in spans if end is not None and end < today]
+    if past:
+        return max(past)
+    return min(start for start, _ in spans)
 
 
 async def _companions(session: AsyncSession, day: date) -> tuple[str, ...]:
@@ -266,11 +296,11 @@ def _annex_functions(outputs: Mapping[str, Any], part: str) -> dict[str, int | N
     """The functions the annex names for the part, in order, with their maximum."""
     rows = outputs.get("maximumbedragen_bijlage")
     if not isinstance(rows, list):
-        raise ValueError("maximumbedragen_bijlage is not a list")
+        raise ValueError("maximumbedragen_bijlage is not a list")  # noqa: TRY004 - bad content, caught as ValueError
     found: dict[str, int | None] = {}
     for row in rows:
         if not isinstance(row, Mapping):
-            raise ValueError("a row of the annex is not a mapping")
+            raise ValueError("a row of the annex is not a mapping")  # noqa: TRY004 - bad content, caught as ValueError
         if normalised(str(row.get("organisatieonderdeel", ""))) != part:
             continue
         title = normalised(str(row.get("functie", "")))
@@ -289,7 +319,7 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
     law = await _chosen_version(session, valid_from)
     part = normalised(await service.organisation_part(session))
     try:
-        day = _evaluation_day(law)
+        day = await _evaluation_day(session, law)
         extra = await _companions(session, day)
         common = {"handeling": service.ACCEPT_QUOTE, "organisatieonderdeel": part}
         annex = _annex_functions(
@@ -421,7 +451,7 @@ async def trial(
     law = await _chosen_version(session, valid_from)
     part = await service.organisation_part(session)
     try:
-        day = _evaluation_day(law)
+        day = await _evaluation_day(session, law)
         extra = await _companions(session, day)
         if person_id is None:
             chains = [

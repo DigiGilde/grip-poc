@@ -253,7 +253,8 @@ async def test_owner_gets_own_assignments_and_totals(pair):
     assert (third["lopend"], third["potentieel"], third["afgerond"]) == (3, 0, 0)
     # Counts only per kind of client.
     for group in clients.values():
-        assert "begroot" not in group and "uitputting" not in group
+        assert "begroot" not in group
+        assert "uitputting" not in group
 
     # Per brand: the agency 4 running, the brand 2. The brand is small and
     # takes the agency's amounts along.
@@ -263,7 +264,8 @@ async def test_owner_gets_own_assignments_and_totals(pair):
     assert brands["Voorbeeldmerk"]["lopend"] == 2
     assert brands["Voorbeeldmerk"]["merk"]["eenheid_kenmerk"] == "voorbeeldmerk"
     for group in brands.values():
-        assert "begroot" not in group and "uitputting" not in group
+        assert "begroot" not in group
+        assert "uitputting" not in group
 
     # Nothing names another client or its assignments.
     text = str(body)
@@ -298,7 +300,8 @@ async def test_a_unit_of_the_owner_lets_no_other_client_be_derived(pair):
     assert government["lopend"] == 1
     (brand,) = body["per_merk"]
     assert brand["lopend"] == 1
-    assert "begroot" not in brand and "uitputting" not in brand
+    assert "begroot" not in brand
+    assert "uitputting" not in brand
     assert "Directie" not in str(body)
 
 
@@ -499,7 +502,8 @@ async def test_amounts_follow_from_neither_grouping(pair):
     clients = _by(body["per_opdrachtgever"], "soort")
     assert (clients["overheid"]["lopend"], clients["derden"]["lopend"]) == (3, 3)
     for group in clients.values():
-        assert "begroot" not in group and "uitputting" not in group
+        assert "begroot" not in group
+        assert "uitputting" not in group
     brands = _by(body["per_merk"], "merk")
     assert {name: group["lopend"] for name, group in brands.items()} == {
         agency.name: 5,
@@ -509,7 +513,8 @@ async def test_amounts_follow_from_neither_grouping(pair):
     # One priced assignment in a hidden brand would follow from the
     # agency's total, so the agency loses its amounts too.
     for group in brands.values():
-        assert "begroot" not in group and "uitputting" not in group
+        assert "begroot" not in group
+        assert "uitputting" not in group
 
 
 async def test_brands_large_enough_show_their_amounts(pair):
@@ -530,7 +535,8 @@ async def test_brands_large_enough_show_their_amounts(pair):
     assert brands[agency.name]["begroot"]["bedrag_centen"] == 4 * AMOUNT
     assert brands["Voorbeeldmerk"]["begroot"]["bedrag_centen"] == 3 * AMOUNT
     for group in body["per_opdrachtgever"]:
-        assert "begroot" not in group and "uitputting" not in group
+        assert "begroot" not in group
+        assert "uitputting" not in group
 
 
 async def _brand_without_tooi(db: AsyncSession, p: Parties) -> None:

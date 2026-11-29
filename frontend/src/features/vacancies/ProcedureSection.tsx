@@ -58,7 +58,7 @@ function StepSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const [start, setStart] = useState(step.started_on ?? todayIso());
+  const [start, setStart] = useState(() => step.started_on ?? todayIso());
   const [end, setEnd] = useState(step.ended_on ?? '');
   const [note, setNote] = useState(step.note ?? '');
   const [problem, setProblem] = useState<string | null>(null);
@@ -118,7 +118,7 @@ export function PublishSheet({
 }) {
   const already = vacancy.channels ?? [];
   const [chosen, setChosen] = useState<Channel[]>(already.length > 0 ? already : ['internal']);
-  const [day, setDay] = useState(todayIso());
+  const [day, setDay] = useState(() => todayIso());
   const [problem, setProblem] = useState<string | null>(null);
   const change = useVacancyChange(
     vacancy.id,

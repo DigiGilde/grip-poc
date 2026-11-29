@@ -61,7 +61,8 @@ async def test_the_continuity_function_holder_reads_the_agency():
 
     for data_class in (A, B):
         got = await _decide(decider, holder, AGENCY, data_class)
-        assert got.allowed and got.reason == "relation:continuity"
+        assert got.allowed
+        assert got.reason == "relation:continuity"
     assert not (await _decide(decider, holder, CHILD, A)).allowed
     for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
         assert not (await _decide(decider, holder, AGENCY, data_class)).allowed
@@ -110,7 +111,8 @@ async def test_the_title_matches_ignoring_case_and_spaces():
 
     got = await _decide(LocalDecider(_source(titles)), holder, AGENCY, B)
 
-    assert got.allowed and got.reason == "relation:continuity"
+    assert got.allowed
+    assert got.reason == "relation:continuity"
     assert not (
         await _decide(
             LocalDecider(_source(titles, function="directeur-generaal vbr")),

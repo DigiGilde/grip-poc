@@ -181,9 +181,9 @@ export function FormSheet({
                   stable wrapper that React owns keeps the fields together, and
                   it spaces them, since the form now has one child to space. */}
               {/* A sheet is a state of its own: its one accent is its own. */}
-              <PrimaryTakenContext.Provider value={false}>
+              <PrimaryTakenContext value={false}>
                 <FormFields>{children}</FormFields>
-              </PrimaryTakenContext.Provider>
+              </PrimaryTakenContext>
               {/* Always there, hidden when empty: a direct child of nldd-form
                   that comes and goes blanks the page (see above). */}
               <nldd-form-actions hidden={orUndef(submitText === null)}>

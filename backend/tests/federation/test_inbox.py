@@ -31,7 +31,8 @@ async def test_stored_message_is_processed_once_a_handler_exists(
     assert await process_pending(db_session) == 1
     assert seen == [(peer.id, "sendQuote", example("quote")["id"])]
     row = (await db_session.execute(select(FederationInbox))).scalar_one()
-    assert row.processed_at is not None and row.result == {"ok": True}
+    assert row.processed_at is not None
+    assert row.result == {"ok": True}
     assert await process_pending(db_session) == 0, "not processed twice"
 
 

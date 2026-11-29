@@ -3,7 +3,7 @@
  * lists, its parts for this reader, where it stands, and the sheets that the
  * head and a part can both open.
  */
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { Course } from '@/ui/course';
 import type { Vacancy, VacancyOptions } from './api';
 import type { VacancyPart } from './partsApi';
@@ -45,7 +45,7 @@ export interface VacancyShell {
 export const VacancyShellContext = createContext<VacancyShell | null>(null);
 
 export function useVacancyShell(): VacancyShell {
-  const shell = useContext(VacancyShellContext);
+  const shell = use(VacancyShellContext);
   if (!shell) throw new Error('A part of a vacancy must be rendered inside VacancyLayout.');
   return shell;
 }

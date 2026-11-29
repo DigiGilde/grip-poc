@@ -222,8 +222,8 @@ def test_plain_has_one_form_for_one_value():
 
 
 def test_plain_refuses_a_moment_without_a_zone():
-    with pytest.raises(ValueError):
-        plain(datetime(2026, 1, 1))
+    with pytest.raises(ValueError, match="needs a time zone"):
+        plain(datetime(2026, 1, 1))  # noqa: DTZ001 - a naive moment is the input under test
 
 
 def test_a_float_stands_only_in_what_a_peer_sent():
@@ -270,7 +270,9 @@ def test_typed_and_normal_are_each_others_inverse():
 def test_a_new_row_says_every_column():
     row = _assignment()
     assert set(row) == set(columns_of(Assignment))
-    assert "version" not in row and "updated_at" not in row and "created_at" not in row
+    assert "version" not in row
+    assert "updated_at" not in row
+    assert "created_at" not in row
     # A default of the model is written down, not left to the database.
     line = _line(row["id"])
     assert line["kind"] == "personnel"
@@ -456,8 +458,10 @@ def test_a_new_owner_comes_after_the_old_one_stepped_down():
         {"role": {"id": "new", "role": "owner"}, "new": False, "demoted": ["old"]},
     )
     assert [type(effect) for effect in effects] == [Patch, Flush, Patch]
-    assert effects[0].id == "old" and effects[0].values == {"role": "manager"}
-    assert effects[2].id == "new" and effects[2].values == {"role": "owner"}
+    assert effects[0].id == "old"
+    assert effects[0].values == {"role": "manager"}
+    assert effects[2].id == "new"
+    assert effects[2].values == {"role": "owner"}
 
 
 def test_a_new_invitation_is_written_before_the_offer_that_names_it():
@@ -472,7 +476,8 @@ def test_a_new_invitation_is_written_before_the_offer_that_names_it():
         },
     )
     assert [type(effect) for effect in effects] == [Insert, Flush, Insert]
-    assert effects[0].table == "quote_invitation" and effects[2].table == "quote_offer"
+    assert effects[0].table == "quote_invitation"
+    assert effects[2].table == "quote_offer"
 
 
 def test_what_a_quote_replaces_is_in_the_fact():
@@ -486,7 +491,8 @@ def test_what_a_quote_replaces_is_in_the_fact():
         },
     )
     assert effects[0] == Patch("quote", "old", {"status": "superseded"})
-    assert effects[1].table == "quote" and effects[1].id == quote_id
+    assert effects[1].table == "quote"
+    assert effects[1].id == quote_id
     assert effects[2] == Patch(
         "assignment", "a", {"quote_date": "2026-11-03", "status": "quoted"}
     )

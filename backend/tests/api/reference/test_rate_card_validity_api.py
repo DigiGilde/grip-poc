@@ -11,7 +11,8 @@ async def test_cards_carry_their_validity(client, world, as_person):
     (card,) = [c for c in await _cards(client) if c["year"] == 2026]
     assert card["name"] == "Tarieven 2026"
     assert (card["valid_from"], card["valid_to"]) == ("2026-01-01", "2026-12-31")
-    assert card["spans_calendar_year"] is True and card["id"]
+    assert card["spans_calendar_year"] is True
+    assert card["id"]
     # A card answers to its id, and still to the year it starts in.
     by_id = await client.get(f"/api/rates/cards/{card['id']}")
     by_year = await client.get("/api/rates/cards/2026")
@@ -88,7 +89,8 @@ async def test_rates_valid_on_a_date_and_over_a_period(client, world, as_person)
     on_a_day = (
         await client.get("/api/rates/valid", params={"start_date": "2026-03-01"})
     ).json()
-    assert on_a_day["crosses_cards"] is False and on_a_day["has_gap"] is False
+    assert on_a_day["crosses_cards"] is False
+    assert on_a_day["has_gap"] is False
     assert on_a_day["summary"] == "Volgens Tarieven 2026, geldig t/m 14 juli 2026."
     (stretch,) = on_a_day["stretches"]
     assert stretch["card_name"] == "Tarieven 2026"
@@ -100,7 +102,8 @@ async def test_rates_valid_on_a_date_and_over_a_period(client, world, as_person)
             params={"start_date": "2026-06-01", "end_date": "2026-09-30"},
         )
     ).json()
-    assert period["crosses_cards"] is True and period["rates_differ"] is True
+    assert period["crosses_cards"] is True
+    assert period["rates_differ"] is True
     assert [(s["start_date"], s["end_date"]) for s in period["stretches"]] == [
         ("2026-06-01", "2026-07-14"),
         ("2026-07-15", "2026-09-30"),

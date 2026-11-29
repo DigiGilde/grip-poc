@@ -331,7 +331,7 @@ export function OpenCell({
             )}
           </span>
         </nldd-text>
-        {(supportingText || children) && (
+        {Boolean(supportingText || children) && (
           <nldd-container layout="row" gap="8">
             {supportingText && (
               <nldd-text size="xs" line-height="tight">

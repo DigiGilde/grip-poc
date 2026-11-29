@@ -327,7 +327,7 @@ describe('MoneyPage', () => {
       container.querySelector('[text="Onderdelen"]')?.closest('nldd-list-item'),
     ).toHaveTextContent('1');
     expect(container.querySelectorAll('nldd-list-item')).toHaveLength(1);
-    expect(screen.queryByText('Er zijn voor jou geen cijfers')).toBeNull();
+    expect(screen.queryByText('Er zijn voor jou geen cijfers')).not.toBeInTheDocument();
   });
 
   it('shows the rows it has when one source fails', async () => {

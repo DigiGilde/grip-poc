@@ -166,7 +166,7 @@ function Landing({ assignment, parts, course }: LandingProps) {
             appearance="primary"
             text={action.text}
             loading={step.isPending}
-            onClick={() => (inPlace ? step.mutate(inPlace) : navigate(action.href))}
+            onClick={() => (inPlace ? step.mutate(inPlace) : void navigate(action.href))}
           />
         ) : undefined
       }

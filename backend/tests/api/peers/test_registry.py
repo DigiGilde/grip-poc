@@ -73,7 +73,8 @@ async def test_the_bootstrap_enters_a_peer_and_updates_it(
     assert body["base_uri"] == "https://grip-nldd.voorbeeld.example"
     assert body["role"] == "counterpart"
     assert body["financial_inspection"] is True
-    assert body["is_example"] is True and body["is_active"] is True
+    assert body["is_example"] is True
+    assert body["is_active"] is True
 
     # A beheerder switched it off; the bootstrap comes back every hour.
     row = await db_session.scalar(select(Peer).where(Peer.peer_id == PEER["peer_id"]))
@@ -94,7 +95,8 @@ async def test_the_bootstrap_enters_a_peer_and_updates_it(
     body = again.json()
     assert body["role"] == "parent"
     assert body["grant_hashes"] == {"grip-opdrachtverkeer": "$1$4$tweede"}
-    assert body["is_active"] is False and body["financial_inspection"] is False
+    assert body["is_active"] is False
+    assert body["financial_inspection"] is False
     assert body["version"] == row.version
 
     audits = (
@@ -211,7 +213,8 @@ async def test_the_bootstrap_tests_the_connection(
         headers=AUTH,
     )
     assert result.status_code == 200, result.text
-    assert result.json()["ok"] is True and result.json()["key_count"] == 1
+    assert result.json()["ok"] is True
+    assert result.json()["key_count"] == 1
 
     unknown = await client.post(
         "/api/peers/registry/test-connection",
@@ -232,7 +235,8 @@ async def test_only_the_bootstrap_registers_and_only_there():
     bootstrap = Subject.for_machine(MACHINE_FSC_BOOTSTRAP)
     assert await decide(decider, bootstrap, Action.REGISTER_PEER, _instance("true"))
     refused = await decide(decider, bootstrap, Action.REGISTER_PEER, _instance("false"))
-    assert not refused and refused.reason == "not_an_example_instance"
+    assert not refused
+    assert refused.reason == "not_an_example_instance"
     other = Subject.for_machine("wies")
     assert not await decide(decider, other, Action.REGISTER_PEER, _instance("true"))
     # The key opens nothing else.

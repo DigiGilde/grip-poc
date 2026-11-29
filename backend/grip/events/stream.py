@@ -255,7 +255,7 @@ _tables: dict[str, type] | None = None
 
 
 def _model_of(kind: str) -> type | None:
-    global _tables
+    global _tables  # noqa: PLW0603 - a lazily built table
     if _tables is None:
         _tables = {
             mapper.local_table.name: mapper.class_
@@ -321,10 +321,13 @@ def _resolve(session: Session, event: StreamEvent) -> None:
         if row is not None:
             for name, value in _facts(row).items():
                 found.setdefault(name, value)
-        elif kind.startswith("person") and "person_id" not in found:
+        elif (
+            kind.startswith("person")
+            and "person_id" not in found
             # Some records about a person carry the person's id as their own.
-            if _load(session, "person", subject_id) is not None:
-                found["person_id"] = subject_id
+            and _load(session, "person", subject_id) is not None
+        ):
+            found["person_id"] = subject_id
     # Follow one link at a time until a case turns up.
     followed: set[str] = set()
     for _ in range(4):
@@ -422,12 +425,12 @@ def columns_of(event: StreamEvent) -> dict[str, Any]:
 
 
 @sa_event.listens_for(StreamEvent, "init")
-def _number(target: StreamEvent, args: Any, kwargs: Any) -> None:
+def _number(target: StreamEvent, args: Any, kwargs: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     target._order = next(_order)  # type: ignore[attr-defined]
 
 
 @sa_event.listens_for(Session, "before_flush")
-def _seal(session: Session, flush_context: Any, instances: Any) -> None:
+def _seal(session: Session, flush_context: Any, instances: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     pending = sorted(
         (
             obj

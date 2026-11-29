@@ -347,7 +347,9 @@ def test_the_table_of_a_limit_does_not_grow_without_end(monkeypatch) -> None:
         limiter.allow(f"203.0.113.{number}")
     assert len(limiter._calls) <= 100
     # A key over its limit stays refused while it keeps calling.
-    assert limiter.allow("a") and limiter.allow("a") and not limiter.allow("a")
+    assert limiter.allow("a")
+    assert limiter.allow("a")
+    assert not limiter.allow("a")
 
 
 def test_a_person_is_limited_and_another_is_not() -> None:

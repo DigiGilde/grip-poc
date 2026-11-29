@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { AuthGuest, AuthPerson } from '@/api/auth';
 
 export type AuthState =
@@ -27,7 +27,7 @@ export interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function useAuth(): AuthContextValue {
-  const value = useContext(AuthContext);
+  const value = use(AuthContext);
   if (!value) throw new Error('useAuth must be used inside an AuthProvider');
   return value;
 }

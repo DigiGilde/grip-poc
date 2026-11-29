@@ -209,7 +209,7 @@ export function CostsPage() {
                   ...points,
                 ];
                 return (
-                  <OpenRow key={item.id} onOpen={() => navigate(path)}>
+                  <OpenRow key={item.id} onOpen={() => void navigate(path)}>
                     <nldd-cell row-header>
                       <nldd-container gap="4">
                         <nldd-link href={path} text={costItemName(item)} />
@@ -264,7 +264,7 @@ export function CostsPage() {
       <ItemSheet
         target={adding}
         onClose={() => setAdding(null)}
-        onCreated={(item) => navigate(costItemPath(item.id, year))}
+        onCreated={(item) => void navigate(costItemPath(item.id, year))}
       />
     </div>
   );

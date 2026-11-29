@@ -216,8 +216,8 @@ async def test_registered_connection(
     body: PeerRegistryTest,
     decider: AccessDecider,
     db: DbSession,
-    settings: Settings = Depends(get_settings),
-    outway: OutwayClient = Depends(get_outway_client),
+    settings: Settings = Depends(get_settings),  # noqa: PT028 - a route, not a test
+    outway: OutwayClient = Depends(get_outway_client),  # noqa: PT028 - a route, not a test
 ) -> dict[str, Any]:
     """ "Test de verbinding" for the FSC bootstrap, by peer id (ADR 0062)."""
     await _require_bootstrap(decider, settings)
@@ -340,7 +340,7 @@ async def test_connection(
     peer_row_id: UUID,
     access: RequestAccess,
     db: DbSession,
-    outway: OutwayClient = Depends(get_outway_client),
+    outway: OutwayClient = Depends(get_outway_client),  # noqa: PT028 - a route, not a test
 ) -> dict[str, Any]:
     """Ask the peer for its public keys, through the outway.
 

@@ -271,7 +271,8 @@ async def test_no_intended_person_from_preview_to_federated_quote(
         actor=beheerder,
     )
     agreed = await assignment_report.accepted_quote(db_session, assignment.id)
-    assert agreed is not None and len(agreed.lines) == 3
+    assert agreed is not None
+    assert len(agreed.lines) == 3
     _assert_anonymous("the agreed part of the report", repr(agreed), people)
     (accepted,) = [payload for kind, payload in seen if kind == events.QUOTE_ACCEPTED]
     _assert_anonymous("the quote.accepted event", accepted, people)

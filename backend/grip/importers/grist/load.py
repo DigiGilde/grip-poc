@@ -372,11 +372,7 @@ class Loader:
         """The shortest legal series of transitions to the target status."""
         if assignment.status == target:
             return []
-        extra = (
-            assignments._INTERNAL_EXTRA  # noqa: SLF001 - the rule lives there
-            if assignment.kind == "internal"
-            else {}
-        )
+        extra = assignments._INTERNAL_EXTRA if assignment.kind == "internal" else {}
         queue: deque[tuple[str, list[str]]] = deque([(assignment.status, [])])
         seen = {assignment.status}
         while queue:

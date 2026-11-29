@@ -211,7 +211,7 @@ export function VacancyLayout() {
   return (
     <>
       {partsQuery.data ? (
-        <VacancyShellContext.Provider
+        <VacancyShellContext
           value={{
             vacancy,
             options: options.data,
@@ -228,7 +228,7 @@ export function VacancyLayout() {
           <PageBoundary resetKey={pathname}>
             <Outlet />
           </PageBoundary>
-        </VacancyShellContext.Provider>
+        </VacancyShellContext>
       ) : (
         <Page
           kind="document"

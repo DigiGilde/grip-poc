@@ -187,7 +187,7 @@ def _check_text_settings(value: Any) -> dict[str, str]:
 
 TEXT_SETTINGS = instance_settings.declare(
     "vacancy.text_settings",
-    {name: "" for name in _TEXT_SETTING_FIELDS},
+    dict.fromkeys(_TEXT_SETTING_FIELDS, ""),
     _check_text_settings,
     "Wat een standaard vacaturetekst invult: naam van het onderdeel, "
     "standplaats, website en bij wie een sollicitant terecht kan.",
@@ -951,7 +951,7 @@ async def rekey_library(db: AsyncSession) -> int:
             if "body" in entry:
                 body, places = rekey(entry["body"])
                 found += places
-                entry = {**entry, "body": body}
+                entry = {**entry, "body": body}  # noqa: PLW2901 - replaced in place
             sections.append(entry)
         if found:
             template.sections = sections

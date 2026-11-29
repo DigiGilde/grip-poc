@@ -70,7 +70,8 @@ async def test_hash_is_sha256_over_the_stored_canonical_form(quoted):
     # Independent of rfc8785: for this content (ASCII keys, integers and
     # strings only) canonical JSON equals sorted keys without whitespace.
     contract = json.loads(quote.canonical)
-    assert contract["naam"] == quote.snapshot["name"] and "name" not in contract
+    assert contract["naam"] == quote.snapshot["name"]
+    assert "name" not in contract
     assert contract["regels"][0]["soort"] == "personeel"
     assert (
         quote.canonical
@@ -181,16 +182,16 @@ async def test_own_instance_needs_a_signature(db_session, quoted):
 async def test_own_instance_is_idempotent_on_the_message_id(db_session, quoted):
     _, quote = quoted
     message_id = uuid.uuid4()
-    kwargs = dict(
-        quote_hash=quote.snapshot_hash,
-        signer_name="Tekenbevoegde",
-        signer_email="teken@example.org",
-        organisation=ORG,
-        form="own_instance",
-        jws="aaa.bbb.ccc",
-        acceptance_id=message_id,
-        origin="remote",
-    )
+    kwargs = {
+        "quote_hash": quote.snapshot_hash,
+        "signer_name": "Tekenbevoegde",
+        "signer_email": "teken@example.org",
+        "organisation": ORG,
+        "form": "own_instance",
+        "jws": "aaa.bbb.ccc",
+        "acceptance_id": message_id,
+        "origin": "remote",
+    }
     first = await quotes.accept_quote(db_session, quote.id, **kwargs)
     again = await quotes.accept_quote(db_session, quote.id, **kwargs)
 
@@ -199,13 +200,13 @@ async def test_own_instance_is_idempotent_on_the_message_id(db_session, quoted):
 
 async def test_signing_link_needs_an_invitation(db_session, quoted, beheerder):
     _, quote = quoted
-    kwargs = dict(
-        quote_hash=quote.snapshot_hash,
-        signer_name="Gast",
-        signer_email="gast@example.org",
-        organisation=ORG,
-        form="signing_link",
-    )
+    kwargs = {
+        "quote_hash": quote.snapshot_hash,
+        "signer_name": "Gast",
+        "signer_email": "gast@example.org",
+        "organisation": ORG,
+        "form": "signing_link",
+    }
     with pytest.raises(DomainValidationError):
         await quotes.accept_quote(db_session, quote.id, **kwargs)
 

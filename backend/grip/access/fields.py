@@ -109,9 +109,7 @@ def _unclassified(
         path = f"{prefix}{name}"
         markers = _markers(model, name)
         children = _nested_models(info.annotation)
-        if len(markers) != 1:
-            problems.append(path)
-        elif isinstance(markers[0], NestedFields) != bool(children):
+        if len(markers) != 1 or isinstance(markers[0], NestedFields) != bool(children):
             problems.append(path)
         if recurse:
             for child in children:
@@ -235,7 +233,7 @@ def set_read_observer(
     observer: Callable[[BaseModel, DataClass], None] | None,
     data_classes: Iterable[DataClass] = (),
 ) -> None:
-    global _read_observer, _observed
+    global _read_observer, _observed  # noqa: PLW0603 - a test seam
     _read_observer = observer
     _observed = frozenset(data_classes)
 
@@ -283,7 +281,7 @@ def _filter_value(value: Any, dumped: Any, allowed: frozenset[DataClass]) -> Any
             for v, d in zip(value, dumped, strict=True)
             if (item := _filter_value(v, d, allowed)) is not _ABSENT
         ]
-        return items if items else _ABSENT
+        return items or _ABSENT
     if isinstance(value, Mapping):
         if not value:
             return {}
@@ -292,7 +290,7 @@ def _filter_value(value: Any, dumped: Any, allowed: frozenset[DataClass]) -> Any
             for (_k, v), dumped_key in zip(value.items(), dumped, strict=True)
             if (item := _filter_value(v, dumped[dumped_key], allowed)) is not _ABSENT
         }
-        return entries if entries else _ABSENT
+        return entries or _ABSENT
     # ``None`` in an optional nested field, or a plain value where a schema
     # was expected: nothing to filter into, so nothing is passed on.
     return None

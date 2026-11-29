@@ -108,10 +108,10 @@ describe('Start: the to-do block', () => {
     expect(first?.getAttribute('supporting-text')).toBe(
       'Opdracht Alfa 2026, vóór 7 apr 2026, daarna nog 7 maanden',
     );
-    expect(items[0]!.getAttribute('href')).toBe('/opdrachten/a1/afsluiten');
+    expect(items[0]!).toHaveAttribute('href', '/opdrachten/a1/afsluiten');
     expect(items[0]!.querySelector('nldd-badge')?.getAttribute('text')).toBe('Te laat');
     expect(items[1]!.querySelector('nldd-badge')).toBeNull();
-    expect(items[2]!.getAttribute('href')).toBe('/taken');
+    expect(items[2]!).toHaveAttribute('href', '/taken');
     expect(items[2]!.querySelector('nldd-text-cell')?.getAttribute('text')).toBe('Alle taken (10)');
   });
 
@@ -501,7 +501,7 @@ describe('Start: what is new', () => {
   it('leaves the block out when nothing happened', async () => {
     const { container } = renderStart(NOTHING);
     await waitFor(() => expect(titles(container)).toContain('Te doen'));
-    await waitFor(() => expect(screen.queryByText('Laden')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Laden')).not.toBeInTheDocument());
     expect(titles(container)).not.toContain('Nieuw');
   });
 });

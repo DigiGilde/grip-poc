@@ -446,7 +446,7 @@ export function Timeline<R, B>({
                             />
                           ))}
                           <span className="grip-board__sr-only">
-                            {cellDescription(row as TimelineRow, column)}
+                            {cellDescription(row, column)}
                           </span>
                         </td>
                       );

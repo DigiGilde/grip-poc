@@ -31,9 +31,9 @@ def test_normalise_strips_and_drops_empty_lines():
             "summary": "  ",
         }
     )
-    assert (
-        out["agreed"] == ["A"] and out["delivered"] == ["B"] and out["summary"] is None
-    )
+    assert out["agreed"] == ["A"]
+    assert out["delivered"] == ["B"]
+    assert out["summary"] is None
 
 
 def test_normalise_refuses_an_empty_description():
@@ -61,14 +61,16 @@ def test_normalise_trims_text_and_reads_the_old_string_form():
         {"description": "Oud", "reason": None},
         {"description": "Nieuw", "reason": "Geen tijd"},
     ]
-    assert out["period"] is None and out["total_cost"] is None
+    assert out["period"] is None
+    assert out["total_cost"] is None
 
 
 def test_normalise_keeps_period_and_total_cost():
     period = {"start_date": "2026-01-01", "end_date": "2026-06-30"}
     cost = {"amount_cents": 123, "currency": "EUR"}
     out = normalise({"period": period, "total_cost": cost})
-    assert out["period"] == period and out["total_cost"] == cost
+    assert out["period"] == period
+    assert out["total_cost"] == cost
 
 
 def test_old_reports_with_strings_still_read():
@@ -137,7 +139,8 @@ async def test_draft_fills_agreed_period_and_cost(db_session, completed_assignme
     assert d["period"] == {"start_date": "2026-01-01", "end_date": "2026-06-30"}
     assert d["total_cost"]["currency"] == "EUR"
     assert d["total_cost"]["amount_cents"] == 6 * 18_000_00
-    assert d["delivered"] == [] and d["not_delivered"] == []
+    assert d["delivered"] == []
+    assert d["not_delivered"] == []
     assert d["summary"] is None
     assert d["open_months"] == []
 
@@ -280,7 +283,8 @@ def test_the_report_hash_covers_the_message_without_its_id():
     sent = terms.to_contract(message(uri, report))
     assert sent[terms.term("assignment_uri")] == uri
     assert sent[terms.term("issued_at")] == report["issued_at"]
-    assert terms.term("period") not in sent and "id" not in sent
+    assert terms.term("period") not in sent
+    assert "id" not in sent
     assert sent[terms.term("not_delivered")][1] == {
         terms.term("description"): "Training"
     }

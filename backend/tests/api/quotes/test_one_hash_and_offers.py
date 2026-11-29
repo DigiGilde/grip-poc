@@ -254,7 +254,8 @@ async def test_the_hash_is_one_value_on_document_and_every_acceptance(
     acceptance = await accept_received_quote(
         db_session, received.id, actor=world.signer
     )
-    assert acceptance.form == "own_instance" and acceptance.quote_hash == the_hash
+    assert acceptance.form == "own_instance"
+    assert acceptance.quote_hash == the_hash
     (message,) = (await db_session.execute(select(FederationOutbox))).scalars().all()
     assert message.operation == "sendAcceptance"
     assert message.payload["offerte_hash"] == the_hash
@@ -339,10 +340,12 @@ async def test_received_quote_is_kept_as_received_or_refused(db_session, world):
         claimed_hash=stated,
         **arguments,
     )
-    assert bytes(quote.canonical) == canonical and quote.snapshot_hash == stated
+    assert bytes(quote.canonical) == canonical
+    assert quote.snapshot_hash == stated
     assert quote.total_cents == 150000
     line = quote.snapshot["lines"][0]
-    assert line["kind"] == "fixed" and line["toelichting_leverancier"] == "Fictief"
+    assert line["kind"] == "fixed"
+    assert line["toelichting_leverancier"] == "Fictief"
 
 
 # --- offers ------------------------------------------------------------------
@@ -396,7 +399,8 @@ async def test_offered_through_the_clients_grip_then_as_document_then_signed_pdf
     assert first.status_code == 201, first.text
     (offer,) = first.json()["offers"]
     assert offer["channel"] == "client_instance"
-    assert offer["recipient"] == CLIENT_INSTANCE and offer["delivery"] == "pending"
+    assert offer["recipient"] == CLIENT_INSTANCE
+    assert offer["delivery"] == "pending"
     assert offer["offered_by_name"] == world.manager.name
     (out,) = (await db_session.execute(select(FederationOutbox))).scalars().all()
     assert out.operation == "sendQuote"
@@ -460,7 +464,7 @@ async def test_offered_through_the_clients_grip_then_as_document_then_signed_pdf
 
 
 @pytest.mark.parametrize(
-    "setup,expected",
+    ("setup", "expected"),
     [
         ("no_identity", "TOOI-URI is niet ingesteld"),
         ("no_instance", "gebruikt grip nog niet"),
@@ -495,7 +499,8 @@ async def test_clients_grip_is_refused_with_a_reason_when_not_connected(
 
     quote = await _issue(act_as, world)
     channel = {c["channel"]: c for c in quote["channels"]}["client_instance"]
-    assert channel["available"] is False and expected in channel["reason"]
+    assert channel["available"] is False
+    assert expected in channel["reason"]
 
     response = await act_as(world.manager).post(
         f"/api/quotes/{quote['id']}/offers", json={"channel": "client_instance"}
@@ -521,9 +526,8 @@ async def test_signing_link_is_a_channel_and_an_invitation_is_an_offer(
     )
     assert offered.status_code == 201, offered.text
     (offer,) = offered.json()["offers"]
-    assert (
-        offer["channel"] == "signing_link" and offer["recipient"] == world.signer.email
-    )
+    assert offer["channel"] == "signing_link"
+    assert offer["recipient"] == world.signer.email
     # The invited person can sign, as with an invitation made the old way.
     assert (
         await act_as(world.signer).get(f"/api/signing/quotes/{quote['id']}")

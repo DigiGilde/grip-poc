@@ -165,7 +165,8 @@ class LineDecision:
                 return [f"personeelsregel mist {', '.join(missing)}"]
             if self.rate_category not in ("A", "B", "C", "D", "E"):
                 return [f"onbekende categorie {self.rate_category}"]
-            assert self.start_date and self.end_date
+            assert self.start_date
+            assert self.end_date
             if self.end_date < self.start_date:
                 return ["einddatum ligt voor begindatum"]
             return []

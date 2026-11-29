@@ -17,6 +17,7 @@ in its place.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import string
 from collections.abc import Mapping
@@ -1007,10 +1008,8 @@ def _values(
             # A month is also a billing period, for a task of an older plan.
             values["periode"] = words
     elif kind in ("billing_period", "period_correction"):
-        try:
+        with contextlib.suppress(ValueError, IndexError):
             values["periode"] = period_words(task.repeat_key or "")
-        except (ValueError, IndexError):
-            pass
         correction = context.corrections.get(task.subject_id or "")
         if correction is not None:
             # Whole euros: the exact amount is on the page it leads to.

@@ -223,13 +223,13 @@ class InMemoryRelationSource:
     assignment_roles: dict[tuple[UUID, UUID], AssignmentRole] = field(
         default_factory=dict
     )
-    # (person_id, assignment_id, start, end)
+    # Tuples of person_id, assignment_id, start, end
     allocations: list[tuple[UUID, UUID, date, date | None]] = field(
         default_factory=list
     )
-    # (manager_id, person_id)
+    # Pairs of manager_id, person_id
     line_managers: set[tuple[UUID, UUID]] = field(default_factory=set)
-    # (person_id, cost_item_id)
+    # Pairs of person_id, cost_item_id
     cost_item_managers: set[tuple[UUID, UUID]] = field(default_factory=set)
     uncovered_cost_items: set[UUID] = field(default_factory=set)
     # quote_id -> invitations as (invitation_id, lowercased email, person_id)
@@ -240,10 +240,10 @@ class InMemoryRelationSource:
     peers: dict[str, frozenset[PeerRole]] = field(default_factory=dict)
     # peer_id -> the continuity function recorded on the peer.
     continuity_functions: dict[str, str] = field(default_factory=dict)
-    # (peer_id, assignment_id)
+    # Pairs of peer_id, assignment_id
     peer_clients: set[tuple[str, UUID]] = field(default_factory=set)
     peer_contractors: set[tuple[str, UUID]] = field(default_factory=set)
-    # (peer_id, cost_item_id)
+    # Pairs of peer_id, cost_item_id
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
     organisation_owners: set[UUID] = field(default_factory=set)

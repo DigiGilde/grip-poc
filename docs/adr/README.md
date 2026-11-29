@@ -84,6 +84,7 @@ Een besluit wordt niet herschreven. Is het later bijgesteld, dan staat onderaan 
 | 0012 Factuurgegevens | 0039 | Een factuurverzoek per periode als bewaard document |
 | 0013 Wies zonder FSC | 0022 | Een nieuwe collega is eerst in grip bekend |
 | 0015 De outbox als naad | 0028, 0061 | Gebeurtenissen worden eerst in een stroom vastgelegd; spoor B meldt wat niet aankomt via de servicelaag van spoor A |
+| 0016 Een instantie is opdrachtgever en opdrachtnemer | aanvulling in 0016 | Een moeder en een dochter zijn ook elkaars tegenpartij |
 | 0018 Vacatureformulier en tekst | aanvulling in 0018, 0034, 0035, 0057 | Het formulier wordt bewaard; teksten uit een bibliotheek; lokaal een ontwikkelmodel; de worker ruimt elke dag op |
 | 0020 Een hash per offerte | 0030 | Ook het bestand ligt vast, met een eigen kenmerk |
 | 0023 Aangeleverd is niet gefactureerd | 0039 | Aangeleverd heeft een ontvanger en een moment |

@@ -401,7 +401,8 @@ async def test_a_team_member_gets_no_address_to_the_budget_or_the_quote(
     )
     mine = (await as_person(world.member).get("/api/tasks/mine")).json()["items"]
     by_id = {item["id"]: item for item in mine}
-    assert str(budget.id) in by_id and str(quote.id) in by_id
+    assert str(budget.id) in by_id
+    assert str(quote.id) in by_id
     for task in (budget, quote):
         assert by_id[str(task.id)].get("work_href") is None
         assert by_id[str(task.id)].get("step_href") is None

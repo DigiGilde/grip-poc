@@ -43,7 +43,8 @@ async def test_the_reason_names_the_relation_before_the_function(world) -> None:
     manager = world.subject("manager")
     both = Subject.for_person(manager.person_id, {BEHEERDER})
     decision = await decide(world.decider, both, Action.CLOSE_DOSSIER, own)
-    assert decision.allowed and decision.reason == "relation:manager"
+    assert decision.allowed
+    assert decision.reason == "relation:manager"
     alone = await decide(
         world.decider,
         world.subject("beheerder"),
@@ -77,7 +78,8 @@ async def test_the_owner_and_a_manager_close_but_do_not_reopen(world) -> None:
         subject = world.subject(name)
         assert await decide(world.decider, subject, Action.CLOSE_DOSSIER, own), name
         refused = await decide(world.decider, subject, Action.REOPEN_DOSSIER, own)
-        assert not refused.allowed and refused.reason == "no_grant", name
+        assert not refused.allowed, name
+        assert refused.reason == "no_grant", name
 
 
 async def test_the_beheerder_reopens_on_the_function(world) -> None:
@@ -87,12 +89,14 @@ async def test_the_beheerder_reopens_on_the_function(world) -> None:
     decision = await decide(
         world.decider, world.subject("beheerder"), Action.REOPEN_DOSSIER, own
     )
-    assert decision.allowed and decision.reason == "function:beheerder"
+    assert decision.allowed
+    assert decision.reason == "function:beheerder"
     # Managing the assignment as well adds nothing: no relation reopens.
     manager = world.subject("manager")
     both = Subject.for_person(manager.person_id, {BEHEERDER})
     decision = await decide(world.decider, both, Action.REOPEN_DOSSIER, own)
-    assert decision.allowed and decision.reason == "function:beheerder"
+    assert decision.allowed
+    assert decision.reason == "function:beheerder"
 
 
 async def test_reopening_a_dossier_needs_one_assignment(world) -> None:
@@ -105,7 +109,8 @@ async def test_reopening_a_dossier_needs_one_assignment(world) -> None:
         decision = await decide(
             world.decider, beheerder, Action.REOPEN_DOSSIER, resource
         )
-        assert not decision.allowed and decision.reason == "not_applicable", resource
+        assert not decision.allowed, resource
+        assert decision.reason == "not_applicable", resource
     nobody = await _allowed(world, Resource.assignment(None), Action.REOPEN_DOSSIER)
     assert nobody == set()
 

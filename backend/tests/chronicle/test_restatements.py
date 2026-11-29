@@ -156,7 +156,8 @@ async def test_a_note_goes_and_every_stand_stays_whole(walk, db_session):
         is None
     )
     report = await differences(db_session, aid)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
     assert (await verify_stream(db_session)).intact
     assert await _still_holding(db_session, walk, TEXT) == []
     erasure = await db_session.scalar(
@@ -183,7 +184,8 @@ async def test_a_note_goes_and_every_stand_stays_whole(walk, db_session):
     # A cut before the herstelfeit reads the moment whole as well.
     (cut,) = await ChronicleRepository(db_session).grams(aid, upto=born)
     assert cut.restated_by == (herstel.seq,)
-    assert cut.fields is not None and cut.fields["assignment"]["notes"] is None
+    assert cut.fields is not None
+    assert cut.fields["assignment"]["notes"] is None
     for seen in walk.seen:
         then = await walk.stand(seen.seq)
         assert then["incomplete"] is False, seen.label
@@ -275,7 +277,8 @@ async def test_the_same_text_in_another_fact_goes_with_it(walk, db_session):
     assert herstel[1].fields["removed"] == [
         {"path": "line.detail", "label": "Omschrijving"}
     ]
-    assert await _erased(db_session, born) and await _erased(db_session, line_moment)
+    assert await _erased(db_session, born)
+    assert await _erased(db_session, line_moment)
     detail = await db_session.scalar(
         select(BudgetLine.detail).where(BudgetLine.id == line_id)
     )
@@ -430,7 +433,8 @@ async def test_taking_out_a_text_of_a_restated_moment_again(walk, db_session):
         await walk.moments(walk.cast.beheerder)
     )
     report = await differences(db_session, aid)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
 
 
 async def test_a_closed_dossier_keeps_no_text_that_never_belonged(walk, db_session):
@@ -526,7 +530,8 @@ async def test_the_reason_of_a_reopened_dossier_goes_with_its_change_line(
     assert body["stand"]["moment"]["lines"] == []
     assert body["stand"]["removable_texts"] == []
     report = await differences(db_session, aid)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
     [moment] = [
         moment
         for moment in await walk.moments(walk.cast.beheerder)

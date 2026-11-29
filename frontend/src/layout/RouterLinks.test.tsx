@@ -14,7 +14,7 @@ describe('RouterLinks', () => {
     );
     const wrapper = container.firstElementChild as HTMLElement;
     expect(wrapper).toHaveAttribute('slot', 'header');
-    expect(wrapper.style.display).toBe('contents');
+    expect(wrapper).toHaveStyle({ display: 'contents' });
   });
 
   it('carries no slot unless asked', () => {

@@ -135,7 +135,8 @@ describe('the state of the budget', () => {
       plain(cell.getAttribute('text')),
     );
     expect(shown.slice(0, 3)).toEqual(['**Totaal**', '**€ 187.800**', '**€ 27.000**']);
-    expect(table.getAttribute('accessible-label')).toBe(
+    expect(table).toHaveAttribute(
+      'accessible-label',
       'Stand per begrotingsregel, de hele looptijd',
     );
   });
@@ -370,10 +371,14 @@ describe('the state of the budget', () => {
       expect(container.querySelector('nldd-banner[variant="warning"]')).not.toBeNull(),
     );
     const banner = container.querySelector('nldd-banner[variant="warning"]') as Element;
-    expect(banner.getAttribute('text')).toBe(
+    expect(banner).toHaveAttribute(
+      'text',
       'Hosting staat op 2031, buiten de looptijd van de opdracht',
     );
-    expect(banner.getAttribute('supporting-text')).toContain('of wijzig de looptijd.');
+    expect(banner).toHaveAttribute(
+      'supporting-text',
+      expect.stringContaining('of wijzig de looptijd.'),
+    );
     expect(banner.getAttribute('supporting-text')).not.toContain('Overzicht');
   });
 });
@@ -454,7 +459,7 @@ describe('the choice of a year', () => {
       expect(asked(fetchMock)).toContain('/api/assignments/a1/financial?year=2027'),
     );
     const table = await standOf(container);
-    expect(table.getAttribute('accessible-label')).toBe('Stand per begrotingsregel, 2027');
+    expect(table).toHaveAttribute('accessible-label', 'Stand per begrotingsregel, 2027');
     const text = allText(container);
     expect(text).toContain('Over 2027. Stand t/m februari 2026 (laatst afgesloten maand).');
     expect(text).toContain('Offerte met akkoord over de hele looptijd: € 190.000');
@@ -487,8 +492,8 @@ describe('changing the budget from the state', () => {
     const table = await standOf(container);
     await waitFor(() => expect(table.querySelector('nldd-link')).not.toBeNull());
     const name = table.querySelector('nldd-link') as Element;
-    expect(name.getAttribute('text')).toBe('Productmanager');
-    expect(name.getAttribute('accessible-label')).toBe('Bewerk Productmanager');
+    expect(name).toHaveAttribute('text', 'Productmanager');
+    expect(name).toHaveAttribute('accessible-label', 'Bewerk Productmanager');
     act(() => {
       name.dispatchEvent(new Event('click', { cancelable: true }));
     });
@@ -520,7 +525,7 @@ describe('changing the budget from the state', () => {
     const table = await standOf(container);
     await waitFor(() => expect(table.querySelector('nldd-icon-button')).not.toBeNull());
     const more = table.querySelector('nldd-icon-button') as Element;
-    expect(more.getAttribute('accessible-label')).toBe('Meer acties voor Productmanager');
+    expect(more).toHaveAttribute('accessible-label', 'Meer acties voor Productmanager');
     expect(
       [...more.querySelectorAll('nldd-menu-item')].map((item) => item.getAttribute('text')),
     ).toEqual(['Bekijk inzet', 'Verwijder']);
@@ -579,7 +584,7 @@ describe('changing the budget from the state', () => {
     const { container } = renderStand();
     await standOf(container);
     const button = container.querySelector('nldd-button[text="Wijzig de looptijd"]') as Element;
-    expect(button.getAttribute('appearance')).toBe('secondary');
+    expect(button).toHaveAttribute('appearance', 'secondary');
     act(() => {
       button.dispatchEvent(new Event('click'));
     });

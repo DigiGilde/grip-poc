@@ -386,7 +386,7 @@ _last_rates: tuple[calc.RateBook, str] | None = None
 
 
 def rates_digest(rates: calc.RateBook) -> str:
-    global _last_rates
+    global _last_rates  # noqa: PLW0603 - a one-entry cache
     if _last_rates is None or _last_rates[0] is not rates:
         _last_rates = (rates, read_cache.digest(rates))
     return _last_rates[1]

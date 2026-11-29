@@ -315,7 +315,8 @@ def test_a_herstelfeit_restated_in_turn_still_stands():
     assert read[0].fields["assignment"]["name"] == PLACEHOLDER
     assert read[0].fields["assignment"]["notes"] is None
     assert read[1].restated_by == (3,)
-    assert read[1].fields is not None and read[1].fields["restates"] == 1
+    assert read[1].fields is not None
+    assert read[1].fields["restates"] == 1
     ledger = fold(read)
     assert ledger.erased == []
     assert ledger.table(ASSIGNMENT)[aid]["name"] == PLACEHOLDER

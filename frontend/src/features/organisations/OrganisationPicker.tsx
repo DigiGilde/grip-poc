@@ -86,7 +86,7 @@ function SearchField({
   // The element keeps its own value and text once the user has typed or
   // picked. Writing them here puts it back in step with what is chosen.
   const show = (value: string, text: string) => {
-    const el = ref.current as (HTMLElement & { value?: string; text?: string }) | null;
+    const el: (HTMLElement & { value?: string; text?: string }) | null = ref.current;
     if (!el) return;
     el.value = value;
     el.text = text;
@@ -279,7 +279,7 @@ export function OrganisationPicker({
   // The organisation behind `value`: what the user just picked, or fetched
   // when the form opens on a record that already has one.
   const [picked, setPicked] = useState<Organisation | null>(null);
-  const known = picked && picked.id === value ? picked : null;
+  const known = picked?.id === value ? picked : null;
   const fetched = useQuery({
     queryKey: organisationKeys.one(value ?? ''),
     queryFn: () => fetchOrganisation(value ?? ''),

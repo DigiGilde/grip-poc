@@ -369,7 +369,9 @@ async def receive_final_report(
 
 
 async def receive_vacancy(
-    db: AsyncSession, peer: Peer, message: InboundMessage
+    db: AsyncSession,  # noqa: ARG001 - the shape of an inbound handler
+    peer: Peer,  # noqa: ARG001 - the shape of an inbound handler
+    message: InboundMessage,
 ) -> dict[str, Any]:
     """Another instance puts out an open role.
 

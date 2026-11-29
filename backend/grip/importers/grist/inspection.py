@@ -78,8 +78,10 @@ def render_inspection(document: GristDocument, mapping: Mapping) -> str:
         f"Inspectie van {document.path.name}",
         "=" * (14 + len(document.path.name)),
         "",
-        f"Tabellen: {len(document.tables)}. Hieronder staat alleen structuur, "
-        "geen inhoud van cellen.",
+        (
+            f"Tabellen: {len(document.tables)}. Hieronder staat alleen structuur, "
+            "geen inhoud van cellen."
+        ),
         "",
         "Tabellen en kolommen",
         "--------------------",

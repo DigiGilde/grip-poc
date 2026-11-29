@@ -113,7 +113,7 @@ async def search_organisations(
     )
 
 
-@router.get("/types", response_model=list[OrganisationTypeCount])
+@router.get("/types")
 async def organisation_types(
     _person: CurrentPerson, db: DbSession
 ) -> list[OrganisationTypeCount]:
@@ -164,7 +164,7 @@ async def _status(db: DbSession) -> OrganisationSyncStatus:
     )
 
 
-@router.get("/sync", response_model=OrganisationSyncStatus)
+@router.get("/sync")
 async def sync_status(
     db: DbSession,
     _beheerder: Person = Depends(require_function(BEHEERDER)),
@@ -173,7 +173,7 @@ async def sync_status(
     return await _status(db)
 
 
-@router.post("/sync", response_model=OrganisationSyncStatus)
+@router.post("/sync")
 async def run_sync(
     response: Response,
     db: DbSession,

@@ -218,4 +218,5 @@ async def test_nobody_gets_news_about_what_they_cannot_open(
     # reads nothing; who reads the whole instance reads a lot.
     for nobody in ("outsider", "aanvrager", "tekenbevoegde", "offertegoedkeurder"):
         assert got[nobody] == 0, (nobody, got[nobody])
-    assert got["beheerder"] > 20 and got["owner"] > 5
+    assert got["beheerder"] > 20
+    assert got["owner"] > 5

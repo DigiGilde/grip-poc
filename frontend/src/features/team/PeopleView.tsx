@@ -64,7 +64,7 @@ export function PeopleView() {
   const ordered = orderPeople(people, rows);
 
   const [adding, setAdding] = useState(false);
-  const openPerson = (id: string) => navigate(PATHS.person.replace(':personId', id));
+  const openPerson = (id: string) => void navigate(PATHS.person.replace(':personId', id));
 
   const showRate = anyHas(people, 'billing_scale');
   // A list in which nobody has a manager named has no column for it.
@@ -190,10 +190,11 @@ export function PeopleView() {
         open={adding}
         people={people}
         onClose={() => setAdding(false)}
-        onCreated={async (person) => {
+        onCreated={(person) => {
           setAdding(false);
-          await queryClient.invalidateQueries({ queryKey: ['team'] });
-          openPerson(person.id);
+          void queryClient
+            .invalidateQueries({ queryKey: ['team'] })
+            .then(() => openPerson(person.id));
         }}
       />
     </>

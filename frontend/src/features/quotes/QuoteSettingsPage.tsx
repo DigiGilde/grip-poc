@@ -62,6 +62,7 @@ export function QuoteSettingsPage() {
   const mailSetting = items.find((item) => item.key === SETTING_MAIL_LINK);
   const prefixSetting = items.find((item) => item.key === SETTING_REFERENCE_PREFIX);
   const prefix = String(prefixSetting?.value || prefixSetting?.default || '');
+  // eslint-disable-next-line @eslint-react/purity -- the current year in the reference shown before the server gives one
   const year = new Date().getFullYear();
   const [prefixOpen, setPrefixOpen] = useState(false);
   const [nextPrefix, setNextPrefix] = useState('');

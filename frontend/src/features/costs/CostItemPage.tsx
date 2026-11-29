@@ -105,7 +105,7 @@ export function CostItemPage() {
 
   const [editingItem, setEditingItem] = useState<ItemTarget | null>(null);
   const [invoice, setInvoice] = useState<InvoiceTarget | null>(null);
-  const [coverage, setCoverageTarget] = useState<CoverageTarget | null>(null);
+  const [coverage, setCoverage] = useState<CoverageTarget | null>(null);
   const removal = useRemoval(year);
 
   const setYear = (value: string) =>
@@ -204,7 +204,7 @@ export function CostItemPage() {
             ) : (
               item.reference_state === 'found' && <ExecutorInvoices item={item} />
             )}
-            <Coverages item={item} onOpen={setCoverageTarget} />
+            <Coverages item={item} onOpen={setCoverage} />
           </>
         )}
       </Page>
@@ -212,7 +212,7 @@ export function CostItemPage() {
         <>
           <ItemSheet target={editingItem} onClose={() => setEditingItem(null)} />
           <InvoiceSheet item={item} target={invoice} onClose={() => setInvoice(null)} />
-          <CoverageSheet item={item} target={coverage} onClose={() => setCoverageTarget(null)} />
+          <CoverageSheet item={item} target={coverage} onClose={() => setCoverage(null)} />
         </>
       )}
     </div>
@@ -295,7 +295,7 @@ function useRemoval(year: number | null) {
     mutationFn: (id: string) => deleteCostItem(id),
     onSuccess: async () => {
       setError(null);
-      navigate(costsPath(year));
+      void navigate(costsPath(year));
       // Not the item itself: it is gone, and asking for it again would fail.
       await queryClient.invalidateQueries({ queryKey: ['costs', 'items'] });
     },
@@ -490,7 +490,7 @@ function Coverages({ item, onOpen }: CoveragesProps) {
         {item.coverages.map((coverage, index) => {
           const finance = assignmentPartPath(coverage.assignment_id, 'budget');
           return (
-            <OpenRow key={coverage.budget_line_id} onOpen={() => navigate(finance)}>
+            <OpenRow key={coverage.budget_line_id} onOpen={() => void navigate(finance)}>
               <nldd-cell>
                 <nldd-container gap="4">
                   <span className="cost-line-name cost-chart">

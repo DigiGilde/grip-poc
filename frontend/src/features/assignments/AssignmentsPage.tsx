@@ -186,7 +186,7 @@ export function AssignmentsPage() {
           onClose={() => setSheet((current) => ({ ...current, open: false }))}
           onSaved={(saved) => {
             setSheet((current) => ({ ...current, open: false }));
-            navigate(assignmentPath(saved.id));
+            void navigate(assignmentPath(saved.id));
           }}
         />
       )}

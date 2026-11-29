@@ -169,6 +169,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Lint against the design system
+        run: npx nldd lint --format github --max-warnings 0
+
       - name: Type check
         run: npm run typecheck
 

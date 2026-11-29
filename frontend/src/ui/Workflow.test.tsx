@@ -62,6 +62,6 @@ describe('CourseBar', () => {
     const { container } = render(
       <CourseBar course={{ ...COURSE, steps: [] }} accessibleLabel="Verloop" />,
     );
-    expect(container.firstChild).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 });

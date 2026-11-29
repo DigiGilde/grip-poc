@@ -67,11 +67,11 @@ export function Pager({ paging, label }: PagerProps) {
     const page = (event as CustomEvent<{ page?: number }>).detail?.page;
     if (typeof page !== 'number') return;
     event.preventDefault();
-    navigate(paging.hrefFor(page));
+    void navigate(paging.hrefFor(page));
   });
   // An object cannot travel as an attribute: set the name as a property.
   useEffect(() => {
-    const element = ref.current as (HTMLElement & { translations?: object }) | null;
+    const element: (HTMLElement & { translations?: object }) | null = ref.current;
     if (element) element.translations = { 'components.pagination.accessible-label': label };
   });
   if (paging.pages <= 1) return null;

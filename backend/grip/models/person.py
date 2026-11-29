@@ -1,9 +1,19 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, event, func, text
+from sqlalchemy import (
+    Boolean,
+    Connection,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    event,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, Mapper, mapped_column, relationship
 
 from grip.core.database import Base
 from grip.models._columns import EditCounted
@@ -79,7 +89,7 @@ def person_uri(person_id: uuid.UUID) -> str:
 
 
 @event.listens_for(Person, "before_insert")
-def _mint_uri(mapper, connection, target: Person) -> None:  # noqa: ARG001
+def _mint_uri(mapper: Mapper[Person], connection: Connection, target: Person) -> None:  # noqa: ARG001
     """Every person gets a URI, whoever creates the row."""
     if target.id is None:
         target.id = uuid.uuid4()

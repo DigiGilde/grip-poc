@@ -78,7 +78,8 @@ async def test_the_owner_cannot_make_it_internal_and_take_the_shortcut(
     assert refused.status_code == 422, refused.text
     assert "intern" in refused.json()["detail"]
     detail = (await client.get(_url(received))).json()
-    assert detail["kind"] == "external" and detail["status"] == "quoted"
+    assert detail["kind"] == "external"
+    assert detail["status"] == "quoted"
 
 
 async def test_accepting_the_received_quote_still_agrees(

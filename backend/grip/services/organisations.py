@@ -517,16 +517,16 @@ async def update_organisation(
     new: dict[str, Any] = {}
     for key, value in changes.items():
         if key == "name":
-            value = " ".join(str(value).split())
+            value = " ".join(str(value).split())  # noqa: PLW2901 - normalised in place
             if not value:
                 raise DomainValidationError("Geef de organisatie een naam.")
         if key == "instance_uri":
-            value = normal_instance_uri(value)
+            value = normal_instance_uri(value)  # noqa: PLW2901 - normalised in place
             if value is not None and not value.startswith(("https://", "http://")):
                 raise DomainValidationError(
                     "Het adres van de instantie is een volledige URI."
                 )
-            value = await free_instance_uri(db, value, keep=organisation.id)
+            value = await free_instance_uri(db, value, keep=organisation.id)  # noqa: PLW2901
         current = getattr(organisation, key)
         if current != value:
             old[key] = current.isoformat() if isinstance(current, date) else current

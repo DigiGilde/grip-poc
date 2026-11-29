@@ -76,7 +76,8 @@ async def test_changes_write_audit_rows(
     }
 
     scale_rows = await _audit(db_session, "person_scale")
-    assert scale_rows and scale_rows[0].new_value["billing_scale"] == 14
+    assert scale_rows
+    assert scale_rows[0].new_value["billing_scale"] == 14
 
 
 async def test_closed_year_refuses_changes_without_the_flag(

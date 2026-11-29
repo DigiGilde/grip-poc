@@ -58,7 +58,7 @@ def test_two_layers_with_the_same_id_is_an_error(tmp_path, monkeypatch):
         folder.mkdir(parents=True)
         (folder / "2025-07-01.yaml").write_text("a: 1\n", encoding="utf-8")
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", tmp_path)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="more than one layer"):
         regulations.versions("x")
 
 
