@@ -87,6 +87,7 @@ export const CHAPTERS = [
           'superpowers/specs/2026-11-29-mandaatbesluiten-en-keten-design',
           'superpowers/plans/2026-11-29-mandaatbesluiten-en-keten',
           'superpowers/specs/2026-11-29-eigenaar-van-een-agentschap-design',
+          'superpowers/plans/2026-11-29-eigenaar-van-een-agentschap',
         ],
       },
     ],
