@@ -20,7 +20,6 @@ from grip.access import (
 )
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.reference_support import may
-from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.mandates import insight, regulations, service
 from grip.schema.mandates import (
@@ -116,16 +115,16 @@ async def get_mandate_regulation(
 )
 async def adopt_mandate_regulation(
     body: MandateAdoptionIn,
-    actor: CurrentPerson,
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    """Adopt a version of the chosen regulation from a date."""
+    """Adopt a version of the decree from a date. Nobody may: the platform
+    adopts with ``just vaststellen``."""
     await require(
         decider, subject, Action.ADOPT_MANDATE_REGULATION, Resource.instance()
     )
-    await service.adopt(db, body.version, body.effective_from, actor=actor)
+    await service.adopt(db, await service.chosen(db), body.version, body.effective_from)
     return await _out(db, decider, subject)
 
 

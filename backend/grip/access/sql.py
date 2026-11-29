@@ -319,26 +319,23 @@ class SqlRelationSource:
             kept[key] = value
         return value
 
-    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+    async def is_organisation_owner(self, person_id: UUID) -> bool:
         from grip.mandates import service
 
         return bool(
             await self._once(
-                ("may_adopt", person_id),
-                lambda: service.may_adopt(self._db, person_id),
+                ("owner", person_id),
+                lambda: service.is_owner(self._db, person_id),
             )
         )
 
-    async def is_organisation_owner(self, person_id: UUID) -> bool:
-        return await self.may_adopt_mandate_regulation(person_id)
-
-    async def is_adopting_title(self, title: str) -> bool:
+    async def title_needs_owner(self, title: str) -> bool:
         from grip.mandates import service
 
         return bool(
             await self._once(
-                ("adopting_title", title),
-                lambda: service.is_adopting_title(self._db, title),
+                ("owner_title", title),
+                lambda: service.title_needs_owner(self._db, title),
             )
         )
 

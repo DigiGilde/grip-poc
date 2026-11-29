@@ -621,7 +621,7 @@ async def _function_titles_out(
 
 async def _may_record_any(decider: Decider, subject: Subject, person_id: UUID) -> bool:
     """Whether the asker records some function for the person: an ordinary one
-    (a probe no regulation names) or, as the owner, an adopting one."""
+    (an empty probe) or, as the owner, one only the owner records."""
     return await may(
         decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, "")
     ) or await may(

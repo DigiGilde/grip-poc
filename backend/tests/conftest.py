@@ -70,33 +70,6 @@ def pytest_runtest_setup(item):
     pytest.skip(message)
 
 
-@pytest.fixture(autouse=True)
-def _engine_answers_mag_vaststellen(request, monkeypatch):
-    """The engine answers who may adopt as the example regulation does; every other
-    question goes to the real engine (a test that needs another answer patches it)."""
-    if request.node.get_closest_marker("needs_regelrecht") is not None:
-        return
-    from grip.integrations import regelrecht
-
-    real = regelrecht.evaluate
-
-    def evaluate(law_yaml, outputs, params, on, **kwargs):
-        if list(outputs) != ["mag_vaststellen"]:
-            return real(law_yaml, outputs, params, on, **kwargs)
-        allowed = params["functie"] in ("directeur-generaal", "directeur agentschap")
-        return regelrecht.Evaluation(
-            outputs={"mag_vaststellen": allowed},
-            law_id="stub",
-            article=None,
-            engine_version="test",
-            regulation_hash=None,
-            receipt={},
-        )
-
-    evaluate.real = real
-    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
-
-
 class InMemorySessionStore(SessionStore):
     """Session store for tests: no database connections."""
 

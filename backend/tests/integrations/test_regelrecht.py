@@ -84,7 +84,18 @@ def test_request_is_sent_on_stdin(tmp_path):
         "output_names": ["a"],
         "params": {"bedrag": 1500},
         "date": "2026-03-04",
+        "extra_laws": [],
     }
+
+
+def test_extra_laws_are_sent_beside_the_law(tmp_path):
+    seen = tmp_path / "seen.json"
+    binary = _program(
+        tmp_path, f"cat > {seen}\ncat <<'EOF'\n" + _receipt("{}") + "\nEOF\n"
+    )
+    other = "$id: other\n"
+    evaluate(LAW, ["a"], {}, date(2026, 3, 4), extra_laws=(other,), binary=binary)
+    assert json.loads(seen.read_text())["extra_laws"] == [other]
 
 
 @pytest.mark.parametrize(

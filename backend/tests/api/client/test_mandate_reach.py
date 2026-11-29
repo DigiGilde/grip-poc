@@ -113,7 +113,8 @@ async def test_a_hanging_engine_is_asked_once_in_the_pause(
             resource,
         )
         assert not decision.allowed and decision.reason == "mandate_unavailable"
-    assert not await service.may_adopt(db_session, cast.outsider.id)
+    # While the engine pauses, a title counts as one only the owner records.
+    assert await service.title_needs_owner(db_session, "teamleider")
     assert calls == ["directeur"]
 
 
@@ -129,8 +130,8 @@ async def test_after_a_switch_without_adoption_the_right_no_longer_decides(
     )
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
     # The choices of the setting are fixed when grip starts: write the switch.
-    row = await db_session.get(InstanceSetting, service.MANDATE_REGULATION.key)
-    row.value = "mandaatregeling_b"
+    row = await db_session.get(InstanceSetting, service.MANDATE_REGULATIONS.key)
+    row.value = ["mandaatregeling_b"]
     await db_session.flush()
 
     act_as(cast.signer)
@@ -144,7 +145,7 @@ async def test_after_a_switch_without_adoption_the_right_no_longer_decides(
     assert refused.status_code in (403, 404), refused.text
     assert (await _status(client))["decides_received_quotes"] is False
 
-    # Until the new regulation is adopted, its newest version says who owns.
+    # The owner holds the head's function, whatever the regulation.
     db_session.add(
         PersonFunctionTitle(
             person_id=cast.lezer.id,
@@ -155,19 +156,4 @@ async def test_after_a_switch_without_adoption_the_right_no_longer_decides(
         )
     )
     await db_session.flush()
-    asked = []
-
-    def adopts(law_yaml, outputs, params, on, **_):
-        asked.append(law_yaml)
-        return regelrecht.Evaluation(
-            outputs={"mag_vaststellen": params["functie"] == "directeur-generaal"},
-            law_id="mandaatregeling_b",
-            article=None,
-            engine_version="test",
-            regulation_hash=None,
-            receipt={},
-        )
-
-    monkeypatch.setattr(regelrecht, "evaluate", adopts)
-    assert await service.may_adopt(db_session, cast.lezer.id)
-    assert asked == [regulations.versions("mandaatregeling_b")[-1].yaml]
+    assert await service.is_owner(db_session, cast.lezer.id)

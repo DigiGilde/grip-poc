@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import shutil
 from datetime import date, timedelta
 
 import pytest
+from sqlalchemy import select
 
 from grip.access import (
     Action,
@@ -16,42 +18,48 @@ from grip.core import clock
 from grip.core.auth import DEV_PERSON_COOKIE
 from grip.integrations import regelrecht
 from grip.mandates import regulations, service
+from grip.models.audit_log import AuditLog
 from grip.models.function_title import PersonFunctionTitle
 from grip.models.mandate_adoption import MandateAdoption
 from grip.services import function_titles, instance_settings
 from grip.services.errors import DomainValidationError
+from tests.mandates.stub_engine import contract_engine
 
 REGULATION = "mandaatregeling_voorbeeld"
 VALID_FROM = date(2026, 1, 1)
+BZK = "mandaatbesluit_bzk_2025"
+EZK = "besluit_mandaat_volmacht_machtiging_ezk"
+DIGITAL = "tijdelijk_besluit_digitale_zaken_ezk_2026"
 URL = "/api/instance-settings/mandate-regulation"
+DSO = "dg digitale samenleving en overheid"
 
 
 @pytest.fixture
 def stub_engine(monkeypatch):
-    """The engine answers as the example regulation does, without a process."""
-
-    def evaluate(law_yaml, outputs, params, on, **_):
-        allowed = params["functie"] in ("directeur-generaal", "directeur agentschap")
-        return regelrecht.Evaluation(
-            outputs={"mag_vaststellen": allowed},
-            law_id=REGULATION,
-            article=None,
-            engine_version="test",
-            regulation_hash=None,
-            receipt={},
-        )
-
-    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
+    """The engine gives a directeur-generaal mandate from the decree."""
+    asked: list = []
+    monkeypatch.setattr(
+        regelrecht,
+        "evaluate",
+        contract_engine({"directeur-generaal": 1_000_000_000}, seen=asked),
+    )
+    return asked
 
 
-async def _choose(db, regulation: str = REGULATION) -> None:
+async def _choose(db, ids=(REGULATION,), part="odi", head="directeur") -> None:
     await instance_settings.set_values(
-        db, {service.MANDATE_REGULATION.key: regulation}, actor=None
+        db,
+        {
+            service.MANDATE_REGULATIONS.key: list(ids),
+            service.ORGANISATION_PART.key: part,
+            service.HEAD_FUNCTION.key: head,
+        },
+        actor=None,
     )
 
 
-async def _holding(db, create_person, email: str, title: str):
-    person = await create_person(email, name=email, functions=[])
+async def _holding(db, create_person, email: str, title: str, functions=()):
+    person = await create_person(email, name=email, functions=list(functions))
     db.add(
         PersonFunctionTitle(
             person_id=person.id,
@@ -72,99 +80,64 @@ def as_person(client):
     return _as
 
 
-async def test_director_adopts_and_adoption_names_version_hash_and_function(
+async def test_the_platform_adopts_and_the_adoption_names_version_and_hash(
+    db_session,
+):
+    await _choose(db_session)
+    row = await service.adopt(db_session, REGULATION, VALID_FROM, date(2026, 3, 1))
+    assert row.version == VALID_FROM and row.effective_from == date(2026, 3, 1)
+    assert row.regulation_sha256 == regulations.version(REGULATION, VALID_FROM).sha256
+    assert row.adopted_by_id is None and row.function_title == ""
+    [audit] = (
+        (
+            await db_session.execute(
+                select(AuditLog).where(AuditLog.entity == "mandate_adoption")
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert audit.actor_id is None
+    assert audit.new_value["source"] == "platform"
+
+
+async def test_nobody_adopts_through_the_api(
     client, db_session, create_person, as_person, stub_engine
 ):
     await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "Directeur  Agentschap"
-    )
-    as_person(director)
-    resp = await client.post(
-        f"{URL}/adoptions",
-        json={"version": VALID_FROM.isoformat(), "effective_from": "2026-03-01"},
-    )
-    assert resp.status_code == 201, resp.text
-    [adoption] = resp.json()["adoptions"]
-    assert adoption["version"] == "2026-01-01"
-    assert (
-        adoption["regulation_sha256"]
-        == regulations.version(REGULATION, VALID_FROM).sha256
-    )
-    assert adoption["function_title"] == "directeur agentschap"
-    assert adoption["adopted_by_id"] == str(director.id)
-    assert resp.json()["regulation_id"] == REGULATION
-    assert resp.json()["may_adopt"] is True
+    owner = await _holding(db_session, create_person, "d@example.org", "directeur")
+    beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
+    for person in (owner, beheerder):
+        as_person(person)
+        resp = await client.post(
+            f"{URL}/adoptions",
+            json={"version": VALID_FROM.isoformat(), "effective_from": "2026-03-01"},
+        )
+        assert resp.status_code == 403
+        body = (await client.get(URL)).json()
+        assert body["may_adopt"] is False
+        assert [v["valid_from"] for v in body["versions"]] == ["2026-01-01"]
+    assert await service.adoptions(db_session) == []
 
 
-async def test_other_function_gets_403(
-    client, db_session, create_person, as_person, stub_engine
-):
-    await _choose(db_session)
-    as_person(await _holding(db_session, create_person, "x@example.org", "directeur"))
-    resp = await client.post(
-        f"{URL}/adoptions",
-        json={"version": VALID_FROM.isoformat(), "effective_from": "2026-03-01"},
-    )
-    assert resp.status_code == 403
-    assert (await client.get(URL)).status_code == 403
-
-
-async def test_no_function_and_no_regulation_chosen_cannot_adopt(
-    db_session, create_person, stub_engine
-):
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    assert not await service.may_adopt(db_session, director.id)
-    await _choose(db_session)
-    assert await service.may_adopt(db_session, director.id)
-    bare = await create_person("b@example.org", name="B")
-    assert not await service.may_adopt(db_session, bare.id)
-
-
-async def test_engine_unavailable_fails_closed(db_session, create_person, monkeypatch):
-    def unavailable(*_a, **_k):
-        raise regelrecht.RuleEngineUnavailable("gone")
-
-    monkeypatch.setattr(regelrecht, "evaluate", unavailable)
-    await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    assert not await service.may_adopt(db_session, director.id)
-
-
-async def test_adopt_refuses_in_dutch(db_session, create_person, stub_engine):
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    with pytest.raises(DomainValidationError, match="geen mandaatregeling gekozen"):
-        await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+async def test_adopt_refuses_in_dutch(db_session):
+    with pytest.raises(DomainValidationError, match="staat niet in"):
+        await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     await _choose(db_session)
     with pytest.raises(DomainValidationError, match="bestaat niet"):
-        await service.adopt(db_session, date(1999, 1, 1), VALID_FROM, actor=director)
+        await service.adopt(db_session, REGULATION, date(1999, 1, 1), VALID_FROM)
     with pytest.raises(DomainValidationError, match="vóór de datum"):
         await service.adopt(
-            db_session, VALID_FROM, VALID_FROM - timedelta(days=1), actor=director
+            db_session, REGULATION, VALID_FROM, VALID_FROM - timedelta(days=1)
         )
 
 
-async def test_in_force_takes_latest_adoption_on_or_before_the_day(
-    db_session, create_person, stub_engine
-):
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
+async def test_in_force_takes_latest_adoption_on_or_before_the_day(db_session):
     assert await service.in_force(db_session, date(2026, 6, 1)) is None
     await _choose(db_session)
     assert await service.in_force(db_session, date(2026, 6, 1)) is None
-    first = await service.adopt(
-        db_session, VALID_FROM, date(2026, 2, 1), actor=director
-    )
-    second = await service.adopt(
-        db_session, VALID_FROM, date(2026, 5, 1), actor=director
-    )
+    first = await service.adopt(db_session, REGULATION, VALID_FROM, date(2026, 2, 1))
+    second = await service.adopt(db_session, REGULATION, VALID_FROM, date(2026, 5, 1))
     assert await service.in_force(db_session, date(2026, 1, 31)) is None
     found = await service.in_force(db_session, date(2026, 2, 1))
     assert found is not None and found.adoption.id == first.id
@@ -174,122 +147,100 @@ async def test_in_force_takes_latest_adoption_on_or_before_the_day(
     assert isinstance(found.adoption, MandateAdoption)
 
 
-async def test_adoption_is_audited(db_session, create_person, stub_engine):
-    from sqlalchemy import select
-
-    from grip.models.audit_log import AuditLog
-
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    await _choose(db_session)
-    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
-    entities = (await db_session.execute(select(AuditLog.entity))).scalars().all()
-    assert "mandate_adoption" in entities
-
-
-async def test_beheerder_sees_regulation_but_may_not_adopt(
-    client, db_session, create_person, as_person, stub_engine
+async def test_laws_in_force_have_an_adoption_for_each_regulation(
+    db_session, monkeypatch, tmp_path
 ):
-    await _choose(db_session)
-    as_person(await create_person("b@example.org", name="B", functions=["beheerder"]))
-    resp = await client.get(URL)
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["may_adopt"] is False
-    assert [v["valid_from"] for v in body["versions"]] == ["2026-01-01"]
-    resp = await client.post(
-        f"{URL}/adoptions",
-        json={"version": VALID_FROM.isoformat(), "effective_from": "2026-03-01"},
+    await _choose(db_session, (EZK, DIGITAL, BZK), DSO)
+    await service.adopt(db_session, EZK, date(2025, 8, 1), date(2025, 8, 1))
+    await service.adopt(db_session, EZK, date(2026, 2, 23), date(2026, 2, 23))
+    await service.adopt(db_session, DIGITAL, date(2026, 2, 23), date(2026, 2, 23))
+    # The BZK decree was never adopted: nothing is in force.
+    assert await service.laws_in_force(db_session, date(2026, 3, 1)) is None
+    await service.adopt(db_session, BZK, date(2025, 7, 1), date(2025, 7, 1))
+
+    before = await service.laws_in_force(db_session, date(2026, 2, 1))
+    assert before.main.adoption.version == date(2025, 8, 1)
+    # The tijdelijk besluit does not apply yet, so it is not passed along.
+    assert [o.adoption.regulation_id for o in before.others] == [BZK]
+    after = await service.laws_in_force(db_session, date(2026, 3, 1))
+    assert after.main.adoption.version == date(2026, 2, 23)
+    assert [o.adoption.regulation_id for o in after.others] == [DIGITAL, BZK]
+    assert after.extra_laws == (
+        regulations.version(DIGITAL, date(2026, 2, 23)).yaml,
+        regulations.version(BZK, date(2025, 7, 1)).yaml,
     )
-    assert resp.status_code == 403
+
+    copy = tmp_path / "regels"
+    shutil.copytree(regulations.REGULATIONS_DIR, copy)
+    path = copy / "nl" / "ministeriele_regeling" / BZK / "2025-07-01.yaml"
+    path.write_text(path.read_text() + "\n# edited\n")
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
+    with pytest.raises(service.RegulationChanged):
+        await service.laws_in_force(db_session, date(2026, 3, 1))
 
 
-async def test_mandate_regulation_setting_is_listed_for_the_beheerder(
+async def test_mandate_settings_are_listed_for_the_beheerder(
     client, db_session, create_person, as_person
 ):
     as_person(await create_person("b@example.org", name="B", functions=["beheerder"]))
     resp = await client.get("/api/instance-settings")
-    item = next(i for i in resp.json()["items"] if i["key"] == "mandate.regulation")
-    assert item["label"] == "Mandaatregeling"
+    items = {i["key"]: i for i in resp.json()["items"]}
+    assert items["mandate.regulations"]["default"] == []
+    assert "mandate.regulation" not in items
+    assert items["mandate.organisation_part"]["default"] == ""
+    assert items["mandate.head_function"]["default"] == ""
     resp = await client.patch(
-        "/api/instance-settings", json={"values": {"mandate.regulation": REGULATION}}
+        "/api/instance-settings",
+        json={
+            "values": {
+                "mandate.regulations": [BZK],
+                "mandate.organisation_part": " ODI ",
+                "mandate.head_function": "Directeur",
+            }
+        },
     )
     assert resp.status_code == 200, resp.text
-    resp = await client.patch(
-        "/api/instance-settings", json={"values": {"mandate.regulation": "onbekend"}}
-    )
-    assert resp.status_code == 422
+    values = {i["key"]: i["value"] for i in resp.json()["items"]}
+    assert values["mandate.regulations"] == [BZK]
+    assert values["mandate.organisation_part"] == "odi"
+    assert values["mandate.head_function"] == "directeur"
+    for wrong in (["onbekend"], BZK, [BZK, BZK]):
+        resp = await client.patch(
+            "/api/instance-settings", json={"values": {"mandate.regulations": wrong}}
+        )
+        assert resp.status_code == 422, wrong
 
 
-@pytest.mark.needs_regelrecht
-async def test_real_engine_lets_a_director_general_adopt(db_session, create_person):
-    await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    plain = await _holding(db_session, create_person, "p@example.org", "teamleider")
-    assert await service.may_adopt(db_session, director.id)
-    assert not await service.may_adopt(db_session, plain.id)
-
-
-async def test_rule_is_allow_for_adopter_and_no_grant_for_others():
-    adopter, other = (
-        Subject.for_person(_uuid(), frozenset()),
-        Subject.for_person(_uuid(), frozenset()),
-    )
-    relations = InMemoryRelationSource(mandate_adopters={adopter.person_id})
-    decider = LocalDecider(relations)
-    allowed = await decide(
-        decider, adopter, Action.ADOPT_MANDATE_REGULATION, Resource.instance()
-    )
-    assert allowed.allowed and allowed.reason == "mandate:adopter"
-    denied = await decide(
-        decider, other, Action.ADOPT_MANDATE_REGULATION, Resource.instance()
-    )
-    assert not denied.allowed and denied.reason == "no_grant"
-
-
-def _uuid():
-    from uuid import uuid4
-
-    return uuid4()
-
-
-async def test_missing_or_broken_regulation_file_fails_closed(
-    client, db_session, create_person, as_person, stub_engine, monkeypatch, tmp_path
+async def test_after_an_adoption_only_the_owner_changes_the_head(
+    client, db_session, create_person, as_person
 ):
-    import shutil
-
     await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
-    copy = tmp_path / "regels"
-    shutil.copytree(regulations.REGULATIONS_DIR, copy)
-    monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
-    folder = copy / "nl" / "beleidsregel" / REGULATION
-    (folder / "2026-01-01.yaml").rename(folder / "niet-een-datum.yaml")
-    assert not await service.may_adopt(db_session, director.id)
-    as_person(director)
-    assert (await client.get(URL)).status_code == 403
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
+    owner = await _holding(db_session, create_person, "d@example.org", "directeur")
     beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
     as_person(beheerder)
-    assert (await client.get(URL)).status_code == 200
-    (folder / "niet-een-datum.yaml").unlink()
-    assert not await service.may_adopt(db_session, director.id)
-    as_person(director)
-    assert (await client.get(URL)).status_code == 403
+    for key, value in (
+        ("mandate.head_function", "teamleider"),
+        ("mandate.organisation_part", "bzk kerndepartement en abd"),
+        ("mandate.regulations", [BZK]),
+    ):
+        resp = await client.patch(
+            "/api/instance-settings", json={"values": {key: value}}
+        )
+        assert resp.status_code == 403, key
+    as_person(owner)
+    resp = await client.patch(
+        "/api/instance-settings",
+        json={"values": {"mandate.head_function": "secretaris-generaal"}},
+    )
+    assert resp.status_code == 200, resp.text
 
 
 async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
     client, db_session, create_person, as_person, stub_engine
 ):
     await _choose(db_session)
-    owner = await _holding(
-        db_session, create_person, "o@example.org", "directeur-generaal"
-    )
+    owner = await _holding(db_session, create_person, "o@example.org", "Directeur")
     as_person(owner)
     resp = await client.get(URL)
     assert resp.status_code == 200
@@ -303,17 +254,42 @@ async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
         "may_choose",
         "in_force",
     }
-    assert resp.json()["may_adopt"] is True
+    assert resp.json()["may_adopt"] is False
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     as_person(hr)
     assert (await client.get(URL)).status_code == 403
+
+
+async def test_a_missing_regulation_file_leaves_the_owner_but_no_mandate(
+    client, db_session, create_person, as_person, stub_engine, monkeypatch, tmp_path
+):
+    await _choose(db_session)
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
+    owner = await _holding(db_session, create_person, "d@example.org", "directeur")
+    general = await _holding(
+        db_session, create_person, "g@example.org", "directeur-generaal"
+    )
+    copy = tmp_path / "regels"
+    shutil.copytree(regulations.REGULATIONS_DIR, copy)
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
+    folder = copy / "nl" / "beleidsregel" / REGULATION
+    (folder / "2026-01-01.yaml").rename(folder / "niet-een-datum.yaml")
+    outcome = await service.covers(
+        db_session, general.id, service.ACCEPT_QUOTE, 1, clock.today()
+    )
+    assert outcome.reason == "unavailable"
+    assert await service.title_needs_owner(db_session, "teamleider")
+    as_person(owner)
+    assert (await client.get(URL)).status_code == 200
 
 
 async def test_read_rule_is_for_the_owner_and_the_beheerder():
     owner = Subject.for_person(_uuid(), frozenset())
     beheerder = Subject.for_person(_uuid(), frozenset({"beheerder"}))
     other = Subject.for_person(_uuid(), frozenset({"hr", "lezer"}))
-    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={owner.person_id}))
+    decider = LocalDecider(
+        InMemoryRelationSource(organisation_owners={owner.person_id})
+    )
     read = Action.READ_MANDATE_REGULATION
     owner_reads = await decide(decider, owner, read, Resource.instance())
     assert owner_reads.reason == "organisation:owner"
@@ -322,19 +298,18 @@ async def test_read_rule_is_for_the_owner_and_the_beheerder():
     assert not (await decide(decider, other, read, Resource.instance())).allowed
 
 
-async def test_no_caller_clears_the_regulation_after_an_adoption(
-    db_session, create_person, stub_engine
-):
-    from grip.services.errors import DomainValidationError
+def _uuid():
+    from uuid import uuid4
 
+    return uuid4()
+
+
+async def test_no_caller_clears_the_regulations_after_an_adoption(db_session):
     await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     with pytest.raises(DomainValidationError) as error:
         await instance_settings.set_values(
-            db_session, {service.MANDATE_REGULATION.key: ""}, actor=None
+            db_session, {service.MANDATE_REGULATIONS.key: []}, actor=None
         )
     assert str(error.value) == (
         "Na een vaststelling blijft er een mandaatregeling gekozen."
@@ -342,44 +317,49 @@ async def test_no_caller_clears_the_regulation_after_an_adoption(
     assert await service.chosen(db_session) == REGULATION
 
 
-async def test_mag_vaststellen_is_asked_once_per_file_title_and_day(
-    db_session, create_person, monkeypatch
-):
-    asked = []
-
-    def evaluate(law_yaml, outputs, params, on, **_):
-        asked.append(params["functie"])
-        return regelrecht.Evaluation(
-            outputs={"mag_vaststellen": params["functie"] == "directeur-generaal"},
-            law_id=REGULATION,
-            article=None,
-            engine_version="test",
-            regulation_hash=None,
-            receipt={},
-        )
-
-    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
-    monkeypatch.setattr(regulations, "available", lambda: [REGULATION])
+async def test_titles_only_the_owner_records(db_session, stub_engine):
+    # Without regulations only the head's function.
+    await _choose(db_session, (), part="odi", head="directeur")
+    assert await service.title_needs_owner(db_session, " Directeur ")
+    assert not await service.title_needs_owner(db_session, "directeur-generaal")
+    assert stub_engine == []
     await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
-    assert await service.may_adopt(db_session, director.id)
-    assert await service.may_adopt(db_session, director.id)
-    assert await service.is_adopting_title(db_session, "directeur-generaal")
-    assert asked == ["directeur-generaal"]
+    # Chosen but not adopted: the decree cannot say yet, so the owner records.
+    assert await service.title_needs_owner(db_session, "teamleider")
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
+    # The empty probe for "some ordinary title" never asks the engine.
+    assert not await service.title_needs_owner(db_session, "  ")
+    assert await service.title_needs_owner(db_session, "directeur-generaal")
+    assert await service.title_needs_owner(db_session, "directeur-generaal")
+    assert not await service.title_needs_owner(db_session, "teamleider")
+    assert [params["functie"] for _, params in stub_engine] == [
+        "directeur-generaal",
+        "teamleider",
+    ]
 
 
-async def test_a_failure_of_mag_vaststellen_is_not_remembered(
-    db_session, create_person, monkeypatch
+async def test_a_failure_of_the_decree_question_is_not_remembered(
+    db_session, monkeypatch
 ):
     def down(*_args, **_kwargs):
         raise regelrecht.RuleEngineUnavailable("down")
 
     await _choose(db_session)
-    director = await _holding(
-        db_session, create_person, "d@example.org", "directeur-generaal"
-    )
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     monkeypatch.setattr(regelrecht, "evaluate", down)
-    assert not await service.may_adopt(db_session, director.id)
-    assert len(service._ADOPT_CACHE) == 0
+    assert await service.title_needs_owner(db_session, "teamleider")
+    assert len(service._REMEMBERED._items) == 0
+    service.reset_engine_breaker()
+
+
+@pytest.mark.needs_regelrecht
+async def test_real_engine_names_the_titles_only_the_owner_records(db_session):
+    await _choose(db_session, (BZK,), "odi", "directeur")
+    await service.adopt(db_session, BZK, date(2026, 2, 23), date(2026, 2, 23))
+    assert await service.title_needs_owner(db_session, "directeur")
+    for title in ("manager organisatie-eenheid", "teamleider", "jurist"):
+        assert not await service.title_needs_owner(db_session, title), title
+    await _choose(db_session, (BZK,), "bzk kerndepartement en abd", "x")
+    for title in ("secretaris-generaal", "directeur-generaal", "directeur"):
+        assert await service.title_needs_owner(db_session, title), title
+    assert not await service.title_needs_owner(db_session, "afdelingshoofd")

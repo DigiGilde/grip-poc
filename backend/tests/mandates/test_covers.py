@@ -13,10 +13,13 @@ from grip.mandates import regulations, service
 from grip.models.mandate_adoption import MandateAdoption
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import function_titles, instance_settings
+from tests.mandates.stub_engine import contract_engine
 
 REGULATION = "mandaatregeling_voorbeeld"
 VALID_FROM = date(2026, 1, 1)
+BZK = "mandaatbesluit_bzk_2025"
 ACT = "offerte_aanvaarden"
+REAL_ENGINE = regelrecht.evaluate
 
 
 def _evaluation(outputs, engine_version="test-engine"):
@@ -30,23 +33,37 @@ def _evaluation(outputs, engine_version="test-engine"):
     )
 
 
+def _remembered() -> int:
+    return len(service._REMEMBERED._items)
+
+
 @pytest.fixture
 def calls(monkeypatch):
-    """Stub engine: afdelingshoofd may sign up to 3 000 000; counts its calls."""
+    """Stub engine: an afdelingshoofd has mandate from the decree up to
+    3 000 000; records the questions about a chain."""
     seen: list[tuple] = []
+    asked: list = []
+    stub = contract_engine({"afdelingshoofd": 3_000_000}, seen=asked)
 
-    def evaluate(law_yaml, outputs, params, on, **_):
-        seen.append((params["functie"], params["handeling"], params["bedrag"]))
-        maximum = 3_000_000 if params["functie"] == "afdelingshoofd" else 0
-        return _evaluation(
-            {"maximum": maximum, "mandaat_dekt": params["bedrag"] <= maximum}
-        )
+    def evaluate(law_yaml, outputs, params, on, **kwargs):
+        if "keten" in params:
+            seen.append((params["functie"], params["handeling"], params["bedrag"]))
+        return stub(law_yaml, outputs, params, on, **kwargs)
 
     monkeypatch.setattr(regelrecht, "evaluate", evaluate)
     return seen
 
 
-async def _adopted(db, create_person, title="afdelingshoofd", start=None, end=None):
+async def _adopted(
+    db,
+    create_person,
+    title="afdelingshoofd",
+    start=None,
+    end=None,
+    regulation=REGULATION,
+    valid_from=VALID_FROM,
+    part="odi",
+):
     person = await create_person("p@example.org", name="P", functions=[])
     if title:
         await function_titles.record(
@@ -58,16 +75,21 @@ async def _adopted(db, create_person, title="afdelingshoofd", start=None, end=No
             actor=person,
         )
     await instance_settings.set_values(
-        db, {service.MANDATE_REGULATION.key: REGULATION}, actor=None
+        db,
+        {
+            service.MANDATE_REGULATIONS.key: [regulation],
+            service.ORGANISATION_PART.key: part,
+        },
+        actor=None,
     )
-    found = regulations.version(REGULATION, VALID_FROM)
+    found = regulations.version(regulation, valid_from)
     await MandateAdoptionRepository(db).add(
         MandateAdoption(
-            regulation_id=REGULATION,
-            version=VALID_FROM,
+            regulation_id=regulation,
+            version=valid_from,
             regulation_sha256=found.sha256,
-            effective_from=VALID_FROM,
-            function_title="directeur-generaal",
+            effective_from=valid_from,
+            function_title="",
             adopted_by_id=None,
         )
     )
@@ -102,12 +124,8 @@ async def test_without_a_function_title_there_is_no_mandate(
 ):
     person = await _adopted(db_session, create_person, title=None)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
-    assert (out.covered, out.reason, out.maximum_cents) == (
-        False,
-        "no_function_title",
-        0,
-    )
-    assert out.function_title is None and calls == []
+    assert (out.covered, out.reason, out.maximum_cents) == (False, "insufficient", 0)
+    assert out.function_title is None and out.chain == () and calls == []
 
 
 async def test_a_function_that_ended_yesterday_gives_no_mandate(
@@ -121,7 +139,7 @@ async def test_a_function_that_ended_yesterday_gives_no_mandate(
         end=today - timedelta(days=1),
     )
     out = await service.covers(db_session, person.id, ACT, 1, today)
-    assert out.reason == "no_function_title" and not out.covered
+    assert out.reason == "insufficient" and not out.covered and out.chain == ()
 
 
 async def test_a_function_ending_today_still_counts_today(
@@ -144,9 +162,8 @@ async def test_changed_file_after_adoption_is_unavailable(
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
-    assert out.regulation_id == REGULATION and out.version == VALID_FROM
+    assert out.regulation_id == REGULATION and out.version is None
     assert calls == []
-    assert not await service.may_adopt(db_session, person.id)
 
 
 async def test_engine_missing_is_unavailable_logged_and_not_remembered(
@@ -166,7 +183,7 @@ async def test_engine_missing_is_unavailable_logged_and_not_remembered(
         r.exc_info and r.exc_info[0] is regelrecht.RuleEngineUnavailable
         for r in caplog.records
     )
-    assert len(service._COVERS_CACHE) == 0
+    assert _remembered() == 0
 
 
 async def test_non_integral_maximum_is_unavailable(
@@ -176,7 +193,17 @@ async def test_non_integral_maximum_is_unavailable(
     monkeypatch.setattr(
         regelrecht,
         "evaluate",
-        lambda *a, **k: _evaluation({"maximum": Decimal("10.5"), "mandaat_dekt": True}),
+        lambda law, outputs, *a, **k: _evaluation(
+            {
+                "mandaat_uit_besluit": True,
+                "keten_toegestaan": True,
+                "maximum_via_keten": Decimal("10.5"),
+                "bedrag_binnen_mandaat": True,
+                "medeondertekening_vereist": False,
+                "aantal_medeondertekenaars": 0,
+                "medeondertekenaar_functies": [],
+            }
+        ),
     )
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert out.reason == "unavailable" and not out.covered
@@ -200,7 +227,7 @@ async def test_a_bad_amount_is_unavailable_and_never_reaches_the_engine(
     person = await _adopted(db_session, create_person)
     out = await service.covers(db_session, person.id, ACT, amount, clock.today())
     assert (out.covered, out.reason, out.maximum_cents) == (False, "unavailable", 0)
-    assert calls == [] and len(service._COVERS_CACHE) == 0
+    assert calls == [] and _remembered() == 0
 
 
 async def test_the_day_is_part_of_what_is_remembered(db_session, create_person, calls):
@@ -223,18 +250,24 @@ async def test_a_hanging_engine_is_unavailable_and_not_remembered(
         "get_settings",
         lambda: SimpleNamespace(REGELRECHT_EVALUATE=str(slow)),
     )
-    monkeypatch.setattr(regelrecht, "evaluate", regelrecht.evaluate.real)
+    monkeypatch.setattr(regelrecht, "evaluate", REAL_ENGINE)
     monkeypatch.setitem(regelrecht.evaluate.__kwdefaults__, "timeout", 0.3)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
     assert (out.covered, out.reason) == (False, "unavailable")
-    assert len(service._COVERS_CACHE) == 0
+    assert _remembered() == 0
 
 
 @pytest.mark.needs_regelrecht
 async def test_real_engine_boundary(db_session, create_person):
-    person = await _adopted(db_session, create_person)
+    person = await _adopted(
+        db_session,
+        create_person,
+        title="directeur",
+        regulation=BZK,
+        valid_from=date(2026, 2, 23),
+    )
     today = clock.today()
-    ok = await service.covers(db_session, person.id, ACT, 3_000_000, today)
-    over = await service.covers(db_session, person.id, ACT, 3_000_001, today)
-    assert ok.covered and ok.maximum_cents == 3_000_000 and ok.engine_version
+    ok = await service.covers(db_session, person.id, ACT, 500_000_000, today)
+    over = await service.covers(db_session, person.id, ACT, 500_000_001, today)
+    assert ok.covered and ok.maximum_cents == 500_000_000 and ok.engine_version
     assert over.reason == "insufficient"

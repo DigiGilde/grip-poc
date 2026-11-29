@@ -85,9 +85,13 @@ kroniek-stap ID *ARGS:
     cd backend && uv run python -m grip.dev.chronicle_walk next {{ ID }} {{ ARGS }}
 
 # Zet de eerste eigenaar van de organisatie: `just eigenaar <e-mailadres> <functie>`.
-# De functie moet de gekozen mandaatregeling laten vaststellen; weigert als er al een eigenaar is.
+# De functie moet die van het hoofd zijn (instelling mandate.head_function); weigert als er al een eigenaar is.
 eigenaar EMAIL FUNCTIE:
     cd backend && uv run python -m grip.mandates.owner "{{ EMAIL }}" "{{ FUNCTIE }}"
+
+# The platform adopts a version of a mandate regulation: `just vaststellen <regeling> <geldig-vanaf> <ingangsdatum>`
+vaststellen REGELING GELDIG_VANAF INGANGSDATUM:
+    cd backend && uv run python -m grip.mandates.adopt_cli "{{ REGELING }}" "{{ GELDIG_VANAF }}" "{{ INGANGSDATUM }}"
 
 # Compare the tables of every assignment with its chronicle
 kroniek-check:

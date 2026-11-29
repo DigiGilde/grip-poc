@@ -122,7 +122,7 @@ DRAFT_YEAR = 2028
 DEFAULT_DATASET = "voorbeeld"
 MANDATE_REGULATION = "mandaatregeling_voorbeeld"
 MANDATE_VERSION = date(2026, 1, 1)
-# The functions `mag_vaststellen` names in that version.
+# The functions of a head in the examples: the first one held is the owner's.
 MANDATE_ADOPTERS = frozenset({"directeur-generaal", "directeur agentschap"})
 
 
@@ -410,23 +410,21 @@ async def _mandate_regulation(
     people: tuple[ExamplePerson, ...],
     beheerder: Person,
 ) -> None:
-    """Choose the example regulation, make its first adopter the owner and adopt it.
-
-    The seed does not ask the engine whether the title may adopt:
-    `MANDATE_ADOPTERS` are the titles the regulation names as adopter. The
-    first of them is the owner; the owner records the other adopters.
+    """Choose the example regulation, make the first head the owner and let
+    the platform adopt it. The owner records the other heads.
     """
-    await instance_settings.set_values(
-        db, {mandates.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=beheerder
-    )
     adopter = _first_owner(people)
+    values: dict[str, object] = {mandates.MANDATE_REGULATIONS.key: [MANDATE_REGULATION]}
+    if adopter is not None:
+        values[mandates.HEAD_FUNCTION.key] = adopter.function_title or ""
+    await instance_settings.set_values(db, values, actor=beheerder)
     if adopter is None:
         return
     first = result.people[adopter.key]
     await mandate_owner._establish(
         db, first, adopter.function_title or "", date(2025, 1, 1)
     )
-    # Only the owner records another adopting title.
+    # Only the owner records another head.
     for example in people:
         if example is not adopter and example.function_title in MANDATE_ADOPTERS:
             await function_titles.record(
@@ -437,12 +435,7 @@ async def _mandate_regulation(
                 None,
                 actor=first,
             )
-    await mandates.adopt(
-        db,
-        MANDATE_VERSION,
-        MANDATE_VERSION,
-        actor=result.people[adopter.key],
-    )
+    await mandates.adopt(db, MANDATE_REGULATION, MANDATE_VERSION, MANDATE_VERSION)
 
 
 async def _person_details(db: AsyncSession, result: SeedResult, actor: Person) -> None:

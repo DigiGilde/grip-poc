@@ -1,8 +1,8 @@
 """The first owner of the organisation, set by the platform.
 
-The owner is whoever holds a function the chosen regulation lets adopt it
-(ADR 0063). Nobody can give that function before there is an owner, so the
-first one is set from the command line:
+The owner is whoever holds the function of the head of the organisation part
+(setting ``mandate.head_function``). Nobody can give that function before
+there is an owner, so the first one is set from the command line:
 ``python -m grip.mandates.owner <email> <function>``.
 """
 
@@ -25,13 +25,10 @@ from grip.services import function_titles
 from grip.services.errors import DomainValidationError
 
 
-async def _owner_exists(session: AsyncSession) -> bool:
-    """An active person holds, or will hold, a function that may adopt."""
+async def _owner_exists(session: AsyncSession, head: str) -> bool:
+    """An active person holds, or will hold, the function of the head."""
     titles = await FunctionTitleRepository(session).titles_held_from(clock.today())
-    for title in titles:
-        if await service.title_may_adopt(session, title):
-            return True
-    return False
+    return head in titles
 
 
 async def _establish(
@@ -73,19 +70,18 @@ async def set_first_owner(
     session: AsyncSession, email: str, title: str
 ) -> PersonFunctionTitle:
     """Give the person the function that makes them the owner, once."""
-    if not await service.chosen(session):
-        raise DomainValidationError("Kies eerst een mandaatregeling.")
+    head = await service.head_function(session)
+    if not head:
+        raise DomainValidationError("Stel eerst de functie van het hoofd in.")
     key = function_titles.normalise(title)
     person = await session.scalar(
         select(Person).where(func.lower(Person.email) == email.strip().lower())
     )
     if person is None:
         raise DomainValidationError("Er is geen persoon met dit e-mailadres.")
-    if not await service.title_may_adopt(session, key):
-        raise DomainValidationError(
-            "Deze functie mag de mandaatregeling niet vaststellen."
-        )
-    if await _owner_exists(session):
+    if key != head:
+        raise DomainValidationError("Dit is niet de functie van het hoofd.")
+    if await _owner_exists(session, head):
         raise DomainValidationError("Er is al een eigenaar van de organisatie.")
     return await _establish(session, person, key, clock.today())
 

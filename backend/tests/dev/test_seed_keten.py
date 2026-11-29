@@ -88,7 +88,7 @@ ADOPTERS = {
 
 
 @pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
-async def test_every_example_has_a_first_owner_who_adopted_the_regulation(
+async def test_every_example_has_a_first_owner_and_the_platform_adopted(
     db_session: AsyncSession, name: str
 ):
     from grip.dev.seed import MANDATE_ADOPTERS
@@ -98,12 +98,13 @@ async def test_every_example_has_a_first_owner_who_adopted_the_regulation(
     assert await mandates.chosen(db_session) == "mandaatregeling_voorbeeld"
     adoptions = await mandates.adoptions(db_session)
     (adoption,) = adoptions
-    assert adoption.adopted_by_id == result.people[ADOPTERS[name]].id
-    held = await function_titles.held_on(
-        db_session, adoption.adopted_by_id, date(2026, 10, 1)
-    )
+    assert adoption.adopted_by_id is None
+    owner = result.people[ADOPTERS[name]]
+    held = await function_titles.held_on(db_session, owner.id, date(2026, 10, 1))
     assert held is not None and held.recorded_by_id is None
-    assert adoption.function_title in MANDATE_ADOPTERS
+    assert held.title in MANDATE_ADOPTERS
+    assert await mandates.head_function(db_session) == held.title
+    assert await mandates.is_owner(db_session, owner.id)
     assert adoption.version == adoption.effective_from == date(2026, 1, 1)
     assert await mandates.in_force(db_session, date(2026, 10, 1)) is not None
 

@@ -1180,7 +1180,7 @@ async def test_grant_hr_and_choose_regulation_rules():
     boss = Subject.for_person(uuid4(), frozenset())
     beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
     relations = InMemoryRelationSource(
-        mandate_adopters={boss.person_id}, mandate_adopted=True
+        organisation_owners={boss.person_id}, mandate_adopted=True
     )
     decider = LocalDecider(relations)
     target = Resource.person(uuid4())
@@ -1205,7 +1205,7 @@ async def test_record_function_title_rule_for_an_adopting_title():
     boss = Subject.for_person(uuid4(), frozenset())
     hr = Subject.for_person(uuid4(), frozenset({"hr"}))
     relations = InMemoryRelationSource(
-        mandate_adopters={boss.person_id}, adopting_titles={"directeur-generaal"}
+        organisation_owners={boss.person_id}, owner_titles={"directeur-generaal"}
     )
     decider = LocalDecider(relations)
     about = uuid4()
@@ -1268,7 +1268,7 @@ async def test_the_owner_reads_the_roster_view_of_a_person() -> None:
 
     boss = Subject.for_person(uuid4(), frozenset())
     other = Subject.for_person(uuid4(), frozenset())
-    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={boss.person_id}))
+    decider = LocalDecider(InMemoryRelationSource(organisation_owners={boss.person_id}))
     about = Resource.person(uuid4())
     got = await decide(decider, boss, Action.READ, about, DataClass.STAFFING_ROSTER)
     assert got.allowed and got.reason == "organisation:owner"

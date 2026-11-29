@@ -242,8 +242,7 @@ class LocalDecider:
         if action is Action.DECIDE_RECEIVED_QUOTES:
             return await self._person_decides_received_quotes(req)
         if action is Action.ADOPT_MANDATE_REGULATION:
-            if await self._relations.may_adopt_mandate_regulation(person_id):
-                return allow("mandate:adopter")
+            # The platform adopts, outside the application.
             return deny(_NO_GRANT)
         if action is Action.GRANT_HR:
             if (
@@ -266,8 +265,9 @@ class LocalDecider:
                 return allow("function:beheerder")
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
-            # A title the regulation lets adopt it is the owner's alone: HR
-            # records every other title. Nobody records their own.
+            # The head's title, and one with mandate from the decree, is the
+            # owner's alone: HR records every other title. Nobody records
+            # their own.
             if (
                 req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
@@ -275,7 +275,7 @@ class LocalDecider:
                 return deny(_NO_GRANT)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
             # Without a title the question is the strictest one: the owner's.
-            if title is None or await self._relations.is_adopting_title(title):
+            if title is None or await self._relations.title_needs_owner(title):
                 if not await self._relations.is_organisation_owner(person_id):
                     return deny(_NO_GRANT)
                 if req.resource.person_id == person_id:
@@ -359,7 +359,7 @@ class LocalDecider:
             if TEKENBEVOEGDE in req.subject.functions:
                 return allow("function:tekenbevoegde")
             return deny(_NO_GRANT)
-        if outcome.reason in ("covered", "insufficient") and outcome.maximum_cents > 0:
+        if outcome.reaches_an_amount:
             return allow(outcome.grant)
         if outcome.reason == "unavailable":
             return deny("mandate_unavailable")
@@ -524,11 +524,7 @@ class LocalDecider:
                     if res.id is not None
                     else None
                 )
-                if (
-                    outcome is not None
-                    and outcome.reason in ("covered", "insufficient")
-                    and outcome.maximum_cents > 0
-                ):
+                if outcome is not None and outcome.reaches_an_amount:
                     return allow(outcome.grant)
             if res.id is not None and await self._relations.is_invited_signer(
                 res.id, person_id=person_id

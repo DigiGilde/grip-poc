@@ -47,6 +47,7 @@ def evaluate(
     params: Mapping[str, Any],
     on: date,
     *,
+    extra_laws: Sequence[str] = (),
     binary: str | None = None,
     timeout: float = 5.0,
 ) -> Evaluation:
@@ -59,6 +60,7 @@ def evaluate(
             "output_names": list(outputs),
             "params": dict(params),
             "date": on.isoformat(),
+            "extra_laws": list(extra_laws),
         }
     )
     try:

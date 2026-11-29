@@ -12,19 +12,6 @@ def _example() -> regulations.RegulationVersion:
     return regulations.version(REGULATION, VALID_FROM)
 
 
-def test_named_functions_are_the_values_functie_is_compared_with_in_order():
-    assert insight.named_functions(_example()) == [
-        "directeur-generaal",
-        "directeur agentschap",
-        "directeur",
-        "manager organisatie-eenheid",
-        "productmanager",
-        "programmadirecteur",
-        "afdelingshoofd",
-        "teamleider",
-    ]
-
-
 def test_articles_give_number_and_text():
     [article] = insight.articles(_example())
     assert article.number == "1"

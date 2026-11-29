@@ -56,7 +56,8 @@ class MandateArticleOut(BaseModel):
 
 class MandateFunctionOut(BaseModel):
     function_title: Annotated[str, M]
-    maximum_cents: Annotated[int, M]
+    # None is no maximum.
+    maximum_cents: Annotated[int | None, M]
     may_adopt: Annotated[bool, M]
     # False for a function people hold today that the regulation does not name.
     in_regulation: Annotated[bool, M]
@@ -78,7 +79,8 @@ class MandateTrialIn(BaseModel):
 
 class MandateTrialOut(BaseModel):
     covers: Annotated[bool, M]
-    maximum_cents: Annotated[int, M]
+    # None is no maximum.
+    maximum_cents: Annotated[int | None, M]
     may_adopt: Annotated[bool, M]
     article: Annotated[str | None, M]
     regulation_id: Annotated[str, M]
