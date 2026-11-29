@@ -39,6 +39,7 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         None,
         functions=(TEKENBEVOEGDE, LEZER),
         note="voorzitter van de Programmeringsraad GDI voorbeeld",
+        function_title="programmadirecteur",
     ),
     ExamplePerson(
         "stef.stelsel",

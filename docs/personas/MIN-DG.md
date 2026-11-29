@@ -52,11 +52,11 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, lezer). Ze landt op Start en ziet Start, Taken, Opdrachten, Vacatures, Mensen en Geld. Als lezer leest ze de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Aanvragen, de plek waar de ontvangen offertes en aanvragen van het ministerie staan, staat niet in haar balk. Ze doet geen stap in een werkstroom; ze kijkt mee zoals de lezer in "Een opdracht winnen". Zij is de eigenaar van de opdracht die het ministerie van GDI voorbeeld kreeg (gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026); de opdrachten naar MOZa voorbeeld en ODI voorbeeld staan bij haar in de lijst en openen onder Aanvragen. De voorbeeldpersoon is Dorien Digitalisering in de dataset `bzk`.
+**Ministerie van BZK voorbeeld** (account, lezer). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Als lezer leest ze de basis en de bedragen van alle opdrachten in de grip van het ministerie, maar niet wie erop werkt of tegen welk tarief. Haar functie in grip is directeur-generaal: zij is de eigenaar van de organisatie, stelde de voorbeeldregeling vast en heeft een mandaat tot € 10 miljoen. Daarom staat Aanvragen, de plek waar de ontvangen offertes en aanvragen van het ministerie staan, in haar balk (ADR 0063). Ze doet geen stap in een werkstroom; ze kijkt mee zoals de lezer in "Een opdracht winnen". Zij is de eigenaar van de opdracht die het ministerie van GDI voorbeeld kreeg (gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026); de opdrachten naar MOZa voorbeeld en ODI voorbeeld staan bij haar in de lijst en openen onder Aanvragen. De voorbeeldpersoon is Dorien Digitalisering in de dataset `bzk`.
 
 ## Wat Grip nog niet kan
 
-- **Mandaatgrenzen.** Grip brengt een offerte boven het mandaat van de directeur niet naar haar. Tekenbevoegd is ja of nee.
+- **Mandaatgrenzen.** De taak van een ontvangen offerte gaat naar ieder wiens mandaat haar dekt, ook naar haar. Grip brengt een offerte boven het mandaat van de directeur niet gericht naar haar.
 - **Meekijken bij de opdrachtgever.** Er is geen overzicht van wat het ministerie heeft gevraagd, getekend en uitgegeven, voor wie geen aanvrager of tekenbevoegde is.
 - **Budget van een programma.** Het jaarbudget van het programma is in grip één opdracht, geen budget boven de opdrachten.
 - **Overleg.** Gepland: de stuurgroep als reeks, besluiten en acties als taken die zij via federatie kan volgen, een vastgesteld verslag.

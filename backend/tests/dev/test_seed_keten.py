@@ -108,6 +108,34 @@ async def test_every_example_has_a_first_owner_who_adopted_the_regulation(
     assert await mandates.in_force(db_session, date(2026, 10, 1)) is not None
 
 
+# The functions the example regulation gives a mandate for accepting a quote.
+MANDATED = {
+    "directeur-generaal",
+    "directeur agentschap",
+    "directeur",
+    "manager organisatie-eenheid",
+    "productmanager",
+    "programmadirecteur",
+    "afdelingshoofd",
+    "teamleider",
+}
+
+
+@pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
+async def test_every_signer_holds_a_mandated_function_and_the_owner_gave_hr(
+    db_session: AsyncSession, name: str
+):
+    result = await seed(db_session, dataset=name)
+    grants = (await db_session.execute(select(PersonRole))).scalars().all()
+    owner = result.people[ADOPTERS[name]]
+    signers = [g.person_id for g in grants if g.role_id == "tekenbevoegde"]
+    for person_id in signers:
+        held = await function_titles.held_on(db_session, person_id, date(2026, 10, 1))
+        assert held is not None and held.title in MANDATED, (name, person_id)
+    hr = [g for g in grants if g.role_id == "hr"]
+    assert hr and all(g.granted_by_id == owner.id for g in hr), name
+
+
 @pytest.mark.needs_regelrecht
 async def test_the_adopters_of_the_seed_are_the_ones_the_regulation_names():
     from grip.dev.seed import MANDATE_ADOPTERS, MANDATE_REGULATION, MANDATE_VERSION

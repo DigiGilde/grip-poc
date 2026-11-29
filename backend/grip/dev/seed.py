@@ -183,7 +183,13 @@ PEOPLE: tuple[ExamplePerson, ...] = (
     ),
     ExamplePerson("lars.lezer", "Lars Lezer", 11, functions=(LEZER,)),
     ExamplePerson("anouk.aanvraag", "Anouk Aanvraag", None, functions=(AANVRAGER,)),
-    ExamplePerson("tess.teken", "Tess Teken", None, functions=(TEKENBEVOEGDE,)),
+    ExamplePerson(
+        "tess.teken",
+        "Tess Teken",
+        None,
+        functions=(TEKENBEVOEGDE,),
+        function_title="directeur",
+    ),
     ExamplePerson(
         "priya.product",
         "Priya Product",
@@ -313,7 +319,8 @@ async def _people(
     """Create the example persons and their functions.
 
     There is no service for either yet, so these rows are written here, with
-    an audit row each. Returns the first beheerder, who grants the rest.
+    an audit row each. Returns the first beheerder, who grants the rest; the
+    right HR is the first owner's to grant (ADR 0063).
     """
     for example in people:
         person = Person(name=example.name, email=example.email)
@@ -331,23 +338,26 @@ async def _people(
     beheerder = result.people[
         next(example.key for example in people if BEHEERDER in example.functions)
     ]
+    first_owner = _first_owner(people)
+    owner = result.people[first_owner.key] if first_owner else beheerder
     for example in people:
         person = result.people[example.key]
         if example.manager is not None:
             person.manager_id = result.people[example.manager].id
             result.relate(example.manager, f"leidinggevende van {example.name}")
         for function in example.functions:
+            granter = owner if function == HR else beheerder
             grant = PersonRole(
                 person_id=person.id,
                 role_id=function,
                 start_date=date(2025, 1, 1),
-                granted_by_id=None if person is beheerder else beheerder.id,
+                granted_by_id=None if person is granter else granter.id,
             )
             db.add(grant)
             await db.flush()
             record_audit(
                 db,
-                actor=None if person is beheerder else beheerder,
+                actor=None if person is granter else granter,
                 action=CREATE,
                 entity="person_role",
                 entity_id=grant.id,
