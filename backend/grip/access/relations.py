@@ -100,6 +100,13 @@ class RelationSource(Protocol):
         """
         ...
 
+    async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
+        """The person's mandate today for accepting a quote, with its maximum.
+
+        None when no mandate regulation is in force.
+        """
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -165,6 +172,8 @@ class InMemoryRelationSource:
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
     )
+    # person_id -> outcome; absent means no regulation in force.
+    mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
 
     async def assignment_role(
         self, person_id: UUID, assignment_id: UUID
@@ -236,6 +245,9 @@ class InMemoryRelationSource:
         self, person_id: UUID, quote_id: UUID
     ) -> MandateOutcome | None:
         return self.quote_mandates.get((person_id, quote_id))
+
+    async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
+        return self.mandate_reaches.get(person_id)
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

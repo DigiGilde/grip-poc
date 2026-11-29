@@ -124,6 +124,18 @@ async def test_first_owner_is_refused_when_the_engine_is_down(
         await owner.set_first_owner(db_session, "a@example.org", "directeur-generaal")
 
 
+async def test_an_owner_function_that_starts_later_counts(db_session, create_person):
+    await _choose(db_session)
+    await create_person("a@example.org", name="A")
+    await create_person("b@example.org", name="B")
+    row = await owner.set_first_owner(db_session, "a@example.org", "directeur-generaal")
+    row.start_date = clock.today() + timedelta(days=7)
+    await db_session.flush()
+    with pytest.raises(DomainValidationError) as error:
+        await owner.set_first_owner(db_session, "b@example.org", "directeur-generaal")
+    assert str(error.value) == "Er is al een eigenaar van de organisatie."
+
+
 async def test_an_inactive_owner_does_not_count(db_session, create_person):
     await _choose(db_session)
     first = await create_person("a@example.org", name="A")
@@ -161,7 +173,7 @@ async def test_only_the_owner_records_and_ends_an_adopting_title(
     assert (await client.post(end, json={"end_date": "2026-06-30"})).status_code == 403
     as_person(boss)
     resp = await client.post(end, json={"end_date": "2026-06-30"})
-    assert resp.status_code == 204
+    assert resp.status_code == 200
 
 
 async def test_hr_still_records_an_ordinary_title(
@@ -191,8 +203,12 @@ async def test_owner_grants_and_revokes_hr_beheerder_gets_403(
     planner = f"/api/people/{target.id}/functions/planner"
     assert (await client.put(planner)).status_code == 200
     as_person(boss)
-    assert (await client.put(url)).status_code == 204
-    assert (await client.delete(url)).status_code == 204
+    # The owner reads the roster view of the person, with what she may grant.
+    granted = await client.put(url)
+    assert granted.status_code == 200
+    assert granted.json()["may_grant"] == ["hr"]
+    assert "functions" not in granted.json()
+    assert (await client.delete(url)).status_code == 200
     assert (await client.put(f"/api/people/{boss.id}/functions/hr")).status_code == 200
 
 

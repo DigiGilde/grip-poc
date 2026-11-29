@@ -68,9 +68,26 @@ class FunctionTitleRepository:
             query = query.where(PersonFunctionTitle.id != except_id)
         return (await self.db.execute(query.limit(1))).first() is not None
 
-    async def titles_held_on(self, day: date) -> list[str]:
+    async def titles_held_from(self, day: date) -> list[str]:
+        """The titles of active persons held on the day or starting later."""
         result = await self.db.execute(
             select(PersonFunctionTitle.title)
+            .join(Person, Person.id == PersonFunctionTitle.person_id)
+            .where(
+                Person.is_active.is_(True),
+                or_(
+                    PersonFunctionTitle.end_date.is_(None),
+                    PersonFunctionTitle.end_date >= day,
+                ),
+            )
+            .distinct()
+        )
+        return list(result.scalars())
+
+    async def holders_on(self, day: date) -> list[UUID]:
+        """The active persons who hold a title on the day."""
+        result = await self.db.execute(
+            select(PersonFunctionTitle.person_id)
             .join(Person, Person.id == PersonFunctionTitle.person_id)
             .where(
                 Person.is_active.is_(True),

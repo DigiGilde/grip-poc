@@ -1227,3 +1227,53 @@ async def test_record_function_title_rule_for_an_adopting_title():
     ).allowed
     assert (await decide(decider, hr, record, titled(about, "jurist"))).allowed
     assert not (await decide(decider, boss, record, titled(about, "jurist"))).allowed
+
+
+async def test_who_decides_on_received_quotes_at_all() -> None:
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    mandated = Subject.for_person(uuid4(), frozenset())
+    short = Subject.for_person(uuid4(), frozenset({"tekenbevoegde"}))
+    signer = Subject.for_person(uuid4(), frozenset({"tekenbevoegde"}))
+    decides = Action.DECIDE_RECEIVED_QUOTES
+
+    # Without a regulation in force: the right tekenbevoegde.
+    without = LocalDecider(InMemoryRelationSource())
+    got = await decide(without, signer, decides, Resource.instance())
+    assert got.allowed and got.reason == "function:tekenbevoegde"
+    assert not (await decide(without, mandated, decides, Resource.instance())).allowed
+
+    # With one: a mandate that reaches some amount, whatever the rights.
+    relations = InMemoryRelationSource(
+        mandate_reaches={
+            mandated.person_id: _outcome("covered"),
+            short.person_id: _outcome("insufficient", maximum=0),
+            signer.person_id: _outcome("unavailable", maximum=0),
+        }
+    )
+    decider = LocalDecider(relations)
+    got = await decide(decider, mandated, decides, Resource.instance())
+    assert got.allowed and got.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    got = await decide(decider, short, decides, Resource.instance())
+    assert not got.allowed and got.reason == "mandate_insufficient"
+    got = await decide(decider, signer, decides, Resource.instance())
+    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert not (
+        await decide(decider, mandated, decides, Resource.person(uuid4()))
+    ).allowed
+
+
+async def test_the_owner_reads_the_roster_view_of_a_person() -> None:
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    other = Subject.for_person(uuid4(), frozenset())
+    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={boss.person_id}))
+    about = Resource.person(uuid4())
+    got = await decide(decider, boss, Action.READ, about, DataClass.STAFFING_ROSTER)
+    assert got.allowed and got.reason == "organisation:owner"
+    for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
+        assert not (await decide(decider, boss, Action.READ, about, data_class)).allowed
+    assert not (
+        await decide(decider, other, Action.READ, about, DataClass.STAFFING_ROSTER)
+    ).allowed

@@ -229,6 +229,16 @@ class LocalDecider:
             return deny(_NO_GRANT)
         if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
             return await self._as_manager(req)
+        if action is Action.READ_MANDATE_REGULATION:
+            if req.resource.kind is not ResourceKind.INSTANCE:
+                return deny("not_applicable")
+            if BEHEERDER in functions:
+                return allow("function:beheerder")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
+        if action is Action.DECIDE_RECEIVED_QUOTES:
+            return await self._person_decides_received_quotes(req)
         if action is Action.ADOPT_MANDATE_REGULATION:
             if await self._relations.may_adopt_mandate_regulation(person_id):
                 return allow("mandate:adopter")
@@ -318,9 +328,7 @@ class LocalDecider:
                 if TEKENBEVOEGDE in req.subject.functions:
                     return allow("function:tekenbevoegde")
             elif outcome.covered:
-                return allow(
-                    f"mandate:{outcome.regulation_id}@{outcome.version.isoformat()}"
-                )
+                return allow(outcome.grant)
             else:
                 refused = deny(
                     "mandate_unavailable"
@@ -332,6 +340,28 @@ class LocalDecider:
         ):
             return allow("relation:guest_signer")
         return refused if refused is not None else deny(_NO_GRANT)
+
+    async def _person_decides_received_quotes(self, req: AccessRequest) -> Decision:
+        """Whether the person decides on received quotes at all (ADR 0063).
+
+        With a regulation in force: a mandate for accepting that reaches some
+        amount. Without one: the right tekenbevoegde. Each quote is still
+        decided on its own with ``accept_quote``.
+        """
+        if req.resource.kind is not ResourceKind.INSTANCE:
+            return deny("not_applicable")
+        person_id = req.subject.person_id
+        assert person_id is not None
+        outcome = await self._relations.mandate_reach(person_id)
+        if outcome is None:
+            if TEKENBEVOEGDE in req.subject.functions:
+                return allow("function:tekenbevoegde")
+            return deny(_NO_GRANT)
+        if outcome.reason in ("covered", "insufficient") and outcome.maximum_cents > 0:
+            return allow(outcome.grant)
+        if outcome.reason == "unavailable":
+            return deny("mandate_unavailable")
+        return deny("mandate_insufficient")
 
     async def _person_gives_billing_details(self, req: AccessRequest) -> Decision:
         """Where the invoice goes is the client's to say.
@@ -494,9 +524,7 @@ class LocalDecider:
                     and outcome.reason in ("covered", "insufficient")
                     and outcome.maximum_cents > 0
                 ):
-                    return allow(
-                        f"mandate:{outcome.regulation_id}@{outcome.version.isoformat()}"
-                    )
+                    return allow(outcome.grant)
             if res.id is not None and await self._relations.is_invited_signer(
                 res.id, person_id=person_id
             ):
@@ -555,6 +583,14 @@ class LocalDecider:
                 and await self._relations.manages_any_assignment(person_id)
             ):
                 return allow("relation:manager")
+            # The owner of the organisation gives HR and records the
+            # functions that adopt: on the page of the person.
+            if (
+                res.kind is ResourceKind.PERSON
+                and res.person_id is not None
+                and await self._relations.is_organisation_owner(person_id)
+            ):
+                return allow("organisation:owner")
         return deny(_NO_GRANT)
 
     async def _person_reads_person_data(

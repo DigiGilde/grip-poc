@@ -69,7 +69,7 @@ from grip.services import (
     quote_views,
 )
 from grip.services import retention as _retention  # noqa: F401 - declares settings
-from grip.services.errors import DomainValidationError, NotFoundError
+from grip.services.errors import NotFoundError
 
 router = APIRouter(tags=["quote-approvals"])
 
@@ -493,10 +493,6 @@ async def set_instance_settings(
         )
     if not switching or set(body.values) - {key}:
         await require(decider, subject, Action.MANAGE_USERS, Resource.instance())
-    if switching and not body.values[key] and await mandates.has_adoption(db):
-        raise DomainValidationError(
-            "Na een vaststelling blijft er een mandaatregeling gekozen."
-        )
     values = await instance_settings.set_values(db, body.values, actor=person)
     return _settings_out(
         values,

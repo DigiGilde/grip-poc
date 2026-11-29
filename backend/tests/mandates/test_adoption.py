@@ -281,3 +281,95 @@ async def test_missing_or_broken_regulation_file_fails_closed(
     assert not await service.may_adopt(db_session, director.id)
     as_person(director)
     assert (await client.get(URL)).status_code == 403
+
+
+async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
+    client, db_session, create_person, as_person, stub_engine
+):
+    await _choose(db_session)
+    owner = await _holding(
+        db_session, create_person, "o@example.org", "directeur-generaal"
+    )
+    as_person(owner)
+    resp = await client.get(URL)
+    assert resp.status_code == 200
+    assert set(resp.json()) == {"regulation_id", "versions", "adoptions", "may_adopt"}
+    assert resp.json()["may_adopt"] is True
+    hr = await create_person("hr@example.org", name="H", functions=["hr"])
+    as_person(hr)
+    assert (await client.get(URL)).status_code == 403
+
+
+async def test_read_rule_is_for_the_owner_and_the_beheerder():
+    owner = Subject.for_person(_uuid(), frozenset())
+    beheerder = Subject.for_person(_uuid(), frozenset({"beheerder"}))
+    other = Subject.for_person(_uuid(), frozenset({"hr", "lezer"}))
+    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={owner.person_id}))
+    read = Action.READ_MANDATE_REGULATION
+    owner_reads = await decide(decider, owner, read, Resource.instance())
+    assert owner_reads.reason == "organisation:owner"
+    beheerder_reads = await decide(decider, beheerder, read, Resource.instance())
+    assert beheerder_reads.reason == "function:beheerder"
+    assert not (await decide(decider, other, read, Resource.instance())).allowed
+
+
+async def test_no_caller_clears_the_regulation_after_an_adoption(
+    db_session, create_person, stub_engine
+):
+    from grip.services.errors import DomainValidationError
+
+    await _choose(db_session)
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+    with pytest.raises(DomainValidationError) as error:
+        await instance_settings.set_values(
+            db_session, {service.MANDATE_REGULATION.key: ""}, actor=None
+        )
+    assert str(error.value) == (
+        "Na een vaststelling blijft er een mandaatregeling gekozen."
+    )
+    assert await service.chosen(db_session) == REGULATION
+
+
+async def test_mag_vaststellen_is_asked_once_per_file_title_and_day(
+    db_session, create_person, monkeypatch
+):
+    asked = []
+
+    def evaluate(law_yaml, outputs, params, on, **_):
+        asked.append(params["functie"])
+        return regelrecht.Evaluation(
+            outputs={"mag_vaststellen": params["functie"] == "directeur-generaal"},
+            law_id=REGULATION,
+            article=None,
+            engine_version="test",
+            regulation_hash=None,
+            receipt={},
+        )
+
+    monkeypatch.setattr(regelrecht, "evaluate", evaluate)
+    await _choose(db_session)
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    assert await service.may_adopt(db_session, director.id)
+    assert await service.may_adopt(db_session, director.id)
+    assert await service.is_adopting_title(db_session, "directeur-generaal")
+    assert asked == ["directeur-generaal"]
+
+
+async def test_a_failure_of_mag_vaststellen_is_not_remembered(
+    db_session, create_person, monkeypatch
+):
+    def down(*_args, **_kwargs):
+        raise regelrecht.RuleEngineUnavailable("down")
+
+    await _choose(db_session)
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    monkeypatch.setattr(regelrecht, "evaluate", down)
+    assert not await service.may_adopt(db_session, director.id)
+    assert len(service._ADOPT_CACHE) == 0

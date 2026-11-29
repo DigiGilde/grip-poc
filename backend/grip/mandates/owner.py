@@ -26,7 +26,8 @@ from grip.services.errors import DomainValidationError
 
 
 async def _owner_exists(session: AsyncSession) -> bool:
-    titles = await FunctionTitleRepository(session).titles_held_on(clock.today())
+    """An active person holds, or will hold, a function that may adopt."""
+    titles = await FunctionTitleRepository(session).titles_held_from(clock.today())
     for title in titles:
         if await service.title_may_adopt(session, title):
             return True

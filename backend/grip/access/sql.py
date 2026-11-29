@@ -7,6 +7,7 @@ cannot do that job, because two units of one registered organisation share it.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -298,10 +299,30 @@ class SqlRelationSource:
         )
         return _same_base(client_uri, self._instance_base_uri)
 
+    async def _once(self, key: Any, compute: Callable[[], Awaitable[Any]]) -> Any:
+        """What this request already asked of the mandate, or ask it now.
+
+        The engine behind these answers is a separate program: one request
+        asks it at most once per question.
+        """
+        kept = self._kept()
+        if kept is not None and key in kept:
+            return kept[key]
+        value = await compute()
+        kept = self._kept()
+        if kept is not None:
+            kept[key] = value
+        return value
+
     async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
         from grip.mandates import service
 
-        return await service.may_adopt(self._db, person_id)
+        return bool(
+            await self._once(
+                ("may_adopt", person_id),
+                lambda: service.may_adopt(self._db, person_id),
+            )
+        )
 
     async def is_organisation_owner(self, person_id: UUID) -> bool:
         return await self.may_adopt_mandate_regulation(person_id)
@@ -309,7 +330,12 @@ class SqlRelationSource:
     async def is_adopting_title(self, title: str) -> bool:
         from grip.mandates import service
 
-        return await service.is_adopting_title(self._db, title)
+        return bool(
+            await self._once(
+                ("adopting_title", title),
+                lambda: service.is_adopting_title(self._db, title),
+            )
+        )
 
     async def has_mandate_adoption(self) -> bool:
         from grip.mandates import service
@@ -321,14 +347,29 @@ class SqlRelationSource:
     ) -> MandateOutcome | None:
         from grip.mandates import service
 
-        total = await self._db.scalar(
-            select(Quote.total_cents).where(Quote.id == quote_id)
+        async def ask() -> MandateOutcome | None:
+            total = await self._db.scalar(
+                select(Quote.total_cents).where(Quote.id == quote_id)
+            )
+            if total is None:
+                return None
+            return await service.covers(
+                self._db, person_id, service.ACCEPT_QUOTE, total, clock.today()
+            )
+
+        outcome: MandateOutcome | None = await self._once(
+            ("quote_mandate", person_id, quote_id), ask
         )
-        if total is None:
-            return None
-        return await service.covers(
-            self._db, person_id, service.ACCEPT_QUOTE, total, clock.today()
+        return outcome
+
+    async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
+        from grip.mandates import service
+
+        outcome: MandateOutcome | None = await self._once(
+            ("mandate_reach", person_id),
+            lambda: service.reach(self._db, person_id, clock.today()),
         )
+        return outcome
 
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(

@@ -280,5 +280,7 @@ def fresh_covers_cache():
     from grip.mandates import service
 
     service.clear_covers_cache()
+    service.reset_engine_breaker()
     yield
     service.clear_covers_cache()
+    service.reset_engine_breaker()

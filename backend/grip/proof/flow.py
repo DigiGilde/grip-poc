@@ -280,7 +280,7 @@ async def _mandate(
         since=outcome.title_since.isoformat() if outcome.title_since else None,
         granted_by=recorder.name if recorder is not None else "het systeem",
         regulation=outcome.regulation_id,
-        regulation_version=outcome.version.isoformat(),
+        regulation_version=outcome.version.isoformat() if outcome.version else None,
         regulation_sha256=outcome.regulation_sha256,
         engine_version=outcome.engine_version or None,
     )
