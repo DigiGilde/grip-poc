@@ -38,16 +38,22 @@ a o parent false
 a e counterpart true
 b d child false
 b g counterpart false
-b o counterpart false
+b o agency false
 d a counterpart false
 d b parent false
 e a counterpart false
 e z parent false
 g b counterpart false
-o b counterpart false
+o b owner false
 o a child false
 z e child false
 "
+
+# The function that is continuity owner of an agency, in the registry of its
+# owner; it only fills an empty one.
+continuity_of() { # at peer, other peer
+    if [ "$1 $2" = "b o" ]; then echo "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk"; fi
+}
 
 runs() { # peer key
     case " $peers " in *" $1 "*) return 0 ;; *) return 1 ;; esac
@@ -79,7 +85,7 @@ echo "4. peer registry of grip"
 while read -r at other role fi; do
     grant="$(find_grant "$at" GRANT_TYPE_SERVICE_CONNECTION "$(peer_id_of "$other")" "$(peer_id_of "$at")" | cut -d' ' -f1)"
     [ -n "$grant" ] || { echo "no valid connection grant $at -> $other; see the manager logs"; exit 1; }
-    registry "$at" "$other" "$grant" "$role" "$fi"
+    registry "$at" "$other" "$grant" "$role" "$fi" "$(continuity_of "$at" "$other")"
 done <<EOF
 $active
 EOF

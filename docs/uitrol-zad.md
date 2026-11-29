@@ -487,12 +487,14 @@ Een peer vraagt alleen een verbinding met de peers waarmee hij verwant is, geen 
 | Peer | Verwant met (rol in zijn register) |
 |---|---|
 | a | d (`counterpart`), o (`parent`), e (`counterpart`, met financiële inzage) |
-| b | d (`child`), g (`counterpart`), o (`counterpart`) |
+| b | d (`child`), g (`counterpart`), o (`agency`, met de functie van de continuïteitsverantwoordelijke) |
 | d | a (`counterpart`), b (`parent`) |
 | e | a (`counterpart`), z (`parent`) |
 | g | b (`counterpart`) |
-| o | b (`counterpart`), a (`child`) |
+| o | b (`owner`), a (`child`) |
 | z | e (`child`) |
+
+BZK is de eigenaar van het agentschap ODI ([ADR 0066](adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Bij BZK geeft de bootstrap de koppeling met ODI ook de functie van de continuïteitsverantwoordelijke mee (`continuity_function`, "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk", in `continuity_of`). Grip vult die alleen in als de koppeling er nog geen heeft; daarna is ze van de eigenaar van de organisatie. Een koppeling die al als `counterpart` stond, krijgt de nieuwe rol bij de eerste ronde van het nieuwe image van de bootstrap. Zonder `PEER_REGISTRY_KEY` drukt de bootstrap de functie af, en vult de eigenaar van de organisatie haar in. De opdrachten van ODI voor andere opdrachtgevers komen bij de nachtelijke reset in de voorbeelddata.
 
 Elke nieuwe uitrol heeft de onderdelen `component-1`, `component-2`, `federation`, `manager`, `controller`, `inway`, `outway`, `txlog` en `fscboot-<k>`, een database met 50 verbindingen (`connection-limit=50`) en drie geheimen, alle via stdin: `SESSION_SECRET_KEY` (op `component-2` en `federation`), `FEDERATION_SIGNING_KEY` (dezelfde waarde op `component-2` en `federation`) en `PEER_REGISTRY_KEY` (dezelfde waarde op `component-2` en `fscboot-<k>`). Elke bootstrap heeft `PEERS=a b d e g o z`; een verwante peer die nog niet draait, laat de ronde wachten ("its service is not in the directory yet") tot hij er is.
 

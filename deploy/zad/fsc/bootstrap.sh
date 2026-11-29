@@ -164,16 +164,20 @@ deployment_of() {
 relations_of() {
     case "$1" in
         a) echo "d:counterpart o:parent e:counterpart" ;;
-        b) echo "d:child g:counterpart o:counterpart" ;;
+        b) echo "d:child g:counterpart o:agency" ;;
         d) echo "a:counterpart b:parent" ;;
         e) echo "a:counterpart z:parent" ;;
         g) echo "b:counterpart" ;;
-        o) echo "b:counterpart a:child" ;;
+        o) echo "b:owner a:child" ;;
         z) echo "e:child" ;;
     esac
 }
 # The financial inspection DigiGilde grants NLDD; set when the row is created.
 inspection() { [ "$PEER" = a ] && [ "$1" = e ]; }
+# The function that is continuity owner of ODI at BZK; it only fills an empty one.
+continuity_of() { # related peer
+    if [ "$PEER" = b ] && [ "$1" = o ]; then echo "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk"; fi
+}
 host_of() { printf '%s-%s-%s.%s' "$1" "$(deployment_of "$2")" "$PROJECT" "$BASE_DOMAIN"; }
 base_uri_of() { echo "https://$(host_of component-1 "$1")"; }
 
@@ -363,10 +367,12 @@ grip() { # method, path, JSON body; sets grip_code and grip_body
 register() { # related peer, grant hash
     body="$(jq -nc --arg peer_id "$(peer_id_of "$1")" --arg name "$(name_of "$1")" --arg tooi "$(tooi_of "$1")" \
         --arg base_uri "$(base_uri_of "$1")" --arg role "$(role_of "$1")" --arg service "$service" --arg hash "$2" \
-        --argjson inspection "$(if inspection "$1"; then echo true; else echo false; fi)" '
+        --argjson inspection "$(if inspection "$1"; then echo true; else echo false; fi)" \
+        --arg continuity "$(continuity_of "$1")" '
         {peer_id: $peer_id, name: $name, organisation_tooi_uri: $tooi, base_uri: $base_uri, role: $role,
          grant_hashes: {($service): $hash}}
-        + if $inspection then {financial_inspection: true} else {} end')"
+        + if $inspection then {financial_inspection: true} else {} end
+        + if $continuity != "" then {continuity_function: $continuity} else {} end')"
     if ! grip PUT /api/peers/registry "$body"; then
         echo "  peer $1: grip does not answer at $grip_url" >&2
         return 1
@@ -439,5 +445,10 @@ for o in $related; do
     printf "    set grant_hashes = peer.grant_hashes || excluded.grant_hashes, base_uri = excluded.base_uri,\n"
     printf "        name = excluded.name, organisation_tooi_uri = excluded.organisation_tooi_uri,\n"
     printf "        role = excluded.role, is_active = true, is_example = true;\n"
+done
+for o in $related; do
+    if [ -n "$(continuity_of "$o")" ]; then
+        echo "Peer $o is an agency: who leads the organisation enters its continuity function in grip: $(continuity_of "$o")"
+    fi
 done
 echo "done"

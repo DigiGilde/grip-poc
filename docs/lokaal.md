@@ -189,10 +189,10 @@ Elke instantie kent de zeven adressen via `EXAMPLE_INSTANCE_URIS`. De relaties, 
 | A en E | tegenpartij, met financiële inzage | tegenpartij |
 | B en D | kind (D) | moeder (B) |
 | B en G | tegenpartij | tegenpartij |
-| B en O | tegenpartij | tegenpartij |
+| B en O | agentschap (O), met de functie van de continuïteitsverantwoordelijke | eigenaar (B) |
 | E en Z | moeder (Z) | kind (E) |
 
-De financiële inzage staat alleen bij het aanmaken van de rij; daarna is die van de beheerder.
+De financiële inzage staat alleen bij het aanmaken van de rij; daarna is die van de beheerder. De functie van de continuïteitsverantwoordelijke ("plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk") vult de bootstrap alleen in als de rij er nog geen heeft; daarna is die van de eigenaar van de organisatie ([ADR 0066](adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 Ze krijgen elk een eigen database (`db-a-voorbeeld` enzovoort), want een voorbeeld start niet op een database met andere gegevens, en een gewone instantie niet op een database die een voorbeeld was. Elke instantie vult zichzelf bij de eerste start met de dataset uit de tabel.
 
