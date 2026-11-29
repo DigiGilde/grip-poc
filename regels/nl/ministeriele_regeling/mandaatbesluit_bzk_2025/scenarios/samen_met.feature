@@ -7,7 +7,7 @@ Feature: Gezamenlijke volmacht voor ICT boven 10 miljoen euro
   # het terrein van ICT boven de 10 miljoen euro inclusief BTW per (meerjarige)
   # verplichting heeft de secretaris-generaal volmacht samen met de plaatsvervangend
   # secretaris-generaal respectievelijk de betreffende directeur-generaal."
-  # "Respectievelijk": een van beide tekent mee. Bedragen in eurocent.
+  # "Respectievelijk": one of the two co-signs. Amounts in eurocent.
 
   Background:
     Given the calculation date is "2026-03-01"

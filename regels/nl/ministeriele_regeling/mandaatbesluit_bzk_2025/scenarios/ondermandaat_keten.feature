@@ -3,11 +3,14 @@ Feature: Ondermandaat in een keten volgens het Mandaatbesluit BZK 2025
   Wil ik weten of een keten van ondermandaten in het besluit past
   Zodat niemand verder gaat dan het besluit en zijn gever toestaan
 
-  # Positie 0 heeft mandaat uit het besluit, 1 ondermandaat daarvan (7.7 lid 1),
-  # 2 verder ondermandaat als 1 dat mocht, aan een rechtstreeks ondergeschikte
-  # (7.7 lid 3). Elke ondermandataris staat in Bijlage 1 (7.7 lid 5). Boven
-  # € 50.000 vraagt het ondermandaat overeenstemming (7.8 lid 1 en 3).
-  # Bedragen in eurocent.
+  # Position 0 has mandate from the decree, 1 a sub-mandate from it (7.7 lid 1),
+  # 2 a further sub-mandate if 1 was allowed to pass it on, to a direct report
+  # (7.7 lid 3). Every sub-mandatary is in Bijlage 1 (7.7 lid 5) and in the part
+  # of position 0, unless that is the secretaris-generaal, the plaatsvervangend
+  # secretaris-generaal or a directeur-generaal (lid 1). Position 1 above
+  # € 50.000 needs overeenstemming (7.8 lid 1 and 3), not under the
+  # secretaris-generaal (3.5); position 2 under a directeur or algemeen
+  # directeur always needs it (7.8 lid 2, 6.6 lid 2). Amounts in eurocent.
 
   Background:
     Given the calculation date is "2026-03-01"
@@ -106,7 +109,7 @@ Feature: Ondermandaat in een keten volgens het Mandaatbesluit BZK 2025
       | positie | functie                     | organisatieonderdeel | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
       | 0       | directeur                   | odi                  | null               | true                       | true                       | true                  |
       | 1       | manager organisatie-eenheid | odi                  | 2000000            | true                       | true                       | false                 |
-      | 2       | afdelingshoofd              | odi                  | null               | false                      | true                       | false                 |
+      | 2       | afdelingshoofd              | odi                  | null               | false                      | true                       | true                  |
     When I evaluate outputs "keten_toegestaan,maximum_via_keten,bedrag_binnen_mandaat" of "mandaatbesluit_bzk_2025"
     Then output "keten_toegestaan" is true
     And output "maximum_via_keten" equals 2000000
@@ -142,3 +145,55 @@ Feature: Ondermandaat in een keten volgens het Mandaatbesluit BZK 2025
     Then output "keten_toegestaan" is true
     And output "maximum_via_keten" is absent
     And output "bedrag_binnen_mandaat" is true
+
+  Scenario: Ondermandaat van de secretaris-generaal boven € 50.000 vraagt geen instemming
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie                     | organisatieonderdeel       | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | secretaris-generaal         | bzk kerndepartement en abd | null               | true                       | true                       | true                  |
+      | 1       | directeur-generaal          | bzk kerndepartement en abd | null               | false                      | true                       | false                 |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "mandaatbesluit_bzk_2025"
+    Then output "keten_toegestaan" is true
+    And output "maximum_via_keten" equals 1000000000
+
+  Scenario: Verder ondermandaat onder een directeur vraagt altijd instemming, ook onder € 50.000
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie                     | organisatieonderdeel       | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | directeur                   | odi                        | null               | true                       | true                       | true                  |
+      | 1       | manager organisatie-eenheid | odi                        | null               | true                       | true                       | true                  |
+      | 2       | afdelingshoofd              | odi                        | null               | false                      | true                       | false                 |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "mandaatbesluit_bzk_2025"
+    Then output "keten_toegestaan" is false
+    And output "maximum_via_keten" equals 0
+
+  Scenario: Verder ondermandaat onder een directeur-generaal vraagt geen instemming
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie                     | organisatieonderdeel       | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | directeur-generaal          | bzk kerndepartement en abd | null               | true                       | true                       | true                  |
+      | 1       | directeur                   | bzk kerndepartement en abd | null               | true                       | true                       | true                  |
+      | 2       | afdelingshoofd              | bzk kerndepartement en abd | null               | false                      | true                       | false                 |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "mandaatbesluit_bzk_2025"
+    Then output "keten_toegestaan" is true
+    And output "maximum_via_keten" equals 5000000
+
+  Scenario: Een directeur van ODI geeft geen ondermandaat in het BZK Kerndepartement
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie                     | organisatieonderdeel       | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | directeur                   | odi                        | null               | true                       | true                       | true                  |
+      | 1       | afdelingshoofd              | bzk kerndepartement en abd | null               | false                      | true                       | true                  |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "mandaatbesluit_bzk_2025"
+    Then output "keten_toegestaan" is false
+    And output "maximum_via_keten" equals 0
+
+  Scenario: Een directeur-generaal geeft ondermandaat in een ander organisatieonderdeel
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie                     | organisatieonderdeel       | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | directeur-generaal          | bzk kerndepartement en abd | null               | true                       | true                       | true                  |
+      | 1       | manager organisatie-eenheid | odi                        | null               | false                      | true                       | true                  |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "mandaatbesluit_bzk_2025"
+    Then output "keten_toegestaan" is true
+    And output "maximum_via_keten" equals 50000000

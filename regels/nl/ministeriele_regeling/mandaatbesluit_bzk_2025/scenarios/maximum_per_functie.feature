@@ -3,8 +3,8 @@ Feature: Maximum per functie uit het Mandaatbesluit BZK 2025
   Wil ik weten wie rechtstreeks uit het besluit mandaat heeft, en tot welk bedrag
   Zodat een verplichting nooit boven Bijlage 1 uitkomt
 
-  # Bedragen in eurocent. Functie en organisatieonderdeel in kleine letters,
-  # zoals grip ze aan de engine geeft.
+  # Amounts in eurocent. Function and organisational part in lower case, as grip
+  # passes them to the engine.
 
   Scenario: De directeur van ODI heeft mandaat tot 5 miljoen euro
     Given the calculation date is "2026-03-01"

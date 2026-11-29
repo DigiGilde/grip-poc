@@ -29,12 +29,12 @@ preamble:
     en bedrijfsvoering rijksdienst; vast te stellen het navolgende Mandaatbesluit BZK:
   url: https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.html
 
-# Versie van 1 juli 2025: de tekst van Stcrt. 2025, 29696 met Bijlage 1 zoals Stcrt. 2026,
-# 8144 die liet luiden (terugwerkend tot 1 juli 2025). Alleen het financiële deel staat
-# hier, met wat het uitlegt; de overige artikelen zijn weggelaten.
+# Version of 1 July 2025: the text of Stcrt. 2025, 29696 with Bijlage 1 as Stcrt. 2026, 8144
+# replaced it (retroactive to 1 July 2025). Only the financial part is here, with what
+# explains it; the other articles are left out.
 #
-# Grip leest de functie en het organisatieonderdeel in kleine letters, zonder spaties aan
-# de randen. Bedragen zijn eurocenten.
+# Grip passes function and organisational part in lower case, without surrounding spaces.
+# Amounts are eurocents.
 
 # The RFC-042 reading of this decree (RegelRecht has no mandate construct yet), plus what
 # grip adds. The engine does not read this block; a test lays it beside the articles.
@@ -130,7 +130,11 @@ grip_mandaat:
     verder_alleen_aan_rechtstreeks_ondergeschikte: true
     alleen_aan_functies_uit_bijlage_1: true
     nooit_boven_de_gever: true
-    instemming_boven: 5000000
+    zelfde_onderdeel_behalve_bij: [secretaris-generaal, plaatsvervangend secretaris-generaal, directeur-generaal]
+    instemming:
+      eerste_ondermandaat_boven: 5000000
+      eerste_ondermandaat_niet_bij: [secretaris-generaal]
+      verder_ondermandaat_altijd_bij_artikel: ['6.4', '7.6']
   samen_met:
     - functie: secretaris-generaal
       soort_verplichting: ict
@@ -265,13 +269,15 @@ articles:
             legal_basis:
               law: Mandaatbesluit BZK 2025
               bwb_id: BWBR0051453
-              article: '7.6'
-              paragraph: '1'
+              article: B1
               explanation: >-
                 Het mandaat is beperkt tot een maximumbedrag per (meerjarige) verplichting als
-                vermeld in bijlage 1 (zo ook 4.4, 5.6 en 6.4, eerste lid). Voor de
-                secretaris-generaal noemt het besluit geen bedrag: alleen het budget begrenst
-                hem, en dat kent grip niet.
+                vermeld in bijlage 1: voor de plaatsvervangend secretaris-generaal in 4.4, voor
+                de directeur-generaal in 5.6, voor de algemeen directeur in 6.4 (eerste en
+                vierde lid), voor de directeur in 7.6 (eerste en vijfde lid). De kolom artikel
+                van mandaathouders noemt het artikel per functie. Voor de secretaris-generaal
+                noemt het besluit geen bedrag: alleen het budget begrenst hem, en dat kent
+                grip niet.
 
   - number: '1.2'
     text: |-
@@ -358,6 +364,11 @@ articles:
       2. De secretaris-generaal kan, voor zover niet anders is bepaald, bij het verlenen van ondermandaat tevens de bevoegdheid toekennen tot het verlenen van ondermandaat aan een rechtstreeks onder de gemandateerde ressorterende functionaris of in bijzondere gevallen aan een andere functionaris.
       3. De secretaris-generaal is bevoegd om in bijzondere gevallen, naast of in plaats van deze paragraaf, mondeling of schriftelijk ondermandaat te verlenen aan een onder hem ressorterende functionaris voor een bepaald geval.
     url: https://wetten.overheid.nl/BWBR0051453/2025-07-01#Artikel3.4
+
+  - number: '3.5'
+    text: |-
+      De secretaris-generaal verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 3.4, derde lid, beschreven situatie, na advies van de directeur Constitutionele Zaken en Wetgeving, de directeur FEZ en de directeur P&O.
+    url: https://wetten.overheid.nl/BWBR0051453/2025-07-01#Artikel3.5
 
   - number: '4.4'
     text: |-
@@ -459,6 +470,16 @@ articles:
             - keten
       definitions:
         secretaris_generaal: secretaris-generaal
+        # Whose ressort spans organisational parts (3.2 onder a, 4.1, 5.1).
+        ressort_over_onderdelen:
+          - secretaris-generaal
+          - plaatsvervangend secretaris-generaal
+          - directeur-generaal
+        # The articles of the roots whose second sub-mandate always needs the
+        # overeenstemming of the root: algemeen directeur (6.6 lid 2), directeur (7.8 lid 2).
+        artikelen_instemming_verder:
+          - '6.4'
+          - '7.6'
         # 4.6 lid 2, 5.8 lid 2, 6.6 lid 3 and 7.8 lid 3: no overeenstemming up to and
         # including EUR 50.000.
         grens_instemming:
@@ -508,12 +529,22 @@ articles:
             description: Per schakel wat het besluit erover zegt.
             columns:
               - {name: positie, type: number}
+              - {name: organisatieonderdeel, type: string}
               - {name: uit_besluit, type: boolean}
               - {name: in_bijlage, type: boolean}
               - {name: maximum, type: amount}
               - {name: mag_verder_ondermandateren, type: boolean}
               - {name: rechtstreeks_ondergeschikt, type: boolean}
               - {name: instemming_vastgelegd, type: boolean}
+          - name: wortel_secretaris_generaal
+            type: boolean
+            description: Of de schakel op positie 0 de secretaris-generaal is.
+          - name: wortel_ressort_over_onderdelen
+            type: boolean
+            description: Of onder de schakel op positie 0 meer dan één organisatieonderdeel ressorteert.
+          - name: wortel_instemming_verder_ondermandaat
+            type: boolean
+            description: Of verder ondermandaat altijd de overeenstemming van de schakel op positie 0 vraagt.
           - name: keten_toegestaan
             type: boolean
           - name: maximum_via_keten
@@ -534,6 +565,7 @@ articles:
                 operation: RECORD
                 fields:
                   positie: $schakel.positie
+                  organisatieonderdeel: $schakel.organisatieonderdeel
                   uit_besluit:
                     operation: OR
                     conditions:
@@ -600,6 +632,40 @@ articles:
                   mag_verder_ondermandateren: {operation: EQUALS, subject: $schakel.mag_verder_ondermandateren, value: true}
                   rechtstreeks_ondergeschikt: {operation: EQUALS, subject: $schakel.rechtstreeks_ondergeschikt, value: true}
                   instemming_vastgelegd: {operation: EQUALS, subject: $schakel.instemming_vastgelegd, value: true}
+          - output: wortel_secretaris_generaal
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: wortel
+              filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+              body: {operation: EQUALS, subject: $wortel.functie, value: $secretaris_generaal}
+              combine: OR
+          - output: wortel_ressort_over_onderdelen
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: wortel
+              filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+              body: {operation: IN, subject: $wortel.functie, value: $ressort_over_onderdelen}
+              combine: OR
+          - output: wortel_instemming_verder_ondermandaat
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: wortel
+              filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+              body:
+                operation: FOREACH
+                collection: $mandaathouders
+                as: houder
+                filter:
+                  operation: AND
+                  conditions:
+                    - {operation: EQUALS, subject: $houder.functie, value: $wortel.functie}
+                    - {operation: EQUALS, subject: $houder.organisatieonderdeel, value: $wortel.organisatieonderdeel}
+                body: {operation: IN, subject: $houder.artikel, value: $artikelen_instemming_verder}
+                combine: OR
+              combine: OR
           - output: keten_toegestaan
             value:
               operation: AND
@@ -627,21 +693,91 @@ articles:
                   body: $s.uit_besluit
                   combine: AND
                 # Lid 5 (and 4.5 lid 6, 5.7 lid 6, 6.5 lid 5): financial sub-mandate only
-                # to a function in Bijlage 1. Above EUR 50.000 the grant needs the
-                # overeenstemming of 7.8 lid 1 (4.6, 5.8, 6.6).
+                # to a function in Bijlage 1.
                 - operation: FOREACH
                   collection: $schakels
                   as: s
                   filter: {operation: GREATER_THAN_OR_EQUAL, subject: $s.positie, value: 1}
-                  body:
-                    operation: AND
-                    conditions:
-                      - $s.in_bijlage
-                      - operation: OR
+                  body: $s.in_bijlage
+                  combine: AND
+                # Lid 1: only to "onder hem ressorterende functionarissen", in the part of
+                # the root, unless the ressort of the root spans parts.
+                - operation: OR
+                  conditions:
+                    - $wortel_ressort_over_onderdelen
+                    - operation: FOREACH
+                      collection: $schakels
+                      as: s
+                      filter: {operation: GREATER_THAN_OR_EQUAL, subject: $s.positie, value: 1}
+                      body:
+                        operation: FOREACH
+                        collection: $keten
+                        as: wortel
+                        filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+                        body: {operation: EQUALS, subject: $s.organisatieonderdeel, value: $wortel.organisatieonderdeel}
+                        combine: OR
+                      combine: AND
+                  legal_basis:
+                    law: Mandaatbesluit BZK 2025
+                    bwb_id: BWBR0051453
+                    article: '7.7'
+                    paragraph: '1'
+                    explanation: >-
+                      Ondermandaat gaat naar onder de gever ressorterende functionarissen
+                      (zo ook 4.5, 5.7 en 6.5, eerste lid). Onder de directeur en de algemeen
+                      directeur ressorteert alleen het eigen organisatieonderdeel; onder de
+                      secretaris-generaal, de plaatsvervangend secretaris-generaal en de
+                      directeur-generaal ressorteren meer onderdelen.
+                # The first sub-mandate above EUR 50.000 needs overeenstemming (4.6, 5.8,
+                # 6.6 and 7.8, eerste en derde lid); one from the secretaris-generaal does not.
+                - operation: OR
+                  conditions:
+                    - $wortel_secretaris_generaal
+                    - operation: FOREACH
+                      collection: $schakels
+                      as: s
+                      filter: {operation: EQUALS, subject: $s.positie, value: 1}
+                      body:
+                        operation: OR
                         conditions:
                           - {operation: LESS_THAN_OR_EQUAL, subject: $s.maximum, value: $grens_instemming}
                           - $s.instemming_vastgelegd
-                  combine: AND
+                      combine: AND
+                  legal_basis:
+                    law: Mandaatbesluit BZK 2025
+                    bwb_id: BWBR0051453
+                    article: '3.5'
+                    explanation: >-
+                      De secretaris-generaal verleent ondermandaat na advies, niet in
+                      overeenstemming met een ander (3.5). De plaatsvervangend
+                      secretaris-generaal, de directeur-generaal, de algemeen directeur en de
+                      directeur verlenen ondermandaat in overeenstemming met de
+                      secretaris-generaal respectievelijk de directeur-generaal (4.6, 5.8, 6.6,
+                      7.8, eerste lid), behalve financieel ondermandaat tot en met € 50.000
+                      (4.6, tweede lid, 5.8, tweede lid, 6.6 en 7.8, derde lid).
+                # A further sub-mandate under an algemeen directeur or directeur always needs
+                # the overeenstemming of the root (6.6 and 7.8, tweede lid); the EUR 50.000
+                # exemption covers the first lid only. The decree sets no such rule under
+                # the other roots.
+                - operation: OR
+                  conditions:
+                    - {operation: EQUALS, subject: $wortel_instemming_verder_ondermandaat, value: false}
+                    - operation: FOREACH
+                      collection: $schakels
+                      as: s
+                      filter: {operation: EQUALS, subject: $s.positie, value: 2}
+                      body: $s.instemming_vastgelegd
+                      combine: AND
+                  legal_basis:
+                    law: Mandaatbesluit BZK 2025
+                    bwb_id: BWBR0051453
+                    article: '7.8'
+                    paragraph: '2'
+                    explanation: >-
+                      De door de directeur gemandateerde verleent ondermandaat in
+                      overeenstemming met de directeur (7.8, tweede lid; zo ook 6.6, tweede
+                      lid, voor de algemeen directeur). De vrijstelling tot € 50.000 in het
+                      derde lid geldt alleen voor het eerste lid.
                 # Lid 3: a second sub-mandate only if the first allowed it, and only to a
                 # direct report of its holder.
                 - operation: FOREACH
@@ -709,7 +845,7 @@ articles:
     text: |-
       1. Ondertekening van besluiten en stukken op grond van mandaat vindt plaats op de volgende wijze:
 
-         De Minister van Binnenlandse Zaken en Koninkrijksrelaties/in voorkomend geval een van de overige bewindspersonen van het ministerie,
+         De Minister van Binnenlandse Zaken en Koninkrijksrelaties/in voorkomend geval een van de overige bewindspersonen van het ministerie
          namens deze,
          (handtekening)
          (naam)

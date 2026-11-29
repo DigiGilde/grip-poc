@@ -86,7 +86,8 @@ ODI_TEAMLEIDER = [
     link(1, "manager organisatie-eenheid"),
     link(2, "teamleider"),
 ]
-SG = [link(0, "secretaris-generaal", "bzk kerndepartement en abd")]
+KERN = "bzk kerndepartement en abd"
+SG = [link(0, "secretaris-generaal", KERN)]
 
 
 def test_both_versions_are_there():
@@ -170,6 +171,16 @@ def test_the_grip_mandaat_block_follows_the_articles():
         assert stated == expected
         assert all(m["submandate_allowed"] for m in block["mandatarissen"])
         assert block["ondermandaat"]["max_schakels"] == 3
+        assert block["ondermandaat"]["zelfde_onderdeel_behalve_bij"] == _definition(
+            document, "7.7", "ressort_over_onderdelen"
+        )
+        consent = block["ondermandaat"]["instemming"]
+        assert consent["eerste_ondermandaat_boven"] == _definition(
+            document, "7.7", "grens_instemming"
+        )
+        assert consent["verder_ondermandaat_altijd_bij_artikel"] == _definition(
+            document, "7.7", "artikelen_instemming_verder"
+        )
 
         assert block["samen_met"] == [
             {
@@ -313,6 +324,46 @@ def test_the_annex_comes_out_as_the_table():
             5_000_000,
         ),
         ([], False, 0),
+        # 3.5: the secretaris-generaal grants after advice, without overeenstemming.
+        (
+            [
+                link(0, "secretaris-generaal", KERN),
+                link(1, "directeur-generaal", KERN, consent=False),
+            ],
+            True,
+            1_000_000_000,
+        ),
+        # 7.8 lid 2: under a directeur the second sub-mandate always needs consent.
+        (
+            [
+                link(0, "directeur"),
+                link(1, "manager organisatie-eenheid"),
+                link(2, "afdelingshoofd", consent=False),
+            ],
+            False,
+            0,
+        ),
+        # Under a directeur-generaal the decree sets no such rule.
+        (
+            [
+                link(0, "directeur-generaal", KERN),
+                link(1, "directeur", KERN),
+                link(2, "afdelingshoofd", KERN, consent=False),
+            ],
+            True,
+            5_000_000,
+        ),
+        # 7.7 lid 1: a directeur grants only within his own part.
+        ([link(0, "directeur"), link(1, "afdelingshoofd", KERN)], False, 0),
+        # The ressort of a directeur-generaal spans parts.
+        (
+            [
+                link(0, "directeur-generaal", KERN),
+                link(1, "manager organisatie-eenheid"),
+            ],
+            True,
+            50_000_000,
+        ),
     ],
 )
 def test_chains(keten, allowed, maximum):

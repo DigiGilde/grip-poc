@@ -179,7 +179,7 @@ regels-scenarios:
         exit 1
     fi
     cd "$src/packages/engine"
-    REGULATION_PATH="{{ justfile_directory() }}/regels" BDD_BUCKET=corpus cargo test --test bdd
+    REGULATION_PATH="{{ justfile_directory() }}/regels" BDD_BUCKET=corpus cargo test --locked --test bdd
 
 # Every pytest-xdist worker copies a database of its own from a migrated
 # template (backend/tests/databases.py). Against another server:
