@@ -191,6 +191,9 @@ class ResourceKind(StrEnum):
     # A child instance of this one, named by its FSC peer id in the property
     # ``peer_id``: what it hands over to its parent (ADR 0064).
     CHILD_INSTANCE = "child_instance"
+    # The totals an agency gives its owner over the assignments of its other
+    # clients (class B). Only the owner's peer reads them.
+    AGENCY_TOTALS = "agency_totals"
 
 
 class PeerRole(StrEnum):
@@ -316,6 +319,10 @@ class Resource:
     @classmethod
     def child_instance(cls, peer_id: str) -> Resource:
         return cls(ResourceKind.CHILD_INSTANCE, properties=(("peer_id", peer_id),))
+
+    @classmethod
+    def agency_totals(cls) -> Resource:
+        return cls(ResourceKind.AGENCY_TOTALS)
 
 
 @dataclass(frozen=True)

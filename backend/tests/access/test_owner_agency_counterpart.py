@@ -1,7 +1,9 @@
 """An owner or an agency is also a counterpart for assignment traffic.
 
 The peer branch of ``decide()`` answers for a peer with role ``owner`` or
-``agency`` what it answers for a ``counterpart`` with the same relations.
+``agency`` what it answers for a ``counterpart`` with the same relations,
+except where the owner reads its own assignments: class A and B, without
+the switch for financial inspection.
 """
 
 from uuid import uuid4
@@ -79,6 +81,15 @@ def _questions(client_of, contractor_of, quote, requested):
     return questions
 
 
+def _owner_reads_own(role, action, resource, data_class, client_of) -> bool:
+    return (
+        role is PeerRole.OWNER
+        and action is Action.READ
+        and resource.assignment_id == client_of
+        and data_class in (DataClass.ASSIGNMENT_BASIC, DataClass.ASSIGNMENT_FINANCIAL)
+    )
+
+
 @pytest.mark.parametrize("role", [PeerRole.OWNER, PeerRole.AGENCY])
 async def test_owner_and_agency_act_as_counterpart(role):
     client_of, contractor_of, quote, requested = uuid4(), uuid4(), uuid4(), uuid4()
@@ -90,6 +101,8 @@ async def test_owner_and_agency_act_as_counterpart(role):
     for action, resource, data_class, context in _questions(
         client_of, contractor_of, quote, requested
     ):
+        if _owner_reads_own(role, action, resource, data_class, client_of):
+            continue
         expected = await decide(
             counterpart, subject, action, resource, data_class, context
         )
@@ -113,14 +126,17 @@ async def test_the_client_reads_a_and_on_request_b(role):
     assert await decide(
         decider, subject, Action.READ, own, DataClass.ASSIGNMENT_FINANCIAL, inspection
     )
-    assert not await decide(
-        decider,
-        subject,
-        Action.READ,
-        own,
-        DataClass.ASSIGNMENT_FINANCIAL,
-        Context(on_request=True),
-    )
+    # Only the owner reads B without financial inspection on its peer.
+    assert bool(
+        await decide(
+            decider,
+            subject,
+            Action.READ,
+            own,
+            DataClass.ASSIGNMENT_FINANCIAL,
+            Context(on_request=True),
+        )
+    ) is (role is PeerRole.OWNER)
     assert await decide(
         decider,
         subject,
@@ -132,4 +148,76 @@ async def test_the_client_reads_a_and_on_request_b(role):
         subject,
         Action.ISSUE_QUOTE,
         Resource.quote(None, contractor_of),
+    )
+
+
+async def test_the_owner_reads_its_own_assignments_without_financial_inspection():
+    client_of, contractor_of, quote, requested = uuid4(), uuid4(), uuid4(), uuid4()
+    decider = _decider(PeerRole.OWNER, client_of, contractor_of, requested)
+    subject = Subject.for_peer(PEER)
+    closed = Context(on_request=True, contract_allows_financial=False)
+
+    for resource in (Resource.assignment(client_of), Resource.quote(quote, client_of)):
+        for data_class in (DataClass.ASSIGNMENT_BASIC, DataClass.ASSIGNMENT_FINANCIAL):
+            decision = await decide(
+                decider, subject, Action.READ, resource, data_class, closed
+            )
+            assert decision.allowed and decision.reason == "relation:owner"
+        assert not await decide(
+            decider, subject, Action.READ, resource, DataClass.STAFFING, closed
+        )
+    # Financial data is never pushed, also not to the owner.
+    assert not await decide(
+        decider,
+        subject,
+        Action.READ,
+        Resource.assignment(client_of),
+        DataClass.ASSIGNMENT_FINANCIAL,
+        Context(on_request=False),
+    )
+    # Not its own: what a counterpart gets, which is nothing.
+    for assignment_id in (contractor_of, uuid4()):
+        assert not await decide(
+            decider,
+            subject,
+            Action.READ,
+            Resource.assignment(assignment_id),
+            DataClass.ASSIGNMENT_FINANCIAL,
+            closed,
+        )
+
+
+@pytest.mark.parametrize(
+    "role",
+    [
+        PeerRole.COUNTERPART,
+        PeerRole.PARENT,
+        PeerRole.CHILD,
+        PeerRole.CORPUS,
+        PeerRole.AGENCY,
+    ],
+)
+async def test_only_the_owner_reads_the_agency_totals(role):
+    pull = Context(on_request=True, contract_allows_financial=True)
+    owner = _decider(PeerRole.OWNER, uuid4(), uuid4(), uuid4())
+    other = _decider(role, uuid4(), uuid4(), uuid4())
+    subject = Subject.for_peer(PEER)
+    totals = Resource.agency_totals()
+
+    decision = await decide(
+        owner, subject, Action.READ, totals, DataClass.ASSIGNMENT_FINANCIAL, pull
+    )
+    assert decision.allowed and decision.reason == "relation:owner"
+    assert not await decide(
+        other, subject, Action.READ, totals, DataClass.ASSIGNMENT_FINANCIAL, pull
+    )
+    for data_class in (DataClass.ASSIGNMENT_BASIC, DataClass.STAFFING):
+        assert not await decide(owner, subject, Action.READ, totals, data_class, pull)
+    assert not await decide(
+        owner,
+        subject,
+        Action.READ,
+        totals,
+        DataClass.ASSIGNMENT_FINANCIAL,
+        Context(on_request=False),
     )

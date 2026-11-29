@@ -195,6 +195,8 @@ VALUES: dict[str, dict[str, str]] = {
     "kind": {
         "external": "extern",
         "internal": "intern",
+        "government": "overheid",
+        "third_party": "derden",
         "personnel": "personeel",
         "fixed": "vast",
         "actual": "ontvangen",

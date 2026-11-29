@@ -922,11 +922,33 @@ class LocalDecider:
             requester = await self._peer_cost_item(req, roles)
             return requester if requester.allowed else decision
 
+        if res.kind is ResourceKind.AGENCY_TOTALS:
+            if PeerRole.OWNER not in roles:
+                return decision
+            if data_class is not DataClass.ASSIGNMENT_FINANCIAL:
+                return deny("class_never_shared")
+            if not req.context.on_request:
+                return deny("not_on_request")
+            return allow("relation:owner")
+
         if (
             res.kind not in (ResourceKind.ASSIGNMENT, ResourceKind.QUOTE)
             or assignment_id is None
         ):
             return decision
+
+        if PeerRole.OWNER in roles and await self._relations.peer_is_client_of(
+            peer_id, assignment_id
+        ):
+            # The owner of an agency reads its own assignments by right, so
+            # the contract switch for financial inspection does not apply.
+            if data_class is DataClass.ASSIGNMENT_BASIC:
+                return allow("relation:owner")
+            if data_class is DataClass.ASSIGNMENT_FINANCIAL:
+                if not req.context.on_request:
+                    return deny("not_on_request")
+                return allow("relation:owner")
+            return deny("class_never_shared")
 
         if _counterparty(roles) and await self._relations.peer_is_client_of(
             peer_id, assignment_id

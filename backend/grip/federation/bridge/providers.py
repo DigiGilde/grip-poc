@@ -49,7 +49,13 @@ from grip.repositories.domain import (
     CostRepository,
     MonthCloseRepository,
 )
-from grip.services import cost_references, month_close, pricing, requested_cost_items
+from grip.services import (
+    agency_overview,
+    cost_references,
+    month_close,
+    pricing,
+    requested_cost_items,
+)
 from grip.services.assignments import is_shared_with, mint_uri
 from grip.services.errors import DomainError
 from grip.services.phase import counterparty_status
@@ -356,6 +362,20 @@ def _no_handover() -> FederationProblem:
     )
 
 
+async def _handover_entry(
+    db: AsyncSession, assignment: Assignment, overview: pricing.AssignmentOverview
+) -> dict[str, Any]:
+    return {
+        "assignment": await _assignment_body(db, assignment),
+        "quoted_amount": _money(assignment.quoted_amount_cents)
+        if assignment.quoted_amount_cents is not None
+        else None,
+        "budgeted": _money(overview.budgeted_cents),
+        "used": _money(overview.used_cents),
+        "available": _money(overview.available_cents),
+    }
+
+
 async def get_handover_assignments(
     db: AsyncSession, peer: Peer, parameters: dict[str, Any]
 ) -> Answer:
@@ -374,18 +394,21 @@ async def get_handover_assignments(
         except (CalcError, DomainError):
             # An assignment that cannot be priced is left out, not guessed.
             continue
-        results.append(
-            {
-                "assignment": await _assignment_body(db, assignment),
-                "quoted_amount": _money(assignment.quoted_amount_cents)
-                if assignment.quoted_amount_cents is not None
-                else None,
-                "budgeted": _money(overview.budgeted_cents),
-                "used": _money(overview.used_cents),
-                "available": _money(overview.available_cents),
-            }
-        )
+        results.append(await _handover_entry(db, assignment, overview))
     return {"as_of": _today(), "results": results}
+
+
+async def get_owner_overview(
+    db: AsyncSession, peer: Peer, parameters: dict[str, Any]
+) -> Answer:
+    """The overview of this agency for its owner: own assignments and totals."""
+    if not await peer_access(db, peer).reads(
+        Resource.agency_totals(), DataClass.ASSIGNMENT_FINANCIAL, pull_context(peer)
+    ):
+        raise FederationProblem(
+            403, "Geen toegang", "Dit overzicht is alleen voor de eigenaar."
+        )
+    return await agency_overview.owner_overview(db, peer, _handover_entry)
 
 
 async def get_handover_billing_data(
@@ -664,6 +687,7 @@ PROVIDERS = {
     "getBudgetUsage": get_budget_usage,
     "getBillingData": get_billing_data,
     "getHandoverAssignments": get_handover_assignments,
+    "getOwnerOverview": get_owner_overview,
     "getHandoverBillingData": get_handover_billing_data,
     "getHandoverStaffing": get_handover_staffing,
     "getHandoverCapacity": get_handover_capacity,

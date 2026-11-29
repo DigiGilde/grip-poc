@@ -536,6 +536,14 @@ async def get_handover_assignments(
     return await provide(db, peer, "getHandoverAssignments", {})
 
 
+@router.get("/doorgifte/eigenaar", **_docs("getOwnerOverview"))
+async def get_owner_overview(
+    db: AsyncSession = Depends(get_db),
+    peer: Peer = Depends(require_caller("getOwnerOverview")),
+) -> JSONResponse:
+    return await provide(db, peer, "getOwnerOverview", {})
+
+
 @router.get("/doorgifte/factuurgegevens", **_docs("getHandoverBillingData"))
 async def get_handover_billing_data(
     month: Annotated[str, Query(alias="maand", pattern=_MONTH_PATTERN)],

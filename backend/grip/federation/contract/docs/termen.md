@@ -163,9 +163,11 @@ Veld `soort` (code: `kind`):
 
 | Contract | Code |
 |---|---|
+| `derden` | `third_party` |
 | `extern` | `external` |
 | `intern` | `internal` |
 | `ontvangen` | `actual` |
+| `overheid` | `government` |
 | `personeel` | `personnel` |
 | `vast` | `fixed` |
 | `verwacht` | `estimate` |
@@ -214,8 +216,10 @@ Veld `plek` (code: `place`):
 
 | Contract | Code |
 |---|---|
+| `derden` | `third_party` |
 | `extern` | `external` |
 | `intern` | `internal` |
+| `overheid` | `government` |
 | `rijksbreed` | `government_wide` |
 
 ## Schema's
