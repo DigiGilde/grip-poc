@@ -206,7 +206,7 @@ function CreateSheet({
       });
       void queryClient.invalidateQueries({ queryKey: ['vacancies'] });
       onClose();
-      navigate(PATHS.vacancyDetail.replace(':vacancyId', vacancy.id));
+      void navigate(PATHS.vacancyDetail.replace(':vacancyId', vacancy.id));
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

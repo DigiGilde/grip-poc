@@ -36,9 +36,9 @@ export function renderApp(ui: ReactElement, options: RenderOptions = {}) {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <AuthContext.Provider value={auth}>
+      <AuthContext value={auth}>
         <MemoryRouter initialEntries={[options.path ?? '/']}>{ui}</MemoryRouter>
-      </AuthContext.Provider>
+      </AuthContext>
     </QueryClientProvider>,
   );
 }

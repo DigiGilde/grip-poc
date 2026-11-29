@@ -199,7 +199,7 @@ describe('the mandate of a person', () => {
     expect(withdraw).toHaveLength(1);
     fireEvent.click(withdraw[0] as Element);
     const sheet = sheetOf('Ondermandaat intrekken');
-    await waitFor(() => expect(sheet.hasAttribute('open')).toBe(true));
+    await waitFor(() => expect(sheet).toHaveAttribute('open'));
     // One that goes in later is withdrawn from the day it goes in, at the earliest.
     fireEvent(
       sheet.querySelector('nldd-form') as HTMLElement,
@@ -409,7 +409,7 @@ describe('the mandate of a person', () => {
     );
     fireEvent.click(withdraw as Element);
     const sheet = sheetOf('Ondermandaat intrekken');
-    await waitFor(() => expect(sheet.hasAttribute('open')).toBe(true));
+    await waitFor(() => expect(sheet).toHaveAttribute('open'));
     input(sheet, 'Vanaf', '2026-12-31');
     fireEvent(
       sheet.querySelector('nldd-form') as HTMLElement,

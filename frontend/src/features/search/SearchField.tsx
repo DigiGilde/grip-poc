@@ -16,7 +16,7 @@ export function SearchField() {
     const detail = (event as CustomEvent<{ value?: unknown }>).detail;
     const q = cleanQuery(typeof detail?.value === 'string' ? detail.value : '');
     if (q === '') return;
-    navigate({ pathname: PATHS.search, search: new URLSearchParams({ q }).toString() });
+    void navigate({ pathname: PATHS.search, search: new URLSearchParams({ q }).toString() });
   });
 
   return (

@@ -14,7 +14,7 @@ export function Attention({ finance }: { finance: AssignmentFinance }) {
     return {
       key: `${signal.kind}-${signal.budget_line_id ?? index}`,
       text,
-      tone: TONE[variant as keyof typeof TONE] ?? 'info',
+      tone: TONE[variant] ?? 'info',
     };
   });
   return (

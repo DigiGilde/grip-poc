@@ -21,7 +21,7 @@ interface EditSheetProps {
 
 export function EditSheet({ vacancy, options, open, onClose }: EditSheetProps) {
   const [title, setTitle] = useState(vacancy.function_title);
-  const [fte, setFte] = useState(formatFte(vacancy.fte));
+  const [fte, setFte] = useState(() => formatFte(vacancy.fte));
   const [start, setStart] = useState(vacancy.start_date ?? '');
   const [end, setEnd] = useState(vacancy.end_date ?? '');
   const [vacancyType, setVacancyType] = useState<string>(vacancy.vacancy_type ?? 'regulier');
@@ -85,7 +85,7 @@ export function SubmitSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const [day, setDay] = useState(todayIso());
+  const [day, setDay] = useState(() => todayIso());
   const missing = missingRequestDetails(vacancy);
   const change = useVacancyChange(
     vacancy.id,

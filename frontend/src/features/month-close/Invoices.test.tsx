@@ -231,7 +231,7 @@ describe('the figures of the overview after an invoice action', () => {
     const reason = sheet.querySelector('nldd-multi-line-text-field') as Element;
     expect(reason).not.toBeNull();
     reason.dispatchEvent(new CustomEvent('input', { detail: { value: 'Verkeerde opdracht' } }));
-    await waitFor(() => expect(reason.getAttribute('value')).toBe('Verkeerde opdracht'));
+    await waitFor(() => expect(reason).toHaveAttribute('value', 'Verkeerde opdracht'));
     expect(probeCalls(calls)).toBe(1);
     submit();
     await waitFor(() => expect(probeCalls(calls)).toBe(2));

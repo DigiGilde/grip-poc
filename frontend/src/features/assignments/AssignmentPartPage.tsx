@@ -60,7 +60,7 @@ export function AssignmentPartPage({ part, kind, action, children }: AssignmentP
       back={back}
       action={
         step ? (
-          <Button appearance="primary" text={step.text} onClick={() => navigate(step.href)} />
+          <Button appearance="primary" text={step.text} onClick={() => void navigate(step.href)} />
         ) : (
           action
         )
@@ -76,7 +76,7 @@ export function AssignmentPartPage({ part, kind, action, children }: AssignmentP
         })),
       }}
     >
-      <PrimaryTakenContext.Provider value={step !== null}>{children}</PrimaryTakenContext.Provider>
+      <PrimaryTakenContext value={step !== null}>{children}</PrimaryTakenContext>
     </Page>
   );
 }

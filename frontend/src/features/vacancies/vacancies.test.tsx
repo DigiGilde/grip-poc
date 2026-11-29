@@ -157,12 +157,13 @@ describe('VacanciesPage', () => {
     // Rows, not a table: no header over a single column.
     expect(container.querySelector('nldd-table')).toBeNull();
     const row = container.querySelector('nldd-list-item')!;
-    expect(row.getAttribute('href')).toBe('/vacatures/v-1');
+    expect(row).toHaveAttribute('href', '/vacatures/v-1');
     const cell = row.querySelector('nldd-text-cell')!;
-    expect(cell.getAttribute('text')).toBe('Backend-ontwikkelaar');
+    expect(cell).toHaveAttribute('text', 'Backend-ontwikkelaar');
     // What it is for, then the step in the words of the vacancy's own page and who is waited on.
     await waitFor(() =>
-      expect(cell.getAttribute('supporting-text')).toBe(
+      expect(cell).toHaveAttribute(
+        'supporting-text',
         'Opdracht Alfa · Schaal 11, 0,8 fte · Advies en akkoord. Wacht op HR',
       ),
     );

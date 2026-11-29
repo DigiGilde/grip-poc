@@ -1,6 +1,6 @@
 import { ConflictPanel } from '@/ui/ConflictPanel';
 import type { StaleConflict } from '@/ui/stale';
-import { useId, useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type SubmitEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { orUndef, useNlddEvent } from '@/components/nldd/events';
 import { useFormMessage } from '@/ui/layout/formMessage';
@@ -91,7 +91,7 @@ export function Form({ onSubmit, submitText, submitting, error, conflict, childr
   const formRef = useRef<HTMLFormElement>(null);
   // The message goes once the reader changes a field; see useFormMessage.
   const message = useFormMessage(formRef, error);
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     message.submitted();
     if (!submitting) onSubmit();

@@ -179,6 +179,7 @@ export function saveDraft(quoteId: string, draft: Record<string, unknown>): void
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the caller names the shape of the draft it saved
 export function readDraft<T extends Record<string, unknown>>(quoteId: string): T | null {
   try {
     const raw = sessionStorage.getItem(DRAFT_PREFIX + quoteId);

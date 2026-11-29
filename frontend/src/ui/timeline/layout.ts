@@ -152,9 +152,7 @@ export function placePeriod(
 }
 
 /** Gives every bar the first lane in which it does not overlap an earlier one. */
-export function assignLanes<T extends { column: number; span: number; lane: number }>(
-  bars: T[],
-): number {
+export function assignLanes(bars: { column: number; span: number; lane: number }[]): number {
   const ends: number[] = [];
   for (const bar of [...bars].sort((a, b) => a.column - b.column || b.span - a.span)) {
     let lane = ends.findIndex((end) => end < bar.column);

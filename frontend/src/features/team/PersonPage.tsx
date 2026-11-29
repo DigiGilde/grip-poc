@@ -1,7 +1,7 @@
 import { ifMatch } from '@/ui/stale';
 import { documentTitle } from '@/brand/names';
 import { iconOf } from '@/ui/icons';
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '@/api/client';
@@ -139,7 +139,7 @@ interface HeadingProps {
    * The page opens on a heading that says "Persoon" until the person has
    * loaded; the heading that replaces it takes over the focus the first had.
    */
-  handoverRef: MutableRefObject<boolean>;
+  handoverRef: RefObject<boolean>;
   /** The one action of the page, at the end of the title line. */
   end?: React.ReactNode;
   children?: React.ReactNode;
@@ -244,7 +244,7 @@ interface ScreenProps {
   person: Person;
   day: string;
   mayManage: boolean;
-  handoverRef: MutableRefObject<boolean>;
+  handoverRef: RefObject<boolean>;
 }
 
 function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
@@ -311,7 +311,7 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
   };
   const removedHire = typeof open === 'object' && open ? open.removeHire : null;
   const facts = identityFacts(person, roles.data?.items ?? null);
-  const noRoles = mayManage && roles.data !== undefined && roles.data.items.length === 0;
+  const noRoles = mayManage && roles.data?.items.length === 0;
 
   return (
     <nldd-simple-section>
@@ -551,7 +551,7 @@ function DeploymentSection({
     : [];
   const bars = [...(row?.bars ?? [])].sort((a, b) => (a.end_date < b.end_date ? -1 : 1));
   const openAssignment = (id: string | undefined) => {
-    if (id) navigate(assignmentPartPath(id, 'team'));
+    if (id) void navigate(assignmentPartPath(id, 'team'));
   };
   const first = months[0];
   const last = months[months.length - 1];

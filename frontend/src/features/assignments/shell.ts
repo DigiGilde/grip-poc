@@ -2,7 +2,7 @@
  * What the pages under one assignment share: the assignment itself, the rows
  * its reader has, and where it stands.
  */
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { Track } from '@/features/tasks/api';
 import { courseAction, type Course } from '@/ui/course';
 import type { AssignmentDetail } from './api';
@@ -13,7 +13,7 @@ export const AssignmentShellContext = createContext<AssignmentDetail | null>(nul
 
 /** The assignment these pages are about, or null when a page is rendered on its own. */
 export function useAssignmentShell(): AssignmentDetail | null {
-  return useContext(AssignmentShellContext);
+  return use(AssignmentShellContext);
 }
 
 export interface AssignmentFrame {
@@ -25,7 +25,7 @@ export const AssignmentFrameContext = createContext<AssignmentFrame | null>(null
 
 /** The rows and the course; both are loaded before a page under the assignment renders. */
 export function useAssignmentFrame(): AssignmentFrame | null {
-  return useContext(AssignmentFrameContext);
+  return use(AssignmentFrameContext);
 }
 
 /**

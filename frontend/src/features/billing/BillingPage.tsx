@@ -204,7 +204,7 @@ export function BillingPage() {
         {across.isError ? (
           <LoadError error={across.error} retry={() => void across.refetch()} />
         ) : null}
-        {across.data && across.data.reads_money === false ? (
+        {across.data?.reads_money === false ? (
           <NoAccess who="Factureren is voor wie de bedragen van een opdracht mag zien: de eigenaar, een manager, de beheerder of een lezer." />
         ) : null}
         {across.data && across.data.reads_money !== false ? (

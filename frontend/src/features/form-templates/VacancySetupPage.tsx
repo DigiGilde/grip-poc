@@ -235,7 +235,7 @@ function Templates() {
   const inUse = templates.data?.find((template) => template.is_active);
   const earlier = (templates.data ?? []).filter((template) => !template.is_active);
   const open = (template: FormTemplate) =>
-    navigate(PATHS.formTemplate.replace(':templateId', template.id));
+    void navigate(PATHS.formTemplate.replace(':templateId', template.id));
 
   return (
     <Section title="Formulieren">

@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { PlaceToFill, TextFact } from './text/facts';
@@ -73,11 +73,9 @@ describe('TextEditor', () => {
   });
 
   it('takes a text that changed outside it, such as the version of a colleague', () => {
-    const { container, getByText } = render(
-      <Harness start="Mijn tekst" marks={VACANCY_TEXT_MARKS} />,
-    );
+    const { container } = render(<Harness start="Mijn tekst" marks={VACANCY_TEXT_MARKS} />);
     type(container, 'Mijn tekst, verder');
-    act(() => getByText('vervang').click());
+    act(() => screen.getByText('vervang').click());
     expect(editorOf(container).value).toBe('Van buiten vervangen.');
   });
 

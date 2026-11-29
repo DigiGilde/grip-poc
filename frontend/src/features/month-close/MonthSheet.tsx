@@ -272,6 +272,7 @@ export function MonthSheet({
       : [];
   });
   const enteredKey = entered.map((entry) => `${entry.allocation_id}:${entry.fte_pct}`).join(',');
+  // eslint-disable-next-line @tanstack/query/exhaustive-deps -- enteredKey is entered, written out
   const preview = useQuery({
     queryKey: [...monthKeys.detail(assignmentId, shown ?? ''), 'preview', enteredKey],
     queryFn: () => previewMonth(assignmentId, shown ?? '', entered),
@@ -322,7 +323,7 @@ export function MonthSheet({
           preview={previewNow}
         />
       ) : null}
-      {data && data.lines.length === 0 ? (
+      {data?.lines.length === 0 ? (
         <nldd-text>
           <p>In deze maand was niemand ingezet.</p>
         </nldd-text>

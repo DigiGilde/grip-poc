@@ -19,7 +19,7 @@ interface RemoveTextSheetProps {
 /** Taking a typed text out of one moment: the moment is erased and recorded again without it. */
 export function RemoveTextSheet({ assignmentId, seq, texts, open, onClose }: RemoveTextSheetProps) {
   const queryClient = useQueryClient();
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set());
   const [problem, setProblem] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {

@@ -163,7 +163,7 @@ export function PrepareRequestSheet({ vacancy, options, open, onClose }: Prepare
           optional
         />
       )}
-      {group && group.scales.length === 1 && !deviates && (
+      {group?.scales.length === 1 && !deviates && (
         <Note>
           Schaal {group.scales[0]}: de functiegroep {group.name} kent alleen deze schaal.
         </Note>

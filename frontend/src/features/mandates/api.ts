@@ -190,11 +190,11 @@ export function fetchPersonMandate(personId: string): Promise<PersonMandate> {
  * either way, and the caller refetches.
  */
 export function grantSubMandate(personId: string, input: SubMandateInput): Promise<void> {
-  return apiPost<void>(`/api/people/${personId}/sub-mandates`, input);
+  return apiPost(`/api/people/${personId}/sub-mandates`, input);
 }
 
 export function withdrawSubMandate(subMandateId: string, on: string): Promise<void> {
-  return apiPost<void>(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
+  return apiPost(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
 }
 
 /** The engine could not run: the server then shows no amount at all. */

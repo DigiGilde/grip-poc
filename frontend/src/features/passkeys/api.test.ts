@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { navigation, leaveForDecision, type DecisionIntent } from '@/features/quotes/proof';
+import { confirmWithPasskey } from './api';
+
 const startAuthentication = vi.fn();
 vi.mock('@simplewebauthn/browser', () => ({
-  startAuthentication: (...args: unknown[]) => startAuthentication(...args),
+  startAuthentication: (...args: unknown[]): unknown => startAuthentication(...args),
   startRegistration: vi.fn(),
 }));
 const apiPost = vi.fn();
 vi.mock('@/api/client', () => ({
-  apiPost: (...args: unknown[]) => apiPost(...args),
+  apiPost: (...args: unknown[]): unknown => apiPost(...args),
   apiGet: vi.fn(),
   apiDelete: vi.fn(),
 }));
-
-import { navigation, leaveForDecision, type DecisionIntent } from '@/features/quotes/proof';
-import { confirmWithPasskey } from './api';
 
 const STEP = {
   options_url: '/api/proof/intents/1/passkey/options',

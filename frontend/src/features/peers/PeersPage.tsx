@@ -25,7 +25,7 @@ function useOpenPeer(): [string | null, (id: string | null) => void] {
   const match = useMatch(PATHS.peer);
   const open = (id: string | null) => {
     const path = id ? PATHS.peer.replace(':peerId', encodeURIComponent(id)) : PATHS.peers;
-    navigate(`${path}${search}`, { replace: id === null });
+    void navigate(`${path}${search}`, { replace: id === null });
   };
   return [match?.params.peerId ?? null, open];
 }

@@ -35,7 +35,7 @@ export class ApiError extends Error {
 
 /** Double-submit CSRF token: the value of the cookie the backend set. */
 export function getCsrfToken(): string {
-  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${CSRF_COOKIE}=([^;]*)`));
+  const match = new RegExp(`(?:^|;\\s*)${CSRF_COOKIE}=([^;]*)`).exec(document.cookie);
   return match?.[1] ? decodeURIComponent(match[1]) : '';
 }
 

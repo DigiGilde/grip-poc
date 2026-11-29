@@ -71,14 +71,14 @@ function openings(text: string, tag: string): { tag: string; before: string; aft
 
 function hasAttribute(tag: string, names: readonly string[]): boolean {
   // A spread can carry anything; the element that uses one is checked by hand.
-  if (/\{\.\.\./.test(tag)) return true;
+  if (tag.includes('{...')) return true;
   return names.some((name) => new RegExp(`[\\s"'}]${name}(=|[\\s/>])`).test(tag));
 }
 
 /** Whether the text ends inside an `nldd-form-field` that has a label: it names its control. */
 function inLabelledFormField(before: string): boolean {
   const open = before.lastIndexOf('<nldd-form-field');
-  if (open < 0 || before.indexOf('</nldd-form-field>', open) >= 0) return false;
+  if (open < 0 || before.includes('</nldd-form-field>', open)) return false;
   return hasAttribute(openingTags(before.slice(open) + '>', 'nldd-form-field')[0] ?? '', ['label']);
 }
 

@@ -1,5 +1,5 @@
 import { DocumentLink } from '@/ui/Icon';
-import { useContext, useState } from 'react';
+import { use, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { formatDate } from '@/lib/format';
@@ -50,7 +50,7 @@ function FormRow({ vacancyId, form, text }: { vacancyId: string; form: KeptForm;
  */
 export function RequestFormSection({ vacancyId }: { vacancyId: string }) {
   // Outside the shell of a vacancy there is no head to share the accent with.
-  const shell = useContext(VacancyShellContext);
+  const shell = use(VacancyShellContext);
   const queryClient = useQueryClient();
   const forms = useQuery({
     queryKey: requestFormsKey(vacancyId),
@@ -73,7 +73,7 @@ export function RequestFormSection({ vacancyId }: { vacancyId: string }) {
 
   if (forms.isError) return <LoadError error={forms.error} retry={() => void forms.refetch()} />;
   const data = forms.data;
-  if (!data || !data.available) return null;
+  if (!data?.available) return null;
   const { current, earlier, signed, changed } = data;
   const outOfDate = current !== null && changed.length > 0;
   // The form prints these; without them it would go out with empty boxes.

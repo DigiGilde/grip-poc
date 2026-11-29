@@ -573,7 +573,10 @@ describe('the landing of an assignment', () => {
     const posted = () =>
       (vi.mocked(fetch).mock.calls as unknown[][])
         .filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
-        .map(([url, init]) => [String(url), JSON.parse(String((init as RequestInit).body))]);
+        .map(([url, init]) => [
+          String(url),
+          JSON.parse(String((init as RequestInit).body)) as unknown,
+        ]);
     const asked = (url: string) =>
       (vi.mocked(fetch).mock.calls as unknown[][]).filter(([called]) => String(called) === url)
         .length;
