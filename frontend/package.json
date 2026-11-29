@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
+    "lint:nldd": "nldd lint",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
