@@ -98,6 +98,14 @@ function MandateNotice({ detail }: { detail: ReceivedQuoteDetail }) {
       />
     );
   }
+  if (detail.accept_denied === 'mandate_joint_required') {
+    return (
+      <nldd-banner
+        variant="neutral"
+        text="Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet"
+      />
+    );
+  }
   if (detail.accept_denied === 'mandate_unavailable') {
     return (
       <nldd-banner

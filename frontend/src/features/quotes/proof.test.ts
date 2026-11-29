@@ -9,5 +9,9 @@ describe('a decision the mandate refused at completion', () => {
       'Het mandaat is nu niet te controleren. Probeer het later opnieuw.',
     );
     expect(canRetry('mandate_unavailable')).toBe(true);
+    expect(decisionErrorText('mandate_joint_required')).toBe(
+      'Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet.',
+    );
+    expect(canRetry('mandate_joint_required')).toBe(false);
   });
 });

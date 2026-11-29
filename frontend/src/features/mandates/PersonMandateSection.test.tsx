@@ -1,0 +1,297 @@
+import { fireEvent, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderApp, TEST_PERSON } from '@/test/utils';
+import type { PersonMandate, PersonMandateLink } from './api';
+import { PersonMandateSection } from './PersonMandateSection';
+
+const DECREE: PersonMandateLink = {
+  position: 0,
+  person_id: 'p-3',
+  person_name: 'Dirk Directeur',
+  function_title: 'directeur',
+  organisation_part: 'ODI',
+  maximum_cents: 200_000_000,
+  may_pass_on: true,
+  since: '2025-07-01',
+  sub_mandate_id: null,
+  may_withdraw: false,
+};
+
+const SUB: PersonMandateLink = {
+  position: 1,
+  person_id: 'p-1',
+  person_name: 'Rik Medewerker',
+  function_title: 'afdelingshoofd',
+  organisation_part: 'ODI',
+  maximum_cents: null,
+  may_pass_on: false,
+  since: '2026-02-01',
+  sub_mandate_id: 's-1',
+  may_withdraw: true,
+};
+
+const MANDATE: PersonMandate = {
+  chains: [{ links: [DECREE, SUB], maximum_cents: 200_000_000 }],
+  may_grant: true,
+};
+
+const PEOPLE = {
+  items: [
+    { id: 'p-1', name: 'Rik Medewerker', email: null, is_active: true },
+    { id: 'p-3', name: 'Dirk Directeur', email: null, is_active: true },
+  ],
+  may_manage: false,
+  period_start: '2026-01-01',
+  period_end: '2026-01-01',
+};
+
+interface Answer {
+  status?: number;
+  body?: unknown;
+}
+
+function stubApi(routes: Record<string, Answer>) {
+  const calls: { method: string; path: string; body: unknown }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      const path = String(input).split('?')[0] ?? '';
+      calls.push({ method, path, body: init?.body ? JSON.parse(String(init.body)) : null });
+      const route = routes[`${method} ${path}`] ?? {
+        status: 404,
+        body: { title: 'Niet gevonden', status: 404 },
+      };
+      const status = route.status ?? 200;
+      return new Response(route.body === undefined ? null : JSON.stringify(route.body), {
+        status,
+        headers: {
+          'Content-Type': status < 400 ? 'application/json' : 'application/problem+json',
+        },
+      });
+    }),
+  );
+  return calls;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+const plain = (text: string | null | undefined) => (text ?? '').replace(/\u00a0/g, ' ');
+const cellsOf = (container: ParentNode, table: string) =>
+  [...container.querySelectorAll(`nldd-table[accessible-label="${table}"] nldd-text-cell`)].map(
+    (cell) => plain(cell.getAttribute('text')),
+  );
+const button = (root: ParentNode, text: string) =>
+  root.querySelector(`nldd-button[text="${text}"]`);
+const sheetOf = (title: string) =>
+  document.body
+    .querySelector(`nldd-top-title-bar[text="${title}"]`)
+    ?.closest('nldd-sheet') as HTMLElement;
+const input = (root: ParentNode, label: string, value: string) => {
+  const field = root.querySelector(
+    `nldd-form-field[label="${label}"] nldd-text-field, nldd-form-field[label="${label}"] nldd-date-field`,
+  ) as HTMLElement;
+  fireEvent(field, new CustomEvent('input', { detail: { value } }));
+};
+
+function render() {
+  return renderApp(<PersonMandateSection personId="p-1" name="Rik Medewerker" />, {
+    auth: { status: 'authenticated', person: { ...TEST_PERSON, id: 'p-3' }, functions: [] },
+  }).container;
+}
+
+describe('the mandate of a person', () => {
+  it('shows each link of the chain: function, person, amount and since when', async () => {
+    stubApi({ 'GET /api/people/p-1/mandate': { body: { ...MANDATE, may_grant: false } } });
+    const container = render();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
+    );
+    expect(cellsOf(container, 'Keten van Rik Medewerker')).toEqual([
+      'Functie',
+      'Persoon',
+      'Tot',
+      'Sinds',
+      'Directeur',
+      'Dirk Directeur',
+      '€ 2.000.000',
+      '1 jul 2025',
+      'Afdelingshoofd',
+      'Rik Medewerker',
+      'Geen maximum in het besluit',
+      '1 feb 2026',
+    ]);
+    expect(button(container, 'Ondermandaat geven')).toBeNull();
+  });
+
+  it('offers Ondermandaat geven only when the answer allows it', async () => {
+    stubApi({ 'GET /api/people/p-1/mandate': { body: MANDATE } });
+    const container = render();
+    await waitFor(() => expect(button(container, 'Ondermandaat geven')).not.toBeNull());
+  });
+
+  it('offers to withdraw only the links the answer allows', async () => {
+    stubApi({ 'GET /api/people/p-1/mandate': { body: MANDATE } });
+    const container = render();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
+    );
+    const withdraw = [...container.querySelectorAll('nldd-icon-button')].filter((el) =>
+      el.getAttribute('accessible-label')?.startsWith('Intrekken '),
+    );
+    expect(withdraw).toHaveLength(1);
+  });
+
+  it('leaves the section out without chains and without the right to give one', async () => {
+    stubApi({ 'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: false } } });
+    const container = render();
+    await waitFor(() => expect(container.querySelector('nldd-title')).toBeNull());
+    expect(plain(container.textContent)).toBe('');
+  });
+
+  it('leaves the section out for a reader the server refuses', async () => {
+    stubApi({ 'GET /api/people/p-1/mandate': { status: 403, body: { detail: 'Nee' } } });
+    const container = render();
+    await waitFor(() => expect(container.querySelector('nldd-title')).toBeNull());
+  });
+
+  it('says so when the engine cannot run', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': {
+        status: 503,
+        body: { detail: 'De regeling kan nu niet worden uitgerekend.' },
+      },
+    });
+    const container = render();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-banner')?.getAttribute('text')).toBe(
+        'De regeling kan nu niet worden uitgerekend.',
+      ),
+    );
+  });
+
+  it('gives a sub-mandate with what was filled in and refetches after an empty answer', async () => {
+    const calls = stubApi({
+      'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: true } },
+      'GET /api/people/p-3/mandate': {
+        body: { chains: [{ links: [DECREE], maximum_cents: 200_000_000 }], may_grant: false },
+      },
+      'GET /api/people': { body: PEOPLE },
+      'POST /api/people/p-1/sub-mandates': { status: 201 },
+    });
+    const container = render();
+    await waitFor(() => expect(button(container, 'Ondermandaat geven')).not.toBeNull());
+    fireEvent.click(button(container, 'Ondermandaat geven')!);
+    const sheet = sheetOf('Ondermandaat geven aan Rik Medewerker');
+    await waitFor(() =>
+      expect(
+        sheet
+          .querySelector('nldd-form-field[label="Functie van de gever"] nldd-text-field')
+          ?.getAttribute('value'),
+      ).toBe('directeur'),
+    );
+    expect(
+      (sheet.querySelector('nldd-form-field[label="Gever"] select') as HTMLSelectElement).value,
+    ).toBe('p-3');
+    input(sheet, 'Functie van de ontvanger', 'afdelingshoofd');
+    input(sheet, 'Bedrag', '60.000');
+    input(sheet, 'Gaat in op', '2026-12-01');
+    input(sheet, 'Kenmerk van het besluit', 'BZK-2026-1');
+    fireEvent(
+      sheet.querySelector('nldd-checkbox-field[label="Met instemming"]') as HTMLElement,
+      new CustomEvent('change', { detail: { checked: true } }),
+    );
+    await waitFor(() =>
+      expect(sheet.querySelector('nldd-form-field[label="Functie die instemde"]')).not.toBeNull(),
+    );
+    input(sheet, 'Functie die instemde', 'directeur-generaal');
+    input(sheet, 'Datum van de instemming', '2026-11-20');
+    input(sheet, 'Kenmerk van de instemming', 'DG-7');
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+        giver_id: 'p-3',
+        giver_function: 'directeur',
+        receiver_function: 'afdelingshoofd',
+        maximum_cents: 6_000_000,
+        may_pass_on: false,
+        effective_from: '2026-12-01',
+        decision_reference: 'BZK-2026-1',
+        consent: { function: 'directeur-generaal', on: '2026-11-20', reference: 'DG-7' },
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        calls.filter((c) => c.method === 'GET' && c.path === '/api/people/p-1/mandate').length,
+      ).toBe(2),
+    );
+  });
+
+  it('checks on save and shows the refusal of the server', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: true } },
+      'GET /api/people/p-3/mandate': { body: { chains: [], may_grant: false } },
+      'GET /api/people': { body: PEOPLE },
+      'POST /api/people/p-1/sub-mandates': {
+        status: 422,
+        body: { detail: 'Boven € 50.000 is instemming nodig.' },
+      },
+    });
+    const container = render();
+    await waitFor(() => expect(button(container, 'Ondermandaat geven')).not.toBeNull());
+    fireEvent.click(button(container, 'Ondermandaat geven')!);
+    const sheet = sheetOf('Ondermandaat geven aan Rik Medewerker');
+    const submit = () =>
+      fireEvent(
+        sheet.querySelector('nldd-form') as HTMLElement,
+        new Event('submit', { cancelable: true }),
+      );
+    submit();
+    await waitFor(() =>
+      expect(sheet.querySelector('nldd-banner')?.getAttribute('text')).toBe(
+        'Vul de functie van de gever in.',
+      ),
+    );
+    input(sheet, 'Functie van de gever', 'directeur');
+    input(sheet, 'Functie van de ontvanger', 'afdelingshoofd');
+    input(sheet, 'Kenmerk van het besluit', 'BZK-2026-1');
+    submit();
+    await waitFor(() =>
+      expect(sheet.querySelector('nldd-banner')?.getAttribute('text')).toBe(
+        'Boven € 50.000 is instemming nodig.',
+      ),
+    );
+  });
+
+  it('withdraws a sub-mandate from a date', async () => {
+    const calls = stubApi({
+      'GET /api/people/p-1/mandate': { body: MANDATE },
+      'POST /api/sub-mandates/s-1/withdrawal': { status: 200 },
+    });
+    const container = render();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
+    );
+    const withdraw = [...container.querySelectorAll('nldd-icon-button')].find((el) =>
+      el.getAttribute('accessible-label')?.startsWith('Intrekken '),
+    );
+    fireEvent.click(withdraw as Element);
+    const sheet = sheetOf('Ondermandaat intrekken');
+    await waitFor(() => expect(sheet.hasAttribute('open')).toBe(true));
+    input(sheet, 'Vanaf', '2026-12-31');
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')).toEqual({
+        method: 'POST',
+        path: '/api/sub-mandates/s-1/withdrawal',
+        body: { on: '2026-12-31' },
+      }),
+    );
+  });
+});

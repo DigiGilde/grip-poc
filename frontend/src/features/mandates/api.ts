@@ -1,9 +1,11 @@
 /**
- * The mandate regulation of the instance: which one is chosen, its versions
- * and adoptions, what a version says per function, and a trial. Every amount
- * is worked out by the engine on the server; nothing here calculates.
+ * The mandate regulation of the instance: which one the platform set, its
+ * versions and adoptions, what a version says per function, a trial, and the
+ * chains of mandate of a person. Every amount is worked out by the engine on
+ * the server; nothing here calculates.
  */
 import { ApiError, apiGet, apiPost } from '@/api/client';
+import { formatEuro } from '@/lib/format';
 
 export interface MandateVersion {
   valid_from: string;
@@ -20,18 +22,27 @@ export interface MandateAdoption {
   adopted_at: string;
 }
 
+export interface MandateSource {
+  title: string;
+  url: string;
+}
+
 export interface MandateRegulation {
-  /** Empty when the instance has not chosen a regulation. */
+  /** The decree; empty when the platform has not set the regulations. */
   regulation_id: string;
   versions: MandateVersion[];
+  /** An adoption without `adopted_by_id` was done by the platform. */
   adoptions: MandateAdoption[];
-  may_adopt: boolean;
   /** The name in the newest version; empty without a regulation. */
   name: string;
   available: string[];
-  may_choose: boolean;
   /** The version whose adoption applies today, or null. */
   in_force: string | null;
+  organisation_part: string;
+  head_function: string;
+  /** The decree first, then the regulations it refers to. */
+  regulations: string[];
+  sources: MandateSource[];
 }
 
 export interface MandateArticle {
@@ -41,8 +52,8 @@ export interface MandateArticle {
 
 export interface MandateFunction {
   function_title: string;
-  maximum_cents: number;
-  may_adopt: boolean;
+  /** Null is no maximum in the decree; 0 is no mandate. */
+  maximum_cents: number | null;
   /** False for a function people hold today that the regulation does not name. */
   in_regulation: boolean;
 }
@@ -56,26 +67,73 @@ export interface MandateVersionDetail {
   functions: MandateFunction[];
 }
 
-export interface MandateTrialInput {
+export type ObligationKind = 'ict' | 'overig';
+
+/** A function alone, or the chains of a person: one of the two. */
+export type MandateTrialInput = {
   version: string;
-  function_title: string;
   amount_cents: number;
+  kind: ObligationKind;
+} & ({ function_title: string } | { person_id: string });
+
+/** One link of a chain, from the decree down. */
+export interface MandateLink {
+  position: number;
+  person_id: string;
+  person_name: string;
+  function_title: string;
+  organisation_part: string;
+  /** The most the chain reaches down to this link; null is no maximum. */
+  maximum_cents: number | null;
+  may_pass_on: boolean;
+  since: string;
+  /** Null for the link with mandate from the decree itself. */
+  sub_mandate_id: string | null;
 }
 
 export interface MandateTrial {
   covers: boolean;
-  maximum_cents: number;
-  may_adopt: boolean;
+  /** Null is no maximum. */
+  maximum_cents: number | null;
   article: string | null;
   regulation_id: string;
   valid_from: string;
   sha256: string;
   engine_version: string;
   receipt: Record<string, unknown>;
+  /** The chain that gave the answer, for a person; empty for a function. */
+  chain: MandateLink[];
+  joint_required: boolean;
+  co_signers: number;
+  co_signer_functions: string[];
 }
 
-/** The instance setting that names the chosen regulation. */
-export const SETTING_REGULATION = 'mandate.regulation';
+export interface PersonMandateLink extends MandateLink {
+  may_withdraw: boolean;
+}
+
+export interface MandateChain {
+  links: PersonMandateLink[];
+  maximum_cents: number | null;
+}
+
+export interface PersonMandate {
+  chains: MandateChain[];
+  /** Whether the reader may give this person a sub-mandate. */
+  may_grant: boolean;
+}
+
+export interface SubMandateInput {
+  giver_id: string;
+  giver_function: string;
+  receiver_function: string;
+  /** Null: the most the decree and the giver's chain allow. */
+  maximum_cents: number | null;
+  may_pass_on: boolean;
+  effective_from: string;
+  decision_reference: string;
+  consent: { function: string; on: string; reference: string } | null;
+}
 
 const BASE = '/api/instance-settings/mandate-regulation';
 
@@ -83,6 +141,10 @@ export const mandateKeys = {
   regulation: ['mandate-regulation'] as const,
   version: (validFrom: string) => ['mandate-regulation', 'version', validFrom] as const,
 };
+
+/** Under 'team', so a change on the person page refreshes it with the rest. */
+export const personMandateKey = (personId: string) =>
+  ['team', 'person', personId, 'mandate'] as const;
 
 export function fetchMandateRegulation(): Promise<MandateRegulation> {
   return apiGet(BASE);
@@ -92,15 +154,34 @@ export function fetchMandateVersion(validFrom: string): Promise<MandateVersionDe
   return apiGet(`${BASE}/versions/${validFrom}`);
 }
 
-export function adoptMandateVersion(input: {
-  version: string;
-  effective_from: string;
-}): Promise<MandateRegulation> {
-  return apiPost(`${BASE}/adoptions`, input);
-}
-
 export function tryMandate(input: MandateTrialInput): Promise<MandateTrial> {
   return apiPost(`${BASE}/trials`, input);
+}
+
+export function fetchPersonMandate(personId: string): Promise<PersonMandate> {
+  return apiGet(`/api/people/${personId}/mandate`);
+}
+
+/**
+ * A change answers with the chains of the receiver, or with an empty body
+ * when the reader may not see them or the engine is down; the change is made
+ * either way, and the caller refetches.
+ */
+async function sendChange(path: string, body: unknown): Promise<void> {
+  try {
+    await apiPost(path, body);
+  } catch (error) {
+    // The client reads every success as JSON; an empty body throws here.
+    if (!(error instanceof SyntaxError)) throw error;
+  }
+}
+
+export function grantSubMandate(personId: string, input: SubMandateInput): Promise<void> {
+  return sendChange(`/api/people/${personId}/sub-mandates`, input);
+}
+
+export function withdrawSubMandate(subMandateId: string, on: string): Promise<void> {
+  return sendChange(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
 }
 
 /** The engine could not run: the server then shows no amount at all. */
@@ -116,6 +197,15 @@ export function shortHash(sha256: string): string {
 /** A function title as the regulation writes it ("teamleider"), as a screen shows it. */
 export function functionText(title: string): string {
   return title ? title.charAt(0).toUpperCase() + title.slice(1) : title;
+}
+
+/** A maximum as a screen shows it: null is none in the decree, 0 is no mandate. */
+export function maximumText(
+  cents: number | null,
+  format: (cents: number) => string = formatEuro,
+): string {
+  if (cents === null) return 'Geen maximum in het besluit';
+  return cents > 0 ? format(cents) : 'Geen mandaat';
 }
 
 /** The newest version by its date, or null without versions. */

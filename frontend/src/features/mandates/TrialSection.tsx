@@ -1,22 +1,27 @@
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { orUndef, useNlddEvent } from '@/components/nldd/events';
 import { parseEuroToCents } from '@/features/assignments/money';
 import { Button, SelectInput, TextInput } from '@/features/assignments/ui';
+import { fetchPeople, peopleKey } from '@/features/team/api';
 import { formatDate, formatEuroExact } from '@/lib/format';
+import { todayIso } from '@/lib/today';
 import { ErrorNotice, Facts, FormFields, Section, Stack, type Fact } from '@/ui/layout';
 import {
   cannotCalculate,
   functionText,
+  maximumText,
   shortHash,
   tryMandate,
   type MandateFunction,
   type MandateTrial,
   type MandateTrialInput,
   type MandateVersion,
+  type ObligationKind,
 } from './api';
+import { ChainTable } from './ChainTable';
 import './register';
 
 export const CANNOT_CALCULATE = 'De regeling kan nu niet worden uitgerekend.';
@@ -112,19 +117,43 @@ function ReceiptSheet({
   );
 }
 
+const KINDS: { value: ObligationKind; label: string }[] = [
+  { value: 'overig', label: 'Overig' },
+  { value: 'ict', label: 'ICT' },
+];
+
+type Basis = 'function' | 'person';
+
+/** "a", "a en b", "a, b en c". */
+function inWords(items: readonly string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} en ${items[items.length - 1]}`;
+}
+
+function coSigners(trial: MandateTrial): string {
+  if (trial.co_signer_functions.length > 0) {
+    return functionText(inWords(trial.co_signer_functions));
+  }
+  return trial.co_signers === 1 ? 'Een ander' : `${trial.co_signers} anderen`;
+}
+
 function outcomeFacts(
   trial: MandateTrial,
   asked: MandateTrialInput,
+  personName: string,
   regulationName: string,
 ): Fact[] {
   return [
-    { label: 'Functie', value: functionText(asked.function_title.trim()) },
-    { label: 'Bedrag', value: formatEuroExact(asked.amount_cents) },
+    'person_id' in asked
+      ? { label: 'Persoon', value: personName }
+      : { label: 'Functie', value: functionText(asked.function_title.trim()) },
     {
-      label: 'Tot',
-      value: trial.maximum_cents > 0 ? formatEuroExact(trial.maximum_cents) : 'Geen mandaat',
+      label: 'Soort verplichting',
+      value: KINDS.find((kind) => kind.value === asked.kind)?.label ?? asked.kind,
     },
-    { label: 'Mag vaststellen', value: trial.may_adopt ? 'Ja' : 'Nee' },
+    { label: 'Bedrag', value: formatEuroExact(asked.amount_cents) },
+    { label: 'Tot', value: maximumText(trial.maximum_cents, formatEuroExact) },
+    ...(trial.joint_required ? [{ label: 'Samen met', value: coSigners(trial) }] : []),
     ...(trial.article
       ? [{ label: 'Artikel', value: `Artikel ${trial.article} van ${regulationName}` }]
       : []),
@@ -145,8 +174,8 @@ interface TrialSectionProps {
 }
 
 /**
- * A function and an amount, and what the engine answers. Decides nothing
- * and leaves nothing behind.
+ * A function or a person, a kind of obligation and an amount, and what the
+ * engine answers. Decides nothing and leaves nothing behind.
  */
 export function TrialSection({
   versions,
@@ -154,12 +183,24 @@ export function TrialSection({
   functions,
   regulationName,
 }: TrialSectionProps) {
+  const [basis, setBasis] = useState<Basis>('function');
   const [title, setTitle] = useState('');
+  const [personId, setPersonId] = useState('');
+  const [kind, setKind] = useState<ObligationKind>('overig');
   const [amount, setAmount] = useState('');
   const [version, setVersion] = useState(shown);
   const [problem, setProblem] = useState<string | null>(null);
   const [details, setDetails] = useState(false);
   const trial = useMutation({ mutationFn: tryMandate });
+  const day = todayIso();
+  const people = useQuery({
+    queryKey: peopleKey(day, false),
+    queryFn: () => fetchPeople(day, false),
+    retry: false,
+  });
+  // The choice of a person only where there is someone to choose.
+  const persons = people.data?.items ?? [];
+  const byPerson = basis === 'person' && persons.length > 0;
 
   const changing = (current: string, set: (value: string) => void) => (value: string) => {
     if (value === current) return;
@@ -169,19 +210,59 @@ export function TrialSection({
 
   const submit = () => {
     const cents = parseEuroToCents(amount);
-    if (!title.trim()) return setProblem('Vul een functie in.');
+    if (byPerson ? !personId : !title.trim()) {
+      return setProblem(byPerson ? 'Kies een persoon.' : 'Vul een functie in.');
+    }
     if (cents === null || cents <= 0) {
       return setProblem('Vul het bedrag in euro in, bijvoorbeeld 15.000.');
     }
     setProblem(null);
-    trial.mutate({ version, function_title: title, amount_cents: cents });
+    trial.mutate(
+      byPerson
+        ? { version, person_id: personId, amount_cents: cents, kind }
+        : { version, function_title: title, amount_cents: cents, kind },
+    );
   };
 
   const result = trial.data;
+  const asked = trial.variables;
+  const askedId = asked && 'person_id' in asked ? asked.person_id : null;
+  const askedName = persons.find((person) => person.id === askedId)?.name ?? '';
   return (
     <Section title="Proberen">
       <FormFields>
-        <FunctionField options={functions} onChange={changing(title, setTitle)} />
+        {persons.length > 0 ? (
+          <SelectInput
+            label="Reken met"
+            value={basis}
+            onChange={changing(basis, (value) => {
+              setBasis(value as Basis);
+              // The function field starts empty again when it comes back.
+              setTitle('');
+            })}
+            options={[
+              { value: 'function', label: 'Een functie' },
+              { value: 'person', label: 'Een persoon' },
+            ]}
+          />
+        ) : null}
+        {byPerson ? (
+          <SelectInput
+            label="Persoon"
+            value={personId}
+            onChange={changing(personId, setPersonId)}
+            placeholder="Kies een persoon"
+            options={persons.map((person) => ({ value: person.id, label: person.name }))}
+          />
+        ) : (
+          <FunctionField options={functions} onChange={changing(title, setTitle)} />
+        )}
+        <SelectInput
+          label="Soort verplichting"
+          value={kind}
+          onChange={changing(kind, (value) => setKind(value as ObligationKind))}
+          options={KINDS}
+        />
         <TextInput
           label="Bedrag"
           hint="In euro"
@@ -219,9 +300,12 @@ export function TrialSection({
             </nldd-text>
             <Facts
               label="Uitkomst van de proef"
-              facts={outcomeFacts(result, trial.variables, regulationName)}
+              facts={outcomeFacts(result, trial.variables, askedName, regulationName)}
               labelWidth="160px"
             />
+            {result.chain.length > 0 ? (
+              <ChainTable label="Schakels van de keten" links={result.chain} />
+            ) : null}
             <nldd-button-group>
               <Button text="Technische details" onClick={() => setDetails(true)} />
             </nldd-button-group>

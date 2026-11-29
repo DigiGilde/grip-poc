@@ -6,6 +6,7 @@ import { AdminPage } from '@/pages/AdminPage';
 import { PATHS } from '@/paths';
 import { MANDATE_REGULATION_READER, routesFor, navLabel } from '@/routes';
 import { renderApp, TEST_PERSON } from '@/test/utils';
+import { fireEvent } from '@testing-library/react';
 import type { MandateRegulation, MandateTrial, MandateVersionDetail } from './api';
 import { MandateRegulationPage } from './MandateRegulationPage';
 
@@ -22,21 +23,29 @@ const REGULATION: MandateRegulation = {
       version: '2026-01-01',
       regulation_sha256: SHA,
       effective_from: '2026-01-01',
-      function_title: 'directeur-generaal',
-      adopted_by_id: 'p-9',
+      function_title: '',
+      adopted_by_id: null,
       adopted_at: '2025-12-20T10:00:00Z',
     },
   ],
-  may_adopt: true,
   available: ['mandaatregeling_voorbeeld'],
-  may_choose: true,
   in_force: '2026-01-01',
+  organisation_part: 'BZK Kerndepartement en ABD',
+  head_function: 'secretaris-generaal',
+  regulations: ['mandaatregeling_voorbeeld'],
+  sources: [
+    {
+      title: 'Mandaatbesluit, Staatscourant',
+      url: 'https://zoek.officielebekendmakingen.nl/stcrt-2025-1.html',
+    },
+    { title: 'Mandaatbesluit, wetten.overheid.nl', url: 'https://wetten.overheid.nl/BWBR0000001' },
+  ],
 };
 
 const DETAIL: MandateVersionDetail = {
   valid_from: '2026-01-01',
   sha256: SHA,
-  source: "$id: mandaatregeling_voorbeeld\nname: Mandaatregeling (voorbeeld)\n",
+  source: '$id: mandaatregeling_voorbeeld\nname: Mandaatregeling (voorbeeld)\n',
   articles: [
     {
       number: '1',
@@ -44,37 +53,42 @@ const DETAIL: MandateVersionDetail = {
     },
   ],
   functions: [
-    {
-      function_title: 'directeur-generaal',
-      maximum_cents: 1_000_000_000,
-      may_adopt: true,
-      in_regulation: true,
-    },
-    {
-      function_title: 'teamleider',
-      maximum_cents: 1_500_000,
-      may_adopt: false,
-      in_regulation: true,
-    },
-    {
-      function_title: 'projectleider',
-      maximum_cents: 0,
-      may_adopt: false,
-      in_regulation: false,
-    },
+    { function_title: 'secretaris-generaal', maximum_cents: null, in_regulation: true },
+    { function_title: 'directeur-generaal', maximum_cents: 1_000_000_000, in_regulation: true },
+    { function_title: 'teamleider', maximum_cents: 1_500_000, in_regulation: true },
+    { function_title: 'projectleider', maximum_cents: 0, in_regulation: false },
   ],
 };
 
 const TRIAL: MandateTrial = {
   covers: false,
   maximum_cents: 1_500_000,
-  may_adopt: false,
   article: '1',
   regulation_id: 'mandaatregeling_voorbeeld',
   valid_from: '2026-01-01',
   sha256: SHA,
   engine_version: '0.3.0',
   receipt: { provenance: { regulation_id: 'mandaatregeling_voorbeeld' } },
+  chain: [],
+  joint_required: false,
+  co_signers: 0,
+  co_signer_functions: [],
+};
+
+const PEOPLE = {
+  items: [
+    {
+      id: 'p-7',
+      name: 'Ada Afdelingshoofd',
+      email: null,
+      is_active: true,
+      manager_id: null,
+      manager_name: null,
+    },
+  ],
+  may_manage: false,
+  period_start: '2026-01-01',
+  period_end: '2026-01-01',
 };
 
 interface Answer {
@@ -112,6 +126,7 @@ function stubRegulation(regulation: MandateRegulation = REGULATION, detail?: Ans
     [`GET ${BASE}`]: { body: regulation },
     [`GET ${BASE}/versions/2026-01-01`]: detail ?? { body: DETAIL },
     [`POST ${BASE}/trials`]: { body: TRIAL },
+    'GET /api/people': { body: PEOPLE },
   });
 }
 
@@ -147,10 +162,16 @@ describe('MandateRegulationPage', () => {
     stubRegulation();
     const container = await renderPage();
     expect(plain(container.textContent)).toContain('Mandaatregeling (voorbeeld)');
+    expect(plain(container.textContent)).toContain('BZK Kerndepartement en ABD');
+    expect(plain(container.textContent)).toContain('met als hoofd de secretaris-generaal');
     expect(plain(container.textContent)).toContain('geldt sinds 1 jan 2026');
     expect(cellsOf(container, 'Versies')).toEqual(
       expect.arrayContaining(['1 jan 2026', 'a45deb5e', 'Vanaf 1 jan 2026']),
     );
+    const adopted = container.querySelector(
+      'nldd-table[accessible-label="Versies"] nldd-text-cell[text="Vanaf 1 jan 2026"]',
+    );
+    expect(adopted?.getAttribute('supporting-text')).toBe('Vastgesteld door het platform');
     await waitFor(() =>
       expect(container.querySelector('nldd-title[text="Wat de regeling zegt"]')).not.toBeNull(),
     );
@@ -163,7 +184,12 @@ describe('MandateRegulationPage', () => {
     expect(functions).toEqual(expect.arrayContaining(['Teamleider', '€ 15.000', 'Geen mandaat']));
     expect(functions).toContain('Directeur-generaal');
     expect(functions).toContain('€ 10.000.000');
-    expect(functions.slice(0, 3)).toEqual(['Functie', 'Mag vaststellen', 'Tot']);
+    expect(functions.slice(0, 4)).toEqual([
+      'Functie',
+      'Tot',
+      'Secretaris-generaal',
+      'Geen maximum in het besluit',
+    ]);
     expect(plain(container.innerHTML)).toContain('De versie die geldt, van 1 jan 2026');
   });
 
@@ -171,9 +197,7 @@ describe('MandateRegulationPage', () => {
     stubRegulation(REGULATION, {
       body: {
         ...DETAIL,
-        functions: [
-          { function_title: 'stagiair', maximum_cents: 0, may_adopt: false, in_regulation: true },
-        ],
+        functions: [{ function_title: 'stagiair', maximum_cents: 0, in_regulation: true }],
       },
     });
     const container = await renderPage();
@@ -212,25 +236,6 @@ describe('MandateRegulationPage', () => {
     );
   });
 
-  it('offers Stel vast only to who may adopt and Kies regeling only to who may choose', async () => {
-    stubRegulation();
-    const container = await renderPage();
-    expect(button(container, 'Stel vast')).not.toBeNull();
-    expect(button(container, 'Kies regeling')).toBeNull();
-    vi.unstubAllGlobals();
-
-    stubRegulation({ ...REGULATION, available: ['mandaatregeling_voorbeeld', 'andere_regeling'] });
-    const choosing = await renderPage();
-    await waitFor(() => expect(button(choosing, 'Kies regeling')).not.toBeNull());
-    vi.unstubAllGlobals();
-
-    stubRegulation({ ...REGULATION, may_adopt: false, may_choose: false });
-    const other = await renderPage();
-    await waitFor(() => expect(cellsOf(other, 'Mandaat per functie')).toContain('Teamleider'));
-    expect(button(other, 'Stel vast')).toBeNull();
-    expect(button(other, 'Kies regeling')).toBeNull();
-  });
-
   it('warns when the file of an adopted version is no longer the file that was adopted', async () => {
     stubRegulation({
       ...REGULATION,
@@ -265,6 +270,7 @@ describe('MandateRegulationPage', () => {
       version: '2026-01-01',
       function_title: 'teamleider',
       amount_cents: 1_600_000,
+      kind: 'overig',
     });
     const outcome = [
       ...container.querySelectorAll(
@@ -277,6 +283,7 @@ describe('MandateRegulationPage', () => {
         'Teamleider',
         '€ 16.000,00',
         'Artikel 1 van Mandaatregeling (voorbeeld)',
+        'Overig',
         '1 jan 2026',
         'a45deb5e',
         'RegelRecht 0.3.0',
@@ -336,7 +343,7 @@ describe('MandateRegulationPage', () => {
     expect(button(container, 'Reken uit')).toBeNull();
   });
 
-  it('without a chosen regulation offers only the choice', async () => {
+  it('without a regulation says so and offers nothing to choose or adopt', async () => {
     stubApi({
       [`GET ${BASE}`]: {
         body: {
@@ -346,6 +353,8 @@ describe('MandateRegulationPage', () => {
           versions: [],
           adoptions: [],
           in_force: null,
+          regulations: [],
+          sources: [],
         },
       },
     });
@@ -353,74 +362,151 @@ describe('MandateRegulationPage', () => {
       path: PATHS.mandateRegulation,
       auth: OWNER,
     });
-    await waitFor(() => expect(button(container, 'Kies regeling')).not.toBeNull());
+    await waitFor(() =>
+      expect(container.querySelector('[data-state="empty"]')?.getAttribute('text')).toBe(
+        'Er is nog geen mandaatregeling ingericht',
+      ),
+    );
     expect(container.querySelector('nldd-table')).toBeNull();
-    expect(button(container, 'Stel vast')).toBeNull();
     expect(container.querySelector('nldd-combo-box')).toBeNull();
+    expect(container.querySelectorAll('nldd-button')).toHaveLength(0);
   });
 
-  it('chooses a regulation with only its own setting', async () => {
-    const calls = stubApi({
-      [`GET ${BASE}`]: {
-        body: {
-          ...REGULATION,
-          regulation_id: '',
-          name: '',
-          versions: [],
-          adoptions: [],
-          in_force: null,
-        },
-      },
-      'PATCH /api/instance-settings': { body: { items: [], settings_version: 2 } },
-    });
-    const { container } = renderApp(<MandateRegulationPage />, {
-      path: PATHS.mandateRegulation,
-      auth: OWNER,
-    });
-    await waitFor(() => expect(button(container, 'Kies regeling')).not.toBeNull());
-    button(container, 'Kies regeling')?.dispatchEvent(new Event('click'));
-    await waitFor(() => expect(openSheet()).toBeDefined());
-    openSheet()
-      ?.querySelector('nldd-form')
-      ?.dispatchEvent(new Event('submit', { cancelable: true }));
-    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true));
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      values: { 'mandate.regulation': 'mandaatregeling_voorbeeld' },
-    });
-  });
-
-  it('adopts a version from a date and says at the first adoption that the right steps back', async () => {
-    const calls = stubApi({
-      [`GET ${BASE}`]: { body: { ...REGULATION, adoptions: [], in_force: null } },
-      [`GET ${BASE}/versions/2026-01-01`]: { body: DETAIL },
-      [`POST ${BASE}/adoptions`]: { status: 201, body: REGULATION },
-    });
-    const container = await renderPage();
-    button(container, 'Stel vast')?.dispatchEvent(new Event('click'));
-    await waitFor(() => expect(openSheet()).toBeDefined());
-    const sheet = openSheet()!;
-    expect(sheet.textContent).toContain('tekenbevoegde');
-    const date = sheet.querySelector('nldd-form-field[label="Gaat in op"] nldd-date-field')!;
-    date.dispatchEvent(new CustomEvent('change', { detail: { value: '2026-02-01' } }));
-    await waitFor(() => expect(date.getAttribute('value')).toBe('2026-02-01'));
-    sheet.querySelector('nldd-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
-    await waitFor(() =>
-      expect(calls.find((call) => call.path === `${BASE}/adoptions`)?.body).toEqual({
-        version: '2026-01-01',
-        effective_from: '2026-02-01',
-      }),
-    );
-    await waitFor(() =>
-      expect(calls.filter((call) => call.method === 'GET' && call.path === BASE).length).toBe(2),
-    );
-  });
-
-  it('does not say the right steps back once a version was adopted', async () => {
+  it('shows the sources as links and offers neither Stel vast nor Kies regeling', async () => {
     stubRegulation();
     const container = await renderPage();
-    button(container, 'Stel vast')?.dispatchEvent(new Event('click'));
-    await waitFor(() => expect(openSheet()).toBeDefined());
-    expect(openSheet()?.textContent).not.toContain('tekenbevoegde');
+    await waitFor(() => expect(cellsOf(container, 'Mandaat per functie')).toContain('Teamleider'));
+    expect(container.querySelector('nldd-title[text="Bronnen"]')).not.toBeNull();
+    const links = [...container.querySelectorAll('nldd-link[target="_blank"]')].map((link) => [
+      link.getAttribute('text'),
+      link.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      [
+        'Mandaatbesluit, Staatscourant',
+        'https://zoek.officielebekendmakingen.nl/stcrt-2025-1.html',
+      ],
+      ['Mandaatbesluit, wetten.overheid.nl', 'https://wetten.overheid.nl/BWBR0000001'],
+    ]);
+    expect(button(container, 'Stel vast')).toBeNull();
+    expect(button(container, 'Kies regeling')).toBeNull();
+    expect(document.body.querySelectorAll('nldd-sheet nldd-form')).toHaveLength(0);
+  });
+
+  it('names who adopted when a person did', async () => {
+    stubRegulation({
+      ...REGULATION,
+      adoptions: [
+        { ...REGULATION.adoptions[0]!, adopted_by_id: 'p-9', function_title: 'directeur' },
+      ],
+    });
+    const container = await renderPage();
+    const adopted = container.querySelector(
+      'nldd-table[accessible-label="Versies"] nldd-text-cell[text="Vanaf 1 jan 2026"]',
+    );
+    expect(adopted?.getAttribute('supporting-text')).toBe('Vastgesteld door directeur');
+  });
+
+  it('tries the chains of a person for a kind of obligation and shows the links', async () => {
+    const calls = stubApi({
+      [`GET ${BASE}`]: { body: REGULATION },
+      [`GET ${BASE}/versions/2026-01-01`]: { body: DETAIL },
+      'GET /api/people': { body: PEOPLE },
+      [`POST ${BASE}/trials`]: {
+        body: {
+          ...TRIAL,
+          covers: true,
+          maximum_cents: null,
+          joint_required: true,
+          co_signers: 1,
+          co_signer_functions: ['directeur-generaal'],
+          chain: [
+            {
+              position: 0,
+              person_id: 'p-1',
+              person_name: 'Sam Secretaris',
+              function_title: 'secretaris-generaal',
+              organisation_part: 'BZK Kerndepartement en ABD',
+              maximum_cents: null,
+              may_pass_on: true,
+              since: '2025-07-01',
+              sub_mandate_id: null,
+            },
+            {
+              position: 1,
+              person_id: 'p-7',
+              person_name: 'Ada Afdelingshoofd',
+              function_title: 'afdelingshoofd',
+              organisation_part: 'BZK Kerndepartement en ABD',
+              maximum_cents: 5_000_000,
+              may_pass_on: false,
+              since: '2026-02-01',
+              sub_mandate_id: 's-1',
+            },
+          ],
+        },
+      },
+    });
+    const container = await renderPage();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-form-field[label="Reken met"] select')).not.toBeNull(),
+    );
+    fireEvent.change(container.querySelector('nldd-form-field[label="Reken met"] select')!, {
+      target: { value: 'person' },
+    });
+    await waitFor(() =>
+      expect(container.querySelector('nldd-form-field[label="Persoon"] select')).not.toBeNull(),
+    );
+    expect(container.querySelector('nldd-combo-box')).toBeNull();
+    fireEvent.change(container.querySelector('nldd-form-field[label="Persoon"] select')!, {
+      target: { value: 'p-7' },
+    });
+    fireEvent.change(
+      container.querySelector('nldd-form-field[label="Soort verplichting"] select')!,
+      {
+        target: { value: 'ict' },
+      },
+    );
+    const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
+    amount.dispatchEvent(new CustomEvent('input', { detail: { value: '12.000.000' } }));
+    await waitFor(() => expect(amount.getAttribute('value')).toBe('12.000.000'));
+    button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
+
+    await waitFor(() =>
+      expect(cellsOf(container, 'Schakels van de keten')).toContain('Ada Afdelingshoofd'),
+    );
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      version: '2026-01-01',
+      person_id: 'p-7',
+      amount_cents: 1_200_000_000,
+      kind: 'ict',
+    });
+    expect(cellsOf(container, 'Schakels van de keten')).toEqual([
+      'Functie',
+      'Persoon',
+      'Tot',
+      'Secretaris-generaal',
+      'Sam Secretaris',
+      'Geen maximum in het besluit',
+      'Afdelingshoofd',
+      'Ada Afdelingshoofd',
+      '€ 50.000',
+    ]);
+    const outcome = [
+      ...container.querySelectorAll(
+        'nldd-list[accessible-label="Uitkomst van de proef"] nldd-text-cell',
+      ),
+    ].map((cell) => plain(cell.getAttribute('text')));
+    expect(outcome).toEqual(
+      expect.arrayContaining([
+        'Persoon',
+        'Ada Afdelingshoofd',
+        'ICT',
+        'Geen maximum in het besluit',
+        'Samen met',
+        'Directeur-generaal',
+      ]),
+    );
   });
 });
 

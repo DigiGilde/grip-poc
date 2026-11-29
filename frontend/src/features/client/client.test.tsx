@@ -402,6 +402,27 @@ describe('ReceivedQuotePage', () => {
     expect(texts(container, 'nldd-button')).not.toContain('Geef akkoord');
   });
 
+  it('says when the amount asks for a second signature', async () => {
+    mockApi({
+      '/api/received-quotes/q-1': {
+        ...DETAIL,
+        may_decide: false,
+        accept_denied: 'mandate_joint_required',
+        mandate_maximum_cents: null,
+      },
+    });
+    const { container } = renderAt(
+      receivedQuotePath('q-1'),
+      PATHS.receivedQuote,
+      <ReceivedQuotePage />,
+    );
+    await waitFor(() => expect(container.querySelector('nldd-banner')).not.toBeNull());
+    expect(container.querySelector('nldd-banner')?.getAttribute('text')).toBe(
+      'Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet',
+    );
+    expect(texts(container, 'nldd-button')).not.toContain('Geef akkoord');
+  });
+
   it('says when the mandate cannot be checked now', async () => {
     mockApi({
       '/api/received-quotes/q-1': {

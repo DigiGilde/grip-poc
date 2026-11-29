@@ -240,6 +240,7 @@ const ERROR_TEXTS: Record<string, string> = {
   geen_recht: 'Je mag dit besluit niet nemen.',
   mandate_insufficient: 'Je mandaat dekt dit bedrag niet.',
   mandate_unavailable: 'Het mandaat is nu niet te controleren. Probeer het later opnieuw.',
+  mandate_joint_required: 'Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet.',
   geweigerd: 'Je hebt het inloggen afgebroken.',
   geen_sleutel: 'Het besluit kon niet worden ondertekend door deze omgeving.',
   provider_onbereikbaar: 'De inlogdienst was niet bereikbaar.',
@@ -253,9 +254,12 @@ export function decisionErrorText(code: string): string {
 
 /** Whether trying again can help, or the reader has to do something else first. */
 export function canRetry(code: string): boolean {
-  return (
-    code !== 'geen_recht' && code !== 'offerte_gewijzigd' && code !== 'mandate_insufficient'
-  );
+  return ![
+    'geen_recht',
+    'offerte_gewijzigd',
+    'mandate_insufficient',
+    'mandate_joint_required',
+  ].includes(code);
 }
 
 export const VERIFY_PATH = PATHS.verifyProof;
