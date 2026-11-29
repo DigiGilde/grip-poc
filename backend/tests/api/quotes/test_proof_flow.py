@@ -29,8 +29,9 @@ from grip.proof import flow
 from grip.proof.decisions import execute
 from grip.proof.statement import columns, parse_statement
 from grip.proof.verify import verify_bundle
-from grip.services import assignments, instance_settings, quote_approval
 from grip.services import events as domain_events
+from grip.services import instance_settings, quote_approval
+from tests.parties import change_client_after_the_quote
 from tests.proof.idp import StandInProvider
 
 GUEST_EMAIL = "gast@opdrachtgever.example"
@@ -262,9 +263,7 @@ async def test_without_a_client_the_name_of_the_signer_is_no_organisation(
     act_as, world, db_session
 ):
     quote = await _invited(act_as, world, world.signer.email)
-    await assignments.update_assignment(
-        db_session, world.assignment.id, actor=None, client_organisation_id=None
-    )
+    await change_client_after_the_quote(db_session, world.assignment.id, None)
     client = act_as(world.signer)
     url = f"/api/signing/quotes/{quote['id']}/intents"
 

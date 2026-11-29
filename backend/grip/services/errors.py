@@ -27,6 +27,16 @@ class IllegalTransitionError(DomainError):
         self.target = target
 
 
+class NotByHandError(DomainError):
+    """A step of the lifecycle that comes from elsewhere, not from a click here."""
+
+    http_status = 409
+
+    def __init__(self, message: str, target: str) -> None:
+        super().__init__(message)
+        self.target = target
+
+
 class ClosedYearError(DomainError):
     """A change touches a period priced by a closed rate card.
 

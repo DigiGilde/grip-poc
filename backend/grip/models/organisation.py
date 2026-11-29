@@ -23,6 +23,20 @@ SOURCE_MANUAL = "manual"
 ORGANISATION_SOURCES = (SOURCE_REGISTRY, SOURCE_MANUAL)
 
 
+def normal_instance_uri(value: str | None) -> str | None:
+    """An instance URI as it is stored and compared: trimmed, no slash at the end.
+
+    Without it ``https://x/`` and ``https://x`` would be two instances to the
+    unique constraint, and one to everything that reads them.
+    """
+    uri = (value or "").strip()
+    end = len(uri)
+    # Whitespace between the slashes goes too, Unicode included.
+    while end and (uri[end - 1] == "/" or uri[end - 1].isspace()):
+        end -= 1
+    return uri[:end] or None
+
+
 class Organisation(EditCounted, Base):
     """A counterparty: the client or contractor of an assignment.
 
@@ -59,6 +73,10 @@ class Organisation(EditCounted, Base):
             postgresql_where=text("registry_id IS NOT NULL"),
         ),
         CheckConstraint("source IN ('registry', 'manual')", name="source_valid"),
+        CheckConstraint(
+            "instance_uri = rtrim(btrim(instance_uri), '/')",
+            name="instance_uri_normal",
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
