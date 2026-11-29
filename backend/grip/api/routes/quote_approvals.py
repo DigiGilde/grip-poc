@@ -482,8 +482,8 @@ async def set_instance_settings(
 ) -> InstanceSettingsOut:
     """Change settings. For the beheerder; every change leaves an audit row.
 
-    Changing the mandate regulations, the organisation part or the head's
-    function is the owner's once a version was adopted.
+    Nobody changes the mandate regulations, the organisation part or the
+    head's function here: the platform sets them (``just mandaat-inrichten``).
     """
     keys = {
         mandates.MANDATE_REGULATIONS.key,

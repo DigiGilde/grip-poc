@@ -82,6 +82,7 @@ def world() -> World:
     pid = {name: s.person_id for name, s in people.items()}
 
     relations = InMemoryRelationSource(
+        mandate_is_configured=True,
         assignment_roles={
             (pid["owner"], own): AssignmentRole.OWNER,
             (pid["manager"], own): AssignmentRole.MANAGER,

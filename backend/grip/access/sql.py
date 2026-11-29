@@ -339,10 +339,14 @@ class SqlRelationSource:
             )
         )
 
-    async def has_mandate_adoption(self) -> bool:
+    async def mandate_configured(self) -> bool:
         from grip.mandates import service
 
-        return await service.has_adoption(self._db)
+        return bool(
+            await self._once(
+                ("mandate_configured",), lambda: service.is_configured(self._db)
+            )
+        )
 
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID

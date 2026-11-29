@@ -64,8 +64,10 @@ async def _adopt(db, regulation_id, version, effective_from=None):
     )
 
 
-async def _titled(db, create_person, email, title, *, start=None, end=None, **kw):
-    person = await create_person(email, name=email.split("@")[0], **kw)
+async def _titled(
+    db, create_person, email, title, *, start=None, end=None, name=None, **kw
+):
+    person = await create_person(email, name=name or email.split("@")[0], **kw)
     await function_titles.record(
         db,
         person.id,
@@ -107,16 +109,24 @@ def example_engine(monkeypatch):
 
 async def _odi(db, create_person):
     """A directeur, a manager with a sub-mandate, a teamleider one link further."""
-    director = await _titled(db, create_person, "d@example.org", "Directeur")
+    director = await _titled(
+        db, create_person, "d@example.org", "Directeur", name="Quirina Zwaanswijk"
+    )
     manager = await _titled(
         db,
         create_person,
         "m@example.org",
         "manager organisatie-eenheid",
         manager_id=director.id,
+        name="Xander Pluijmakers",
     )
     lead = await _titled(
-        db, create_person, "t@example.org", "teamleider", manager_id=manager.id
+        db,
+        create_person,
+        "t@example.org",
+        "teamleider",
+        manager_id=manager.id,
+        name="Yfke Brouwersgracht",
     )
     first = await _grant(
         db,
@@ -187,14 +197,25 @@ async def test_chains_of_follows_sub_mandates_to_the_decree(
     assert await chains_of(db_session, lead.id, today) == [(root, middle, end)]
     assert await chains_of(db_session, manager.id, today) == [(root, middle)]
     assert await chains_of(db_session, director.id, today) == [(root,)]
-    # The engine was asked about functions and parts only, never a person.
-    for _outputs, params in example_engine:
-        assert not {str(p) for p in (director.id, manager.id, lead.id)} & {
-            str(v) for v in params.values()
-        }
+
+    # The engine is asked about functions, parts, amounts and booleans only.
+    example_engine.clear()
+    outcome = await service.covers(db_session, lead.id, ACT, 100, today)
+    assert outcome.covered and len(outcome.chain) == 3
+    sent = [json.dumps(params, default=str) for _outputs, params in example_engine]
+    assert any('"keten"' in request for request in sent)
+    people = (director, manager, lead)
+    forbidden = [str(p.id) for p in people] + [p.id.hex for p in people]
+    forbidden += [part for p in people for part in (p.name, *p.name.split())]
+    forbidden += [p.email for p in people]
+    for request in sent:
+        for value in forbidden:
+            assert value not in request, value
 
 
-@pytest.mark.parametrize("broken", ["withdrawn", "giver_left", "starts_tomorrow"])
+@pytest.mark.parametrize(
+    "broken", ["withdrawn", "giver_left", "starts_tomorrow", "giver_inactive"]
+)
 async def test_chain_with_a_broken_link_is_not_returned(
     db_session, create_person, example_engine, broken
 ):
@@ -226,6 +247,9 @@ async def test_chain_with_a_broken_link_is_not_returned(
     )
     if broken == "withdrawn":
         await sub_mandates.record_withdrawal(db_session, row, on=today, by=manager)
+    if broken == "giver_inactive":
+        manager.is_active = False
+        await db_session.flush()
     assert await chains_of(db_session, lead.id, today) == []
 
 
@@ -533,3 +557,53 @@ async def test_dso_chain_goes_through_four_adopted_regulations(
         "directeur",
     ]
     assert not over.covered
+
+
+async def test_an_inactive_person_has_no_chain(
+    db_session, create_person, example_engine
+):
+    await _settings(db_session)
+    await _adopt(db_session, EXAMPLE, date(2026, 1, 1))
+    director = await _titled(db_session, create_person, "d@example.org", "directeur")
+    director.is_active = False
+    await db_session.flush()
+    assert await chains_of(db_session, director.id, clock.today()) == []
+
+
+@pytest.mark.needs_regelrecht
+async def test_ict_above_ten_million_at_the_sg_needs_a_co_signer(
+    db_session, create_person
+):
+    await _settings(db_session, (BZK,), "bzk kerndepartement en abd", "x")
+    await _adopt(db_session, BZK, date(2026, 2, 23))
+    sg = await _titled(
+        db_session, create_person, "sg@example.org", "secretaris-generaal"
+    )
+    today = clock.today()
+    above = await service.covers(
+        db_session, sg.id, ACT, 1_000_000_001, today, kind="ict"
+    )
+    assert (above.covered, above.reason, above.joint_required) == (
+        False,
+        "joint_required",
+        True,
+    )
+    assert above.maximum_cents is None and above.reaches_an_amount
+    at = await service.covers(db_session, sg.id, ACT, 1_000_000_000, today, kind="ict")
+    assert (at.covered, at.reason, at.joint_required) == (True, "covered", False)
+    other = await service.covers(db_session, sg.id, ACT, 1_000_000_001, today)
+    assert other.covered and not other.joint_required
+
+    subject = Subject.for_person(sg.id, frozenset())
+    quote_id, assignment = uuid4(), uuid4()
+    relations = InMemoryRelationSource(
+        quote_mandates={(sg.id, quote_id): above},
+        client_assignments={assignment},
+    )
+    got = await decide(
+        LocalDecider(relations),
+        subject,
+        Action.ACCEPT_QUOTE,
+        Resource.quote(quote_id, assignment),
+    )
+    assert not got.allowed and got.reason == "mandate_joint_required"

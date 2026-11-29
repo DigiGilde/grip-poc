@@ -28,10 +28,11 @@ from grip.access import (
     Resource,
     Subject,
     build_response,
+    decide,
     permitted_classes,
     schema_classes,
 )
-from grip.access.decider import PROPERTY_FUNCTION_TITLE
+from grip.access.decider import MANDATE_NOT_CONFIGURED, PROPERTY_FUNCTION_TITLE
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.assignment_support import DbSession, RequestAccess
 from grip.api.reference_support import may, period_or_today
@@ -629,6 +630,29 @@ async def _may_record_any(decider: Decider, subject: Subject, person_id: UUID) -
     )
 
 
+NOT_CONFIGURED = (
+    "Er kan nog geen functie worden vastgelegd: het platform heeft het "
+    "organisatieonderdeel, de functie van het hoofd en de mandaatregelingen "
+    "nog niet ingericht."
+)
+
+
+async def _require_record(
+    decider: Decider, subject: Subject, resource: Resource
+) -> None:
+    """403 unless the asker records the title, saying so when the mandate of
+    the organisation is not set up yet."""
+    decision = await decide(decider, subject, Action.RECORD_FUNCTION_TITLE, resource)
+    if decision.allowed:
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=NOT_CONFIGURED
+        if decision.reason == MANDATE_NOT_CONFIGURED
+        else "Je hebt hier geen toegang toe",
+    )
+
+
 def _titled(person_id: UUID, title: str) -> Resource:
     """The person, with the title the decision is about."""
     return replace(
@@ -679,9 +703,7 @@ async def record_function_title(
 ) -> Any:
     """Record the function a person holds for a period."""
     key = function_titles.normalise(body.title)
-    await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
-    )
+    await _require_record(decider, subject, _titled(person_id, key))
     await function_titles.record(
         db, person_id, key, body.start_date, body.end_date, actor=actor
     )
@@ -705,13 +727,9 @@ async def end_function_title(
         key = await function_titles.title_of(db, person_id, title_id)
     except NotFoundError:
         # Unknown to the asker means the strictest rule applies before existence shows.
-        await require(
-            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
-        )
+        await _require_record(decider, subject, Resource.person(person_id))
         raise
-    await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
-    )
+    await _require_record(decider, subject, _titled(person_id, key))
     await function_titles.end(db, person_id, title_id, body.end_date, actor=actor)
     return await _titles_after_change(
         db, decider, subject, person_id, status.HTTP_204_NO_CONTENT

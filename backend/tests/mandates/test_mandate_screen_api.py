@@ -273,13 +273,13 @@ async def test_the_regulation_names_itself_what_is_available_and_what_applies(
         "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
         "tijdelijk_besluit_digitale_zaken_ezk_2026",
     ]
-    assert body["may_choose"] is True
+    assert body["may_choose"] is False
     assert body["in_force"] is None
 
     await _choose(db_session)
     body = (await client.get(URL)).json()
     assert body["name"] == "Mandaatbesluit BZK 2025"
-    assert body["may_choose"] is True
+    assert body["may_choose"] is False
     assert body["in_force"] is None
 
     await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)

@@ -79,6 +79,8 @@ HEAD_FUNCTION = instance_settings.declare(
 logger = logging.getLogger(__name__)
 
 ACCEPT_QUOTE = "offerte_aanvaarden"
+# The reason of an outcome the chain covers only together with a co-signer.
+JOINT_REQUIRED = "joint_required"
 OTHER_KIND = "overig"
 CACHE_SIZE = 4096
 # After the engine could not be run or did not answer, every engine question
@@ -412,6 +414,39 @@ async def judge(
     return judgement
 
 
+async def is_configured(session: AsyncSession) -> bool:
+    """The platform set the regulations, the part and the head's function."""
+    return bool(
+        await regulation_ids(session)
+        and await organisation_part(session)
+        and await head_function(session)
+    )
+
+
+async def configure(
+    session: AsyncSession,
+    *,
+    organisation_part: str,
+    head_function: str,
+    regulation_ids: list[str],
+) -> None:
+    """The platform sets the mandate of the organisation; nobody in it can."""
+    if not normalised(organisation_part) or not normalised(head_function):
+        raise DomainValidationError("Noem het organisatieonderdeel en het hoofd.")
+    if not regulation_ids:
+        raise DomainValidationError("Noem ten minste één mandaatregeling.")
+    await instance_settings.set_values(
+        session,
+        {
+            MANDATE_REGULATIONS.key: regulation_ids,
+            ORGANISATION_PART.key: organisation_part,
+            HEAD_FUNCTION.key: head_function,
+        },
+        actor=None,
+        note="platform",
+    )
+
+
 async def is_owner(session: AsyncSession, person_id: UUID) -> bool:
     """Whether the person holds the function of the head today."""
     head = await head_function(session)
@@ -425,18 +460,18 @@ async def title_needs_owner(session: AsyncSession, title: str) -> bool:
     """Whether only the owner records the title: the head's function, or one
     with mandate from the decree in the instance's part.
 
-    Fails closed: regulations that are chosen but cannot answer today count
-    as giving the title mandate.
+    Fails closed: before the platform configured the mandate, and while the
+    regulations cannot answer today, every title counts as one.
     """
     key = normalised(title)
     if not key:
         return False
+    if not await is_configured(session):
+        return True
     head = await head_function(session)
     if key == head:
         return True
     part = await organisation_part(session)
-    if not part or not await regulation_ids(session):
-        return False
     today = clock.today()
     try:
         laws = await laws_in_force(session, today)
@@ -521,14 +556,15 @@ class MandateOutcome:
     @property
     def reaches_an_amount(self) -> bool:
         """A mandate that could be checked and reaches more than nothing."""
-        return self.reason in ("covered", "insufficient") and (
+        return self.reason in ("covered", "insufficient", JOINT_REQUIRED) and (
             self.maximum_cents is None or self.maximum_cents > 0
         )
 
 
-def _rank(judgement: Judgement) -> tuple[bool, float]:
+def _rank(judgement: Judgement) -> tuple[bool, bool, float]:
     maximum = judgement.maximum_cents
-    return judgement.covered, float("inf") if maximum is None else maximum
+    alone = judgement.covered and not judgement.joint_required
+    return alone, judgement.covered, float("inf") if maximum is None else maximum
 
 
 async def covers(
@@ -594,6 +630,16 @@ async def covers(
     if not judged:
         return outcome(False, "insufficient", 0)
     links, best = max(judged, key=lambda item: _rank(item[1]))
+    if best.covered and best.joint_required:
+        # Signing together comes in a later step: until then, no grant.
+        return outcome(
+            False,
+            JOINT_REQUIRED,
+            best.maximum_cents,
+            best.engine_version,
+            links,
+            True,
+        )
     return outcome(
         best.covered,
         "covered" if best.covered else "insufficient",

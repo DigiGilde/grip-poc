@@ -178,9 +178,17 @@ async def test_only_the_owner_records_and_ends_an_adopting_title(
     assert resp.status_code == 200
 
 
+async def _adopted(db) -> None:
+    await _choose(db)
+    await service.adopt(
+        db, REGULATION, regulations.versions(REGULATION)[0].valid_from, clock.today()
+    )
+
+
 async def test_hr_still_records_an_ordinary_title(
     client, db_session, create_person, as_person
 ):
+    await _adopted(db_session)
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     target = await create_person("t@example.org", name="T")
     as_person(hr)
@@ -189,6 +197,29 @@ async def test_hr_still_records_an_ordinary_title(
         json={"title": "Jurist", "start_date": "2026-01-01"},
     )
     assert resp.status_code == 201
+
+
+async def test_before_the_platform_set_up_the_mandate_nobody_records_a_title(
+    client, db_session, create_person, as_person
+):
+    hr = await create_person("hr@example.org", name="H", functions=["hr"])
+    beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
+    target = await create_person("t@example.org", name="T")
+    url = f"/api/people/{target.id}/function-titles"
+    for who in (hr, beheerder):
+        as_person(who)
+        for title in ("directeur", "secretaris-generaal", "jurist"):
+            resp = await client.post(
+                url, json={"title": title, "start_date": "2026-01-01"}
+            )
+            assert resp.status_code == 403, (who.name, title)
+            assert resp.json()["detail"].startswith(
+                "Er kan nog geen functie worden vastgelegd"
+            )
+    as_person(hr)
+    body = (await client.get(url)).json()
+    assert body["may_record"] is False
+    assert await function_titles.history(db_session, target.id) == []
 
 
 async def test_owner_grants_and_revokes_hr_beheerder_gets_403(
@@ -214,36 +245,27 @@ async def test_owner_grants_and_revokes_hr_beheerder_gets_403(
     assert (await client.put(f"/api/people/{boss.id}/functions/hr")).status_code == 200
 
 
-async def test_only_the_owner_switches_the_regulation_after_an_adoption(
+async def test_nobody_switches_the_mandate_through_the_settings(
     client, db_session, create_person, as_person
 ):
     beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
-    as_person(beheerder)
+    await _adopted(db_session)
+    boss = await _owner(db_session, create_person)
     key = service.MANDATE_REGULATIONS.key
     head = service.HEAD_FUNCTION.key
-    assert (
-        await client.patch(
-            SETTINGS,
-            json={"values": {key: [REGULATION], head: "directeur-generaal"}},
-        )
-    ).status_code == 200
-    boss = await _owner(db_session, create_person)
-    await service.adopt(
-        db_session,
-        REGULATION,
-        regulations.versions(REGULATION)[0].valid_from,
-        clock.today(),
-    )
-    clear = {"values": {key: []}}
-    assert (await client.patch(SETTINGS, json=clear)).status_code == 403
-    as_person(boss)
-    resp = await client.patch(SETTINGS, json=clear)
-    assert resp.status_code == 422
-    assert (
-        resp.json()["detail"]
-        == "Na een vaststelling blijft er een mandaatregeling gekozen."
-    )
-    both = {"values": {key: [], "quote.reference_prefix": "X"}}
-    assert (await client.patch(SETTINGS, json=both)).status_code == 403
-    same = {"values": {key: [REGULATION]}}
-    assert (await client.patch(SETTINGS, json=same)).status_code == 403
+    for who in (beheerder, boss):
+        as_person(who)
+        for values in (
+            {key: []},
+            {key: ["mandaatbesluit_bzk_2025"]},
+            {head: "teamleider"},
+            {service.ORGANISATION_PART.key: "bzk kerndepartement en abd"},
+            {head: "teamleider", "quote.reference_prefix": "X"},
+        ):
+            resp = await client.patch(SETTINGS, json={"values": values})
+            assert resp.status_code == 403, (who.name, values)
+    # An unchanged value is no change: the beheerder saves other settings.
+    as_person(beheerder)
+    same = {"values": {key: [REGULATION], "quote.reference_prefix": "X"}}
+    assert (await client.patch(SETTINGS, json=same)).status_code == 200
+    assert await service.head_function(db_session) == "directeur-generaal"

@@ -1179,21 +1179,17 @@ async def test_grant_hr_and_choose_regulation_rules():
 
     boss = Subject.for_person(uuid4(), frozenset())
     beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
-    relations = InMemoryRelationSource(
-        organisation_owners={boss.person_id}, mandate_adopted=True
-    )
+    relations = InMemoryRelationSource(organisation_owners={boss.person_id})
     decider = LocalDecider(relations)
     target = Resource.person(uuid4())
     for resource in (target, Resource.person(boss.person_id)):
         got = await decide(decider, boss, Action.GRANT_HR, resource)
         assert got.allowed and got.reason == "organisation:owner"
     assert not (await decide(decider, beheerder, Action.GRANT_HR, target)).allowed
+    # The platform sets the mandate: nobody in the instance chooses.
     choose = Action.CHOOSE_MANDATE_REGULATION
-    assert (await decide(decider, boss, choose, Resource.instance())).allowed
-    assert not (await decide(decider, beheerder, choose, Resource.instance())).allowed
-    first = LocalDecider(InMemoryRelationSource())
-    assert (await decide(first, beheerder, choose, Resource.instance())).allowed
-    assert not (await decide(first, boss, choose, Resource.instance())).allowed
+    for subject in (boss, beheerder):
+        assert not (await decide(decider, subject, choose, Resource.instance())).allowed
 
 
 async def test_record_function_title_rule_for_an_adopting_title():
@@ -1205,7 +1201,9 @@ async def test_record_function_title_rule_for_an_adopting_title():
     boss = Subject.for_person(uuid4(), frozenset())
     hr = Subject.for_person(uuid4(), frozenset({"hr"}))
     relations = InMemoryRelationSource(
-        organisation_owners={boss.person_id}, owner_titles={"directeur-generaal"}
+        organisation_owners={boss.person_id},
+        owner_titles={"directeur-generaal"},
+        mandate_is_configured=True,
     )
     decider = LocalDecider(relations)
     about = uuid4()
@@ -1227,6 +1225,13 @@ async def test_record_function_title_rule_for_an_adopting_title():
     ).allowed
     assert (await decide(decider, hr, record, titled(about, "jurist"))).allowed
     assert not (await decide(decider, boss, record, titled(about, "jurist"))).allowed
+
+    # Before the platform set up the mandate nobody records a title.
+    bare = LocalDecider(replace(relations, mandate_is_configured=False))
+    for subject in (boss, hr):
+        for title in ("jurist", "directeur-generaal"):
+            got = await decide(bare, subject, record, titled(about, title))
+            assert not got.allowed and got.reason == "mandate_not_configured"
 
 
 async def test_who_decides_on_received_quotes_at_all() -> None:

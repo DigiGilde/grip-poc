@@ -60,6 +60,11 @@ _NO_GRANT = "no_grant"
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
 PROPERTY_EXAMPLE_DATA = "example_data"
 PROPERTY_FUNCTION_TITLE = "function_title"
+MANDATE_NOT_CONFIGURED = "mandate_not_configured"
+_MANDATE_REFUSALS = {
+    "unavailable": "mandate_unavailable",
+    "joint_required": "mandate_joint_required",
+}
 PROPERTY_PEER_ID = "peer_id"
 
 
@@ -254,15 +259,9 @@ class LocalDecider:
                 return allow("organisation:owner")
             return deny(_NO_GRANT)
         if action is Action.CHOOSE_MANDATE_REGULATION:
-            # The beheerder picks the first regulation; once a version was
-            # adopted only the owner switches (ADR 0063).
-            if await self._relations.is_organisation_owner(person_id):
-                return allow("organisation:owner")
-            if (
-                BEHEERDER in functions
-                and not await self._relations.has_mandate_adoption()
-            ):
-                return allow("function:beheerder")
+            # The platform sets the regulations, the part and the head's
+            # function, outside the application: the head's function decides
+            # who the owner is.
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
             # The head's title, and one with mandate from the decree, is the
@@ -273,6 +272,9 @@ class LocalDecider:
                 or req.resource.person_id is None
             ):
                 return deny(_NO_GRANT)
+            # Until the platform set the mandate no title is safe to record.
+            if not await self._relations.mandate_configured():
+                return deny(MANDATE_NOT_CONFIGURED)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
             # Without a title the question is the strictest one: the owner's.
             if title is None or await self._relations.title_needs_owner(title):
@@ -333,9 +335,7 @@ class LocalDecider:
                 return allow(outcome.grant)
             else:
                 refused = deny(
-                    "mandate_unavailable"
-                    if outcome.reason == "unavailable"
-                    else "mandate_insufficient"
+                    _MANDATE_REFUSALS.get(outcome.reason, "mandate_insufficient")
                 )
         if await self._relations.is_invited_signer(
             res.id, person_id=req.subject.person_id

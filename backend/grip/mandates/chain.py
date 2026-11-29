@@ -78,10 +78,10 @@ async def chains_of(
     """The person's chains on the day, each from position 0 down to the person.
 
     Upwards through the sub-mandates that apply on the day, where giver and
-    receiver hold the named function on the day, to a person whose function
-    has mandate from the decree in the instance's part. A person with that
-    mandate also has a chain of one link. Raises when the engine cannot say
-    which function has mandate from the decree.
+    receiver are active and hold the named function on the day, to a person
+    whose function has mandate from the decree in the instance's part. A
+    person with that mandate also has a chain of one link. Raises when the
+    engine cannot say which function has mandate from the decree.
     """
     from grip.mandates import service
 
@@ -94,6 +94,9 @@ async def chains_of(
     async def upward(
         holder: UUID, held: PersonFunctionTitle, below: frozenset[UUID], room: int
     ) -> list[list[_Step]]:
+        person = await session.get(Person, holder)
+        if person is None or not person.is_active:
+            return []
         title = normalised(held.title)
         found: list[list[_Step]] = []
         if part and await service.decree_mandate(laws, title, part, day):
@@ -111,7 +114,6 @@ async def chains_of(
             found.append([root])
         if room <= 1:
             return found
-        receiver = await session.get(Person, holder)
         for row in await repo.active_for_receiver(holder, day):
             giver = row.giver_id
             if normalised(row.receiver_function) != title or giver in below | {holder}:
@@ -127,7 +129,7 @@ async def chains_of(
                 organisation_part=normalised(row.organisation_part),
                 maximum_cents=row.maximum_cents,
                 may_pass_on=row.may_pass_on,
-                direct_report=receiver is not None and receiver.manager_id == giver,
+                direct_report=person.manager_id == giver,
                 consent_recorded=row.consent_function is not None,
                 sub_mandate_id=row.id,
                 since=row.effective_from,

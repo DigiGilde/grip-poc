@@ -87,7 +87,6 @@ from grip.services import (
     assignments,
     costs,
     function_titles,
-    instance_settings,
     month_close,
     quotes,
     rates,
@@ -122,6 +121,7 @@ DRAFT_YEAR = 2028
 DEFAULT_DATASET = "voorbeeld"
 MANDATE_REGULATION = "mandaatregeling_voorbeeld"
 MANDATE_VERSION = date(2026, 1, 1)
+MANDATE_PART = "odi"
 # The functions of a head in the examples: the first one held is the owner's.
 MANDATE_ADOPTERS = frozenset({"directeur-generaal", "directeur agentschap"})
 
@@ -369,7 +369,7 @@ async def _people(
             )
     await db.flush()
     await _function_titles(db, result, people)
-    await _mandate_regulation(db, result, people, beheerder)
+    await _mandate_regulation(db, result, people)
     return beheerder
 
 
@@ -405,21 +405,21 @@ async def _function_titles(
 
 
 async def _mandate_regulation(
-    db: AsyncSession,
-    result: SeedResult,
-    people: tuple[ExamplePerson, ...],
-    beheerder: Person,
+    db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...]
 ) -> None:
-    """Choose the example regulation, make the first head the owner and let
-    the platform adopt it. The owner records the other heads.
+    """Set up the mandate as the platform does with the example regulation,
+    make the first head the owner and let the platform adopt it. The owner
+    records the other heads.
     """
     adopter = _first_owner(people)
-    values: dict[str, object] = {mandates.MANDATE_REGULATIONS.key: [MANDATE_REGULATION]}
-    if adopter is not None:
-        values[mandates.HEAD_FUNCTION.key] = adopter.function_title or ""
-    await instance_settings.set_values(db, values, actor=beheerder)
     if adopter is None:
         return
+    await mandates.configure(
+        db,
+        organisation_part=MANDATE_PART,
+        head_function=adopter.function_title or "",
+        regulation_ids=[MANDATE_REGULATION],
+    )
     first = result.people[adopter.key]
     await mandate_owner._establish(
         db, first, adopter.function_title or "", date(2025, 1, 1)

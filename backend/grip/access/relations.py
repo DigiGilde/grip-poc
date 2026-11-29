@@ -85,8 +85,8 @@ class RelationSource(Protocol):
         mandate from the decree in the instance's part (or that cannot say)."""
         ...
 
-    async def has_mandate_adoption(self) -> bool:
-        """A version of a regulation has been adopted."""
+    async def mandate_configured(self) -> bool:
+        """The platform set the regulations, the part and the head's function."""
         ...
 
     async def quote_mandate(
@@ -210,7 +210,7 @@ class InMemoryRelationSource:
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
     organisation_owners: set[UUID] = field(default_factory=set)
-    mandate_adopted: bool = False
+    mandate_is_configured: bool = False
     owner_titles: set[str] = field(default_factory=set)
     # (person_id, quote_id) -> outcome; absent means no regulation in force.
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
@@ -286,8 +286,8 @@ class InMemoryRelationSource:
     async def title_needs_owner(self, title: str) -> bool:
         return title in self.owner_titles
 
-    async def has_mandate_adoption(self) -> bool:
-        return self.mandate_adopted
+    async def mandate_configured(self) -> bool:
+        return self.mandate_is_configured
 
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID

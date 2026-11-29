@@ -1,5 +1,30 @@
 from __future__ import annotations
 
+from datetime import date
+
+import pytest
+
+from grip.integrations import regelrecht
+from grip.mandates import service
+from tests.mandates.stub_engine import contract_engine
+
+EXAMPLE = "mandaatregeling_voorbeeld"
+
+
+@pytest.fixture(autouse=True)
+async def mandate(db_session, monkeypatch):
+    """The platform set up and adopted the mandate: titles can be recorded."""
+    monkeypatch.setattr(
+        regelrecht, "evaluate", contract_engine({"directeur-generaal": None})
+    )
+    await service.configure(
+        db_session,
+        organisation_part="odi",
+        head_function="directeur-generaal",
+        regulation_ids=[EXAMPLE],
+    )
+    await service.adopt(db_session, EXAMPLE, date(2026, 1, 1), date(2026, 1, 1))
+
 
 def _url(person) -> str:
     return f"/api/people/{person.id}/function-titles"

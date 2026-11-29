@@ -179,61 +179,81 @@ async def test_laws_in_force_have_an_adoption_for_each_regulation(
         await service.laws_in_force(db_session, date(2026, 3, 1))
 
 
-async def test_mandate_settings_are_listed_for_the_beheerder(
+async def test_the_mandate_settings_are_listed_and_only_the_platform_sets_them(
     client, db_session, create_person, as_person
 ):
-    as_person(await create_person("b@example.org", name="B", functions=["beheerder"]))
+    beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
+    as_person(beheerder)
     resp = await client.get("/api/instance-settings")
     items = {i["key"]: i for i in resp.json()["items"]}
     assert items["mandate.regulations"]["default"] == []
     assert "mandate.regulation" not in items
     assert items["mandate.organisation_part"]["default"] == ""
     assert items["mandate.head_function"]["default"] == ""
-    resp = await client.patch(
-        "/api/instance-settings",
-        json={
-            "values": {
-                "mandate.regulations": [BZK],
-                "mandate.organisation_part": " ODI ",
-                "mandate.head_function": "Directeur",
-            }
-        },
-    )
-    assert resp.status_code == 200, resp.text
-    values = {i["key"]: i["value"] for i in resp.json()["items"]}
-    assert values["mandate.regulations"] == [BZK]
-    assert values["mandate.organisation_part"] == "odi"
-    assert values["mandate.head_function"] == "directeur"
-    for wrong in (["onbekend"], BZK, [BZK, BZK]):
+    for key, value in (
+        ("mandate.regulations", [BZK]),
+        ("mandate.organisation_part", "odi"),
+        ("mandate.head_function", "directeur"),
+    ):
         resp = await client.patch(
-            "/api/instance-settings", json={"values": {"mandate.regulations": wrong}}
+            "/api/instance-settings", json={"values": {key: value}}
         )
-        assert resp.status_code == 422, wrong
+        assert resp.status_code == 403, key
+    assert not await service.is_configured(db_session)
+
+    await service.configure(
+        db_session,
+        organisation_part=" ODI ",
+        head_function="Directeur",
+        regulation_ids=[BZK],
+    )
+    assert await service.is_configured(db_session)
+    assert await service.regulation_ids(db_session) == [BZK]
+    assert await service.organisation_part(db_session) == "odi"
+    assert await service.head_function(db_session) == "directeur"
+    [audit] = (
+        (
+            await db_session.execute(
+                select(AuditLog).where(AuditLog.entity == "instance_setting")
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert audit.actor_id is None and audit.note == "platform"
+    for wrong in (["onbekend"], BZK, [BZK, BZK], []):
+        with pytest.raises(DomainValidationError):
+            await service.configure(
+                db_session,
+                organisation_part="odi",
+                head_function="directeur",
+                regulation_ids=wrong,
+            )
+    with pytest.raises(DomainValidationError):
+        await service.configure(
+            db_session, organisation_part=" ", head_function="x", regulation_ids=[BZK]
+        )
 
 
-async def test_after_an_adoption_only_the_owner_changes_the_head(
+async def test_nobody_changes_the_mandate_settings_through_the_api(
     client, db_session, create_person, as_person
 ):
     await _choose(db_session)
     await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     owner = await _holding(db_session, create_person, "d@example.org", "directeur")
     beheerder = await create_person("b@example.org", name="B", functions=["beheerder"])
-    as_person(beheerder)
-    for key, value in (
-        ("mandate.head_function", "teamleider"),
-        ("mandate.organisation_part", "bzk kerndepartement en abd"),
-        ("mandate.regulations", [BZK]),
-    ):
-        resp = await client.patch(
-            "/api/instance-settings", json={"values": {key: value}}
-        )
-        assert resp.status_code == 403, key
-    as_person(owner)
-    resp = await client.patch(
-        "/api/instance-settings",
-        json={"values": {"mandate.head_function": "secretaris-generaal"}},
-    )
-    assert resp.status_code == 200, resp.text
+    for person in (beheerder, owner):
+        as_person(person)
+        for key, value in (
+            ("mandate.head_function", "teamleider"),
+            ("mandate.organisation_part", "bzk kerndepartement en abd"),
+            ("mandate.regulations", [BZK]),
+        ):
+            resp = await client.patch(
+                "/api/instance-settings", json={"values": {key: value}}
+            )
+            assert resp.status_code == 403, key
+    assert await service.head_function(db_session) == "directeur"
 
 
 async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
@@ -318,13 +338,13 @@ async def test_no_caller_clears_the_regulations_after_an_adoption(db_session):
 
 
 async def test_titles_only_the_owner_records(db_session, stub_engine):
-    # Without regulations only the head's function.
-    await _choose(db_session, (), part="odi", head="directeur")
-    assert await service.title_needs_owner(db_session, " Directeur ")
-    assert not await service.title_needs_owner(db_session, "directeur-generaal")
+    # Before the platform set up the mandate every title counts.
+    for title in ("directeur", "secretaris-generaal", "jurist"):
+        assert await service.title_needs_owner(db_session, title)
     assert stub_engine == []
     await _choose(db_session)
-    # Chosen but not adopted: the decree cannot say yet, so the owner records.
+    assert await service.title_needs_owner(db_session, " Directeur ")
+    # Set up but not adopted: the decree cannot say yet, so the owner records.
     assert await service.title_needs_owner(db_session, "teamleider")
     await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     # The empty probe for "some ordinary title" never asks the engine.

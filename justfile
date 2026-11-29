@@ -93,6 +93,11 @@ eigenaar EMAIL FUNCTIE:
 vaststellen REGELING GELDIG_VANAF INGANGSDATUM:
     cd backend && uv run python -m grip.mandates.adopt_cli "{{ REGELING }}" "{{ GELDIG_VANAF }}" "{{ INGANGSDATUM }}"
 
+# The platform sets the mandate of the organisation; the first regulation is the decree:
+# `just mandaat-inrichten "<onderdeel>" "<functie-hoofd>" <regeling> [<regeling> ...]`
+mandaat-inrichten ONDERDEEL HOOFD +REGELINGEN:
+    cd backend && uv run python -m grip.mandates.setup_cli "{{ ONDERDEEL }}" "{{ HOOFD }}" {{ REGELINGEN }}
+
 # Compare the tables of every assignment with its chronicle
 kroniek-check:
     cd backend && uv run python -m grip.chronicle.check
