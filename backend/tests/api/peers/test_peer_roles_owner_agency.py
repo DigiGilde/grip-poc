@@ -214,6 +214,19 @@ async def test_the_bootstrap_fills_an_empty_continuity_function(
     assert audits[-1].new_value["source"] == "fsc-bootstrap"
 
 
+async def test_the_bootstrap_refuses_a_function_longer_than_a_title(
+    client,
+    configure,  # noqa: F811
+):
+    configure(INSTANCE_MODE="voorbeeld")
+    refused = await client.put(
+        "/api/peers/registry",
+        json={**PEER, "continuity_function": "x" * 101},
+        headers=AUTH,
+    )
+    assert refused.status_code == 422, refused.text
+
+
 # --- a counterpart that becomes an owner or an agency ------------------------
 
 

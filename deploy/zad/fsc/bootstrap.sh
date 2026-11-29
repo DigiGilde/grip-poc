@@ -448,7 +448,7 @@ for o in $related; do
 done
 for o in $related; do
     if [ -n "$(continuity_of "$o")" ]; then
-        echo "Peer $o is an agency: who leads the organisation enters its continuity function in grip: $(continuity_of "$o")"
+        echo "Peer $o is an agency: the owner of the organisation enters its continuity function through the API, PUT /api/peers/<id>/continuity-function (no screen yet; a beheerder gives the id): $(continuity_of "$o")"
     fi
 done
 echo "done"

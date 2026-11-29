@@ -87,7 +87,7 @@ class PeerRegistration(BaseModel):
     role: Literal["counterpart", "parent", "child", "owner", "agency"]
     grant_hashes: dict[str, str] = Field(default_factory=dict)
     financial_inspection: bool = False
-    continuity_function: str | None = Field(default=None, max_length=300)
+    continuity_function: str | None = Field(default=None, max_length=100)
 
     @field_validator("grant_hashes")
     @classmethod
