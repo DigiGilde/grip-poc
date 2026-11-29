@@ -20,7 +20,6 @@
     "allow": [
       "Bash(just test)",
       "Bash(just test-backend)",
-      "Bash(just test-backend *)",
       "Bash(just test-frontend)",
       "Bash(just lint)",
       "Bash(just typecheck)",
