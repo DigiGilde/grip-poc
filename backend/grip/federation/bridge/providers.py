@@ -17,6 +17,7 @@ nodes, class A and the spending in totals.
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from datetime import UTC, date
 from decimal import Decimal
@@ -64,6 +65,8 @@ from grip.services.phase import counterparty_status
 
 CURRENCY = "EUR"
 Answer = dict[str, Any] | None
+
+logger = logging.getLogger(__name__)
 
 
 def _money(cents: int) -> dict[str, Any]:
@@ -411,6 +414,11 @@ async def get_owner_overview(
             403, "Geen toegang", "Dit overzicht is alleen voor de eigenaar."
         )
     overview = await agency_overview.owner_overview(db, peer)
+    brands = [
+        (brand_reference, group)
+        for brand, group in overview.per_brand
+        if (brand_reference := await _brand_reference(db, brand)) is not None
+    ]
     return {
         "as_of": overview.as_of.isoformat(),
         "custom": [
@@ -424,11 +432,11 @@ async def get_owner_overview(
         ],
         "per_brand": [
             {
-                "brand": _brand_reference(brand),
+                "brand": brand_reference,
                 **_group_counts(group),
                 **_group_amounts(group),
             }
-            for brand, group in overview.per_brand
+            for brand_reference, group in brands
         ],
     }
 
@@ -451,13 +459,29 @@ def _group_amounts(group: agency_overview.GroupTotals) -> dict[str, Any]:
     }
 
 
-def _brand_reference(organisation: Organisation) -> dict[str, Any]:
-    """A brand as a reference; a unit without a TOOI URI takes the agency's."""
+async def _brand_reference(
+    db: AsyncSession, organisation: Organisation
+) -> dict[str, Any] | None:
+    """A brand as a reference; a unit without a TOOI URI takes the agency's.
+
+    None when no TOOI URI is found: a reference cannot go without one, and
+    one brand left out is better than no answer.
+    """
     found = reference(organisation)
     if found is not None:
         return found
+    tooi_uri = get_settings().INSTANCE_TOOI_URI
+    if not tooi_uri and organisation.instance_uri is None:
+        # A unit hangs below the agency (``agency_overview._brands``).
+        agency = await organisation_by_id(db, organisation.parent_id)
+        tooi_uri = agency.tooi_uri if agency is not None else None
+    if not tooi_uri:
+        logger.warning(
+            "Brand %s left out of the owner overview: no TOOI URI", organisation.id
+        )
+        return None
     result: dict[str, Any] = {
-        "tooi_uri": get_settings().INSTANCE_TOOI_URI,
+        "tooi_uri": tooi_uri,
         "name": organisation.name,
     }
     if organisation.unit_key:

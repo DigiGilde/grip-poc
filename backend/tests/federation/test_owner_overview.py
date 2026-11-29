@@ -9,6 +9,7 @@ and a small brand loses them.
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -530,3 +531,48 @@ async def test_brands_large_enough_show_their_amounts(pair):
     assert brands["Voorbeeldmerk"]["begroot"]["bedrag_centen"] == 3 * AMOUNT
     for group in body["per_opdrachtgever"]:
         assert "begroot" not in group and "uitputting" not in group
+
+
+async def _brand_without_tooi(db: AsyncSession, p: Parties) -> None:
+    unit = await assignments.upsert_organisation(
+        db, name="Merk zonder TOOI", parent_id=p.agency.id
+    )
+    for n in range(3):
+        await _assignment(db, f"Zonder TOOI {n}", p.ministry, unit, "in_progress")
+    for n in range(3):
+        await _assignment(db, f"Merk {n}", p.ministry, p.brand, "in_progress")
+
+
+async def test_a_brand_without_tooi_takes_the_agencys_from_its_row(pair):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        await _brand_without_tooi(db, p)
+    agency_tooi = agency.tooi_uri
+    # The agency runs without INSTANCE_TOOI_URI; its own row still has one.
+    agency.tooi_uri = ""
+
+    body = await _overview(owner, agency)
+
+    brands = _by(body["per_merk"], "merk")
+    assert brands["Merk zonder TOOI"]["merk"]["tooi_uri"] == agency_tooi
+    assert brands["Merk zonder TOOI"]["lopend"] == 3
+
+
+async def test_a_brand_without_any_tooi_is_left_out_not_the_answer(pair, caplog):
+    owner, agency = pair
+    await _relate(owner, agency, as_role=PEER_ROLE_OWNER)
+    async with agency.session() as db:
+        p = await Parties(db, owner).load()
+        await _brand_without_tooi(db, p)
+        p.agency.tooi_uri = None
+    agency.tooi_uri = ""
+
+    with caplog.at_level(logging.WARNING, logger="grip.federation.bridge.providers"):
+        body = await _overview(owner, agency)
+
+    brands = _by(body["per_merk"], "merk")
+    assert set(brands) == {"Voorbeeldmerk"}
+    assert brands["Voorbeeldmerk"]["lopend"] == 3
+    assert "no TOOI URI" in caplog.text
