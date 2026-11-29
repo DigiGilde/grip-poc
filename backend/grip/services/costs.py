@@ -312,6 +312,38 @@ async def add_invoice_line(
     return line
 
 
+async def add_invoice_line_from_invoice(
+    session: AsyncSession,
+    cost_item_id: UUID,
+    *,
+    purchase_invoice_id: UUID,
+    amount_cents: int,
+    period: date,
+    reference: str,
+    actor: Person | None,
+) -> InvoiceLine:
+    """The actual line an approved purchase invoice writes."""
+    line = InvoiceLine(
+        cost_item_id=cost_item_id,
+        reference=reference,
+        kind="actual",
+        amount_cents=amount_cents,
+        period=period,
+        purchase_invoice_id=purchase_invoice_id,
+    )
+    session.add(line)
+    await session.flush()
+    record_audit(
+        session,
+        actor=actor,
+        action=CREATE,
+        entity="invoice_line",
+        entity_id=line.id,
+        new_value=audit_fields(line, _INVOICE_FIELDS),
+    )
+    return line
+
+
 async def delete_invoice_line(
     session: AsyncSession, invoice_line_id: UUID, *, actor: Person | None
 ) -> None:

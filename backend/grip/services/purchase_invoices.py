@@ -20,8 +20,11 @@ from grip.chronicle.effects import plain
 from grip.chronicle.writer import record_without_rows
 from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
+from grip.mandates import approval
+from grip.mandates.approval import Authority
+from grip.mandates.chain import normalised
 from grip.models.person import Person
-from grip.models.purchase_invoice import OBLIGATION_KINDS, PurchaseInvoice
+from grip.models.purchase_invoice import FOLLOW_UPS, OBLIGATION_KINDS, PurchaseInvoice
 from grip.repositories.purchase_invoice import PurchaseInvoiceRepository
 from grip.services import costs, events
 from grip.services.errors import DomainValidationError, NotFoundError
@@ -36,6 +39,14 @@ RECORDER_ON_APPROVAL_SIDE = (
 APPROVER_PAYS = (
     "Wie de prestatie verklaarde of akkoord gaf, zet de factuur niet op betaald."
 )
+NOT_AWAITING = "Deze factuur wacht niet meer op een besluit."
+NOT_THE_COLLEAGUE = (
+    "Alleen de verantwoordelijke collega of iemand met mandaat voor dit bedrag "
+    "kan dit doen."
+)
+INSUFFICIENT = "Je mandaat dekt dit bedrag niet."
+JOINT_REQUIRED = "Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet."
+UNAVAILABLE = "Grip kan het mandaat nu niet vaststellen, dus er is geen akkoord."
 
 
 @dataclass(frozen=True)
@@ -291,4 +302,313 @@ async def mark_paid(
         session,
         events.PURCHASE_INVOICE_PAID,
         _payload(invoice, actor, paid_on=paid_on.isoformat()),
+    )
+
+
+async def _responsible_id(session: AsyncSession, invoice: PurchaseInvoice) -> UUID:
+    item = await costs.get_cost_item(session, invoice.cost_item_id)
+    if item.responsible_id is None:
+        raise DomainValidationError(NO_RESPONSIBLE)
+    return item.responsible_id
+
+
+async def authority(
+    session: AsyncSession, invoice: PurchaseInvoice, person_id: UUID, day: date
+) -> Authority | None:
+    """Whether this person may approve the invoice, and on what ground."""
+    outcome = await approval.may_approve_in_line(
+        session,
+        person_id,
+        await _responsible_id(session, invoice),
+        invoice.amount_cents,
+        invoice.obligation_kind,
+        day,
+    )
+    return Authority(outcome) if outcome is not None else None
+
+
+async def _derived_approver(
+    session: AsyncSession, invoice: PurchaseInvoice, day: date
+) -> approval.Approver:
+    return await approval.approver_for(
+        session,
+        await _responsible_id(session, invoice),
+        invoice.amount_cents,
+        invoice.obligation_kind,
+        day,
+    )
+
+
+async def _refusal_reason(
+    session: AsyncSession, invoice: PurchaseInvoice, day: date
+) -> str:
+    found = await _derived_approver(session, invoice, day)
+    if found.reason == "unavailable":
+        return UNAVAILABLE
+    if found.reason == "joint_required":
+        return JOINT_REQUIRED
+    return INSUFFICIENT
+
+
+async def _first_approver(
+    session: AsyncSession, invoice: PurchaseInvoice, day: date
+) -> None:
+    if invoice.first_approver_id is None:
+        invoice.first_approver_id = (
+            await _derived_approver(session, invoice, day)
+        ).person_id
+
+
+def _proof(found: Authority) -> dict[str, Any]:
+    outcome = found.outcome
+    chain = []
+    for link in outcome.chain:
+        named: dict[str, Any] = {
+            "positie": link.position,
+            "functie": link.function_title,
+            "organisatieonderdeel": normalised(link.organisation_part),
+            "sinds": link.since.isoformat(),
+        }
+        if link.sub_mandate_id is not None:
+            named["ondermandaat"] = str(link.sub_mandate_id)
+        chain.append(named)
+    return {
+        "chain": chain,
+        "regulation": outcome.regulation_id,
+        "regulation_version": outcome.version.isoformat() if outcome.version else None,
+        "regulation_sha256": outcome.regulation_sha256,
+        "engine_version": outcome.engine_version,
+        "substitutes_for": found.substitutes_for,
+        "basis": found.basis,
+        "article": found.article,
+    }
+
+
+async def _complete(
+    session: AsyncSession, invoice: PurchaseInvoice, actor: Person
+) -> None:
+    """With statement and approval both there, the invoice is approved."""
+    if invoice.performance_by_id is None or invoice.approved_by_id is None:
+        return
+    invoice.status = "approved"
+    await session.flush()
+    await costs.add_invoice_line_from_invoice(
+        session,
+        invoice.cost_item_id,
+        purchase_invoice_id=invoice.id,
+        amount_cents=invoice.amount_cents,
+        period=invoice.invoice_date,
+        reference=invoice.invoice_number,
+        actor=actor,
+    )
+
+
+def _set_approval(invoice: PurchaseInvoice, found: Authority, actor: Person) -> None:
+    invoice.approved_by_id = actor.id
+    invoice.approved_at = clock.now()
+    invoice.approval_proof = plain(_proof(found))
+
+
+def _set_performance(invoice: PurchaseInvoice, actor: Person) -> None:
+    invoice.performance_by_id = actor.id
+    invoice.performance_at = clock.now()
+
+
+def _check_awaiting(invoice: PurchaseInvoice) -> None:
+    if invoice.status != "awaiting":
+        raise DomainValidationError(NOT_AWAITING)
+
+
+def _check_separation(invoice: PurchaseInvoice, actor: Person) -> None:
+    refusal = separation_refusal(invoice, actor.id)
+    if refusal:
+        raise DomainValidationError(refusal)
+
+
+async def declare_performance(
+    session: AsyncSession, invoice: PurchaseInvoice, *, actor: Person
+) -> None:
+    _check_awaiting(invoice)
+    if invoice.performance_by_id is not None:
+        raise DomainValidationError("De prestatie is al verklaard.")
+    _check_separation(invoice, actor)
+    day = clock.today()
+    found = await authority(session, invoice, actor.id, day)
+    if found is None and actor.id != await _responsible_id(session, invoice):
+        raise DomainValidationError(NOT_THE_COLLEAGUE)
+    before = _values(invoice)
+    await _first_approver(session, invoice, day)
+    _set_performance(invoice, actor)
+    one_act = found is not None and invoice.approved_by_id is None
+    if found is not None and one_act:
+        _set_approval(invoice, found, actor)
+    await _complete(session, invoice, actor)
+    await session.flush()
+    if found is not None and one_act:
+        _fact(
+            session,
+            "inkoopfactuur_goedgekeurd",
+            invoice,
+            actor,
+            {**_proof(found), "performance": True, "approved_by_id": actor.id},
+        )
+        event = events.PURCHASE_INVOICE_APPROVED
+    else:
+        _fact(
+            session,
+            "prestatie_verklaard",
+            invoice,
+            actor,
+            {"performance_by_id": actor.id},
+        )
+        event = events.PURCHASE_INVOICE_PERFORMANCE_DECLARED
+    _audit(session, invoice, actor, action=UPDATE, old=before)
+    await events.emit(session, event, _payload(invoice, actor, performance=True))
+
+
+async def approve(
+    session: AsyncSession, invoice: PurchaseInvoice, *, actor: Person
+) -> None:
+    _check_awaiting(invoice)
+    if invoice.approved_by_id is not None:
+        raise DomainValidationError("Deze factuur heeft al een akkoord.")
+    _check_separation(invoice, actor)
+    day = clock.today()
+    found = await authority(session, invoice, actor.id, day)
+    if found is None:
+        raise DomainValidationError(await _refusal_reason(session, invoice, day))
+    before = _values(invoice)
+    await _first_approver(session, invoice, day)
+    _set_approval(invoice, found, actor)
+    await _complete(session, invoice, actor)
+    await session.flush()
+    _fact(
+        session,
+        "inkoopfactuur_goedgekeurd",
+        invoice,
+        actor,
+        {**_proof(found), "performance": False, "approved_by_id": actor.id},
+    )
+    _audit(session, invoice, actor, action=UPDATE, old=before)
+    await events.emit(
+        session, events.PURCHASE_INVOICE_APPROVED, _payload(invoice, actor)
+    )
+
+
+async def reject(
+    session: AsyncSession,
+    invoice: PurchaseInvoice,
+    *,
+    reason: str,
+    follow_up: str,
+    follow_up_person_id: UUID | None,
+    actor: Person,
+) -> None:
+    _check_awaiting(invoice)
+    found = await authority(session, invoice, actor.id, clock.today())
+    if found is None and actor.id != await _responsible_id(session, invoice):
+        raise DomainValidationError(NOT_THE_COLLEAGUE)
+    reason = _required(reason, "Geef een reden voor het afkeuren.")
+    if follow_up not in FOLLOW_UPS:
+        raise DomainValidationError("Kies hoe het verder gaat met de factuur.")
+    if follow_up == "colleague":
+        if follow_up_person_id is None:
+            raise DomainValidationError("Kies de collega die het oppakt.")
+    else:
+        follow_up_person_id = None
+    before = _values(invoice)
+    invoice.status = "rejected"
+    invoice.rejected_by_id = actor.id
+    invoice.rejected_at = clock.now()
+    invoice.rejection_reason = reason
+    invoice.follow_up = follow_up
+    invoice.follow_up_person_id = follow_up_person_id
+    await session.flush()
+    _fact(
+        session,
+        "inkoopfactuur_afgekeurd",
+        invoice,
+        actor,
+        {
+            "rejected_by_id": actor.id,
+            "follow_up": follow_up,
+            "follow_up_person_id": follow_up_person_id,
+        },
+    )
+    _audit(session, invoice, actor, action=UPDATE, old=before)
+    await events.emit(
+        session,
+        events.PURCHASE_INVOICE_REJECTED,
+        _payload(invoice, actor, reason=reason, follow_up=follow_up),
+    )
+
+
+async def overrule(
+    session: AsyncSession, invoice: PurchaseInvoice, *, argument: str, actor: Person
+) -> None:
+    if invoice.status != "rejected":
+        raise DomainValidationError(
+            "Alleen een afgekeurde factuur kan worden overruled."
+        )
+    day = clock.today()
+    rejector = invoice.rejected_by_id
+    if (
+        rejector is None
+        or rejector != await _responsible_id(session, invoice)
+        or await authority(session, invoice, rejector, day) is not None
+    ):
+        raise DomainValidationError(
+            "Alleen een afkeuring door de collega, zonder mandaat voor dit "
+            "bedrag, kan worden overruled."
+        )
+    found = await authority(session, invoice, actor.id, day)
+    if found is None:
+        raise DomainValidationError(await _refusal_reason(session, invoice, day))
+    _check_separation(invoice, actor)
+    argument = _required(argument, "Geef een argumentatie voor het overrulen.")
+    before = _values(invoice)
+    await _first_approver(session, invoice, day)
+    invoice.overruled_by_id = actor.id
+    invoice.overruled_at = clock.now()
+    invoice.overrule_reason = argument
+    if invoice.performance_by_id is None:
+        _set_performance(invoice, actor)
+    if invoice.approved_by_id is None:
+        _set_approval(invoice, found, actor)
+    await _complete(session, invoice, actor)
+    await session.flush()
+    _fact(
+        session,
+        "afkeuring_overruled",
+        invoice,
+        actor,
+        {**_proof(found), "overruled_by_id": actor.id},
+    )
+    _audit(session, invoice, actor, action=UPDATE, old=before)
+    await events.emit(
+        session,
+        events.PURCHASE_INVOICE_OVERRULED,
+        _payload(invoice, actor, argument=argument),
+    )
+
+
+async def retract_rejection(
+    session: AsyncSession, invoice: PurchaseInvoice, *, actor: Person
+) -> None:
+    if invoice.status != "rejected":
+        raise DomainValidationError("Er is geen afkeuring om terug te nemen.")
+    if invoice.rejected_by_id != actor.id:
+        raise DomainValidationError("Alleen wie afkeurde, neemt de afkeuring terug.")
+    before = _values(invoice)
+    invoice.status = "awaiting"
+    invoice.rejected_by_id = None
+    invoice.rejected_at = None
+    invoice.rejection_reason = None
+    invoice.follow_up = None
+    invoice.follow_up_person_id = None
+    await session.flush()
+    _fact(session, "afkeuring_teruggenomen", invoice, actor)
+    _audit(session, invoice, actor, action=UPDATE, old=before)
+    await events.emit(
+        session, events.PURCHASE_INVOICE_REJECTION_RETRACTED, _payload(invoice, actor)
     )
