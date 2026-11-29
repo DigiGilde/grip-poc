@@ -240,6 +240,7 @@ async def test_a_lezer_gets_403_and_none_of_the_new_fields(
     resp = await client.get(DETAIL)
     assert resp.status_code == 403
     assert "functions" not in resp.json()
+    assert "source" not in resp.json()
     resp = await client.post(TRIALS, json=_trial("teamleider", 100))
     assert resp.status_code == 403
     assert "covers" not in resp.json()

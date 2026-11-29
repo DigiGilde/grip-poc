@@ -34,7 +34,7 @@ Onder Technische details staat de receipt: wat de engine teruggaf, met de invoer
 
 ## Het voorbeeld
 
-De voorbeeldregeling is [`backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml`](https://github.com/DigiGilde/grip-poc/blob/main/backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml). Voor het handelen `offerte_aanvaarden` geeft ze per functie een maximum; een functie die ze niet noemt krijgt 0.
+De voorbeeldregeling is [`backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml`](https://github.com/DigiGilde/grip-poc/blob/main/backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml). Voor de handeling `offerte_aanvaarden` geeft ze per functie een maximum; een functie die ze niet noemt krijgt 0.
 
 | Functie | Maximum |
 |---|---|
