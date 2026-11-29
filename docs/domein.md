@@ -330,6 +330,7 @@ Een maand is een kalendermaand. Het tarief volgt de dag: `card(day)` is de tarie
 | R12 | KPI-realisatie(persoon, jaar) = som van de inzetbedragen van die persoon in de maanden van dat jaar |
 | R13 | KPI-target(persoon, jaar) = `target_pct ×` som over de maanden van het kalenderjaar van `rate(person, ...)`, binnen een maand met een wijziging per dag. Het target blijft een afspraak per jaar; het bedrag kan uit meer kaarten komen |
 | R14 | Signaleer inzet van iemand die in een andere categorie declareert dan de begrotingsregel aanneemt: die regel gaat onder- of overschrijden. Het signaal noemt de dag vanaf wanneer en de oorzaak: een promotie, een nieuwe tarievenkaart, of iemand die van begin af aan anders declareert |
+| R15 | Een inkoopfactuur past bij de begroting als de som van de werkelijke regels van de kostenpost, over alle perioden, plus het factuurbedrag niet boven `budgeted` van de kostenpost uitkomt. Inschattingen tellen niet mee; een bedrag van nul of minder is ongeldig |
 
 Reken in exacte decimalen en rond pas af op centen bij het tonen of vastleggen van een totaal.
 
@@ -343,6 +344,7 @@ Alle voorbeelden gaan uit van categorie D met een maandtarief van € 18.000 in 
 | R7 | 30% van een hostingcontract met een prognose van € 15.000 | € 4.500 |
 | R12 | 12 maanden 100% inzet, categorie D | € 216.000 |
 | R13 | Target 90%: 90% × 12 × € 18.000 | € 194.400 |
+| R15 | Kostenpost begroot € 15.000, werkelijk € 3.000 en € 4.500, ingeschat € 6.000: een factuur van € 7.500 past, van € 7.501 niet | € 7.500 ruimte |
 
 ### Maandafsluiting
 
@@ -428,7 +430,7 @@ Opdrachten die in Grist per jaar zijn geknipt blijven bij de import zoals ze zij
 - Een offerte heeft een hash: op het document, in een akkoord van elke vorm en in het bericht tussen instanties staat dezelfde waarde, de SHA-256 over de opgeslagen canonieke vorm.
 - Een offerte die instantie B uitgeeft en instantie A ontvangt heeft aan beide kanten dezelfde bytes en dezelfde hash.
 - Na het uitgeven van een offerte is er niets verstuurd. Een offerte gaat naar de opdrachtgever wanneer ze wordt aangeboden, via het kanaal dat dan wordt gekozen.
-- Unittests dekken R1 t/m R14, inclusief de rekenvoorbeelden.
+- Unittests dekken R1 t/m R15, inclusief de rekenvoorbeelden.
 
 ## Open vragen die de import beantwoordt
 
