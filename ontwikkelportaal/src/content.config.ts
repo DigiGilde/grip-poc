@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { adrMeta, firstHeading } from './lib/docs.mjs';
+import { REPO_PAGES, adrMeta, firstHeading } from './lib/docs.mjs';
 import { ORGANISATIONS } from './lib/site';
 
 const keepId = ({ entry }: { entry: string }) => entry.replace(/\.md$/, '');
@@ -32,11 +32,34 @@ const titleFrom = (filePath: string) => ({ title: firstHeading(readFileSync(file
 
 const titled = z.object({ title: z.string().min(1, 'de eerste kop (# ...) ontbreekt') });
 
-/** docs/*.md, the rounds under docs/hierarchie, the scenarios and the instances, with docs/README.md as overview. */
+/**
+ * docs/*.md, the rounds under docs/hierarchie, the scenarios, the instances
+ * and the designs and build plans, with docs/README.md as overview.
+ */
 const docs = defineCollection({
   loader: withDerived(
-    glob({ base: '../docs', pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md', 'instanties/*.md'], generateId: keepId }),
+    glob({
+      base: '../docs',
+      pattern: ['*.md', 'hierarchie/*.md', 'scenarios/*.md', 'instanties/*.md', 'superpowers/specs/*.md', 'superpowers/plans/*.md'],
+      generateId: keepId,
+    }),
     titleFrom,
+  ),
+  schema: titled,
+});
+
+/** The Markdown outside docs/ that gets a page of its own (REPO_PAGES). */
+const repo = defineCollection({
+  loader: withDerived(
+    glob({
+      base: '..',
+      pattern: Object.keys(REPO_PAGES),
+      generateId: ({ entry }) => REPO_PAGES[entry as keyof typeof REPO_PAGES].id,
+    }),
+    (filePath) => {
+      const page: { title?: string } = REPO_PAGES[basename(filePath) as keyof typeof REPO_PAGES];
+      return page.title ? { title: page.title } : titleFrom(filePath);
+    },
   ),
   schema: titled,
 });
@@ -113,4 +136,4 @@ const personas = defineCollection({
     }),
 });
 
-export const collections = { docs, intros, adr, personas };
+export const collections = { docs, repo, intros, adr, personas };

@@ -61,10 +61,10 @@ Alles hieronder is gedaan met scripts die een echte browser bedienen met alleen 
 | Toetsenbord | Zeventien pagina's met alleen Tab doorlopen; per stop de naam, de rol en of de focus zichtbaar is | Alles bereikbaar. Geen stop zonder naam. De volgorde volgt het scherm |
 | Zichtbare focus | Per soort bedieningselement een afbeelding van de gefocuste toestand bekeken; de ring gemeten | Ring van 2 pixels, contrast met de achtergrond 4,6:1 (donker) en 6,2:1 (licht) |
 | Paginawissel | Via het menu naar een andere pagina | De focus staat op de paginatitel; de titel van het venster noemt de pagina |
-| Formulier in een zijpaneel | Openen, doorlopen, leeg versturen, sluiten met Escape, bewaren | Focus gaat het paneel in en blijft erin; Escape sluit en zet de focus terug op de knop die opende; een fout wordt als waarschuwing voorgelezen; bewaren wordt nu gemeld (zie "Wat is hersteld") |
+| Formulier in een zijpaneel | Openen, doorlopen, leeg versturen, sluiten met Escape, bewaren | Focus gaat het paneel in en blijft erin; Escape sluit en zet de focus terug op de knop die opende; een fout wordt als waarschuwing voorgelezen; bewaren wordt nu gemeld (zie [wat is hersteld](#wat-is-hersteld)) |
 | Rijmenu | Openen met Enter, pijltjes, Escape | Focus op het eerste onderdeel, pijltjes lopen, Escape zet de focus terug. De knop heet "Meer acties voor" met de naam van de rij |
 | Menu op een smal scherm | Idem op 390 pixels | Werkt hetzelfde. De knop zegt waar je bent en hoeveel taken er zijn |
-| Teksteditor | Met Tab erin en eruit | Geen val: Tab verlaat de editor. Zie "De teksteditor" |
+| Teksteditor | Met Tab erin en eruit | Geen val: Tab verlaat de editor. Zie [de teksteditor](#de-teksteditor) |
 | Tweede navigatiebalk en tabs | Uitgelezen wat een schermlezer krijgt | Navigatie met een naam ("Pagina's van Team", "Onderdelen van" de opdracht), links, de huidige met `aria-current="page"`. Geen tabrollen |
 | Verloop in stappen | Uitgelezen | Een lijst, elke stap met zijn toestand in woorden ("Akkoord, Afgerond", "Uitvoeren, Huidige stap"). Op een smal scherm een zin |
 | Tijdlijn en het bord Inzet | Uitgelezen en met pijltjes doorlopen | Een echte tabel: een kolomkop per maand, een rijkop per persoon, en in elke cel in woorden wat de balken tonen (totaal, vrij, per opdracht met rol en periode). Eén tabstop, pijltjes lopen de cellen af, Enter opent de maand |
@@ -75,9 +75,9 @@ Alles hieronder is gedaan met scripts die een echte browser bedienen met alleen 
 | Taal | Uitgelezen | `lang="nl"` op de pagina, in de pdf's en in de mail |
 | Smal scherm (reflow) | 31 pagina's op 320 bij 256 pixels | Geen pagina schuift nog opzij. Tabellen en het bord schuiven binnen hun eigen kader, wat de norm toestaat. De startpagina was 36 pixels te breed en is hersteld |
 | Tekstafstand | De vier waarden uit criterium 1.4.12 opgelegd op 31 pagina's | Geen afgekapte of overlappende tekst |
-| Contrast van tekst | Elke zichtbare tekst op 29 pagina's gemeten tegen zijn werkelijke achtergrond, door de schaduw-DOM heen, in twee thema's en twee breedtes | Zie "Contrast" |
-| Contrast van niet-tekst | Randen van velden, de focusring, de stappen, de dekkingsbalken | Zie "Contrast" |
-| Pdf's | De structuur uitgelezen met pikepdf | Zie "Documenten" |
+| Contrast van tekst | Elke zichtbare tekst op 29 pagina's gemeten tegen zijn werkelijke achtergrond, door de schaduw-DOM heen, in twee thema's en twee breedtes | Zie [contrast](#contrast) |
+| Contrast van niet-tekst | Randen van velden, de focusring, de stappen, de dekkingsbalken | Zie [contrast](#contrast) |
+| Pdf's | De structuur uitgelezen met pikepdf | Zie [documenten](#documenten) |
 | Mail | De opbouw gelezen | Platte tekst met een HTML-variant, `lang="nl"`, een echte lijst. De link staat voluit, met de zin "Open de offerte:" ervoor. Dat is bewust: de ontvanger kan zien waar de link heen gaat |
 
 ### Contrast
@@ -106,7 +106,7 @@ De editor (`TextEditor`, op de teksteditor van het designsysteem) is een tekstva
 | Offertebrief | Getagd, PDF/UA-1 in de metagegevens, taal `nl`, een titel die in de vensterbalk komt, koppen, een lijst, een tabel met kopcellen met bereik, het beeldmerk met een tekstalternatief | Niet gevalideerd met veraPDF. Niet voorgelezen met een schermlezer |
 | Factuurverzoek | Wordt met dezelfde aanroep en dezelfde instelling gemaakt als de offertebrief (in de code gelezen) | Geen exemplaar gegenereerd en uitgelezen: de voorbeelddatabase had geen aanlevering |
 | Bewijspagina | HTML met taal, titel, een kop en een tabel met rijkoppen (in de code gelezen) | Niet in een browser gecontroleerd |
-| Ingevuld aanvraagformulier | Het proefexemplaar uitgelezen: getagd, taal `nl-NL`, tabvolgorde volgt de structuur | Voldoet niet: de 27 invulvelden hebben geen naam voor een schermlezer, het beeld heeft geen alternatief, de titel is de naam van het sjabloon. Het formulier is van de organisatie, grip vult het in. Zie "Bekende punten" |
+| Ingevuld aanvraagformulier | Het proefexemplaar uitgelezen: getagd, taal `nl-NL`, tabvolgorde volgt de structuur | Voldoet niet: de 27 invulvelden hebben geen naam voor een schermlezer, het beeld heeft geen alternatief, de titel is de naam van het sjabloon. Het formulier is van de organisatie, grip vult het in. Zie [bekende punten](#bekende-punten) |
 
 ## Wat is hersteld
 
@@ -133,14 +133,14 @@ Voldoet betekent: in dit eigen onderzoek geen afwijking gevonden. Het is geen ve
 | 1.3.5 Doel van de invoer | Niet getest | Grip vraagt nauwelijks gegevens over de gebruiker zelf; de velden die dat doen zijn niet nagelopen op `autocomplete` |
 | 1.4.1 Gebruik van kleur | Voldoet | Toestanden hebben een woord of teken naast de kleur. Na het weghalen van grijs (ADR 0059, 28 november 2026) is elke plek nagelopen waar grijs een stand aangaf. Elke stand heeft een woord, een badge, een icoon of een patroon: een verwachte factuur "Verwacht", een periode haar stand en "afgesloten", een stap "Nog niet gestart", een leeg veld "Nog niet ingevuld" met een open vinkje, een rol het aantal keer dat ze gebruikt wordt, ongedekt een arcering. Niet elk scherm is hierop met het oog nagelopen |
 | 1.4.2 Geluidsbediening | Niet van toepassing | |
-| 1.4.3 Contrast (minimum) | Voldoet | Gemeten, zie "Contrast" |
+| 1.4.3 Contrast (minimum) | Voldoet | Gemeten, zie [contrast](#contrast) |
 | 1.4.4 Herschalen van tekst | Voldoet | Afgeleid uit de meting op 320 pixels, wat gelijk is aan 400 procent zoom op 1280. Niet apart met alleen tekstvergroting getest |
 | 1.4.5 Afbeeldingen van tekst | Voldoet | Geen |
 | 1.4.10 Reflow | Voldoet | Na herstel van de startpagina |
 | 1.4.11 Contrast van niet-tekstuele content | Voldoet | Met de kanttekening bij de dekkingsbalk |
 | 1.4.12 Tekstafstand | Voldoet | |
 | 1.4.13 Content bij aanwijzen of focus | Niet getest | Tooltips van het designsysteem zijn niet nagelopen op wegklikken en blijven staan |
-| 2.1.1 Toetsenbord | Voldoet | Lijsten met handelingen per rij vragen pijltjes, zie "Voor de beheerders van het designsysteem" |
+| 2.1.1 Toetsenbord | Voldoet | Lijsten met handelingen per rij vragen pijltjes, zie [voor de beheerders van het designsysteem](#voor-de-beheerders-van-het-designsysteem) |
 | 2.1.2 Geen toetsenbordval | Voldoet | Ook de teksteditor niet |
 | 2.1.4 Enkele-toetsbediening | Voldoet | Er zijn geen sneltoetsen van één teken |
 | 2.2.1 Timing aanpasbaar | Niet getest | De sessie verloopt; of de gebruiker daarvoor gewaarschuwd wordt en kan verlengen is niet onderzocht |
@@ -162,14 +162,14 @@ Voldoet betekent: in dit eigen onderzoek geen afwijking gevonden. Het is geen ve
 | 3.2.1 Bij focus | Voldoet | |
 | 3.2.2 Bij invoer | Voldoet | Een filter boven een lijst past de lijst direct aan; dat staat bij het filter |
 | 3.2.3 Consistente navigatie | Voldoet | |
-| 3.2.4 Consistente identificatie | Voldoet | Vaste woorden uit `docs/ontwerp.md`, één patroon voor rijhandelingen |
-| 3.3.1 Foutidentificatie | Voldoet | De fout staat boven het formulier, in woorden die het veld noemen, en wordt voorgelezen. Het veld zelf wordt niet gemarkeerd, zie "Bekende punten" |
+| 3.2.4 Consistente identificatie | Voldoet | Vaste woorden uit [ontwerp van de schermen](ontwerp.md), één patroon voor rijhandelingen |
+| 3.3.1 Foutidentificatie | Voldoet | De fout staat boven het formulier, in woorden die het veld noemen, en wordt voorgelezen. Het veld zelf wordt niet gemarkeerd, zie [bekende punten](#bekende-punten) |
 | 3.3.2 Labels of instructies | Voldoet | Elk veld heeft een label; wat niet hoeft heet "Optioneel" |
 | 3.3.3 Foutsuggestie | Voldoet | |
 | 3.3.4 Foutpreventie | Voldoet | Verwijderen en tekenen vragen een bevestiging; een offerte is na uitgifte bevroren |
 | 4.1.1 Parsen | Niet van toepassing | Vervallen verklaard voor WCAG 2.1 |
 | 4.1.2 Naam, rol, waarde | Voldoet niet | De toepassing: geen afwijking gevonden. Het aanvraagformulier: velden zonder naam |
-| 4.1.3 Statusberichten | Voldoet | Voor formulieren. Een handeling uit een rijmenu die direct wordt uitgevoerd meldt nog niets, zie "Bekende punten" |
+| 4.1.3 Statusberichten | Voldoet | Voor formulieren. Een handeling uit een rijmenu die direct wordt uitgevoerd meldt nog niets, zie [bekende punten](#bekende-punten) |
 
 ## Bekende punten
 

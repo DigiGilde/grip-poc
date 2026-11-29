@@ -2,7 +2,7 @@
 
 Een scenario vertelt met voorbeeldpersonen, data en bedragen hoe grip een stuk werk van begin tot eind draagt. Een ketenscenario volgt dat werk over meer organisaties, elk met een eigen grip, en zegt bij elke stap wat er tussen de instanties over de lijn gaat.
 
-De [praktijkgevallen in werkstromen.md](werkstromen.md#praktijkgevallen) zeggen per verloop welke varianten er zijn, met rollen en zonder namen. Een scenario kiest één weg daardoorheen en maakt die concreet, zodat te lezen is hoe de delen samen werken. De mensen komen uit het [personaboek](personas/README.md) en zijn verzonnen; de organisaties dragen hun echte naam met "voorbeeld" erachter.
+De [werkstromen](werkstromen.md#praktijkgevallen) zeggen per verloop welke varianten er zijn, met rollen en zonder namen. Een scenario kiest één weg daardoorheen en maakt die concreet, zodat te lezen is hoe de delen samen werken. De mensen komen uit het [personaboek](personas/README.md) en zijn verzonnen; de organisaties dragen hun echte naam met "voorbeeld" erachter.
 
 ## Opbouw
 

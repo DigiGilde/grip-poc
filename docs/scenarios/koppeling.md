@@ -26,7 +26,7 @@ De dagen zijn voorbeeld. Wat over de lijn gaat, is bericht uit het contract `gri
 
 | Stap | Dag | Wie | Waar | Wat gebeurt er | Over de lijn |
 |---|---|---|---|---|---|
-| 1 | Dag 1 | Beide beheerders | Buiten grip (FSC) | Elke kant heeft een certificaat en staat in de directory met de dienst `grip-opdrachtverkeer`. Er komt een verbindingscontract met een grant (de toestemming) in beide richtingen. Op de voorbeeldomgeving doet de bootstrap dit; zie [uitrol-zad.md](../uitrol-zad.md). | Niets uit grip |
+| 1 | Dag 1 | Beide beheerders | Buiten grip (FSC) | Elke kant heeft een certificaat en staat in de directory met de dienst `grip-opdrachtverkeer`. Er komt een verbindingscontract met een grant (de toestemming) in beide richtingen. Op de voorbeeldomgeving doet de bootstrap dit; zie [uitrollen op ZAD](../uitrol-zad.md). | Niets uit grip |
 | 2 | Dag 1 | Bram | MOZa voorbeeld, Beheer, Koppelingen | Hij kiest Nieuwe koppeling en vult in: het kenmerk in FSC (het peer-id uit het certificaat van het gilde), de naam, de basis-URI, de grant hash voor `grip-opdrachtverkeer` en de soort. Het gilde is hier "Opdrachtgever of opdrachtnemer". Een moederinstantie of dochterinstantie kiest hij alleen als dat de verhouding is. Bewaar met "Voeg toe". | Niets |
 | 3 | Dag 1 | Bram | Zelfde pagina, de koppeling geopend | Hij kiest "Test de verbinding". Grip meldt "Verbinding in orde" of "Geen verbinding", met de reden. Zo ziet hij dat zijn kant klopt. | Een testverzoek aan het gilde |
 | 4 | Dag 2 | Het programma | MOZa voorbeeld, een kostenpost | Een medewerker vraagt de kostenpost aan het gilde aan. De kostenpost krijgt "Wacht op" het gilde. | Het verzoek gaat naar DigiGilde voorbeeld |
@@ -75,6 +75,6 @@ Deels.
 
 - [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md): proberen, opvallen, opnieuw of niet meer versturen.
 - [ADR 0062](../adr/0062-de-bootstrap-zet-de-koppelingen-van-de-voorbeeldgroep.md): de bootstrap en het register.
-- [architectuur.md](../architectuur.md): het koppelvlak `grip-opdrachtverkeer` en de outbox.
-- [uitrol-zad.md](../uitrol-zad.md): certificaten, directory en bootstrap op de voorbeeldomgeving; de relaties tussen de zeven instanties.
+- [Architectuur](../architectuur.md): het koppelvlak `grip-opdrachtverkeer` en de outbox.
+- [Uitrollen op ZAD](../uitrol-zad.md): certificaten, directory en bootstrap op de voorbeeldomgeving; de relaties tussen de zeven instanties.
 - [PRG-BEH](../personas/PRG-BEH.md), [GLD-BEH](../personas/GLD-BEH.md).

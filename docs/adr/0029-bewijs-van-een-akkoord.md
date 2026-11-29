@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0010 Tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0020 Een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0025 Interne goedkeuring van een offerte](0025-interne-goedkeuring-van-een-offerte.md)
+Vult aan: [0010 tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0020 een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0025 interne goedkeuring van een offerte](0025-interne-goedkeuring-van-een-offerte.md)
 
 ## Context
 
@@ -22,7 +22,7 @@ Een besluit krijgt bewijs dat buiten grip is na te rekenen. Het bestaat uit vijf
 
 **4. Een bewijs voor beide partijen.** De bundel bevat de offerte in canonieke vorm, het pdf-bestand, de verklaring, het ID-token, de sleutels en een eventuele tijdstempel. Wie tekent kan hem downloaden, samen met een leesbare pagina, de akkoordverklaring. Het is hetzelfde bestand dat de opdrachtnemer bewaart.
 
-**5. Narekenen zonder grip.** `python -m grip.proof.verify bewijs.json` controleert een bundel zonder database en zonder netwerk, en zegt wat bewezen is en wat niet. Zie [bewijs.md](../bewijs.md).
+**5. Narekenen zonder grip.** `python -m grip.proof.verify bewijs.json` controleert een bundel zonder database en zonder netwerk, en zegt wat bewezen is en wat niet. Zie [bewijs van een besluit](../bewijs.md).
 
 Daarnaast:
 

@@ -38,7 +38,7 @@ De Voorbeeldbeheerorganisatie ([BHO-SVC](personas/BHO-SVC.md), [BHO-PM](personas
 
 ## Op de demo-omgeving
 
-- Elke instantie heeft een eigen uitrol in het ZAD-project `gv-ukr`, met een eigen database en een eigen peer in de FSC-groep `grip-voorbeeld` ([uitrol-zad.md](uitrol-zad.md#de-keten-van-zeven)).
+- Elke instantie heeft een eigen uitrol in het ZAD-project `gv-ukr`, met een eigen database en een eigen peer in de FSC-groep `grip-voorbeeld` ([uitrollen op ZAD](uitrol-zad.md#de-keten-van-zeven)).
 - De startpagina https://grip-voorbeeld.rijks.app/ heeft een knop naar elke instantie.
 - Elke instantie laadt haar eigen dataset en zet die elke nacht terug. De bootstrap van FSC vult het peerregister ([ADR 0062](adr/0062-de-bootstrap-zet-de-koppelingen-van-de-voorbeeldgroep.md)); dat blijft staan.
 

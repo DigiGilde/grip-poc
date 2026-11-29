@@ -8,8 +8,10 @@ COPY ontwikkelportaal/package.json ontwikkelportaal/package-lock.json ./
 # No install scripts: the build needs none, and a hijacked release cannot run its hooks here.
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY ontwikkelportaal/ ./
-# The site reads its Markdown from ../docs, as in the repository.
+# The site reads its Markdown from ../docs, as in the repository, and the pages
+# of REPO_PAGES (src/lib/docs.mjs) from the root.
 COPY docs /src/docs
+COPY README.md CLAUDE.md /src/
 # Builds the site and its Pagefind index, then checks links, scripts and navigation.
 RUN npm run build && npm run check
 

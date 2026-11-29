@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0029 Bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
+Vult aan: [0029 bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
 
 ## Context
 
@@ -55,4 +55,4 @@ De pagina's voor ondertekenaars werken in een gewoon tabblad zoals voorheen.
 - Nieuwe afhankelijkheden: `webauthn` in de backend en `@simplewebauthn/browser` in de frontend, dezelfde als Bouwmeester.
 - Migratie `0031_passkeys`: de tabel `passkey_credential`, en een kolom `passkey` bij een lopend besluit en bij het bewijs.
 - De twee routes om met een passkey in te loggen hebben geen sessie nodig en zijn begrensd per adres, in het geheugen van het proces. Dat vervangt geen grens aan de rand van het platform.
-- Meldingen op het apparaat (web push) heeft Bouwmeester niet en grip nu ook niet. Het ligt voor de hand voor "er wacht een taak op je"; zie [passkeys-en-installeren.md](../passkeys-en-installeren.md).
+- Meldingen op het apparaat (web push) heeft Bouwmeester niet en grip nu ook niet. Het ligt voor de hand voor "er wacht een taak op je"; zie [passkeys en grip installeren](../passkeys-en-installeren.md).

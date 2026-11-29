@@ -54,7 +54,7 @@ Geautomatiseerd kan het met de virtuele authenticator van Chromium (`WebAuthn.ad
 
 ## Meldingen
 
-Meldingen op het apparaat zijn gebouwd; zie [meldingen.md](meldingen.md). De service worker toont ze en zet het getal op het pictogram.
+Meldingen op het apparaat zijn gebouwd; zie [meldingen](meldingen.md). De service worker toont ze en zet het getal op het pictogram.
 
 ## Niet gebouwd
 

@@ -73,4 +73,4 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een afdelingshoofd bij O
 
 - [Mandaatbesluit BZK 2025](https://wetten.overheid.nl/BWBR0051453/), bijlage 1, ODI
 - [Functiegebouw Rijk, Manager](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/lijnmanagement/manager-s12-15)
-- [toegang.md](../toegang.md)
+- [Toegang](../toegang.md)

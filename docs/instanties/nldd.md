@@ -15,7 +15,7 @@ NLDD voorbeeld is een dienst onder het directoraat-generaal van het Ministerie v
 
 **[Ministerie van EZK voorbeeld](ezk.md): moeder (`parent`)**
 
-- De moeder mag de klassen A, B en C van de opdrachten van NLDD lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md), [toegang.md](../toegang.md#peers)).
+- De moeder mag de klassen A, B en C van de opdrachten van NLDD lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md), [toegang](../toegang.md#peers)).
 - Er gaat nu niets over de lijn: EZK heeft geen scherm dat het ophaalt.
 
 **[DigiGilde voorbeeld](digigilde.md): opdrachtgever of opdrachtnemer (`counterpart`)**

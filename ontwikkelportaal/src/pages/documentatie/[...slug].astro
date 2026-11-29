@@ -9,10 +9,10 @@ import PrevNext from '../../components/PrevNext.astro';
 import { CHAPTERS, chapterDocs, chapterOf, chapterRoute, docRoute, type Chapter } from '../../lib/chapters.mjs';
 import { ROUTES } from '../../lib/site';
 
-type Doc = CollectionEntry<'docs'>;
+type Doc = CollectionEntry<'docs'> | CollectionEntry<'repo'>;
 
 export async function getStaticPaths() {
-  const docs = (await getCollection('docs')).filter((e) => e.id !== 'README');
+  const docs: Doc[] = [...(await getCollection('docs')).filter((e) => e.id !== 'README'), ...(await getCollection('repo'))];
   const ids = new Set(docs.map((e) => e.id));
   for (const e of docs) {
     if (!chapterOf(e.id)) throw new Error(`docs/${e.id}.md staat in geen hoofdstuk (src/lib/chapters.mjs)`);

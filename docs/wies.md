@@ -10,7 +10,7 @@ Wies laat zien wie waar werkt. Grip legt vast wie op welke opdracht is ingezet. 
 | Opdrachten, rollen, plaatsingen, open rollen | grip | Wies haalt op uit grip |
 | Een nieuwe collega, vanaf de aanname tot Wies die kent | grip | grip stelt voor, staf van Wies bevestigt |
 
-De derde regel is de uitzondering op de eerste, en staat verderop uitgewerkt onder "Een nieuwe collega". Het besluit staat in [ADR 0022](adr/0022-een-nieuwe-collega-is-eerst-in-grip-bekend.md).
+De derde regel is de uitzondering op de eerste, en staat verderop uitgewerkt onder [een nieuwe collega](#een-nieuwe-collega). Het besluit staat in [ADR 0022](adr/0022-een-nieuwe-collega-is-eerst-in-grip-bekend.md).
 
 Beide systemen horen bij dezelfde organisatie. Daarom loopt dit via een koppelvlak met een sleutel en niet via FSC.
 
@@ -38,16 +38,16 @@ In Wies: `GRIP_BASE_URL`, `GRIP_EXPORT_KEY`, `GRIP_READ_API_KEY` en eventueel `G
 `GET /api/integrations/wies/export` met `Authorization: Bearer <GRIP_EXPORT_KEY>`.
 
 Per opdracht: `id`, `url`, `name`, `status`, `start_date`, `end_date`, `client_tooi_uri`, `client_registry_id`, `owner_email` en `roles`.
-Per rol: `id`, `url`, `description`, `role_name`, `role_wies_id`, `start_date`, `end_date`, `fte`, `open` en `placements`. `role_name` is de rol uit de catalogus en `role_wies_id` het kenmerk van de bijbehorende rol in Wies; Wies zoekt eerst op dat kenmerk en dan op de naam. Zie [rollen.md](rollen.md).
+Per rol: `id`, `url`, `description`, `role_name`, `role_wies_id`, `start_date`, `end_date`, `fte`, `open` en `placements`. `role_name` is de rol uit de catalogus en `role_wies_id` het kenmerk van de bijbehorende rol in Wies; Wies zoekt eerst op dat kenmerk en dan op de naam. Zie [rollen](rollen.md).
 Per plaatsing: `id`, `person_uri`, `person_email`, `start_date`, `end_date`. De URI is de sleutel; het adres ontbreekt bij een aanstaande collega.
 
 Wat erin zit:
 
 - Alleen opdrachten waarover overeenstemming is: akkoord, in uitvoering, afgerond en verantwoord. Concepten, aanvragen, uitstaande offertes en afgewezen of geannuleerde opdrachten gaan niet mee.
 - Een personeelsregel van de begroting levert een rol per inzet op: de plek die iemand vult, met het eigen aandeel en de eigen periode van die persoon. Wies telt uren per rol, dus zo kloppen de uren per collega. Wat van de regel overblijft is een open rol. Vaste posten zijn geen rollen.
-- De opdrachtgever gaat mee als TOOI-URI en als nummer van het overheidsregister. Wies zoekt de organisatie op de TOOI-URI en anders op dat nummer, want de meeste onderdelen van organisaties hebben geen TOOI-URI. Zie [organisaties.md](organisaties.md).
+- De opdrachtgever gaat mee als TOOI-URI en als nummer van het overheidsregister. Wies zoekt de organisatie op de TOOI-URI en anders op dat nummer, want de meeste onderdelen van organisaties hebben geen TOOI-URI. Zie [organisaties](organisaties.md).
 
-Wat er nooit in zit: bedragen, tarieven, tariefcategorieën, notities en contactpersonen. Het aandeel van een persoon gaat wel mee, als omvang van de rol in FTE; dat is inzet en geen geld. De export bevat alleen gegevens uit de klassen A (opdracht-basis) en C (inzet) uit [toegang.md](toegang.md). Het schema heeft geen veld voor iets anders, en een test controleert het antwoord daarop.
+Wat er nooit in zit: bedragen, tarieven, tariefcategorieën, notities en contactpersonen. Het aandeel van een persoon gaat wel mee, als omvang van de rol in FTE; dat is inzet en geen geld. De export bevat alleen gegevens uit de klassen A (opdracht-basis) en C (inzet) uit [toegang](toegang.md). Het schema heeft geen veld voor iets anders, en een test controleert het antwoord daarop.
 
 ### Wanneer een rol open is
 

@@ -20,7 +20,7 @@ Toekennen en intrekken zijn elk een eigen handeling, nooit het gevolg van het aa
 | Aanvrager | Aanvragen doen als opdrachtgever |
 | Tekenbevoegde | Offertes accepteren namens de eenheid, zolang de instantie nooit een mandaatregeling heeft vastgesteld (zie Nadere regels) |
 | HR | Vastleggen welke functie iemand in de organisatie heeft, en de functie beëindigen, behalve een functie die de regeling laat vaststellen. Leest het rosterbeeld van een andere persoon. Nooit de eigen functie |
-| Eigenaar van de organisatie | Geen recht maar een functie: wie vandaag een functie heeft waarvoor de gekozen mandaatregeling `mag_vaststellen` geeft. Kent het recht HR toe en trekt het in (`grant_hr`, ook bij zichzelf), legt functies vast die de regeling laat vaststellen, vervangt de regeling zodra een versie is vastgesteld (`choose_mandate_regulation`) en stelt een versie vast, in Beheer, Mandaatregeling (`/beheer/mandaatregeling`; API: `POST /api/instance-settings/mandate-regulation/adoptions`, zie [mandaten.md](mandaten.md)). Leest het rosterbeeld van een andere persoon, om op diens pagina HR toe te kennen. De beheerder heeft hierin geen uitzondering |
+| Eigenaar van de organisatie | Geen recht maar een functie: wie vandaag een functie heeft waarvoor de gekozen mandaatregeling `mag_vaststellen` geeft. Kent het recht HR toe en trekt het in (`grant_hr`, ook bij zichzelf), legt functies vast die de regeling laat vaststellen, vervangt de regeling zodra een versie is vastgesteld (`choose_mandate_regulation`) en stelt een versie vast, in Beheer, Mandaatregeling (`/beheer/mandaatregeling`; API: `POST /api/instance-settings/mandate-regulation/adoptions`, zie [mandaten en RegelRecht](mandaten.md)). Leest het rosterbeeld van een andere persoon, om op diens pagina HR toe te kennen. De beheerder heeft hierin geen uitzondering |
 | Interne goedkeurder van offertes | Een gemaakte offerte goedkeuren of terugsturen voordat ze wordt aangeboden. Alleen van belang als de instantie interne goedkeuring heeft aangezet |
 
 ### Relatie tot een object
@@ -133,7 +133,7 @@ decide(subject, action, resource, data_class)
 - Functies per eenheid staan in de tabellen `role` en `person_role`, naar het patroon van Bouwmeester.
 - Relaties worden bij elke beslissing afgeleid uit de domeingegevens.
 - Antwoordschema's zijn per gegevensklasse opgebouwd. Een klasse die niet is toegestaan zit niet in het antwoord; ze wordt niet achteraf weggefilterd in de UI.
-- Elke wijziging van domeingegevens komt in de stroom van gebeurtenissen: wie, wanneer, oude en nieuwe waarde, met per veld de gegevensklasse. Wie de geschiedenis leest, ziet een gebeurtenis alleen als hij het onderwerp mag zien, en daarbinnen alleen de velden van klassen die hij mag lezen. Inzage in de klassen D, E en F wordt zelf ook vastgelegd. Zie [gebeurtenissen.md](gebeurtenissen.md).
+- Elke wijziging van domeingegevens komt in de stroom van gebeurtenissen: wie, wanneer, oude en nieuwe waarde, met per veld de gegevensklasse. Wie de geschiedenis leest, ziet een gebeurtenis alleen als hij het onderwerp mag zien, en daarbinnen alleen de velden van klassen die hij mag lezen. Inzage in de klassen D, E en F wordt zelf ook vastgelegd. Zie [gebeurtenissen](gebeurtenissen.md).
 
 ## Testen
 
@@ -217,7 +217,7 @@ Nieuw onder aan Start en de pagina Wat is er gebeurd komen uit het nieuws (ADR 0
 
 `GET /api/updates/filters` geeft de keuzes uit dezelfde berichten: de opdrachten waar een bericht over gaat en die de lezer mag openen, en de mensen die een zin noemt, met de naam uit de zin. Een keuze die elk bericht heeft, staat er niet. Alle velden zijn klasse A, zoals bij een taak: elk bericht is per gebeurtenis beslist. De lektests staan in `backend/tests/events/test_news_filters.py`; de veegtest loopt ook de keuzes na.
 
-Het filter op persoon toont alles wat één collega deed, voor ieder die die berichten mag zien. Dat maakt het geschikt voor controle op gedrag of prestaties; voordat grip voor echt werk wordt gebruikt, is instemming van de ondernemingsraad nodig (artikel 27 lid 1 onder l van de Wet op de ondernemingsraden) en moet het onder de AVG noodzakelijk en in verhouding zijn. Zie [openstaand.md](openstaand.md), "De ondernemingsraad".
+Het filter op persoon toont alles wat één collega deed, voor ieder die die berichten mag zien. Dat maakt het geschikt voor controle op gedrag of prestaties; voordat grip voor echt werk wordt gebruikt, is instemming van de ondernemingsraad nodig (artikel 27 lid 1 onder l van de Wet op de ondernemingsraden) en moet het onder de AVG noodzakelijk en in verhouding zijn. Zie [de ondernemingsraad](openstaand.md#de-ondernemingsraad) in wat op iemand wacht.
 
 ### Zoeken
 
@@ -274,4 +274,4 @@ Zoeken legt geen inzage vast: het antwoord bevat niets van D, E of F.
 
 **Niets te tellen.** Een lijst waarvan de lezer de inhoud niet mag zien ontbreekt in het antwoord, ook als ze leeg is. Een regel waarvan geen enkel veld overblijft wordt weggelaten. Zo verraadt een antwoord niet hoeveel schaalperiodes, offerteregels of kostenposten er zijn.
 
-**Een tekst van een vacature beoordelen.** Wie gevraagd is een tekst te beoordelen, mag dat oordeel geven en opmerkingen plaatsen, en leest daarvoor de vacature zonder namen (de tekstversies horen daarbij). Het is een eigen handeling (`review_text`) en een relatie die uit de gegevens volgt: zolang de ronde loopt of is afgerond, niet meer als de schrijver haar terugneemt. Bewerken, vaststellen of een advies vastleggen volgt er niet uit. Zie `docs/vacatureteksten.md`.
+**Een tekst van een vacature beoordelen.** Wie gevraagd is een tekst te beoordelen, mag dat oordeel geven en opmerkingen plaatsen, en leest daarvoor de vacature zonder namen (de tekstversies horen daarbij). Het is een eigen handeling (`review_text`) en een relatie die uit de gegevens volgt: zolang de ronde loopt of is afgerond, niet meer als de schrijver haar terugneemt. Bewerken, vaststellen of een advies vastleggen volgt er niet uit. Zie [vacatureteksten](vacatureteksten.md).

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.13, FastAPI, pytest, uv; React met `@nldd/design-system`, vitest; Astro-ontwikkelportaal.
 
-**Spec:** [docs/superpowers/specs/2026-11-29-scherm-mandaatregeling-design.md](../specs/2026-11-29-scherm-mandaatregeling-design.md). Achtergrond: [ADR 0063](../../adr/0063-een-mandaat-volgt-uit-regeling-en-functie.md), [toegang.md](../../toegang.md).
+**Spec:** [scherm Mandaatregeling: ontwerp](../specs/2026-11-29-scherm-mandaatregeling-design.md). Achtergrond: [ADR 0063](../../adr/0063-een-mandaat-volgt-uit-regeling-en-functie.md), [toegang](../../toegang.md).
 
 ## Global Constraints
 
