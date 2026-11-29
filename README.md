@@ -21,9 +21,9 @@ Grip is in korte tijd gebouwd en is niet in productie. Lees het als een werkend 
 | Koppeling met Wies | Lokaal aangetoond, in beide richtingen |
 | Mail en meldingen | Mail is aangetoond tegen een lokale mailvanger. Een melding is nooit via een echte meldingsdienst verstuurd |
 | Taalmodel | VLAM is nooit aangeroepen. Lokaal neemt een ontwikkelmodel zijn plaats in |
-| Tests | De backend- en frontendtests zijn groen. Schermen zijn daarnaast in een echte browser doorlopen; wat dat opleverde staat in [docs/rondgang.md](docs/rondgang.md) |
+| Tests | De backend- en frontendtests zijn groen. Schermen zijn daarnaast in een echte browser doorlopen; wat dat opleverde staat in [rondgang door de interface](docs/rondgang.md) |
 
-Wat op een beslissing of een antwoord wacht staat in [docs/openstaand.md](docs/openstaand.md). De stand per onderdeel staat in [docs/plan.md](docs/plan.md).
+Wat op een beslissing of een antwoord wacht staat in [wat op iemand wacht](docs/openstaand.md). De stand per onderdeel staat in [plan](docs/plan.md).
 
 ## Drie domeinen
 
@@ -62,7 +62,7 @@ Veelgebruikte recepten (`just` zonder iets toont ze allemaal):
 | `just test` | Draait de tests van backend en frontend; de backend draait parallel op een eigen wegwerpdatabase (`just test-db`, poort 5435) |
 | `just lint`, `just typecheck` | Controleert stijl en types |
 | `just preview` | De backend met de voorbeeldgegevens als Rijksorganisatie: documenten krijgen het Rijkslint, en het lokale ontwikkelmodel staat aan als het gevonden wordt |
-| `just local-up` | De omgeving zoals die op het platform draait, op eigen poorten; zie [docs/lokaal.md](docs/lokaal.md) |
+| `just local-up` | De omgeving zoals die op het platform draait, op eigen poorten; zie [lokale omgeving](docs/lokaal.md) |
 | `just check-spacing`, `just check-access` | Meet elk scherm in een browser: tussenruimte, en wat elke soort lezer ziet en mag |
 
 Lokaal draait grip zonder identiteitsprovider. Dat is een bewuste keuze die `DEV_NO_AUTH` heet; zonder die instelling en zonder provider start grip niet.
@@ -87,10 +87,10 @@ Lokaal draait grip zonder identiteitsprovider. Dat is een bewuste keuze die `DEV
 | `frontend/src/layout`, `routes.ts` | De schil, de hoofdbalk en welke pagina's er zijn |
 | `frontend/src/features` | Een map per onderdeel van de applicatie |
 | `deploy/local` | De lokale omgeving: images, Keycloak, FSC, mail |
-| `docs` | De documentatie; begin bij [docs/README.md](docs/README.md) |
+| `docs` | De documentatie; begin bij [documentatie van grip](docs/README.md) |
 
 Het koppelvlak tussen instanties en met een corpus staat in `backend/grip/federation/contract`; `just contract-check` controleert het.
 
 ## Documentatie
 
-Begin bij [docs/README.md](docs/README.md): daar staat per soort lezer waar je begint. Wie in de repo werkt leest eerst [CLAUDE.md](CLAUDE.md).
+Begin bij [documentatie van grip](docs/README.md): daar staat per soort lezer waar je begint. Wie in de repo werkt leest eerst [werken in deze repo](CLAUDE.md).

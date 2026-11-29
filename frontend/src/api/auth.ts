@@ -27,6 +27,8 @@ export interface AuthStatus {
   decides_received_quotes?: boolean;
   /** Whether the person may read at least one child instance under Geld, Onderdelen. */
   reads_children?: boolean;
+  /** Whether the person reads the mandate regulation. For the navigation only. */
+  reads_mandate_regulation?: boolean;
   /**
    * Someone invited to sign a quote who has no person record here. Such a
    * visitor is not authenticated for the application: only the signing

@@ -1,6 +1,6 @@
 # Grip: basisbeschrijving
 
-> Dit is het document waarmee grip op 2026-10-08 begon, ongewijzigd bewaard. [domein.md](domein.md) nam het domein, de rekenregels en de acceptatiecriteria over. Waar grip afwijkt, gaan de [besluiten](adr/README.md) voor, onder meer over de stack (0002), de rollen (0009), de salarisschaal (0014) en de tarievenkaart per periode (0027). De startprompt in sectie 14 noemt het bestand bij zijn oorspronkelijke naam.
+> Dit is het document waarmee grip op 2026-10-08 begon, ongewijzigd bewaard. [Domein](domein.md) nam het domein, de rekenregels en de acceptatiecriteria over. Waar grip afwijkt, gaan de [besluiten](adr/README.md) voor, onder meer over de stack (0002), de rollen (0009), de salarisschaal (0014) en de tarievenkaart per periode (0027). De startprompt in sectie 14 noemt het bestand bij zijn oorspronkelijke naam.
 
 Hoe gebruik je dit bestand: deel het met wie Grip 2.0 bouwt. Sectie 14 is de startprompt om in een coding agent te plakken; secties 1 t/m 13 zijn de specificatie waar die prompt naar verwijst. Secties 1 t/m 13 volgen een vast sjabloon om een Grist-document om te zetten naar een applicatie, zodat een volgende omzetting dezelfde koppen kan hergebruiken. Alle opdrachtnamen, bedragen en tarieven hierin zijn fictief.
 
@@ -57,7 +57,7 @@ UI-termen blijven Nederlands; code en schema gebruiken de Engelse naam.
 
 ## 5. Datamodel
 
-Dit is het datamodel uit het oorspronkelijke plan. Het huidige staat in [Domein](domein.md#datamodel) en als diagram in [Datamodel](datamodel.md).
+Dit is het datamodel uit het oorspronkelijke plan. Het huidige staat in [domein](domein.md#datamodel) en als diagram in [datamodel](datamodel.md).
 
 ```mermaid
 erDiagram

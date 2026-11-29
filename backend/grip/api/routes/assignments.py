@@ -139,7 +139,7 @@ async def _detail(
             for r in row.roles
         ],
         # Only offered to whoever may make the change.
-        allowed_transitions=sorted(service.allowed_transitions(a))
+        allowed_transitions=sorted(await service.transitions_by_hand(db, a))
         if edit_basic
         else [],
         viewer_relations=sorted(set(relations)),
@@ -355,7 +355,7 @@ async def transition_assignment(
     await access.require(Action.READ, resource, A, hide_existence=True)
     await access.require(Action.EDIT, resource, A)
     await service.transition(
-        db, assignment_id, body.target, actor=person, reason=body.reason
+        db, assignment_id, body.target, actor=person, reason=body.reason, by_hand=True
     )
     return await _detail(await views.assignment_row(db, assignment_id), access, db)
 

@@ -1,0 +1,301 @@
+"""The regulation as the Mandaatregeling screen reads it: functions and a trial."""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import date, timedelta
+
+import pytest
+from sqlalchemy import func, select
+
+from grip.core import clock
+from grip.core.auth import DEV_PERSON_COOKIE
+from grip.events.reading import READ_TYPE
+from grip.integrations import regelrecht
+from grip.mandates import regulations, service
+from grip.models.audit_log import AuditLog
+from grip.models.function_title import PersonFunctionTitle
+from grip.models.stream_event import StreamEvent
+from grip.services import function_titles, instance_settings
+
+REGULATION = "mandaatregeling_voorbeeld"
+VALID_FROM = date(2026, 1, 1)
+URL = "/api/instance-settings/mandate-regulation"
+DETAIL = f"{URL}/versions/{VALID_FROM.isoformat()}"
+TRIALS = f"{URL}/trials"
+UNAVAILABLE = "De regeling kan nu niet worden uitgerekend."
+NEW_FIELDS = {"name", "available", "may_choose", "in_force"}
+
+
+async def _choose(db) -> None:
+    await instance_settings.set_values(
+        db, {service.MANDATE_REGULATION.key: REGULATION}, actor=None
+    )
+
+
+async def _holding(db, create_person, email: str, title: str, functions=()):
+    person = await create_person(email, name=email, functions=list(functions))
+    db.add(
+        PersonFunctionTitle(
+            person_id=person.id,
+            title=function_titles.normalise(title),
+            start_date=clock.today() - timedelta(days=30),
+        )
+    )
+    await db.flush()
+    return person
+
+
+@pytest.fixture
+def as_person(client):
+    def _as(person):
+        client.cookies.set(DEV_PERSON_COOKIE, str(person.id))
+        return client
+
+    return _as
+
+
+@pytest.fixture
+async def beheerder(db_session, create_person):
+    return await create_person("b@example.org", name="B", functions=["beheerder"])
+
+
+@pytest.fixture
+async def adopted(db_session, create_person):
+    """The example regulation chosen and its version adopted by its owner."""
+    await _choose(db_session)
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+    return director
+
+
+@pytest.fixture
+def engine_down(monkeypatch):
+    def unavailable(*_a, **_k):
+        raise regelrecht.RuleEngineUnavailable("gone")
+
+    monkeypatch.setattr(regelrecht, "evaluate", unavailable)
+    yield
+    service.reset_engine_breaker()
+
+
+def _trial(title: str, amount_cents: int, version: date = VALID_FROM) -> dict:
+    return {
+        "version": version.isoformat(),
+        "function_title": title,
+        "amount_cents": amount_cents,
+    }
+
+
+@pytest.mark.needs_regelrecht
+async def test_version_detail_gives_articles_and_the_mandate_per_function(
+    client, db_session, create_person, as_person, beheerder, adopted
+):
+    await _holding(db_session, create_person, "p@example.org", "Projectleider")
+    as_person(beheerder)
+    resp = await client.get(DETAIL)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["valid_from"] == "2026-01-01"
+    assert body["sha256"] == regulations.version(REGULATION, VALID_FROM).sha256
+    assert body["source"] == (
+        regulations.REGULATIONS_DIR / REGULATION / "2026-01-01.yaml"
+    ).read_text(encoding="utf-8")
+    [article] = body["articles"]
+    assert article["number"] == "1"
+    assert article["text"].startswith("Fictieve voorbeeldregeling")
+    rows = {row["function_title"]: row for row in body["functions"]}
+    assert rows["teamleider"] == {
+        "function_title": "teamleider",
+        "maximum_cents": 1_500_000,
+        "may_adopt": False,
+        "in_regulation": True,
+    }
+    assert rows["directeur-generaal"]["maximum_cents"] == 1_000_000_000
+    assert rows["directeur-generaal"]["may_adopt"] is True
+    assert body["functions"][-1] == {
+        "function_title": "projectleider",
+        "maximum_cents": 0,
+        "may_adopt": False,
+        "in_regulation": False,
+    }
+    assert [row["function_title"] for row in body["functions"]].count(
+        "directeur-generaal"
+    ) == 1
+
+
+@pytest.mark.needs_regelrecht
+async def test_trial_answers_from_the_engine(
+    client, db_session, as_person, beheerder, adopted
+):
+    as_person(beheerder)
+    resp = await client.post(TRIALS, json=_trial("teamleider", 1_400_000))
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["covers"] is True
+    assert body["maximum_cents"] == 1_500_000
+    assert body["may_adopt"] is False
+    assert body["article"] == "1"
+    assert body["regulation_id"] == REGULATION
+    assert body["valid_from"] == "2026-01-01"
+    path = regulations.REGULATIONS_DIR / REGULATION / "2026-01-01.yaml"
+    assert body["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert body["engine_version"]
+    assert body["receipt"]["provenance"]["regulation_id"] == REGULATION
+
+    resp = await client.post(TRIALS, json=_trial("teamleider", 1_600_000))
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["covers"] is False
+
+    resp = await client.post(TRIALS, json=_trial("  Teamleider ", 1_400_000))
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["covers"] is True
+    assert resp.json()["maximum_cents"] == 1_500_000
+
+
+@pytest.mark.needs_regelrecht
+async def test_a_trial_leaves_no_audit_row_and_no_fact(
+    client, db_session, as_person, beheerder, adopted
+):
+    async def counts() -> tuple[int, int]:
+        await db_session.flush()
+        audits = await db_session.scalar(select(func.count()).select_from(AuditLog))
+        facts = await db_session.scalar(
+            select(func.count())
+            .select_from(StreamEvent)
+            .where(StreamEvent.type != READ_TYPE)
+        )
+        return audits, facts
+
+    as_person(beheerder)
+    before = await counts()
+    resp = await client.post(TRIALS, json=_trial("teamleider", 1_400_000))
+    assert resp.status_code == 200, resp.text
+    assert await counts() == before
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        _trial("teamleider", 0),
+        _trial("teamleider", -1),
+        _trial("", 100),
+        _trial("   ", 100),
+    ],
+)
+async def test_a_trial_needs_a_positive_amount_and_a_function(
+    client, db_session, as_person, beheerder, body
+):
+    await _choose(db_session)
+    as_person(beheerder)
+    resp = await client.post(TRIALS, json=body)
+    assert resp.status_code == 422, resp.text
+
+
+async def test_without_the_engine_detail_and_trial_are_503_and_the_regulation_200(
+    client, db_session, as_person, beheerder, adopted, engine_down
+):
+    as_person(beheerder)
+    resp = await client.get(DETAIL)
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == UNAVAILABLE
+    assert "functions" not in resp.json()
+    assert "source" not in resp.json()
+    resp = await client.post(TRIALS, json=_trial("teamleider", 1_400_000))
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == UNAVAILABLE
+    assert "maximum_cents" not in resp.json()
+    resp = await client.get(URL)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["in_force"] == "2026-01-01"
+
+
+async def test_an_unknown_version_is_404(
+    client, db_session, as_person, beheerder, adopted
+):
+    as_person(beheerder)
+    assert (await client.get(f"{URL}/versions/1999-01-01")).status_code == 404
+    resp = await client.post(
+        TRIALS, json=_trial("teamleider", 100, version=date(1999, 1, 1))
+    )
+    assert resp.status_code == 404
+
+
+async def test_without_a_chosen_regulation_both_routes_are_404(
+    client, db_session, as_person, beheerder
+):
+    as_person(beheerder)
+    assert (await client.get(DETAIL)).status_code == 404
+    assert (
+        await client.post(TRIALS, json=_trial("teamleider", 100))
+    ).status_code == 404
+
+
+async def test_a_lezer_gets_403_and_none_of_the_new_fields(
+    client, db_session, create_person, as_person, adopted
+):
+    as_person(await create_person("l@example.org", name="L", functions=["lezer"]))
+    resp = await client.get(DETAIL)
+    assert resp.status_code == 403
+    assert "functions" not in resp.json()
+    assert "source" not in resp.json()
+    resp = await client.post(TRIALS, json=_trial("teamleider", 100))
+    assert resp.status_code == 403
+    assert "covers" not in resp.json()
+    resp = await client.get(URL)
+    assert resp.status_code == 403
+    assert not NEW_FIELDS & set(resp.json())
+
+
+async def test_the_regulation_names_itself_what_is_available_and_what_applies(
+    client, db_session, create_person, as_person, beheerder
+):
+    as_person(beheerder)
+    body = (await client.get(URL)).json()
+    assert body["name"] == ""
+    assert body["available"] == [REGULATION]
+    assert body["may_choose"] is True
+    assert body["in_force"] is None
+
+    await _choose(db_session)
+    body = (await client.get(URL)).json()
+    assert body["name"] == "Mandaatregeling (voorbeeld)"
+    assert body["may_choose"] is True
+    assert body["in_force"] is None
+
+    director = await _holding(
+        db_session, create_person, "d@example.org", "directeur-generaal"
+    )
+    await service.adopt(db_session, VALID_FROM, VALID_FROM, actor=director)
+    body = (await client.get(URL)).json()
+    assert body["in_force"] == "2026-01-01"
+    assert body["may_choose"] is False
+
+
+async def test_in_force_is_none_when_the_file_differs_from_its_adoption(
+    client, db_session, as_person, beheerder, adopted, monkeypatch, tmp_path
+):
+    import shutil
+
+    copy = tmp_path / "regels"
+    shutil.copytree(regulations.REGULATIONS_DIR, copy)
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
+    path = copy / REGULATION / "2026-01-01.yaml"
+    path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    as_person(beheerder)
+    resp = await client.get(URL)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["in_force"] is None
+
+
+async def test_the_status_says_who_reads_the_regulation(
+    client, db_session, create_person, as_person, beheerder
+):
+    as_person(beheerder)
+    status = (await client.get("/api/auth/status")).json()
+    assert status["reads_mandate_regulation"] is True
+    as_person(await create_person("l@example.org", name="L", functions=["lezer"]))
+    status = (await client.get("/api/auth/status")).json()
+    assert status["reads_mandate_regulation"] is False

@@ -165,8 +165,8 @@ De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan. D
 
 - [ADR 0016](../adr/0016-symmetrische-instanties.md): een moeder haalt op wat een dochter doorgeeft
 - [ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md): een moeder leest de opdrachten van haar dochters live onder Geld
-- [toegang.md](../toegang.md): de matrix met de rij Moeder
-- [architectuur.md](../architectuur.md), onder "Moeder en dochter"
+- [toegang](../toegang.md): de matrix met de rij Moeder
+- [architectuur](../architectuur.md), onder "Moeder en dochter"
 - Het contract `grip-opdrachtverkeer`, de operaties onder `/doorgifte/`
 - [Instantieboek](../instanties.md): [GDI voorbeeld](../instanties/gdi.md), [Ministerie van BZK voorbeeld](../instanties/bzk.md), [MOZa voorbeeld](../instanties/moza.md), [ODI voorbeeld](../instanties/odi.md), [DigiGilde voorbeeld](../instanties/digigilde.md)
 - Personas: [GDI-VZ](../personas/GDI-VZ.md), [GDI-SEC](../personas/GDI-SEC.md), [MIN-DG](../personas/MIN-DG.md), [MIN-BEL](../personas/MIN-BEL.md), [MIN-DIR](../personas/MIN-DIR.md), [MIN-FEZ](../personas/MIN-FEZ.md), [PRG-DIR](../personas/PRG-DIR.md), [PRG-CTRL](../personas/PRG-CTRL.md), [GLD-MGR](../personas/GLD-MGR.md), [GLD-PGM](../personas/GLD-PGM.md), [ODI-DIG](../personas/ODI-DIG.md), [ODI-BC](../personas/ODI-BC.md)

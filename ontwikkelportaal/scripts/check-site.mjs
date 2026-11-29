@@ -1,6 +1,6 @@
 // Checks the built site in dist/ and exits non-zero on any problem:
 // - every internal link and asset resolves, and every #fragment exists;
-// - no link points at a .md file;
+// - no link points at a .md file or shows a file name as its text;
 // - no inline script and no inline event handler (the CSP allows neither);
 // - the top bar has no section items; every page but the start page has a back
 //   button to an existing page and breadcrumbs ending in itself;
@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAPTERS, chapterDocs } from '../src/lib/chapters.mjs';
+import { REPO_PAGES } from '../src/lib/docs.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -85,6 +86,9 @@ for (const [file, text] of html) {
     } else if (fragment && target.endsWith('.html') && !ids.get(target)?.has(decodeURIComponent(fragment))) {
       problem(file, `anker ontbreekt: ${ref}`);
     }
+  }
+  for (const m of text.matchAll(/<a\s[^>]*>([^<]*\.md(?:#[^<]*)?)<\/a>/g)) {
+    problem(file, `bestandsnaam als linktekst: ${decode(m[1])}`);
   }
 
   // Scripts the policy would block.
@@ -163,9 +167,10 @@ for (const name of readdirSync(join(DOCS, 'adr'))) {
 // Every document in exactly one chapter, and a page per chapter.
 const docIds = [
   ...readdirSync(DOCS).filter((n) => n.endsWith('.md') && n !== 'README.md').map((n) => n.slice(0, -3)),
-  ...['hierarchie', 'scenarios', 'instanties'].flatMap((dir) =>
+  ...['hierarchie', 'scenarios', 'instanties', 'superpowers/specs', 'superpowers/plans'].flatMap((dir) =>
     readdirSync(join(DOCS, dir)).filter((n) => n.endsWith('.md')).map((n) => `${dir}/${n.slice(0, -3)}`),
   ),
+  ...Object.values(REPO_PAGES).map((p) => p.id),
 ];
 for (const id of docIds) {
   const count = CHAPTERS.filter((c) => chapterDocs(c).includes(id)).length;

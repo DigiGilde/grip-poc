@@ -59,7 +59,7 @@ Hoe onderdelen van de Rijksoverheid onderling verrekenen, is niet uit openbare b
 
 ## Later gewijzigd (2026-10-09)
 
-Een wijziging achteraf is sindsdien een opgeslagen verschil per factuurperiode, met een eigen taak (ADR 0047). Een maand die na het aanleveren is heropend, wordt opnieuw volledig aangeleverd; dat verzoek vervangt het eerdere voor die maand, ook als het eerdere al gefactureerd was. Of dat laatste past bij hoe de financiële administratie werkt, is een open vraag; zie `docs/openstaand.md`.
+Een wijziging achteraf is sindsdien een opgeslagen verschil per factuurperiode, met een eigen taak (ADR 0047). Een maand die na het aanleveren is heropend, wordt opnieuw volledig aangeleverd; dat verzoek vervangt het eerdere voor die maand, ook als het eerdere al gefactureerd was. Of dat laatste past bij hoe de financiële administratie werkt, is een open vraag; zie [wat op iemand wacht](../openstaand.md).
 
 ## Later gewijzigd (2026-11-04)
 

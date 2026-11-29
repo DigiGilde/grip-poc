@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-09)
 
-Vult aan: [0024 Taken, feiten en het plan](0024-taken-feiten-en-het-plan.md), [0038 Een taak vertelt wat de lezer moet doen](0038-een-taak-vertelt-wat-de-lezer-moet-doen.md)
+Vult aan: [0024 taken, feiten en het plan](0024-taken-feiten-en-het-plan.md), [0038 een taak vertelt wat de lezer moet doen](0038-een-taak-vertelt-wat-de-lezer-moet-doen.md)
 
 ## Context
 
@@ -19,7 +19,7 @@ De gebruiker vroeg om werkstromen die overal hetzelfde lezen, met taken, soepel 
 5. **Een gedeeld onderdeel tekent het**: de zin onder de titel, de ene knop naast de titel, het verloop klein eronder. De kop van een opdracht en van een vacature gebruiken het; hun lijsten tonen dezelfde stand in een kolom.
 6. **Een accent per pagina.** De kop meldt dat zij de volgende stap draagt; de gedeelde knop en actiebalk tekenen een hoofdknop eronder dan als gewone knop.
 
-Het patroon, de praktijkgevallen en de tabel van stappen en taken staan in `docs/werkstromen.md`.
+Het patroon, de praktijkgevallen en de tabel van stappen en taken staan in [werkstromen](../werkstromen.md).
 
 ## Gevolgen
 

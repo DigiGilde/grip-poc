@@ -44,12 +44,14 @@ export const CHAPTERS = [
     groups: [
       {
         docs: [
+          'repo/claude',
           'architectuur',
           'bouwstenen',
           'kroniek',
           'datamodel',
           'beveiliging',
           'bewijs',
+          'mandaten',
           'snelheid',
           'sso-rijk',
           'passkeys-en-installeren',
@@ -64,13 +66,25 @@ export const CHAPTERS = [
     slug: 'lokaal-en-uitrol',
     title: 'Lokaal en uitrol',
     description: 'Grip lokaal draaien, uitrollen op het platform en verder werken op een andere machine.',
-    groups: [{ docs: ['lokaal', 'uitrol-zad', 'overdracht'] }],
+    groups: [{ docs: ['repo/readme', 'lokaal', 'uitrol-zad', 'overdracht'] }],
   },
   {
     slug: 'project',
     title: 'Project',
     description: 'De stand van het werk: wat er gebouwd is, wat niet, en wat op een beslissing of antwoord wacht.',
-    groups: [{ docs: ['plan', 'openstaand', 'basisbeschrijving'] }],
+    groups: [
+      { docs: ['plan', 'openstaand', 'basisbeschrijving'] },
+      {
+        title: 'Ontwerpen en bouwplannen',
+        docs: [
+          'superpowers/specs/2026-11-28-afronden-met-akkoord-design',
+          'superpowers/plans/2026-11-28-eindrapport-versturen',
+          'superpowers/plans/2026-11-28-mandaat-uit-functie',
+          'superpowers/specs/2026-11-29-scherm-mandaatregeling-design',
+          'superpowers/plans/2026-11-29-scherm-mandaatregeling',
+        ],
+      },
+    ],
   },
 ];
 

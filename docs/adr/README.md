@@ -76,7 +76,7 @@ Een besluit wordt niet herschreven. Is het later bijgesteld, dan staat onderaan 
 | Besluit | Bijgesteld door | Wat veranderde |
 |---|---|---|
 | 0006 Contract in een neutrale repo | 0060 | Het contract staat in grip tot een tweede systeem het implementeert |
-| 0009 Relaties en gegevensklassen | praktijk, zie `docs/toegang.md`; 0063 | Smallere weergaven, en een eigen klasse voor de bedragen van een tarievenkaart; een mandaat uit regeling en functie naast de rechten |
+| 0009 Relaties en gegevensklassen | praktijk, zie [toegang](../toegang.md); 0063 | Smallere weergaven, en een eigen klasse voor de bedragen van een tarievenkaart; een mandaat uit regeling en functie naast de rechten |
 | 0010 Tekenen in drie vormen | 0029, 0037, 0048, 0063 | Bewijs van een besluit, bevestigen met een passkey, de maker tekent niet zelf, tekenen op een mandaat met een bedrag |
 | 0011 Maandafsluiting | 0039, 0047 | Aanleveren per factuurperiode; een naverrekening is een opgeslagen verschil |
 | 0012 Factuurgegevens | 0039 | Een factuurverzoek per periode als bewaard document |

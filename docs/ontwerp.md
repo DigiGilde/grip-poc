@@ -30,6 +30,7 @@ Een scherm is af als het aan deze eisen voldoet. Meet ze in een browser; een tes
 - Geen zin die de interface uitlegt.
 - Geen melding over wat iets niet is.
 - Geen formulier dat standaard openstaat.
+- Een proefveld dat niets opslaat, zoals Proberen op Mandaatregeling, mag openstaan.
 - Geen foutmelding voordat iemand iets heeft ingevuld.
 - Hetzelfde feit staat één keer op het scherm.
 
@@ -56,7 +57,7 @@ Ze staan in `frontend/src/ui/layout/` en `frontend/src/ui/`.
 
 | Bouwsteen | Waarvoor |
 |---|---|
-| `Page` | Een pagina in de schil: de titel in de kop van de sectie, daaronder de inhoud op één ritme. Eén per route. `kind` is verplicht; zie "Soorten scherm". |
+| `Page` | Een pagina in de schil: de titel in de kop van de sectie, daaronder de inhoud op één ritme. Eén per route. `kind` is verplicht; zie [soorten scherm](#soorten-scherm). |
 | `lead` op `Page` | Eén zin onder de regel van de titel over waar de pagina voor is, in de gewone kleur; laat haar weg als de titel het zegt. Ze staat altijd onder die regel, zodat een lange zin een knop niet van zijn regel duwt. |
 | `action` op `Page` | De ene hoofdknop van de pagina, rechts op de regel van de titel (smal: eronder). |
 | `tabs` op `Page` | De onderdelen van een ding of de weergaven van een lijst, onder de titel, via `TabNav`. |
@@ -229,7 +230,7 @@ Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welk
 
 **De hoofdknop staat op de regel van de titel**, rechts (smal: onder de titel), via `action` op `Page`, of rechts in de `ActionBar`; nooit op de wisselbalk. Met een knop staat de `lead` onder de regel van de titel.
 
-**De menubalk is hier het juiste onderdeel.** De tabbalk wisselt tussen tabbladen op één plek; de menubalk is navigatie tussen pagina's, en elk onderdeel en elke weergave heeft een eigen adres. De tekst staat in de kleur van tekst via `--components-menu-bar-item-content-color` op `.thing-tabs` in `index.css`. Past de rij niet, dan zet de menubalk ook het huidige item achter zijn overloopknop; dat is gemeld ([openstaand.md](openstaand.md), "De makers van het designsysteem").
+**De menubalk is hier het juiste onderdeel.** De tabbalk wisselt tussen tabbladen op één plek; de menubalk is navigatie tussen pagina's, en elk onderdeel en elke weergave heeft een eigen adres. De tekst staat in de kleur van tekst via `--components-menu-bar-item-content-color` op `.thing-tabs` in `index.css`. Past de rij niet, dan zet de menubalk ook het huidige item achter zijn overloopknop; dat is gemeld ([de makers van het designsysteem](openstaand.md#de-makers-van-het-designsysteem) in wat op iemand wacht).
 
 **Waar je bent.** Een pagina onder een plek, een overzicht of een ding heeft boven de titel één link terug: "Terug naar" met de naam van de plek of van het ding, bijvoorbeeld "Terug naar Geld" of "Terug naar Opdracht Alfa 2026". Geen kruimelpad: grip is twee lagen diep. Wie voor een taak op een pagina is, leest in de taakbalk "Terug naar Start".
 
@@ -247,7 +248,7 @@ Een opdracht en een vacature openen op hun landing: wat er nu moet, en daaronder
 
 **De landing van een opdracht** heeft van boven naar beneden: de link terug naar Opdrachten, de naam met de ene knop, een `lead` met voor wie en wanneer ("Voorbeeldministerie, 1 jan t/m 31 dec 2026."), de zin wat er nu moet, de stappen van het verloop, de kerncijfers Begroot, Verwacht totaal en Afwijking over de hele looptijd, de link naar de taken, voor een teamlid "Jij: Developer, 100%, tot 31 dec 2026", en de rijen. De kerncijfers staan alleen hier. Een potentiële opdracht zegt dat in woorden, zonder label.
 
-**Een rij meldt, ze rapporteert niet.** Een rij noemt het onderdeel en zegt eronder gedempt wat er speelt ("8 maanden af te sluiten", "1 rol open", "Getekend op 18 dec 2025"); heeft ze niets te melden, dan staat er alleen de naam. Geen bedrag uit de kop komt er nog eens in. De rijen staan altijd in deze volgorde: Afsluiten en factureren, Begroting, Offerte, Team, Eindrapport, Gegevens, Geschiedenis. Ze komen en gaan met de fase; de volgorde verspringt niet. Welke rijen er zijn en wat ze zeggen, beslist de server per gegevensklasse (`/api/assignments/{id}/parts`; zie `docs/toegang.md`). Een taak wijst nooit naar een onderdeel zonder rij.
+**Een rij meldt, ze rapporteert niet.** Een rij noemt het onderdeel en zegt eronder gedempt wat er speelt ("8 maanden af te sluiten", "1 rol open", "Getekend op 18 dec 2025"); heeft ze niets te melden, dan staat er alleen de naam. Geen bedrag uit de kop komt er nog eens in. De rijen staan altijd in deze volgorde: Afsluiten en factureren, Begroting, Offerte, Team, Eindrapport, Gegevens, Geschiedenis. Ze komen en gaan met de fase; de volgorde verspringt niet. Welke rijen er zijn en wat ze zeggen, beslist de server per gegevensklasse (`/api/assignments/{id}/parts`; zie [toegang](toegang.md)). Een taak wijst nooit naar een onderdeel zonder rij.
 
 **Een onderdeel is een eigen pagina** (`AssignmentPartPage`, `VacancyPartPage`): de link terug naar het ding, de naam van het onderdeel als titel, de ene knop van het onderdeel, op een breed scherm de wisselbalk, en de inhoud. Het tabblad van de browser noemt onderdeel en ding (`tabName`). Een onderdeel zonder rij geeft geen toegang, ook als iemand het adres intikt. De ene uitzondering is het rapport van een lopende opdracht: wie het geld leest, opent het via Begroting en Jaarverantwoording, met de titel "Rapport".
 
@@ -275,7 +276,7 @@ Elk ander blok toont hooguit acht rijen, wat aandacht vraagt bovenaan, met "Alle
 
 ## Werkstromen
 
-Een zaak met een verloop (een opdracht, een vacature) zegt overal op dezelfde plek: onder de titel in een zin wat er nu gebeurt en wie aan zet is, rechts van de titel de ene knop die de stap zet. Op een opdracht staat het verloop onder die zin als stappenbalk van het designsysteem, elke stap met haar stand; op een smal scherm de stap waar ze staat en de stap daarna in woorden. De `lead` herhaalt het niet. Op een vacature zijn de stappen de rijen van de landing. De server beslist het; een scherm tekent het met `CourseNow` en `CourseBar` uit `@/ui/Workflow` en de gegevens van `useCaseCourse`. Een lijst toont dezelfde stand met `courseLine`. Draagt de kop de volgende stap, dan zet zij `PrimaryTakenContext`; de gedeelde knop en actiebalk tekenen een hoofdknop eronder dan als gewone knop. Op het scherm staat geen woord van het systeem. Het patroon, de regels en de praktijkgevallen staan in [werkstromen.md](werkstromen.md).
+Een zaak met een verloop (een opdracht, een vacature) zegt overal op dezelfde plek: onder de titel in een zin wat er nu gebeurt en wie aan zet is, rechts van de titel de ene knop die de stap zet. Op een opdracht staat het verloop onder die zin als stappenbalk van het designsysteem, elke stap met haar stand; op een smal scherm de stap waar ze staat en de stap daarna in woorden. De `lead` herhaalt het niet. Op een vacature zijn de stappen de rijen van de landing. De server beslist het; een scherm tekent het met `CourseNow` en `CourseBar` uit `@/ui/Workflow` en de gegevens van `useCaseCourse`. Een lijst toont dezelfde stand met `courseLine`. Draagt de kop de volgende stap, dan zet zij `PrimaryTakenContext`; de gedeelde knop en actiebalk tekenen een hoofdknop eronder dan als gewone knop. Op het scherm staat geen woord van het systeem. Het patroon, de regels en de praktijkgevallen staan in [werkstromen](werkstromen.md).
 
 ## Vijf valkuilen in het designsysteem
 
@@ -327,7 +328,7 @@ Naast de meting bewaakt een test de bron (`ui/layout/spacing.guard.test.ts`): ee
 ## Controlelijst voor een nieuw scherm
 
 1. Eén regel: wat komt iemand hier doen?
-2. `Page` met een titel en een soort (`kind`) uit de tabel onder "Soorten scherm". Meerdere delen: `spacing="sections"` en per deel een `Section`.
+2. `Page` met een titel en een soort (`kind`) uit de tabel onder [soorten scherm](#soorten-scherm). Meerdere delen: `spacing="sections"` en per deel een `Section`.
 3. Filters in een `ActionBar`; de ene hoofdknop op de regel van de titel (`action`) of rechts in die balk.
 4. Gegevens in een `nldd-table` met `columns`, feiten in `Facts`.
 5. Toevoegen en wijzigen in een `FormSheet`.
@@ -337,7 +338,7 @@ Naast de meting bewaakt een test de bron (`ui/layout/spacing.guard.test.ts`): ee
 
 ## Nog over te zetten
 
-De meeste schermen zijn bij de doorloop op visuele hiërarchie overgezet op de bouwstenen (zie `docs/hierarchie/`). Wat nog eigen onderdelen gebruikt:
+De meeste schermen zijn bij de doorloop op visuele hiërarchie overgezet op de bouwstenen (zie [visuele hiërarchie](hierarchie/)). Wat nog eigen onderdelen gebruikt:
 
 | Bestand | Wat er nog moet gebeuren |
 |---|---|

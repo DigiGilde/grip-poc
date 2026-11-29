@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0020 Een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md)
+Vult aan: [0020 een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md)
 
 ## Context
 
@@ -24,7 +24,7 @@ Een offerte had als kenmerk haar URI. Dat is een adres voor systemen; een mens k
 - De pdf is getagd (PDF/UA): titel, taal, leesvolgorde, kopcellen. Lettertypen zijn ingesloten.
 - WeasyPrint is gekozen boven een bibliotheek die een pdf met coördinaten tekent, omdat één sjabloon voor scherm en bestand geen tweede opmaak vraagt, en omdat het tags, herhaalde tabelkoppen en "pagina x van y" zelf doet. De prijs is een systeembibliotheek (pango) in het image.
 
-**Briefhoofd.** De afzender is de organisatie, niet de naam van de omgeving. Het Rijkslint, het rijkswapen en het huisstijllettertype staan uit tot een organisatie ze instelt, want of zij ze mag voeren bepaalt grip niet. Zonder instelling is het briefhoofd sober en het lettertype Verdana of het dichtstbijzijnde schreefloze lettertype. Zie [De offerte als document](../offerte-document.md).
+**Briefhoofd.** De afzender is de organisatie, niet de naam van de omgeving. Het Rijkslint, het rijkswapen en het huisstijllettertype staan uit tot een organisatie ze instelt, want of zij ze mag voeren bepaalt grip niet. Zonder instelling is het briefhoofd sober en het lettertype Verdana of het dichtstbijzijnde schreefloze lettertype. Zie [de offerte als document](../offerte-document.md).
 
 **Echtheidskenmerk.** De hash heet op scherm en document "echtheidskenmerk", met een uitleg in gewone woorden. Het woord hash staat alleen in de technische regel eronder.
 

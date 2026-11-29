@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0028 Een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0029 Bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
+Vult aan: [0028 een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0029 bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
 
 ## Context
 
@@ -26,4 +26,4 @@ Bouwmeester logt al langer zo in. De code, de geschiedenis en de configuratie va
 - Het aangeboden adres van iemand zonder toegang wordt bewaard zolang gebeurtenissen worden bewaard.
 - Wie bij de provider afbreekt krijgt een eigen code (`geannuleerd`); het scherm toont daar nu de loginpagina zonder melding.
 - De rem op aanmelden staat in het geheugen van een proces. Een rem aan de rand blijft nodig.
-- Wat het platform voor de client van grip moet inrichten staat in [sso-rijk.md](../sso-rijk.md).
+- Wat het platform voor de client van grip moet inrichten staat in [inloggen met SSO Rijk](../sso-rijk.md).

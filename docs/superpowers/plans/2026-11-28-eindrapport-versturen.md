@@ -8,7 +8,7 @@
 
 **Tech Stack:** FastAPI, SQLAlchemy async, pytest met pytest-xdist (`just test-backend`), React met `@nldd/design-system`, vitest.
 
-**Spec:** `docs/superpowers/specs/2026-11-28-afronden-met-akkoord-design.md`, sectie 5.1 en 7 (stap 1). PR 2 (contract en het oordeel bij de opdrachtgever) en PR 3 (het oordeel bij de opdrachtnemer, voorwaarden op verantwoorden en sluiten, de regel "geen nieuwe versie terwijl een oordeel uitstaat", takenplan 2026.6, een nieuwe ADR) krijgen een eigen plan zodra dit deel er staat.
+**Spec:** [afronden met akkoord](../specs/2026-11-28-afronden-met-akkoord-design.md), sectie 5.1 en 7 (stap 1). PR 2 (contract en het oordeel bij de opdrachtgever) en PR 3 (het oordeel bij de opdrachtnemer, voorwaarden op verantwoorden en sluiten, de regel "geen nieuwe versie terwijl een oordeel uitstaat", takenplan 2026.6, een nieuwe ADR) krijgen een eigen plan zodra dit deel er staat.
 
 ## Global Constraints
 

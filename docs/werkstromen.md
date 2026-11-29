@@ -1,6 +1,6 @@
 # Werkstromen
 
-Een opdracht, een vacature, een tekst en een factuurperiode leggen elk een weg af waar meer mensen aan werken. Dit document zegt welke wegen dat zijn, wat een scherm daarover altijd op dezelfde plek zegt, en met welke praktijkgevallen het wordt getoetst. Het besluit staat in [ADR 0044](adr/0044-een-verloop-per-zaak-uit-dezelfde-feiten-als-de-taken.md); hoe taken werken staat in [taken.md](taken.md).
+Een opdracht, een vacature, een tekst en een factuurperiode leggen elk een weg af waar meer mensen aan werken. Dit document zegt welke wegen dat zijn, wat een scherm daarover altijd op dezelfde plek zegt, en met welke praktijkgevallen het wordt getoetst. Het besluit staat in [ADR 0044](adr/0044-een-verloop-per-zaak-uit-dezelfde-feiten-als-de-taken.md); hoe taken werken staat in [taken](taken.md).
 
 ## De vier eisen
 

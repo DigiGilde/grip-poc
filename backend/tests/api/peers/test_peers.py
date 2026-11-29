@@ -22,6 +22,7 @@ from grip.models.audit_log import AuditLog
 from grip.models.quote import QuoteAcceptance
 from grip.services import assignments, quotes, rates
 from grip.services import events as domain_events
+from tests.parties import change_client_after_the_quote
 
 CONTRACTOR = {
     "tooi_uri": "https://identifier.overheid.nl/tooi/id/oorg/oorg00000",
@@ -373,11 +374,8 @@ async def test_a_recorded_rejection_for_a_client_made_by_hand_goes_in_the_own_na
     by_hand = await assignments.upsert_organisation(
         db_session, tooi_uri=None, name="Voorbeeldafdeling"
     )
-    await assignments.update_assignment(
-        db_session,
-        received_quote.assignment_id,
-        actor=None,
-        client_organisation_id=by_hand.id,
+    await change_client_after_the_quote(
+        db_session, received_quote.assignment_id, by_hand.id
     )
     act_as(owner)
     response = await client.post(

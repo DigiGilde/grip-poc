@@ -75,7 +75,7 @@ Wat Wies zegt, overschrijft nooit iets vanzelf. Grip vergelijkt de rollen van ee
 
 De beheerder bevestigt de voorstellen. Grip past alleen toe wat Wies op dat moment nog onderbouwt.
 
-De rollen van een persoon vallen onder inzet (klasse C in [toegang.md](toegang.md)): te zien voor wie de inzet van die persoon mag zien, te wijzigen door de beheerder.
+De rollen van een persoon vallen onder inzet (klasse C in [toegang](toegang.md)): te zien voor wie de inzet van die persoon mag zien, te wijzigen door de beheerder.
 
 ## API
 

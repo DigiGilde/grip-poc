@@ -14,7 +14,7 @@ De eigenaar van grip wil dat afronden een afspraak tussen beide partijen is (28 
 - Heeft de opdrachtgever geen grip, dan legt de opdrachtnemer het akkoord van de opdrachtgever vast, zoals bij een getekende offerte.
 - Het eindrapport opstellen en versturen bestaat nog niet in grip (zie 2). De eigenaar wil dat het erbij komt (28 november 2026).
 
-Het doel in de woorden van de eigenaar, bij een verwante vraag over facturen: "je wilt niet dat iemand aan een vriendje iets uitkeurt". Niemand sluit een opdracht af die de opdrachtgever niet heeft afgenomen. En een afwijzing die pas komt als het dossier dicht is, kan grip niet meer ontvangen (ADR 0057).
+Het doel, zoals bij een verwante vraag over facturen: niemand keurt iets goed om een bekende te bevoordelen. Niemand sluit een opdracht af die de opdrachtgever niet heeft afgenomen. En een afwijzing die pas komt als het dossier dicht is, kan grip niet meer ontvangen (ADR 0057).
 
 ## 2. Wat er nu is
 

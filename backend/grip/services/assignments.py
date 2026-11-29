@@ -38,13 +38,14 @@ from grip.models.assignment import (
     role_entry_for,
 )
 from grip.models.month_close import MonthCloseLine
-from grip.models.organisation import Organisation
+from grip.models.organisation import Organisation, normal_instance_uri
 from grip.models.person import Person
 from grip.models.rates import RATE_CATEGORIES
 from grip.services import events, periods, stale
 from grip.services.errors import (
     DomainValidationError,
     IllegalTransitionError,
+    NotByHandError,
     NotFoundError,
 )
 from grip.services.guards import (
@@ -55,6 +56,7 @@ from grip.services.guards import (
     ensure_years_open,
     years_between,
 )
+from grip.services.organisations import free_instance_uri
 from grip.services.phase import VERBALLY_AGREED, counterparty_status
 
 if TYPE_CHECKING:
@@ -98,6 +100,13 @@ _ASSIGNMENT_FIELDS = (
     "quoted_amount_cents",
     "start_date",
     "end_date",
+)
+_KIND_AND_PARTIES = frozenset(
+    {"kind", "client_organisation_id", "contractor_organisation_id"}
+)
+# From the quote on, the parties are those the quote and the agreement name.
+_PARTIES_FIXED = frozenset(
+    {"quoted", VERBALLY_AGREED, "accepted", "in_progress", "completed", "accounted"}
 )
 _EDITABLE_ASSIGNMENT_FIELDS = frozenset(
     {
@@ -198,6 +207,84 @@ def allowed_transitions(assignment: Assignment) -> frozenset[str]:
     return allowed
 
 
+_AGREEMENT_ELSEWHERE = (
+    "Akkoord geef je door de ontvangen offerte te aanvaarden, bij Ontvangen "
+    "offertes. Dat doet wie tekenbevoegd is of het mandaat heeft."
+)
+# With a contractor on another grip instance, these steps arrive from there or
+# from deciding on a received quote (ADR 0063); nobody here takes them by hand.
+_NOT_BY_HAND: dict[str, str] = {
+    "quoted": "De offerte komt van de opdrachtnemer. Als ze binnen is, staat ze "
+    "bij Ontvangen offertes.",
+    VERBALLY_AGREED: _AGREEMENT_ELSEWHERE,
+    "accepted": _AGREEMENT_ELSEWHERE,
+    "rejected": "Een offerte wijs je af bij Ontvangen offertes.",
+    "in_progress": "Deze stap zet de opdrachtnemer, in de eigen grip.",
+    "completed": "Deze stap zet de opdrachtnemer, in de eigen grip.",
+    "accounted": "Deze stap zet de opdrachtnemer, in de eigen grip.",
+}
+
+
+def _own_instance() -> str | None:
+    return normal_instance_uri(get_settings().INSTANCE_BASE_URI)
+
+
+async def _is_other(session: AsyncSession, organisation_id: UUID | None) -> bool:
+    """Whether this names an organisation other than this instance's own."""
+    if organisation_id is None:
+        return False
+    organisation = await session.get(Organisation, organisation_id)
+    if organisation is None:
+        return False
+    uri = normal_instance_uri(organisation.instance_uri)
+    return uri is None or uri != _own_instance()
+
+
+async def _contractor_elsewhere(session: AsyncSession, assignment: Assignment) -> bool:
+    """Whether the contractor works in a grip instance other than this one."""
+    contractor_id = assignment.contractor_organisation_id
+    organisation = (
+        await session.get(Organisation, contractor_id) if contractor_id else None
+    )
+    uri = normal_instance_uri(organisation.instance_uri if organisation else None)
+    return uri is not None and uri != _own_instance()
+
+
+async def transitions_by_hand(
+    session: AsyncSession, assignment: Assignment
+) -> frozenset[str]:
+    """The steps someone here may take on the screen: what ``transition``
+    with ``by_hand`` allows."""
+    allowed = allowed_transitions(assignment)
+    if await _contractor_elsewhere(session, assignment):
+        allowed -= _NOT_BY_HAND.keys()
+    return allowed
+
+
+async def _check_by_hand(
+    session: AsyncSession, assignment: Assignment, target: str
+) -> None:
+    if target in _NOT_BY_HAND and await _contractor_elsewhere(session, assignment):
+        raise NotByHandError(_NOT_BY_HAND[target], target)
+
+
+async def _check_internal(
+    session: AsyncSession,
+    kind: str,
+    client_organisation_id: UUID | None,
+    contractor_organisation_id: UUID | None,
+) -> None:
+    if kind != "internal":
+        return
+    for organisation_id in (client_organisation_id, contractor_organisation_id):
+        if await _is_other(session, organisation_id):
+            raise DomainValidationError(
+                "Een opdracht met een andere organisatie is niet intern. Een "
+                "interne opdracht is voor de eigen organisatie, zonder "
+                "opdrachtgever of opdrachtnemer van buiten."
+            )
+
+
 async def get_assignment(session: AsyncSession, assignment_id: UUID) -> Assignment:
     assignment = await session.get(Assignment, assignment_id)
     if assignment is None:
@@ -241,7 +328,7 @@ async def upsert_organisation(
     """Find a counterparty by TOOI URI and unit key, or create it.
 
     An instance URI or a parent that the row lacks is filled in; one it has
-    is kept.
+    is kept. An instance URI another organisation has is refused.
     """
     if tooi_uri is not None:
         stmt = select(Organisation).where(Organisation.tooi_uri == tooi_uri)
@@ -254,7 +341,9 @@ async def upsert_organisation(
         if found is not None:
             changed = False
             if instance_uri and found.instance_uri is None:
-                found.instance_uri = instance_uri
+                found.instance_uri = await free_instance_uri(
+                    session, instance_uri, keep=found.id
+                )
                 changed = True
             if parent_id and found.parent_id is None:
                 found.parent_id = parent_id
@@ -266,7 +355,7 @@ async def upsert_organisation(
         name=name,
         tooi_uri=tooi_uri,
         unit_key=unit_key,
-        instance_uri=instance_uri,
+        instance_uri=await free_instance_uri(session, instance_uri),
         parent_id=parent_id,
     )
     session.add(organisation)
@@ -347,6 +436,9 @@ async def _new_assignment(
         raise DomainValidationError("De einddatum ligt voor de begindatum.")
     await _check_organisation(session, client_organisation_id)
     await _check_organisation(session, contractor_organisation_id)
+    await _check_internal(
+        session, kind, client_organisation_id, contractor_organisation_id
+    )
     assignment_id = uuid.uuid4()
     return {
         "assignment": row_of(
@@ -439,6 +531,23 @@ async def update_assignment(
     for key in ("client_organisation_id", "contractor_organisation_id"):
         if key in changes:
             await _check_organisation(session, changes[key])
+    if assignment.status in _PARTIES_FIXED and any(
+        key in changes and changes[key] != getattr(assignment, key)
+        for key in ("client_organisation_id", "contractor_organisation_id")
+    ):
+        raise DomainValidationError(
+            "Opdrachtgever en opdrachtnemer liggen vast zodra er een offerte is. "
+            "Moet het een andere partij zijn, maak dan een nieuwe opdracht."
+        )
+    if changes.keys() & _KIND_AND_PARTIES:
+        await _check_internal(
+            session,
+            changes.get("kind", assignment.kind),
+            changes.get("client_organisation_id", assignment.client_organisation_id),
+            changes.get(
+                "contractor_organisation_id", assignment.contractor_organisation_id
+            ),
+        )
     start = changes.get("start_date", assignment.start_date)
     end = changes.get("end_date", assignment.end_date)
     if start and end and end < start:
@@ -604,6 +713,7 @@ async def transition(
     reason: str | None = None,
     origin: str = "local",
     enforce_readiness: bool = True,
+    by_hand: bool = False,
 ) -> Assignment:
     """Move an assignment to another status, if the lifecycle allows it.
 
@@ -611,11 +721,17 @@ async def transition(
     client, a start date). ``enforce_readiness=False`` skips that for records
     taken over from an older administration, which never had those fields;
     the note of a verbal agreement is required either way.
+
+    ``by_hand``: a person asks for the step on the screen. Then a step that
+    a contractor on another grip instance takes, or that follows from
+    deciding on its quote, is refused (``transitions_by_hand``).
     """
     if target not in ASSIGNMENT_STATUSES:
         raise DomainValidationError(f"Onbekende status: {target}")
     assignment = await get_assignment(session, assignment_id)
     await ensure_dossier_open(session, assignment.id)
+    if by_hand and target in allowed_transitions(assignment):
+        await _check_by_hand(session, assignment, target)
     await check_transition(session, assignment, target, reason, enforce_readiness)
     old = assignment.status
     fields: dict[str, Any] = {

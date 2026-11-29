@@ -155,6 +155,7 @@ def domain_error_status(exc: Exception) -> int:
 _DOMAIN_TITLES: dict[str, str] = {
     "NotFoundError": "Niet gevonden",
     "IllegalTransitionError": "Statusovergang niet toegestaan",
+    "NotByHandError": "Statusovergang niet toegestaan",
     "ClosedYearError": "Jaar is gesloten",
     "MonthClosedError": "Maand is afgesloten",
     "QuoteAlreadyDecidedError": "Offerte is al afgehandeld",

@@ -32,7 +32,7 @@ Naast de taken van het plan kan iemand met schrijfrecht op de zaak een eigen taa
 
 Taken zijn van de eigen organisatie. Tussen organisaties gaan alleen gebeurtenissen (ADR 0015). Een ontvangen gebeurtenis verandert gegevens van het domein, en daaruit volgen aan de ontvangende kant de eigen taken.
 
-De woorden volgen zaakgericht werken, zonder de componenten ervan: een opdracht en een vacature zijn een zaak, het plan is het zaaktype, een vacature bij een opdracht is een deelzaak, een taak is een taak. De afbeelding staat in [taken.md](../taken.md).
+De woorden volgen zaakgericht werken, zonder de componenten ervan: een opdracht en een vacature zijn een zaak, het plan is het zaaktype, een vacature bij een opdracht is een deelzaak, een taak is een taak. De afbeelding staat in [taken](../taken.md).
 
 ## Gevolgen
 

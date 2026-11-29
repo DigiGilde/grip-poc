@@ -7,6 +7,16 @@ import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 // The npm scripts run in ontwikkelportaal/; the Markdown sits next to it. Resolved from
 // the working directory because the build bundles this module elsewhere.
 export const DOCS_ROOT = resolve(process.cwd(), '../docs');
+export const REPO_ROOT = resolve(DOCS_ROOT, '..');
+
+/** Markdown outside docs/ that gets a page of its own, by path from the repository root. */
+export const REPO_PAGES = {
+  'README.md': { id: 'repo/readme', title: 'Over grip' },
+  'CLAUDE.md': { id: 'repo/claude' },
+};
+
+/** Where a file of the repository without a page of its own is shown. */
+export const REPO_FILE_URL = 'https://github.com/DigiGilde/grip-poc/blob/main/';
 
 export const ROUTES = {
   start: '/',
@@ -27,6 +37,19 @@ export function docsRelative(absolute) {
   return rel.split(sep).join('/');
 }
 
+/** Path of a file relative to the repository root, posix style, or null outside it. */
+export function repoRelative(absolute) {
+  const rel = relative(REPO_ROOT, absolute);
+  if (rel.startsWith('..') || rel.includes(`..${sep}`)) return null;
+  return rel.split(sep).join('/');
+}
+
+/** The route of a file outside docs/ that has a page of its own, or null. */
+export function repoPageRoute(absolute) {
+  const page = REPO_PAGES[repoRelative(absolute) ?? ''];
+  return page ? `${ROUTES.docs}${page.id}/` : null;
+}
+
 function isDirectory(absolute) {
   try {
     return statSync(absolute).isDirectory();
@@ -42,6 +65,8 @@ function isDirectory(absolute) {
 export function routeFor(rel, absolute) {
   let path = rel.replace(/\/$/, '');
   if (path === 'personas' && absolute && isDirectory(absolute)) return ROUTES.book;
+  // The rounds have no README; the chapter lists them.
+  if (path === 'hierarchie' && absolute && isDirectory(absolute)) return `${ROUTES.docs}vormgeving/`;
   if (absolute && isDirectory(absolute)) {
     if (!existsSync(join(absolute, 'README.md'))) return null;
     path = path ? `${path}/README.md` : 'README.md';
@@ -53,7 +78,7 @@ export function routeFor(rel, absolute) {
   if (adr) return `${ROUTES.adr}${adr[1]}/`;
   const persona = PERSONA_FILE.exec(path);
   if (persona) return `${ROUTES.book}${persona[1]}/`;
-  if (/^[^/]+\.md$/.test(path) || /^(hierarchie|scenarios|instanties)\/[^/]+\.md$/.test(path)) {
+  if (/^[^/]+\.md$/.test(path) || /^(hierarchie|scenarios|instanties|superpowers\/specs|superpowers\/plans)\/[^/]+\.md$/.test(path)) {
     return `${ROUTES.docs}${path.replace(/\.md$/, '')}/`;
   }
   return null;

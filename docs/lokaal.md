@@ -69,7 +69,7 @@ Het backend-image kan vier processen draaien. `GRIP_PROCESS` of het eerste argum
 | `worker` | De achtergrondlussen die berichten versturen |
 | `all` | `web`, met de andere twee erbij als federatie aan staat. Voor een platform dat per instantie een backendcontainer geeft |
 
-De worker voert ook eens per dag de bewaartermijnen uit, op het uur `RETENTION_HOUR` in de zone van de instantie (standaard 4, leeg zet het uit). Lokaal draai je die ronde met de hand met `just retention-run`; hij schrijft per regel een logregel met wat hij deed. Wat elke termijn betekent staat in [gebeurtenissen.md](gebeurtenissen.md#bewaren-en-wissen).
+De worker voert ook eens per dag de bewaartermijnen uit, op het uur `RETENTION_HOUR` in de zone van de instantie (standaard 4, leeg zet het uit). Lokaal draai je die ronde met de hand met `just retention-run`; hij schrijft per regel een logregel met wat hij deed. Wat elke termijn betekent staat in [gebeurtenissen](gebeurtenissen.md#bewaren-en-wissen).
 
 ### De eerste eigenaar
 
@@ -79,7 +79,7 @@ De voorbeeldgegevens zetten per voorbeeldinstantie zelf een eerste eigenaar en l
 just eigenaar <e-mailadres> directeur-generaal
 ```
 
-De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe op de pagina van een persoon (Leg een verandering vast, Krijgt een recht in grip). Een versie van de regeling vaststellen kan nog niet op een scherm, alleen via de API: `POST /api/instance-settings/mandate-regulation/adoptions` met `version` en `effective_from`, als de eigenaar. Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
+De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe op de pagina van een persoon (Leg een verandering vast, Krijgt een recht in grip). Een versie van de regeling vaststelt de eigenaar in Beheer, Mandaatregeling (Stel vast). Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
 
 ## Inloggen via de lokale Keycloak
 
@@ -120,7 +120,7 @@ Het verslag toont welke claims er kwamen, of het adres als bevestigd is gemeld, 
 
 De pagina bestaat alleen met `OIDC_DIAGNOSTICS=1`, en grip weigert te starten als dat in een uitgerolde omgeving aan staat. De cookie van deze sessie staat op `localhost` en heet hetzelfde als die van een andere lokale grip; log daar na afloop zo nodig opnieuw in.
 
-Wat de provider volgens de configuratie van het platform stuurt, en wat het platform voor grip moet inrichten, staat in [sso-rijk.md](sso-rijk.md).
+Wat de provider volgens de configuratie van het platform stuurt, en wat het platform voor grip moet inrichten, staat in [inloggen met SSO Rijk](sso-rijk.md).
 
 De lokale Keycloak (`just local-up keycloak`) heeft drie gebruikers om de paden te zien: `testbeheerder` (bekend, met een organisatie in de claims), `onbekend` (geen persoon in grip) en `onbevestigd` (bekend in grip, maar de provider staat niet in voor het adres).
 
@@ -332,7 +332,7 @@ Op het hostingplatform zet de dienst "E-mail versturen" de vijf `SMTP_`-instelli
 
 ## Meldingen
 
-Meldingen op het eigen apparaat staan uit tot de instantie een sleutelpaar heeft. `just push-key` maakt er een en print de regel voor `backend/.env` (dat bestand staat niet in git). Daarna versturen de worker en de server ermee. Uitproberen kan alleen met een build van de frontend, omdat de service worker niet onder de ontwikkelserver draait. De stappen staan in [meldingen.md](meldingen.md).
+Meldingen op het eigen apparaat staan uit tot de instantie een sleutelpaar heeft. `just push-key` maakt er een en print de regel voor `backend/.env` (dat bestand staat niet in git). Daarna versturen de worker en de server ermee. Uitproberen kan alleen met een build van de frontend, omdat de service worker niet onder de ontwikkelserver draait. De stappen staan in [meldingen](meldingen.md).
 
 ## Teksten laten opstellen zonder VLAM
 

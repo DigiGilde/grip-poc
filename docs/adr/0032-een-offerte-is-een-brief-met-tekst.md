@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Bouwt voort op: [0018 Vacatureformulier en vacaturetekst](0018-vacatureformulier-en-vacaturetekst.md), [0020 Een canonieke vorm](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0026 Kenmerk en pdf van een offerte](0026-kenmerk-en-pdf-van-een-offerte.md), [0030 Het bestand van een offerte ligt vast](0030-het-bestand-van-een-offerte-ligt-vast.md)
+Bouwt voort op: [0018 vacatureformulier en vacaturetekst](0018-vacatureformulier-en-vacaturetekst.md), [0020 een canonieke vorm](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0026 kenmerk en pdf van een offerte](0026-kenmerk-en-pdf-van-een-offerte.md), [0030 het bestand van een offerte ligt vast](0030-het-bestand-van-een-offerte-ligt-vast.md)
 
 ## Context
 
@@ -46,5 +46,5 @@ Naar het model gaan: de kop en de aanwijzing van het onderdeel, de naam van de o
 - Een ontvangende instantie die `brief` nog niet kent, kan de offerte niet verliesvrij tonen. Het echtheidskenmerk klopt wel: dat is over de bytes berekend.
 - Een offerte maken wordt een offerte voorbereiden: het scherm toont de afgeleide delen zoals ze komen te staan en laat de geschreven delen invullen, met een voorbeeld dat de echte pdf is.
 - De controle op namen kent alleen de mensen in de instantie. Een naam van iemand anders in de tekst ziet ze niet.
-- Tekst die naar het model gaat, is een verwerking buiten de instantie. Welke gegevens dat zijn staat in `docs/offerte-document.md`, als tabel, en is in de code afgedwongen door een gesloten lijst van velden.
+- Tekst die naar het model gaat, is een verwerking buiten de instantie. Welke gegevens dat zijn staat in [de offerte als document](../offerte-document.md), als tabel, en is in de code afgedwongen door een gesloten lijst van velden.
 - Het aanvraagformulier vacature wordt door grip zelf getekend: de tekst van een veld komt uit het lettertype dat het formulier meedraagt, met dezelfde regelafstand en afbreking als het programma waarmee het formulier is gemaakt. Een ingevuld formulier ziet er daardoor in elke viewer hetzelfde uit en houdt de eigen aankruisvakjes van het formulier.

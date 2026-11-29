@@ -37,7 +37,7 @@ Er is één duurzame stroom van gebeurtenissen. Alles wat in een instantie gebeu
 - Een nieuw soort onderwerp moet een gegevensklasse krijgen in `grip.events.classification`. Zonder is het alleen voor de beheerder zichtbaar, en een test faalt.
 - De persoon in een gebeurtenis is een id zonder verwijzing naar de persoonstabel: het record is gehasht en verandert niet als een persoon wordt verwijderd.
 - De feed geeft bewust weinig. Een systeem dat meer wil weten, vraagt het ding zelf op en valt dan onder het toegangsmodel.
-- Niet gebouwd: abonnementen met aflevering, het doorsturen naar een logboek volgens Logboek Dataverwerkingen, en het verankeren van de keten buiten de instantie. Zie `docs/gebeurtenissen.md`.
+- Niet gebouwd: abonnementen met aflevering, het doorsturen naar een logboek volgens Logboek Dataverwerkingen, en het verankeren van de keten buiten de instantie. Zie [gebeurtenissen](../gebeurtenissen.md).
 
 ## Later gewijzigd (2026-10-09)
 

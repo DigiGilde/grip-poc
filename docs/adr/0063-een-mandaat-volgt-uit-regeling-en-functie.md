@@ -2,7 +2,7 @@
 
 Status: voorgesteld (2026-11-28)
 
-Herziet op een punt: [0009 Relaties en gegevensklassen in plaats van vaste rollen](0009-relaties-en-gegevensklassen.md), [0010 Tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0029 Bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
+Herziet op een punt: [0009 relaties en gegevensklassen in plaats van vaste rollen](0009-relaties-en-gegevensklassen.md), [0010 tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0029 bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
 
 ## Context
 
@@ -31,4 +31,5 @@ Mandaten zijn beslisregels. RegelRecht voert regels uit die een machine kan leze
 - Het image en CI bouwen een Rust-programma. De eerste build duurt lang; CI bewaart het programma per commit. Een nieuwe commit van RegelRecht kies je bewust, en de vaste testgevallen van de regeling moeten dan blijven slagen.
 - Lokaal zonder het programma slaan de tests van de regeling over; in CI is het verplicht.
 - Een vaststelling mag ingaan op een datum in het verleden, niet vóór de datum waarop de versie geldt. Zo legt een instantie vast dat een regeling al gold voordat zij in grip werd vastgesteld; de vaststelling zelf draagt de dag waarop het gebeurde.
+- Het besluit over de ontvangen offerte is de enige weg naar akkoord bij een opdrachtnemer in een andere grip-instantie: de eigenaar van de opdracht zet akkoord niet met de hand, en maakt haar ook niet intern om de korte weg te nemen (zie `docs/toegang.md`, "Geen akkoord zonder offerte bij de opdrachtgever").
 - Gezamenlijk tekenen, het mandaat meesturen in het akkoord en de keten die een andere partij kan narekenen, zijn latere stappen.

@@ -61,7 +61,7 @@ Welke clusters naar elkaar verwijzen, zonder de kolommen die vastleggen wie iets
 
 ## Kroniek en stroom
 
-`stream_event` verwijst bewust naar geen enkele tabel. De stroom is de bron; de tabellen op het pad naar een opdracht zijn leesmodellen die uit de feiten volgen (zie [kroniek.md](kroniek.md) en [ADR 0056](adr/0056-de-kroniek-van-een-opdracht-als-bron.md)).
+`stream_event` verwijst bewust naar geen enkele tabel. De stroom is de bron; de tabellen op het pad naar een opdracht zijn leesmodellen die uit de feiten volgen (zie [kroniek van een opdracht](kroniek.md) en [ADR 0056](adr/0056-de-kroniek-van-een-opdracht-als-bron.md)).
 
 ![De tabel van Kroniek en stroom](datamodel/kroniek.svg)
 

@@ -2,7 +2,7 @@
 
 Grip is op 9 oktober 2026 nagelopen zoals een aanvaller dat zou doen, vlak voor de eerste uitrol van een voorbeeldinstantie. Dit document zegt wat er is bekeken, wat er is gevonden en hersteld, wat er nog open staat en wat de organisatie en het platform zelf moeten regelen.
 
-Dit is geen pentest. Het is een doorlichting door de bouwer, met kennis van de code. Een onafhankelijke test blijft nodig voordat er echte gegevens in grip komen; zie [Wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen).
+Dit is geen pentest. Het is een doorlichting door de bouwer, met kennis van de code. Een onafhankelijke test blijft nodig voordat er echte gegevens in grip komen; zie [wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen).
 
 ## Hoe er is gekeken
 
@@ -39,7 +39,7 @@ Hersteld: een voorbeeldinstantie kent geen passkeys, elke login daar is een bezo
 | Geen grens op de grootte van een verzoek | Een JSON-verzoek van honderden megabytes werd helemaal ingelezen voordat er een veld werd bekeken. | Een plafond voor alles: 1 MiB voor gewone verzoeken, 12 MiB voor een upload, 13 MiB voor een bewijsbundel. Het antwoord is 413, ook als de afzender geen lengte opgeeft. |
 | Geen grens op het taalmodel | Een ingelogde persoon kon het model onbeperkt aanroepen; een aanroep kon tien minuten open blijven staan. | 40 aanroepen per persoon per uur en 400 per instantie per uur; een aanroep wacht hooguit twee minuten. Een bezoeker telt op de eigen aanmelding. |
 | Geen grens op het voorbeeld van een offerte | Er wordt één pdf tegelijk gemaakt. Een maximale offerte kost anderhalve seconde; acht gelijktijdige aanvragen hielden de maker twaalf seconden bezet voor iedereen. | 20 voorbeelden per persoon per minuut. |
-| Geen Content-Security-Policy | Frontend en backend stuurden er geen. Een fout in een component had daardoor vrij spel gehad. | De pagina's laden alleen van het eigen adres, zonder script in de paginatekst en zonder inlijsten door een andere site. De API antwoordt met een gesloten beleid. Zie [De koppen](#de-koppen). |
+| Geen Content-Security-Policy | Frontend en backend stuurden er geen. Een fout in een component had daardoor vrij spel gehad. | De pagina's laden alleen van het eigen adres, zonder script in de paginatekst en zonder inlijsten door een andere site. De API antwoordt met een gesloten beleid. Zie [de koppen](#de-koppen). |
 | De koppen ontbraken op weigeringen | Een 401, een geweigerd CSRF-token en een te groot verzoek kwamen zonder beveiligingskoppen terug. | De koppen staan nu om alles heen. |
 | Antwoorden van de API zonder regel voor bewaren | Een antwoord met gegevens over personen kon in een tussenliggende cache blijven. | `Cache-Control: private, no-store`, tenzij een route zelf anders kiest. |
 | De pdf-maker mocht alles ophalen | Tekst van een persoon wordt volledig ontsnapt, dus er was geen weg naartoe. Maar één vergeten plek had de server een intern adres laten opvragen of een bestand laten lezen. | De maker laadt alleen nog het ingesloten lint en het lettertype. Een test rendert een pagina met een extern plaatje en een lokaal bestand en ziet dat er niets wordt opgevraagd. |
@@ -57,7 +57,7 @@ Hersteld: een voorbeeldinstantie kent geen passkeys, elke login daar is een bezo
 
 ## Wat standhield
 
-- **Toegang.** De herhaling van 372 adressen als vijf personen gaf alleen wat de regels in [toegang.md](toegang.md) toestaan. Een onbekend en een verboden id geven hetzelfde antwoord waar het bestaan zelf vertrouwelijk is.
+- **Toegang.** De herhaling van 372 adressen als vijf personen gaf alleen wat de regels in [toegang](toegang.md) toestaan. Een onbekend en een verboden id geven hetzelfde antwoord waar het bestaan zelf vertrouwelijk is.
 - **Extra velden.** Een verzoek met `status`, `version`, `created_by`, `id` of `uri` erbij verandert die niet.
 - **CSRF.** Elke wijzigende route weigert zonder token, met het token van een andere sessie en met een afwijkend inhoudstype.
 - **De inlogronde.** State, nonce en PKCE (S256) komen van de bibliotheek; het adres om naar terug te keren wordt twee keer gecontroleerd en kan alleen een pad binnen de toepassing zijn; na een login krijgt de sessie een nieuw id; het adres na uitloggen is vast.
@@ -109,13 +109,13 @@ De backend stuurt op elk antwoord `default-src 'none'; frame-ancestors 'none'; b
 | Uitloggen is een gewoon adres (`GET`). | Een andere site kan iemand laten uitloggen. Hinderlijk, niet schadelijk. | laag |
 | De code waarmee de provider terugkomt staat in het toegangslog. | Die code is eenmalig en binnen seconden verbruikt. Wie het log mag lezen, kan er niets meer mee. | laag |
 | Een bezoeker van een voorbeeldinstantie kijkt mee als beheerder en kan daarmee de koppelingen wijzigen. Het peerregister blijft bij de nachtelijke reset staan. | Een bezoeker kan een koppeling uitschakelen of verkeerd markeren; het verkeer tussen de voorbeelden stopt dan tot iemand het herstelt. Een koppeling met echt werk is zo niet te maken: de grens geldt aan beide kanten en de FSC-groep is een andere. | laag |
-| De ketting van gebeurtenissen bewijst volgorde en ongewijzigdheid tegenover wie de keten niet beheert. | Wie de database beheert, kan de hele keten opnieuw schrijven. Zie [gebeurtenissen.md](gebeurtenissen.md) en [bewijs.md](bewijs.md) voor wat dat wel en niet aantoont. | bekend |
+| De ketting van gebeurtenissen bewijst volgorde en ongewijzigdheid tegenover wie de keten niet beheert. | Wie de database beheert, kan de hele keten opnieuw schrijven. Zie [gebeurtenissen](gebeurtenissen.md) en [bewijs van een besluit](bewijs.md) voor wat dat wel en niet aantoont. | bekend |
 
 ## Wat niet is bekeken
 
 - De echte inlogronde bij SSO Rijk. De ronde is tegen een lokale Keycloak en met nagebootste antwoorden getest; het echte gedrag (welke gegevens, hoe vers) blijkt bij de eerste login.
 - Het platform zelf: de ingress, TLS, het netwerk tussen de onderdelen, de opslag van geheimen, de back-ups.
-- De federatie tussen organisaties met een echte tegenpartij. Een voorbeeldinstantie federeert alleen met andere voorbeeldinstanties, in een eigen FSC-groep (ADR 0054); daarbuiten weigert grip te starten als federatie aan staat. De grens tussen voorbeelden en echt werk staat in [toegang.md](toegang.md#voorbeelden-en-echt-werk).
+- De federatie tussen organisaties met een echte tegenpartij. Een voorbeeldinstantie federeert alleen met andere voorbeeldinstanties, in een eigen FSC-groep (ADR 0054); daarbuiten weigert grip te starten als federatie aan staat. De grens tussen voorbeelden en echt werk staat in [toegang](toegang.md#voorbeelden-en-echt-werk).
 - De pdf in elke browser. Het beleid op pagina's is gemeten in Chrome.
 - Mail met een echte mailserver. Een voorbeeldinstantie verstuurt niets; de opbouw van een bericht is in de code gelezen.
 - Verschillen in antwoordtijd tussen "bestaat niet" en "geen toegang". De antwoorden zelf zijn gelijk; de tijd is niet gemeten.
@@ -132,7 +132,7 @@ Code kan dit niet regelen. De Baseline Informatiebeveiliging Overheid (BIO) is h
 | **Een risicoanalyse en classificatie** van de gegevens (BIO): grip bevat tarieven, inzet en namen van medewerkers. | niet geregeld |
 | **Een gegevensbeschermingseffectbeoordeling** voordat er echte personen in staan. | niet geregeld |
 | **Afspraken over logging en bewaking**: wie leest het logboek, wie krijgt een signaal bij een reeks geweigerde logins. | niet geregeld |
-| **Beheer van sleutels**: wie maakt het sessiegeheim en de ondertekensleutel, waar staan ze, wanneer worden ze vervangen. De stappen staan in [uitrol-zad.md](uitrol-zad.md). | beschreven, niet belegd |
+| **Beheer van sleutels**: wie maakt het sessiegeheim en de ondertekensleutel, waar staan ze, wanneer worden ze vervangen. De stappen staan in [uitrollen op ZAD](uitrol-zad.md). | beschreven, niet belegd |
 | **Bijhouden van afhankelijkheden**: een geautomatiseerde melding bij een nieuwe kwetsbaarheid in een bibliotheek. | niet geregeld |
 
 ## Wat het platform moet leveren
@@ -152,4 +152,4 @@ Niets van wat open staat hoeft de eerste uitrol van een voorbeeldinstantie tegen
 1. Zet `TRUSTED_PROXIES` op het bereik van de ingress en van de frontend, en controleer in het logboek dat een login het adres van de bezoeker laat zien en niet dat van de proxy.
 2. Houd `EXAMPLE_VISITORS` zo kort als kan. Wie op de lijst staat, kan alles in de voorbeeldinstantie zien en wijzigen tot de nachtelijke terugzetting.
 
-Voor een instantie met echte gegevens geldt de tabel onder [Wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen): eerst de pentest en een meldpunt.
+Voor een instantie met echte gegevens geldt de tabel onder [wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen): eerst de pentest en een meldpunt.

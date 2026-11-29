@@ -2,7 +2,7 @@
 
 Status: voorgesteld (2026-11-04)
 
-Vult aan: [0028 Een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md)
+Vult aan: [0028 een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md)
 
 ## Context
 

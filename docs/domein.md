@@ -39,7 +39,7 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Aanlevering | `billing_delivery` | Wat voor één factuurperiode aan de financiële administratie is gegeven, met het factuurverzoek als bewaard document |
 | Factuurverzoek | `factuurverzoek` | Het document van een aanlevering: bedrag, factuuradres, afspraak en specificatie per maand |
 | Nog aan te leveren | `to_deliver` | De vastgestelde inzet van afgesloten maanden, geprijsd, min wat is aangeleverd |
-| Moment | `Gram`, type `chronolexogram.<feit>` | Eén vastgelegd feit op het pad naar een opdracht: wie stelde wat vast, wanneer. Zie [kroniek.md](kroniek.md) |
+| Moment | `Gram`, type `chronolexogram.<feit>` | Eén vastgelegd feit op het pad naar een opdracht: wie stelde wat vast, wanneer. Zie [kroniek van een opdracht](kroniek.md) |
 | Stand op ... | `fold`, `Ledger` | Hoe opdracht, begroting, offerte en verloop er op een moment voorstonden, afgeleid uit de feiten tot en met dat moment |
 | Besluit | `decretogram` | Een feit waarin wie het vaststelt hier zelf besluit. Een besluit dat elders is genomen en hier alleen wordt vastgelegd (een pdf, een binnenkomend akkoord, een afwijzing die iemand voor een ander noteert) is er geen. De andere soorten (`executogram`, `lexogram`, `general`) krijgen geen merkteken op het scherm |
 | Gefactureerd | `invoiced` | Er is een factuur verstuurd. Grip weet dat alleen doordat iemand het heeft vastgelegd; tot dan heet geen bedrag gefactureerd |
@@ -71,7 +71,7 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Uw kenmerk | `client_reference` | Het eigen kenmerk van de opdrachtgever, zoals een zaak- of ordernummer. Optioneel, bij het maken van de offerte |
 | Echtheidskenmerk | `snapshot_hash` | Een code die uit de inhoud van een offerte is berekend (de hash). Dezelfde code staat in het akkoord, zodat vaststaat dat er voor precies deze offerte is getekend. Op scherm en document heet het echtheidskenmerk, nooit hash |
 | Bestandskenmerk | `document_sha256` | Een code die uit het pdf-bestand van een offerte is berekend. Hiermee is na te gaan dat een pdf precies het vastgelegde bestand is |
-| Bewijs | `decision_evidence` | Het bestand bij een besluit (akkoord, afwijzing, interne goedkeuring, terugsturen) waarmee buiten grip is na te gaan wie wat besloot over welk document. Zie `docs/bewijs.md`. Een besluit van voor het bewijs heet "zonder bewijspakket vastgelegd" |
+| Bewijs | `decision_evidence` | Het bestand bij een besluit (akkoord, afwijzing, interne goedkeuring, terugsturen) waarmee buiten grip is na te gaan wie wat besloot over welk document. Zie [bewijs van een besluit](bewijs.md). Een besluit van voor het bewijs heet "zonder bewijspakket vastgelegd" |
 | Tekenlink | `quote_invitation` | De link waarmee één uitgenodigde persoon een offerte opent en tekent. Werkt 30 dagen, is in te trekken en te verlengen |
 | Akkoord | `quote_acceptance` | De vastlegging dat de opdrachtgever een offerte heeft aanvaard |
 | Interne goedkeuring | `quote_approval` | De goedkeuring van een gemaakte offerte binnen de eigen organisatie, voordat ze wordt aangeboden. Per instantie in te stellen: nooit, altijd of vanaf een bedrag. Gaat over precies de bytes van die offerte en blijft intern |
@@ -89,7 +89,7 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Bijlage | `stored_document` | Een bestand dat bij precies een object hoort, zoals de ontvangen factuur bij een factuurregel of de getekende offerte bij een akkoord |
 | Vacature | `vacancy` | Een open rol op een begrotingsregel, met het soort vacature, het soort contract, de stappen van de procedure en een vacaturetekst. Een opengestelde vacature heet op het scherm vacature, geen open rol |
 | Open rol | `open_role` | Een rol zonder persoon: het deel van een personeelsregel dat niemand vult, ook als er een vacature voor loopt. Een vacature zonder begrotingsregel is geen open rol. De FTE van een open rol is het open deel van de regel, ook als de vacature om iets anders vraagt. Het bord toont alle open rollen, met de stand van hun vacature |
-| Standaardtekst | `vacancy_text_template` | De tekst per rol waarmee een vacaturetekst begint, met gedeelde onderdelen die een keer zijn opgeslagen. Zie `docs/vacatureteksten.md` |
+| Standaardtekst | `vacancy_text_template` | De tekst per rol waarmee een vacaturetekst begint, met gedeelde onderdelen die een keer zijn opgeslagen. Zie [vacatureteksten](vacatureteksten.md) |
 | Taak | `task` | Wat iemand moet doen, ontstaan uit een feit en gesloten door een feit. Op het scherm in twee groepen: "Te doen" en "Wacht op anderen" |
 | Stand | `course` | Waar een opdracht of vacature staat, wat de volgende stap is en wie aan zet is. De kolom in een lijst heet "Stand"; de zin begint met "Jij:" of "Wacht op" |
 | Stap overnemen | `takeover` | Een stap van een ander doen als je de zaak leidt en de handeling zelf al mag. Zie ADR 0048 |
@@ -97,11 +97,11 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Wat is er gebeurd | `updates` | Het nieuws voor de lezer: een selectie uit de gebeurtenissen die hem aangaan. Zie ADR 0043 |
 | Passkey | `passkey_credential` | Een sleutel op het eigen apparaat, om opnieuw in te loggen en om een besluit te bevestigen. Onder "Beveiliging" in het accountmenu |
 | Afzender | `quote.sender` | De gegevens van de organisatie op een offerte: naam, waar ze deel van is, adressen, contactpersoon en ondertekenaar. Onder Beheer |
-| Start | `start` | De startpagina: wat er voor de lezer te doen is, wat voor hem speelt en wat nieuw is. Zie ADR 0055 en `docs/ontwerp.md` |
+| Start | `start` | De startpagina: wat er voor de lezer te doen is, wat voor hem speelt en wat nieuw is. Zie ADR 0055 en [ontwerp van de schermen](ontwerp.md) |
 | Dossier sluiten, Gesloten op | `dossier_closed`, `dossier_closed_on` | Het dossier van een afgeronde, verantwoorde of geannuleerde opdracht sluiten, op een dag tot en met vandaag en niet voor de laatste wijziging aan de opdracht. Vanaf die dag loopt de bewaartermijn, en de opdracht verandert niet meer. Niet te verwarren met de fase Afgesloten (de status) of een afgesloten maand. Zie ADR 0057 |
 | Heropen dossier | `dossier_reopened` | Een gesloten dossier weer openen, zodat de opdracht kan veranderen. Er loopt dan geen bewaartermijn meer. Alleen de beheerder doet het, met een reden die in de kroniek komt |
 | Houd dossier open | `dossier_kept_open` | Vastleggen dat een dossier open blijft, na het voorstel om het te sluiten. Het telt als activiteit: het volgende voorstel komt pas na een nieuwe periode zonder wijziging |
-| Verwijder een tekst, Tekst verwijderd | `restate_fact`, `fact_restated` | Een getypte tekst die er nooit in hoorde uit een moment halen. Grip wist het feit en legt het opnieuw vast zonder die tekst: het herstelfeit. Alleen de beheerder. Zie ADR 0057 en `docs/kroniek.md` |
+| Verwijder een tekst, Tekst verwijderd | `restate_fact`, `fact_restated` | Een getypte tekst die er nooit in hoorde uit een moment halen. Grip wist het feit en legt het opnieuw vast zonder die tekst: het herstelfeit. Alleen de beheerder. Zie ADR 0057 en [kroniek van een opdracht](kroniek.md) |
 | Voorstel om het dossier te sluiten | `dossier_due`, taakfeit `dossier_due_for_closing` | Een afgesloten opdracht met een open dossier die een jaar (instelling `dossier.propose_close_after_days`) niet is gewijzigd door een persoon of een andere organisatie. De eigenaar krijgt de taak "Sluit het dossier"; na `dossier.close_after_proposal_days` dagen sluit grip het dossier zelf |
 
 "Factuur" betekent in Grist een regel aan de inkoopkant, op een kostenpost. Het is geen verkoopfactuur. In grip heet die een factuurregel op een kostenpost. Wat grip richting de opdrachtgever oplevert heet factuurgegevens.
@@ -110,7 +110,7 @@ Grip verstuurt geen facturen. Het kent drie feiten met elk een eigen woord: aang
 
 ## Datamodel
 
-De tabellen en hun verwijzingen staan als diagram in [Datamodel](datamodel.md).
+De tabellen en hun verwijzingen staan als diagram in [datamodel](datamodel.md).
 
 Afspraken:
 
@@ -367,12 +367,12 @@ Een begrotingsregel houdt de categorie waarop ze is begroot. Na een promotie loo
 
 ## Schermen
 
-Zes plekken: Start, Taken, Opdrachten, Vacatures, Mensen en Geld, met Aanvragen voor wie aanvraagt of tekent en Beheer apart (ADR 0055 en 0059). Hoe een scherm is opgebouwd staat in [ontwerp.md](ontwerp.md).
+Zes plekken: Start, Taken, Opdrachten, Vacatures, Mensen en Geld, met Aanvragen voor wie aanvraagt of tekent en Beheer apart (ADR 0055 en 0059). Hoe een scherm is opgebouwd staat in [ontwerp van de schermen](ontwerp.md).
 
 - **Start**: wat er voor de lezer te doen is, per zaak; wat voor hem speelt, per recht en relatie; en wat nieuw is. Wie het geld van alle opdrachten leest, ziet er drie cijfers: verwacht totaal, investeerruimte en potentieel.
 - **Opdrachten**, met de weergaven Potentieel, Lopend en Afgesloten. Een opdracht opent op wat nu moet, met haar onderdelen als rijen. Begroting is tot het akkoord de invoer, en daarna per begrotingsregel Begroot, Gerealiseerde inzet, Nog gepland, Kosten, Verwacht totaal, Afwijking en Uitputting, met een totaalrij over de hele looptijd, de peildatum van de stand, de aandachtspunten en het verloop per maand. Team toont wie op de opdracht werkt, zonder bedragen.
 - **Vacatures**, met de weergaven Alle vacatures en Opengesteld. Een vacature opent op haar stappen als rijen.
-- **Mensen**: de lijst, het bord (inzet per persoon, per team of per opdracht, met de waarschuwingen van R14 en alle open rollen), Bezetting met de investeerruimte in tijd, en Declarabiliteit met de KPI per persoon, afgeschermd volgens [toegang.md](toegang.md).
+- **Mensen**: de lijst, het bord (inzet per persoon, per team of per opdracht, met de waarschuwingen van R14 en alle open rollen), Bezetting met de investeerruimte in tijd, en Declarabiliteit met de KPI per persoon, afgeschermd volgens [toegang](toegang.md).
 - **Geld**: Lopende opdrachten, Omzet, Investeerruimte, Potentieel, Kosten (met de dekking per kostenpost), Factureren over alle opdrachten, en Jaarverantwoording. De keuze van het jaar staat op de pagina die erop reageert.
 - **Tarieven**: een tijdlijn van tarievenkaarten, elk met een geldigheid.
 - **Offerte**: een brief. De kosten komen uit de begrotingsregels (per regel omschrijving, FTE, periode, categorie, maandtarief en bedrag; subtotalen per jaar; totaal); de tekst van de onderdelen schrijft een mens, met standaardteksten van de organisatie.
@@ -426,4 +426,4 @@ Elke vraag heeft een voorlopige keuze. De bouwer houdt die aan tot de Grist-form
 ## Open vragen die de import niet beantwoordt
 
 - Welke vorm heeft de export van factuurgegevens? Het financiële systeem en zijn formaat zijn niet bekend.
-- Hoe verrekenen onderdelen van het Rijk onderling: met een factuur of met een interne doorbelasting? Zie [openstaand.md](openstaand.md).
+- Hoe verrekenen onderdelen van het Rijk onderling: met een factuur of met een interne doorbelasting? Zie [wat op iemand wacht](openstaand.md).

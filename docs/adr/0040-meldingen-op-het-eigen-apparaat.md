@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0024 Taken](0024-taken-feiten-en-het-plan.md), [0028 Een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0031 De tekenlink gaat per mail](0031-tekenlink-per-mail.md), [0037 Passkeys, en grip als installeerbare applicatie](0037-passkeys-en-een-installeerbare-applicatie.md)
+Vult aan: [0024 taken](0024-taken-feiten-en-het-plan.md), [0028 een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0031 de tekenlink gaat per mail](0031-tekenlink-per-mail.md), [0037 passkeys, en grip als installeerbare applicatie](0037-passkeys-en-een-installeerbare-applicatie.md)
 
 ## Context
 
@@ -62,6 +62,6 @@ Hoe iemand verteld wil worden dat er iets wacht, is een voorkeur per persoon: me
 ## Gevolgen
 
 - Migratie `0033_push`: apparaten, de voorkeur, de wachtrij, wat al gemeld is, en de cursor.
-- Het platform levert een geheim (het sleutelpaar) en moet uitgaand https toestaan naar de diensten van de browserleveranciers. Zie [meldingen.md](../meldingen.md).
+- Het platform levert een geheim (het sleutelpaar) en moet uitgaand https toestaan naar de diensten van de browserleveranciers. Zie [meldingen](../meldingen.md).
 - Een ander sleutelpaar beeindigt alle aanmeldingen: mensen zetten meldingen dan opnieuw aan.
 - De worker moet draaien; zonder worker wordt er niets gemeld.

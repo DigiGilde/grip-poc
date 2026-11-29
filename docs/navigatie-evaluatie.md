@@ -53,7 +53,7 @@ Het dagelijkse werk bereikt iemand via een taak en speelt zich af binnen een opd
 
 ### Wie heeft wat hoe vaak nodig
 
-Afgeleid uit `docs/domein.md`, `docs/toegang.md`, de taken en wat een pagina iemand laat doen.
+Afgeleid uit [domein](domein.md), [toegang](toegang.md), de taken en wat een pagina iemand laat doen.
 
 | Lezer | Dagelijks | Wekelijks | Maandelijks of per kwartaal | Zelden |
 |---|---|---|---|---|

@@ -161,6 +161,11 @@ const RetentionPage = page(
   'RetentionPage',
   PATHS.retention,
 );
+const MandateRegulationPage = page(
+  () => import('@/features/mandates/MandateRegulationPage'),
+  'MandateRegulationPage',
+  PATHS.mandateRegulation,
+);
 const SenderPage = page(
   () => import('@/features/quote-letter/SenderPage'),
   'SenderPage',
@@ -453,6 +458,7 @@ export function AppRoutes() {
               </AdminOnly>
             }
           />
+          <Route path={PATHS.mandateRegulation} element={<MandateRegulationPage />} />
           {/* One route for the list and an open peer, so opening one keeps the list. */}
           <Route path={`${PATHS.peers}/:peerId?`} element={<PeersPage />} />
           <Route

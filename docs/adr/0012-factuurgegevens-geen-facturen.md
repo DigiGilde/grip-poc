@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Aangevuld door: [0023 Aangeleverd is niet gefactureerd](0023-aangeleverd-is-niet-gefactureerd.md)
+Aangevuld door: [0023 aangeleverd is niet gefactureerd](0023-aangeleverd-is-niet-gefactureerd.md)
 
 ## Context
 

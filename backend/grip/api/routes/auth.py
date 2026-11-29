@@ -562,6 +562,9 @@ async def auth_status(
                 ),
             )
         ),
+        reads_mandate_regulation=await may(
+            decider, subject, Action.READ_MANDATE_REGULATION, Resource.instance()
+        ),
         passkey_login=passkey_login,
         passkey_session=is_passkey_session(request.session),
         example=settings.is_example,

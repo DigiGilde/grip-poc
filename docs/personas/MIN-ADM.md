@@ -57,7 +57,7 @@ Geen mandaat om te verplichten. De prestatieverklaring tekent een budgethouder o
 
 - **Prestatieverklaring.** Geen stap waarin de opdrachtgever per factuurperiode verklaart dat geleverd is, met bewijs.
 - **Verplichtingen met kasprognose.** Een akkoord wordt geen verplichting waar een factuur onder valt.
-- **Verrekenen tussen onderdelen.** De vragen aan de financiële administratie staan open (openstaand.md, ADR 0039).
+- **Verrekenen tussen onderdelen.** De vragen aan de financiële administratie staan open ([wat op iemand wacht](../openstaand.md), ADR 0039).
 - **Meekijken bij de opdrachtgever.** Geen overzicht van ontvangen offertes, akkoorden en facturen voor wie niet aanvraagt of tekent.
 
 ## Bronnen

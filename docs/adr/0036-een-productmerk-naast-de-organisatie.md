@@ -12,7 +12,7 @@ Het rijkslogo en de huisstijl zijn voorbehouden aan de Rijksoverheid en aan wie 
 
 ## Besluit
 
-1. **Twee lagen, overal uit elkaar gehouden.** Het product is grip en is overal gelijk. De organisatie is een instelling van de instantie. Elke plek toont beide op een vaste manier; de tabel staat in [Het merk van grip](../merk.md).
+1. **Twee lagen, overal uit elkaar gehouden.** Het product is grip en is overal gelijk. De organisatie is een instelling van de instantie. Elke plek toont beide op een vaste manier; de tabel staat in [het merk van grip](../merk.md).
 2. **Een ingetogen productmerk.** Een haak die een balk vasthoudt, getekend op een raster met een dikte, in een kleur, in het blauw van het lint. Het is geen logo van een organisatie, staat nooit op de plek van het rijkslogo en nooit op een document van de organisatie.
 3. **Het rijkslogo is geen pictogram van grip.** Het pictogram van het tabblad en van de app is het productmerk. Het rijkslogo blijft waar het hoort: op het briefhoofd van een organisatie die het mag voeren.
 4. **Een bron.** De tekening staat in `frontend/brand/mark.svg`. Alle pictogrammen komen daaruit met `just brand` en worden vastgelegd in de repo.
@@ -30,4 +30,4 @@ Het rijkslogo en de huisstijl zijn voorbehouden aan de Rijksoverheid en aan wie 
 
 ## Later gewijzigd (2026-10-09)
 
-De keuze voor richting a is voorlopig. De beslissing over het merk ligt nog bij de opdrachtgever van grip; zie `docs/openstaand.md`.
+De keuze voor richting a is voorlopig. De beslissing over het merk ligt nog bij de opdrachtgever van grip; zie [wat op iemand wacht](../openstaand.md).

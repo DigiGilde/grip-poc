@@ -21,9 +21,9 @@ Deze dingen staan niet op GitHub. Neem de map `~/grip-overdracht` mee (ongeveer 
 | `wies-feat-grip-koppeling.bundle` | De branch `feat/grip-koppeling` van Wies, zeven commits, alleen lokaal | In een checkout van Wies: `git fetch ~/grip-overdracht/wies-feat-grip-koppeling.bundle feat/grip-koppeling:feat/grip-koppeling` |
 | `bouwmeester-corpus-context.bundle` | De branches `feat/corpus-context` en `feat/opdrachten-bij-node` van Bouwmeester, alleen lokaal | In een checkout van Bouwmeester: `git fetch ~/grip-overdracht/bouwmeester-corpus-context.bundle 'refs/heads/*:refs/heads/*'` |
 | `voorbeelden.tar.gz` | De echte voorbeelddocumenten (formulier, offertes, vacatureteksten). Bevat namen en bedragen; staat bewust buiten de repo | Uitpakken in de map van grip: `tar xzf ~/grip-overdracht/voorbeelden.tar.gz` |
-| `grip_preview.sql.gz` | De voorbeelddatabase met wat er met de hand aan is toegevoegd | Zie "De voorbeeldomgeving" hieronder |
+| `grip_preview.sql.gz` | De voorbeelddatabase met wat er met de hand aan is toegevoegd | Zie [de voorbeeldomgeving](#de-voorbeeldomgeving) hieronder |
 | `plan.md` | Het oorspronkelijke, goedgekeurde plan | Naslag |
-| `claude-memory/` | Wat de assistent over dit project heeft onthouden | Zie "De assistent" hieronder |
+| `claude-memory/` | Wat de assistent over dit project heeft onthouden | Zie [de assistent](#de-assistent) hieronder |
 
 Voor de eerste uitrol en voor gewoon doorwerken aan grip is alleen de repo nodig. De rest is voor wie aan Wies, Bouwmeester of de voorbeelddocumenten verder wil.
 
@@ -61,11 +61,11 @@ De lokale sleutels en certificaten onder `deploy/local/state` zijn gegenereerd e
 
 Een nieuwe sessie op de andere machine kent dit gesprek niet. Wat de stand draagt staat in de repo:
 
-- [openstaand.md](openstaand.md): alles wat op een mens wacht
-- [rondgang.md](rondgang.md): wat er getest is, wat werkt en wat niet
-- [plan.md](plan.md): de stand per stap van het plan
-- [uitrol-zad.md](uitrol-zad.md): de stappen voor de eerste uitrol
-- [ontwerp.md](ontwerp.md): de ontwerpregels
+- [Wat op iemand wacht](openstaand.md): alles wat op een mens wacht
+- [Rondgang door de interface](rondgang.md): wat er getest is, wat werkt en wat niet
+- [Plan](plan.md): de stand per stap van het plan
+- [Uitrollen op ZAD](uitrol-zad.md): de stappen voor de eerste uitrol
+- [Ontwerp van de schermen](ontwerp.md): de ontwerpregels
 - de besluiten in `adr/`
 
 Het geheugen van de assistent hoort bij de map waarin de repo staat. Zet de inhoud van `claude-memory/` in de geheugenmap van het project op de nieuwe machine; de assistent zegt in een nieuwe sessie waar die staat. De persoonlijke werkafspraken komen uit de eigen dotfiles en gaan daarmee al mee.
@@ -96,9 +96,9 @@ De twee bestanden met twee instanties gebruiken vaste databases en draaien daaro
 
 ## Wat nog moet gebeuren voor de eerste uitrol
 
-De hele servertest is groen en de lokale opstelling met Keycloak is nagelopen: twee hostnamen, de eerste beheerder op een lege database tot en met een getekende offerte, opnieuw inloggen bij het tekenen, en de voorbeeldmodus. Wat bewezen is en wat alleen op het platform te leren valt staat bovenaan [uitrol-zad.md](uitrol-zad.md).
+De hele servertest is groen en de lokale opstelling met Keycloak is nagelopen: twee hostnamen, de eerste beheerder op een lege database tot en met een getekende offerte, opnieuw inloggen bij het tekenen, en de voorbeeldmodus. Wat bewezen is en wat alleen op het platform te leren valt staat bovenaan [uitrollen op ZAD](uitrol-zad.md).
 
-1. Op het platform een project aanmaken, eerst voor een voorbeeldinstantie; de stappen staan in [uitrol-zad.md](uitrol-zad.md). Elke instantie krijgt een eigen ondertekensleutel als secret; zonder die sleutel legt een uitgerolde instantie geen besluit vast.
+1. Op het platform een project aanmaken, eerst voor een voorbeeldinstantie; de stappen staan in [uitrollen op ZAD](uitrol-zad.md). Elke instantie krijgt een eigen ondertekensleutel als secret; zonder die sleutel legt een uitgerolde instantie geen besluit vast.
 2. Het project en de sleutel van het platform in GitHub zetten. Draai dit zelf, zodat de sleutel nergens in een gesprek komt:
 
 ```
@@ -110,7 +110,7 @@ gh secret set ZAD_API_KEY --repo DigiGilde/grip-poc
 
 ## Wat op een antwoord van een mens wacht
 
-Alles staat in [openstaand.md](openstaand.md). Wat de uitrol of de eerste gebruikers raakt:
+Alles staat in [wat op iemand wacht](openstaand.md). Wat de uitrol of de eerste gebruikers raakt:
 
 - Eenmalige commando's voor een bestaande voorbeelddatabase van voor 9 oktober 2026: `just fix-internal-judges`, `just fix-role-po` en `just fix-open-places`. Ze zijn herhaalbaar; op een verse database zijn ze niet nodig.
 - Het clientgeheim van de ontwikkelclient voor de eerste echte login via SSO Rijk; daarna `just sso-check`.

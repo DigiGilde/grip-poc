@@ -21,6 +21,6 @@ De Engelse versie van het contract is nooit uitgebracht en heet achteraf 0.1.0. 
 ## Gevolgen
 
 - Wie het contract leest, een beleidsmedewerker of een bouwer bij een andere organisatie, ziet dezelfde woorden als in de schermen en in de documentatie.
-- Er is een vertaallaag aan de rand. De begrippenlijst in `docs/domein.md` is de bron voor die vertaling: UI-term, codenaam en nu ook contractterm.
+- Er is een vertaallaag aan de rand. De begrippenlijst in [domein](../domein.md) is de bron voor die vertaling: UI-term, codenaam en nu ook contractterm.
 - De implementatie in Bouwmeester moet worden aangepast aan de Nederlandse versie voordat ze wordt aangeboden.
 - De interne API van grip, tussen de eigen frontend en backend, is geen koppelvlak tussen organisaties en blijft Engels.

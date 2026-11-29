@@ -86,7 +86,7 @@ def test_the_ontwikkelportaal_image_checks_the_site_and_allows_search() -> None:
 
 def test_the_root_build_context_holds_only_the_portal_and_docs() -> None:
     """The ontwikkelportaal is built from the repository root; nothing else of
-    the repository, and no local secret, may reach that context."""
+    the repository than its pages, and no local secret, may reach that context."""
     lines = [
         line.strip()
         for line in (ROOT / ".dockerignore").read_text().splitlines()
@@ -96,6 +96,8 @@ def test_the_root_build_context_holds_only_the_portal_and_docs() -> None:
     assert [line for line in allowlist if line.startswith("!")] == [
         "!docs",
         "!ontwikkelportaal",
+        "!README.md",
+        "!CLAUDE.md",
     ]
     assert "**/.env" in allowlist
     assert "ontwikkelportaal/node_modules" in allowlist

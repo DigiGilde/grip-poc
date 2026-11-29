@@ -293,7 +293,16 @@ async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
     as_person(owner)
     resp = await client.get(URL)
     assert resp.status_code == 200
-    assert set(resp.json()) == {"regulation_id", "versions", "adoptions", "may_adopt"}
+    assert set(resp.json()) == {
+        "regulation_id",
+        "versions",
+        "adoptions",
+        "may_adopt",
+        "name",
+        "available",
+        "may_choose",
+        "in_force",
+    }
     assert resp.json()["may_adopt"] is True
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     as_person(hr)

@@ -36,6 +36,8 @@ class AuthStatus(BaseModel):
     # Whether the person may read at least one child instance under Geld,
     # Onderdelen (ADR 0064). For the navigation only.
     reads_children: bool = False
+    # Whether the person reads the mandate regulation. For the navigation only.
+    reads_mandate_regulation: bool = False
     guest: GuestSummary | None = None
     # Whether a passkey alone can log in here: the login page then offers it.
     passkey_login: bool = False

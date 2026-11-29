@@ -519,3 +519,46 @@ async def test_only_the_beheerder_changes_an_organisation(
     assert (
         await client.patch(f"{URL}/{town.id}", json={"instance_uri": None})
     ).status_code == 403
+
+
+async def test_an_instance_belongs_to_one_organisation_with_or_without_a_slash(
+    client, db_session, create_person, register
+):
+    await create_person("beheerder@example.org", functions=["beheerder"])
+    first = await client.post(
+        URL,
+        json={
+            "name": "Voorbeeld BV",
+            "instance_uri": " https://grip.voorbeeld.example/",
+        },
+    )
+    assert first.status_code == 201, first.text
+    assert first.json()["instance_uri"] == "https://grip.voorbeeld.example"
+
+    twin = await client.post(
+        URL,
+        json={
+            "name": "Voorbeeld Twee BV",
+            "instance_uri": "https://grip.voorbeeld.example/",
+        },
+    )
+    assert twin.status_code == 422, twin.text
+    assert "Voorbeeld BV" in twin.json()["detail"]
+
+    town = await _one(db_session, "Voorbeeldstad")
+    moved = await client.patch(
+        f"{URL}/{town.id}", json={"instance_uri": "https://grip.voorbeeld.example//"}
+    )
+    assert moved.status_code == 422, moved.text
+
+    upserted = await upsert_organisation(
+        db_session,
+        name="Voorbeeld Drie",
+        tooi_uri=None,
+        instance_uri="https://grip.drie.example/",
+    )
+    assert upserted.instance_uri == "https://grip.drie.example"
+    with pytest.raises(DomainValidationError):
+        await upsert_organisation(
+            db_session, name="Voorbeeld Vier", instance_uri="https://grip.drie.example"
+        )

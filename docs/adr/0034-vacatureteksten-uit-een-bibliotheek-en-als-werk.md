@@ -31,4 +31,4 @@ Een tekst wordt ook niet door één persoon in één keer geschreven. De aanvrag
 - De rollencatalogus krijgt bij het laden de rollen van de bibliotheek die er nog niet in staan.
 - De motivatie is nodig voor het aanvraagformulier, maar grip weigert een aanvraag zonder vastgestelde motivatie niet. Het scherm zegt het wel. Afdwingen is een vervolgbesluit.
 - Namen van personen staan nooit in een standaardtekst. Een test bewaakt dat voor de meegeleverde teksten.
-- Meer over de analyse van de voorbeelden en over wat naar het model gaat staat in `docs/vacatureteksten.md`.
+- Meer over de analyse van de voorbeelden en over wat naar het model gaat staat in [vacatureteksten](../vacatureteksten.md).
