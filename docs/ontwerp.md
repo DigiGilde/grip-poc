@@ -30,6 +30,7 @@ Een scherm is af als het aan deze eisen voldoet. Meet ze in een browser; een tes
 - Geen zin die de interface uitlegt.
 - Geen melding over wat iets niet is.
 - Geen formulier dat standaard openstaat.
+- Een proefveld dat niets opslaat, zoals Proberen op Mandaatregeling, mag openstaan.
 - Geen foutmelding voordat iemand iets heeft ingevuld.
 - Hetzelfde feit staat één keer op het scherm.
 
