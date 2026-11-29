@@ -684,11 +684,12 @@ async def acceptance_refusal(
 ) -> tuple[str | None, int | None]:
     """What to tell a person whose acceptance was refused, given the decision's reason.
 
-    An insufficient mandate is told with the most it reaches. A mandate that
+    An insufficient mandate is told with the most it reaches; one that needs a
+    second signature, without. A mandate that
     reaches no amount (no chain, or a chain the regulation gives nothing) is
     not told.
     """
-    if reason == "mandate_unavailable":
+    if reason in ("mandate_unavailable", "mandate_joint_required"):
         return reason, None
     if reason != "mandate_insufficient":
         return None, None

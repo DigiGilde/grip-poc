@@ -204,6 +204,14 @@ async def test_an_acceptance_on_the_mandate_names_the_mandate(
         "regeling_versie": "2026-01-01",
         "regeling_sha256": found.sha256,
         "engine": "test-engine",
+        "keten": [
+            {
+                "positie": 0,
+                "functie": "directeur",
+                "organisatieonderdeel": "odi",
+                "sinds": (clock.today() - timedelta(days=30)).isoformat(),
+            }
+        ],
         "toelichting": MANDATE_BASIS_NOTE,
     }
 
@@ -221,6 +229,98 @@ async def test_an_acceptance_on_the_mandate_names_the_mandate(
     )
     assert checked.returncode == 0, checked.stdout + checked.stderr
     assert "regeling mandaatregeling_voorbeeld" in checked.stdout
+
+
+async def test_an_acceptance_on_a_sub_mandate_names_the_chain(
+    client, db_session, cast, act_as, received, mandate_engine, create_person
+):
+    from grip.mandates import sub_mandates
+
+    register_event_handlers()
+    director = await create_person("dirk@example.org", name="Dirk Directeur")
+    await adopt_mandate(
+        db_session, cast, [(director, "directeur"), (cast.requester, "afdelingshoofd")]
+    )
+    since = clock.today() - timedelta(days=5)
+    given = await sub_mandates.record_grant(
+        db_session,
+        giver=director,
+        giver_function="directeur",
+        receiver=cast.requester,
+        receiver_function="afdelingshoofd",
+        organisation_part="odi",
+        maximum_cents=None,
+        may_pass_on=False,
+        effective_from=since,
+        decision_reference="Besluit kenmerk 4711 (voorbeeld)",
+        consent=None,
+        recorded_by=director,
+    )
+    act_as(cast.requester)
+    evidence_id = await _decide(client, received.quote, "accept_received")
+    evidence = await db_session.get(DecisionEvidence, evidence_id)
+    authority = parse_statement(bytes(evidence.statement))["bevoegdheid"]
+    assert (authority["grondslag"], authority["recht"]) == ("mandaat", "afdelingshoofd")
+    assert authority["keten"] == [
+        {
+            "positie": 0,
+            "functie": "directeur",
+            "organisatieonderdeel": "odi",
+            "sinds": (clock.today() - timedelta(days=30)).isoformat(),
+        },
+        {
+            "positie": 1,
+            "functie": "afdelingshoofd",
+            "organisatieonderdeel": "odi",
+            "sinds": since.isoformat(),
+            "ondermandaat": str(given.id),
+        },
+    ]
+    raw = bytes(evidence.statement).decode()
+    for absent in ("Besluit kenmerk 4711", "Dirk Directeur", "dirk@example.org"):
+        assert absent not in raw
+    assert str(director.id) not in raw
+
+
+async def test_a_joint_mandate_refuses_with_its_own_reason(
+    client, db_session, cast, act_as, received, mandate_engine, monkeypatch
+):
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+    from grip.models.decision_proof import SigningIntent
+    from tests.mandates.stub_engine import contract_engine
+
+    from .conftest import MANDATE_MAXIMA
+
+    authorize_url = await _intent_on_the_mandate(
+        client, db_session, cast, act_as, received
+    )
+    answer = contract_engine(MANDATE_MAXIMA)
+
+    # Between the button and the return, the amount comes to need a co-signer.
+    def joint(*args, **kwargs):
+        evaluation = answer(*args, **kwargs)
+        outputs = dict(evaluation.outputs)
+        if "medeondertekening_vereist" in outputs:
+            outputs["medeondertekening_vereist"] = True
+            outputs["aantal_medeondertekenaars"] = 1
+        return regelrecht.Evaluation(
+            outputs=outputs,
+            law_id=evaluation.law_id,
+            article=evaluation.article,
+            engine_version=evaluation.engine_version,
+            regulation_hash=evaluation.regulation_hash,
+            receipt=evaluation.receipt,
+        )
+
+    service.clear_covers_cache()
+    monkeypatch.setattr(regelrecht, "evaluate", joint)
+    await _refused_with(
+        client, db_session, received, authorize_url, "mandate_joint_required"
+    )
+    intent = await db_session.scalar(select(SigningIntent))
+    assert intent.failure == "mandate_joint_required"
+    service.clear_covers_cache()
 
 
 async def test_a_rejection_on_the_mandate_names_the_mandate(

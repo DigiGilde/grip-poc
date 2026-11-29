@@ -60,8 +60,9 @@ Heeft de instantie een mandaatregeling vastgesteld (ADR 0063), dan beslist een p
 | `regeling`, `regeling_versie` | De vastgestelde regeling en de versie die op de dag van het besluit gold |
 | `regeling_sha256` | De hash van het regelingbestand zoals het is vastgesteld |
 | `engine` | De versie van de engine van RegelRecht die de regeling uitvoerde |
+| `keten` | De keten van het besluit tot de ondertekenaar: per schakel `positie`, `functie`, `organisatieonderdeel`, `sinds` en bij een ondermandaat het id ervan (`ondermandaat`); geen namen en geen kenmerk |
 
-Een verklaring op een recht of een uitnodiging heeft deze vier laatste velden niet, en blijft zoals ze was. Bewezen is dat de instantie verklaarde zich op dit mandaat te baseren, met deze regeling en deze engine. Niet bewezen is dat de vaststelling en de functie juist zijn vastgelegd; wie dat wil nagaan, voert het regelingbestand met deze hash zelf uit met de functie en het totaal van de offerte.
+Een verklaring op een recht of een uitnodiging heeft deze vijf laatste velden niet, en blijft zoals ze was. Bewezen is dat de instantie verklaarde zich op dit mandaat te baseren, met deze regeling en deze engine. Niet bewezen is dat de vaststelling en de functie juist zijn vastgelegd; wie dat wil nagaan, voert het regelingbestand met deze hash zelf uit met de functie en het totaal van de offerte.
 
 ## Wat een bundel niet bewijst
 

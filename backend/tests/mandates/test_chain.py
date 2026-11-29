@@ -373,6 +373,10 @@ async def test_no_maximum_covers_any_amount(db_session, create_person, monkeypat
     assert await service.acceptance_refusal(
         db_session, sg.id, "mandate_insufficient", 10**13
     ) == (None, None)
+    # A second signature is told as such, without a maximum.
+    assert await service.acceptance_refusal(
+        db_session, sg.id, "mandate_joint_required", 10**13
+    ) == ("mandate_joint_required", None)
 
     subject = Subject.for_person(sg.id, frozenset())
     decider = LocalDecider(InMemoryRelationSource(mandate_reaches={sg.id: reach}))
