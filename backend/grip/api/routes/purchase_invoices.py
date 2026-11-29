@@ -11,7 +11,16 @@ from datetime import date
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.access import (
@@ -130,7 +139,7 @@ async def _out(
             invoice.status == "rejected" and approves and me in view.above_rejector
         ),
         may_retract_rejection=(
-            invoice.status == "rejected" and me == invoice.rejected_by_id
+            invoice.status == "rejected" and me == invoice.rejected_by_id and declares
         ),
         may_request_approval=open_for_approval and records,
         may_withdraw=(
@@ -150,7 +159,8 @@ async def _one(
     db: AsyncSession, decider: Decider, subject: Subject, invoice: PurchaseInvoice
 ) -> dict[str, Any]:
     item = await _out(decider, subject, await view_of(db, invoice))
-    assert item is not None
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Niet gevonden")
     return item
 
 
@@ -232,11 +242,11 @@ async def record_purchase_invoice(
     actor: CurrentPerson,
     subject: CurrentSubject,
     decider: AccessDecider,
-    supplier: Annotated[str, Form()],
-    invoice_number: Annotated[str, Form()],
+    supplier: Annotated[str, Form(min_length=1, max_length=200)],
+    invoice_number: Annotated[str, Form(min_length=1, max_length=100)],
     invoice_date: Annotated[date, Form()],
     amount_cents: Annotated[int, Form()],
-    obligation_kind: Annotated[str, Form()],
+    obligation_kind: Annotated[str, Form(max_length=10)],
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
@@ -297,11 +307,11 @@ async def replace_purchase_invoice(
     actor: CurrentPerson,
     subject: CurrentSubject,
     decider: AccessDecider,
-    supplier: Annotated[str, Form()],
-    invoice_number: Annotated[str, Form()],
+    supplier: Annotated[str, Form(min_length=1, max_length=200)],
+    invoice_number: Annotated[str, Form(min_length=1, max_length=100)],
     invoice_date: Annotated[date, Form()],
     amount_cents: Annotated[int, Form()],
-    obligation_kind: Annotated[str, Form()],
+    obligation_kind: Annotated[str, Form(max_length=10)],
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:

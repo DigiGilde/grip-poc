@@ -30,6 +30,7 @@ from grip.services.errors import NotFoundError
 from grip.services.pricing import to_calc_cost_item, to_calc_invoice_line
 from grip.services.stored_documents import PURCHASE_INVOICE
 
+NO_RESPONSIBLE = purchase_invoices.NO_RESPONSIBLE
 _OPEN = ("awaiting", "rejected")
 _NO_APPROVER = {
     "beyond_organisation": (
@@ -53,7 +54,7 @@ class CourseEntry:
 @dataclass(frozen=True)
 class InvoiceView:
     invoice: PurchaseInvoice
-    colleague_id: UUID
+    colleague_id: UUID | None
     # The responsible colleague, their manager and so on, up to and including
     # the approver.
     line: tuple[UUID, ...]
@@ -200,9 +201,14 @@ async def invoice_document(
 
 async def view_of(session: AsyncSession, invoice: PurchaseInvoice) -> InvoiceView:
     colleague_id = await purchase_invoices.responsible_id(session, invoice)
-    approver, why, whole, line = await _approver_and_line(
-        session, invoice, colleague_id
-    )
+    approver: UUID | None = None
+    why: str | None = NO_RESPONSIBLE
+    whole: list[UUID] = []
+    line: list[UUID] = []
+    if colleague_id is not None:
+        approver, why, whole, line = await _approver_and_line(
+            session, invoice, colleague_id
+        )
     rejector = invoice.rejected_by_id
     above = whole[whole.index(rejector) + 1 :] if rejector in whole else []
     names = await _names(session, {approver})
