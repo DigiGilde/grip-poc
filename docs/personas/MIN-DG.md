@@ -17,7 +17,7 @@ grips:
   - instantie: Ministerie van BZK voorbeeld
     toegang: account
     rechten: [lezer]
-    relaties: [eigenaar]
+    relaties: [eigenaar, leidinggevende]
     voorbeeldpersoon: Dorien Digitalisering
     dataset: bzk
 ---

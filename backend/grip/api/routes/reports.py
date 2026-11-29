@@ -28,13 +28,13 @@ from grip.api.routes.assignment_finance import figures_out
 from grip.calc import Month
 from grip.core import clock
 from grip.core.config import Settings, get_settings
+from grip.federation.models import Peer
 from grip.federation.outway import OutwayClient
 from grip.federation.routes import get_outway_client
 from grip.schema.children import (
     ChildAssignmentOut,
     ChildCountOut,
     ChildOut,
-    ChildrenOut,
 )
 from grip.schema.kpi import KpiOut
 from grip.schema.overview import TotalsOut
@@ -94,7 +94,7 @@ _CLIENT_CLASSES = frozenset({A, B})
 _STAFFING_CLASSES = schema_classes(ReportStaffingOut)
 _REPORT_CLASSES = schema_classes(AssignmentReportOut) - _STAFFING_CLASSES
 _KPI_CLASSES = schema_classes(KpiOut)
-_CHILDREN_CLASSES = schema_classes(ChildrenOut)
+_CHILD_CLASSES = schema_classes(ChildOut)
 _CHILD_COUNT_CLASSES = schema_classes(ChildCountOut)
 
 # The printable report is a page of its own: it gets a policy that allows its
@@ -746,34 +746,52 @@ def _child_out(child: children.ChildOverview) -> ChildOut:
     )
 
 
+async def _readable_children(access: RequestAccess, db: DbSession) -> list[Peer]:
+    """The children the reader may read, sorted by name."""
+    return [
+        peer
+        for peer in await children.child_instances(db)
+        if await access.may(Action.READ, Resource.child_instance(peer.peer_id), A)
+    ]
+
+
 @router.get("/children", response_model=None)
 async def get_children(
     access: RequestAccess,
     db: DbSession,
     outway: Annotated[OutwayClient, Depends(get_outway_client)],
 ) -> dict[str, Any]:
-    """The assignments of this instance's children, read from each child now.
+    """The assignments of the children the reader may read, read from each now.
 
-    Only for who reads the amounts of every assignment here.
+    Only those children are asked. A reader who may read none gets a 403,
+    unless they read the amounts of every assignment here.
     """
-    await access.require(*_ALL_FINANCIAL)
-    overviews = await children.children_overview(db, outway)
-    permitted = await access.classes(Resource.assignment(), _CHILDREN_CLASSES)
-    return build_response(
-        ChildrenOut(children=[_child_out(child) for child in overviews]), permitted
-    )
+    readable = await _readable_children(access, db)
+    if not readable:
+        await access.require(*_ALL_FINANCIAL)
+    overviews = await children.children_overview(readable, outway)
+    return {
+        "children": [
+            build_response(
+                _child_out(child),
+                await access.classes(
+                    Resource.child_instance(peer.peer_id), _CHILD_CLASSES
+                ),
+            )
+            for peer, child in zip(readable, overviews, strict=True)
+        ]
+    }
 
 
 @router.get("/children/count", response_model=None)
 async def get_children_count(access: RequestAccess, db: DbSession) -> dict[str, Any]:
-    """How many children this instance has, without asking them.
+    """How many children the reader may read, without asking them.
 
-    Gated like the reading itself; Geld uses it to show its row.
+    Geld uses it to show its row; zero for a reader who may read none.
     """
-    await access.require(*_ALL_FINANCIAL)
-    permitted = await access.classes(Resource.assignment(), _CHILD_COUNT_CLASSES)
     return build_response(
-        ChildCountOut(count=await children.count_children(db)), permitted
+        ChildCountOut(count=len(await _readable_children(access, db))),
+        _CHILD_COUNT_CLASSES,
     )
 
 

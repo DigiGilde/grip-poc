@@ -6,7 +6,7 @@ import { currentReportYear } from '@/features/reports/years';
 import { useInstance } from '@/layout/useInstance';
 import { LinkRows } from '@/ui/LinkRows';
 import { EmptyNotice, LoadError, Loading, Page } from '@/ui/layout';
-import { childCountKey, countsChildren, fetchChildCount } from './children';
+import { childCountKey, fetchChildCount } from './children';
 import { moneyRows } from './moneyRows';
 
 /**
@@ -39,7 +39,6 @@ export function MoneyPage() {
     queryKey: childCountKey,
     queryFn: fetchChildCount,
     retry: false,
-    enabled: countsChildren(steering.data),
   });
   const queries = [steering, investment, overview, costs];
   const failed = queries.find((query) => query.isError);

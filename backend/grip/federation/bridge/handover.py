@@ -101,10 +101,9 @@ async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReadin
 
 
 async def read_children(
-    db: AsyncSession, client: OutwayClient, *, timeout: float = 8.0
+    children: list[Peer], client: OutwayClient, *, timeout: float = 8.0
 ) -> list[ChildReading]:
-    """The hand-over of every child of this instance, sorted by name."""
-    children = await child_peers(db)
+    """The hand-over of each of these children, in their order."""
     return list(
         await asyncio.gather(*(_read(peer, client, timeout) for peer in children))
     )

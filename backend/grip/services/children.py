@@ -21,6 +21,7 @@ from grip.federation.bridge.handover import (
     child_peers,
     read_children,
 )
+from grip.federation.models import Peer
 from grip.federation.outway import OutwayClient
 
 # Code statuses as ``from_contract`` yields them; a child already said
@@ -116,13 +117,13 @@ def overview_of(reading: ChildReading) -> ChildOverview:
     )
 
 
+async def child_instances(db: AsyncSession) -> list[Peer]:
+    """The children of this instance, sorted by name; nothing is read from them."""
+    return await child_peers(db)
+
+
 async def children_overview(
-    db: AsyncSession, client: OutwayClient
+    peers: list[Peer], client: OutwayClient
 ) -> list[ChildOverview]:
-    """Every child of this instance, sorted by name, read now."""
-    return [overview_of(reading) for reading in await read_children(db, client)]
-
-
-async def count_children(db: AsyncSession) -> int:
-    """How many children this instance has; nothing is read from them."""
-    return len(await child_peers(db))
+    """These children, in their order, read now."""
+    return [overview_of(reading) for reading in await read_children(peers, client)]

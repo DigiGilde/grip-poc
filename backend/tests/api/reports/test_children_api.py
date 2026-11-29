@@ -20,12 +20,13 @@ from grip.access import (
     unclassified_fields,
 )
 from grip.core.config import get_settings
+from grip.federation.bridge.organisations import own_organisation
 from grip.federation.contract_loader import SERVICE_OPDRACHTVERKEER
 from grip.federation.models import PEER_ROLE_CHILD, Peer
 from grip.federation.outway import OutwayClient
 from grip.federation.routes import get_outway_client
 from grip.schema.children import ChildAssignmentOut, ChildOut, ChildrenOut
-from grip.services import assignments
+from grip.services import assignments, function_titles
 
 URL = "/api/reports/children"
 COUNT_URL = "/api/reports/children/count"
@@ -233,7 +234,7 @@ async def test_the_count_is_zero_without_children(as_person, lezer, outway):
     assert outway == []
 
 
-async def test_an_owner_of_one_assignment_may_not_count(
+async def test_an_owner_of_one_assignment_counts_none(
     as_person, create_person, db_session, outway
 ):
     owner = await create_person("eigenaar@example.org", name="Eva Eigenaar")
@@ -248,8 +249,126 @@ async def test_an_owner_of_one_assignment_may_not_count(
 
     response = await as_person(owner).get(COUNT_URL)
 
+    assert response.status_code == 200
+    assert response.json() == {"count": 0}
+    assert outway == []
+
+
+# -- the client side of a child: the owner and the line up to the director ----
+
+CHILD = "00000000000000000080"
+OTHER_CHILD = "00000000000000000082"
+
+
+async def _title(db_session, person, title: str, actor) -> None:
+    await function_titles.record(
+        db_session, person.id, title, date(2025, 1, 1), None, actor=actor
+    )
+
+
+@pytest.fixture
+async def client_line(create_person, db_session):
+    """An owner of an assignment given to a child, and the line above her.
+
+    Line: owner, director (directeur), dg (directeur-generaal, no right).
+    """
+    hr = await create_person("hr@example.org", name="Hedy Hr", functions=["hr"])
+    dg = await create_person("dg@example.org", name="Dirk Dg")
+    director = await create_person(
+        "dir@example.org",
+        name="Tara Teken",
+        functions=["tekenbevoegde"],
+        manager_id=dg.id,
+    )
+    owner = await create_person(
+        "anouk@example.org",
+        name="Ada Aanvraag",
+        functions=["aanvrager"],
+        manager_id=director.id,
+    )
+    below = await create_person(
+        "onder@example.org", name="Olaf Onder", manager_id=owner.id
+    )
+    await _title(db_session, director, "directeur", hr)
+    await _title(db_session, dg, "directeur-generaal", hr)
+
+    await _child(db_session, "Voorbeelddienst", CHILD, "$dochter")
+    await _child(db_session, "Andere dienst", OTHER_CHILD, "$andere")
+    own = await own_organisation(db_session)
+    contractor = await assignments.upsert_organisation(
+        db_session,
+        name="Voorbeelddienst",
+        instance_uri=f"https://grip.{CHILD}.example/",
+    )
+    await assignments.create_assignment_request(
+        db_session,
+        name="Aanvraag Voorbeelddienst 2026",
+        contractor_organisation_id=contractor.id,
+        client_organisation_id=own.id,
+        actor=owner,
+    )
+    await db_session.flush()
+    return {"owner": owner, "director": director, "dg": dg, "below": below}
+
+
+@pytest.mark.parametrize("who", ["owner", "director"])
+async def test_the_client_line_reads_only_its_own_child(
+    as_person, client_line, outway, who
+):
+    client = as_person(client_line[who])
+
+    response = await client.get(URL)
+    count = await client.get(COUNT_URL)
+
+    assert response.status_code == 200, response.text
+    (child,) = response.json()["children"]
+    assert child["name"] == "Voorbeelddienst"
+    assert child["budgeted_cents"] == 1_500_000
+    assert child["running"][0]["used_cents"] == 120_000
+    assert outway == ["$dochter"]
+    assert count.json() == {"count": 1}
+
+
+@pytest.mark.parametrize("who", ["dg", "below"])
+async def test_outside_the_client_line_there_is_nothing(
+    as_person, client_line, outway, who
+):
+    client = as_person(client_line[who])
+
+    response = await client.get(URL)
+    count = await client.get(COUNT_URL)
+
     assert response.status_code == 403
     assert outway == []
+    assert count.json() == {"count": 0}
+
+
+async def test_a_reader_of_all_figures_still_reads_every_child(
+    as_person, client_line, lezer, outway
+):
+    response = await as_person(lezer).get(URL)
+    count = await as_person(lezer).get(COUNT_URL)
+
+    assert [c["name"] for c in response.json()["children"]] == [
+        "Andere dienst",
+        "Voorbeelddienst",
+    ]
+    assert sorted(outway) == ["$andere", "$dochter"]
+    assert count.json() == {"count": 2}
+
+
+async def test_a_planner_without_a_rule_gets_a_403(
+    as_person, client_line, create_person, outway
+):
+    planner = await create_person(
+        "planner@example.org", name="Pim Planner", functions=["planner"]
+    )
+
+    response = await as_person(planner).get(URL)
+
+    assert response.status_code == 403
+    assert outway == []
+    assert (await as_person(planner).get(COUNT_URL)).json() == {"count": 0}
 
 
 def _cents_keys(value: Any) -> list[str]:

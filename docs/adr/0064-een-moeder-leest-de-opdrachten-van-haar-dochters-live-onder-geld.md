@@ -12,7 +12,12 @@ De eigenaar gaf vooraf akkoord dat de ontwerper de keuzes maakt en bouwt. Ze sta
 
 **Waar.** Onder Geld staat een rij "Onderdelen", alleen bij een instantie met dochters, met het aantal als korte waarde. De rij leidt naar de pagina `/geld/onderdelen`. Het onderdeel hoort bij Geld en niet bij een eigen plek: het gaat om cijfers, en de lezers van Geld zijn de mensen die het moeten zien. Het woord dochter staat niet op het scherm: de pagina heet "Onderdelen".
 
-**Voor wie.** Alleen wie onder Geld de cijfers over alle opdrachten mag lezen: de beheerder en de lezer. Wie één opdracht ziet, ziet de rij niet en krijgt van de server een 403. De server beslist; de balk volgt.
+**Voor wie.** Wie onder Geld de cijfers over alle opdrachten mag lezen, de beheerder en de lezer, leest elke dochter. Daarnaast leest de opdrachtgeverskant van een dochter die ene dochter (besluit van de eigenaar, 29 november 2026):
+
+- de eigenaar van een opdracht in deze grip waarvan deze instantie de opdrachtgever is en de organisatie van de dochter de opdrachtnemer. De dochter en de organisatie horen bij elkaar door de basis-URI: `peer.base_uri` is `organisation.instance_uri`, zoals bij elke andere peer. De TOOI-URI kan dat niet: MOZa voorbeeld en het Ministerie van BZK voorbeeld delen er een;
+- wie boven zo'n eigenaar staat in de lijn: via `manager_id` een stap per keer omhoog, tot en met de eerste persoon wiens functie op de dag van lezen "directeur" is. Is de eigenaar zelf directeur, dan staat er niemand boven haar in deze lijn. Zonder directeur gaat de lijn tot de top. Een kring of twintig stappen beëindigen de lijn ook.
+
+Afdelingen kent grip niet; die wachten. De beslissing loopt via `decide()` met de resource `child_instance` en het peer-id als eigenschap, voor de klassen A en B. De server haalt alleen de dochters op die de lezer mag lezen. Wie geen enkele dochter mag lezen en ook niet alle cijfers, krijgt een 403. Het aantal op Geld telt alleen de dochters die de lezer mag lezen, en is nul voor wie er geen mag lezen; de rij staat er zodra het aantal groter is dan nul, ook voor wie de cijfers alleen van de eigen opdrachten ziet.
 
 **Hoe opgehaald.** Elke keer dat iemand de pagina opent, vraagt de moeder `getHandoverAssignments` aan alle dochters tegelijk: de actieve peers aan dezelfde kant van de grens tussen voorbeeld en echt werk, met de rol dochter en een grant voor `grip-opdrachtverkeer`, op naam gesorteerd. Elke dochter krijgt een eigen grens van 8 seconden. Een antwoord wordt tegen het schema gecontroleerd. De moeder bewaart niets en heeft geen cache (ADR 0053).
 
@@ -34,7 +39,7 @@ Een opdracht in voorbereiding, afgewezen of geannuleerd laat de moeder weg. Per 
 
 Een dochter met een probleem heeft geen cijfers, ook niet uit een eerdere keer.
 
-**Aantal op Geld.** Het aantal op de rij komt uit een eigen route die alleen het register leest en de outway niet aanroept, zodat Geld niet wacht op de dochters.
+**Aantal op Geld.** Het aantal op de rij komt uit een eigen route die alleen het register en de eigen gegevens leest en de outway niet aanroept, zodat Geld niet wacht op de dochters.
 
 ## Gevolgen
 
@@ -44,3 +49,6 @@ Een dochter met een probleem heeft geen cijfers, ook niet uit een eerdere keer.
 - Een dochter die de moeder niet in haar register heeft, geeft `refused`. De beheerder van de dochter lost dat op met de koppeling, zoals bij elke andere koppeling.
 - Niet gebouwd en nog open: GDI die via BZK meeleest, volgen door een partij die geen moeder is, en bezetting, capaciteit, factuurgegevens en kosten van de dochter. Het scenario "GDI, BZK en MOZa" houdt de bijbehorende vragen.
 - Het onderdeel staat in de balk van de beheerder en de lezer van elke moeder. Of de lezers bij BZK allemaal MOZa mogen zien, is een keuze van de eigenaar van de moeder: de rol lezer geeft het nu aan allen.
+- In de dataset `bzk` leest Anouk Aanvraag MOZa voorbeeld als eigenaar van MOZa voorbeeld 2026, en Tess Teken als haar leidinggevende met de functie directeur. Dorien Digitalisering staat boven Tess en leest als lezer. Het ODI voorbeeld is bij BZK geen dochter, dus de opdracht aan ODI geeft niets.
+- Geld staat niet in de balk van wie alleen via de lijn leest en geen opdracht beheert, zoals Tess Teken. Zij bereikt Onderdelen alleen door `/geld` of `/geld/onderdelen` zelf in te typen. Een stap om dat op te lossen is een vlag in de sessie, zoals `decides_received_quotes`, die Geld aan de balk toevoegt; die is niet gebouwd.
+- Elke opdracht telt, in welke status ook: ook een eigenaar van een afgewezen, geannuleerde of lang afgeronde opdracht aan de dochter leest haar, en de lijn boven die eigenaar ook.

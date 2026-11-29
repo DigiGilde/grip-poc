@@ -313,6 +313,23 @@ describe('MoneyPage', () => {
     expect(container.querySelectorAll('nldd-list-item')).toHaveLength(7);
   });
 
+  it('offers Onderdelen to a reader who reads a child and no other figures', async () => {
+    mockApi({
+      '/api/reports/steering': { year: 2026 },
+      '/api/reports/investment': { year: 2026 },
+      '/api/overview': { year: 2026, rows: [] },
+      '/api/costs': { items: [], total: 0, page: 1, page_size: 50, year: 2026, may_create: false },
+      '/api/reports/children/count': { count: 1 },
+    });
+    const { container } = renderApp(<MoneyPage />, { path: '/geld' });
+    await waitFor(() => expect(container.querySelector('[text="Onderdelen"]')).not.toBeNull());
+    expect(
+      container.querySelector('[text="Onderdelen"]')?.closest('nldd-list-item'),
+    ).toHaveTextContent('1');
+    expect(container.querySelectorAll('nldd-list-item')).toHaveLength(1);
+    expect(screen.queryByText('Er zijn voor jou geen cijfers')).toBeNull();
+  });
+
   it('shows the rows it has when one source fails', async () => {
     mockApi({ ...routes, '/api/reports/investment': undefined });
     const fetchMock = vi.mocked(fetch);

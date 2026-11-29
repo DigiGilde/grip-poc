@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Steering } from '@/features/reports/api';
 import {
   assignmentRow,
   childProblemText,
   childrenRow,
-  countsChildren,
   quotedText,
   statusLabel,
   usedText,
@@ -156,17 +154,6 @@ describe('assignmentRow without a budget', () => {
 describe('usedText of a quote', () => {
   it('names the quote', () => {
     expect(plain(usedText(30_000, 900_000, true))).toBe('uitgeput € 300 van offerte € 9.000');
-  });
-});
-
-describe('countsChildren', () => {
-  const steering = (scope: 'all' | 'own') => ({ year: 2026, turnover: { scope } }) as Steering;
-
-  it('counts only for a reader with all the figures', () => {
-    expect(countsChildren(steering('all'))).toBe(true);
-    expect(countsChildren(steering('own'))).toBe(false);
-    expect(countsChildren({ year: 2026 })).toBe(false);
-    expect(countsChildren(undefined)).toBe(false);
   });
 });
 

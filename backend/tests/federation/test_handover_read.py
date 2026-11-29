@@ -21,7 +21,7 @@ from sqlalchemy.pool import NullPool
 
 from grip.core.config import get_settings
 from grip.federation import registry
-from grip.federation.bridge.handover import ChildReading, read_children
+from grip.federation.bridge.handover import ChildReading, child_peers, read_children
 from grip.federation.bridge.organisations import own_organisation
 from grip.federation.contract_loader import SERVICE_OPDRACHTVERKEER
 from grip.federation.events import register_event_handlers
@@ -193,7 +193,7 @@ async def _two_assignments(child: Instance) -> None:
 
 async def _read(parent: Instance, outway: OutwayClient, **kwargs: Any):
     async with parent.session() as db:
-        return await read_children(db, outway, **kwargs)
+        return await read_children(await child_peers(db), outway, **kwargs)
 
 
 async def test_the_parent_reads_the_assignments_of_its_child(family):

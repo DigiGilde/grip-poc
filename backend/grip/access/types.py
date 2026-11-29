@@ -174,6 +174,9 @@ class ResourceKind(StrEnum):
     LANGUAGE_MODEL = "language_model"
     # The function families and groups of the Functiegebouw Rijk.
     FUNCTION_FRAMEWORK = "function_framework"
+    # A child instance of this one, named by its FSC peer id in the property
+    # ``peer_id``: what it hands over to its parent (ADR 0064).
+    CHILD_INSTANCE = "child_instance"
 
 
 class PeerRole(StrEnum):
@@ -289,6 +292,10 @@ class Resource:
     @classmethod
     def instance(cls) -> Resource:
         return cls(ResourceKind.INSTANCE)
+
+    @classmethod
+    def child_instance(cls, peer_id: str) -> Resource:
+        return cls(ResourceKind.CHILD_INSTANCE, properties=(("peer_id", peer_id),))
 
 
 @dataclass(frozen=True)

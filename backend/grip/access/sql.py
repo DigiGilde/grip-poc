@@ -14,9 +14,9 @@ from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.orm import InstrumentedAttribute, aliased
 
-from grip.access.relations import Period, _overlaps
+from grip.access.relations import Period, _overlaps, in_line_up_to_director
 from grip.access.types import AssignmentRole, PeerRole
 from grip.core import changes, clock
 from grip.federation.models import Peer
@@ -26,6 +26,7 @@ from grip.models.cost import CostCoverage, CostItem
 from grip.models.organisation import Organisation
 from grip.models.person import Person
 from grip.models.quote import Quote, QuoteInvitation
+from grip.repositories.function_title import FunctionTitleRepository
 
 if TYPE_CHECKING:
     from grip.mandates.service import MandateOutcome
@@ -429,6 +430,56 @@ class SqlRelationSource:
         )
         base = peer.base_uri.rstrip("/") + "/"
         return any(isinstance(ref, str) and ref.startswith(base) for ref in refs or [])
+
+    async def _client_owners_of_child(self, peer_id: str) -> set[UUID]:
+        """Owners of an assignment this instance gives to the peer's organisation."""
+        peer = await self._peer(peer_id)
+        if peer is None or not peer.base_uri:
+            return set()
+        client = aliased(Organisation)
+        contractor = aliased(Organisation)
+        rows = await self._db.execute(
+            select(AssignmentRoleRow.person_id)
+            .join(Assignment, Assignment.id == AssignmentRoleRow.assignment_id)
+            .join(client, client.id == Assignment.client_organisation_id)
+            .join(contractor, contractor.id == Assignment.contractor_organisation_id)
+            .where(
+                AssignmentRoleRow.role == AssignmentRole.OWNER.value,
+                func.rtrim(client.instance_uri, "/")
+                == self._instance_base_uri.rstrip("/"),
+                func.rtrim(contractor.instance_uri, "/") == peer.base_uri.rstrip("/"),
+            )
+            .distinct()
+        )
+        return {row[0] for row in rows}
+
+    async def is_client_line_of_child(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        owners: set[UUID] = await self._once(
+            ("child_client_owners", peer_id),
+            lambda: self._client_owners_of_child(peer_id),
+        )
+        titles = FunctionTitleRepository(self._db)
+
+        async def manager_of(someone: UUID) -> UUID | None:
+            manager: UUID | None = await self._once(
+                ("manager_of", someone),
+                lambda: self._db.scalar(
+                    select(Person.manager_id).where(Person.id == someone)
+                ),
+            )
+            return manager
+
+        async def title_on(someone: UUID) -> str | None:
+            async def held() -> str | None:
+                row = await titles.held_on(someone, day)
+                return row.title if row is not None else None
+
+            title: str | None = await self._once(("title_on", someone, day), held)
+            return title
+
+        return await in_line_up_to_director(person_id, owners, manager_of, title_on)
 
     async def assignment_ids_for_person(
         self, person_id: UUID, today: date

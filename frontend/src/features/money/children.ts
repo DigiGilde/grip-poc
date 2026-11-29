@@ -1,7 +1,6 @@
 /** What the page Onderdelen says: the assignments of the child instances. */
 import { apiGet } from '@/api/client';
 import { STATUS_COLORS, STATUS_LABELS } from '@/features/assignments/labels';
-import type { Steering } from '@/features/reports/api';
 import { formatEuro, formatPeriod } from '@/lib/format';
 import { PATHS } from '@/paths';
 import type { LinkRow } from '@/ui/LinkRows';
@@ -108,11 +107,7 @@ export function assignmentRow(
   };
 }
 
-/** Whether to count the children: the server answers only who reads every assignment's amounts. */
-export const countsChildren = (steering: Steering | undefined) =>
-  steering?.turnover?.scope === 'all';
-
-/** The row on Geld: absent when there are no children. */
+/** The row on Geld: absent when the reader may read no child. */
 export function childrenRow(count: number | undefined): LinkRow | null {
   if (!count) return null;
   return { key: 'children', text: 'Onderdelen', href: PATHS.moneyChildren, end: String(count) };
