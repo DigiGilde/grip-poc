@@ -165,15 +165,14 @@ export function agencyGroupRows(groups: readonly AgencyGroup[]): LinkRow[] {
     }));
 }
 
-/** The units of an agency: a count per unit. */
-export function agencyUnitRows(units: readonly AgencyUnit[]): LinkRow[] {
+/** The units of an agency: a count per unit, with the unit the row came from. */
+export function agencyUnitRows(units: readonly AgencyUnit[]): { row: LinkRow; unit: AgencyUnit }[] {
   return units
     .map((unit, index) => ({ unit, index, notice: countsText(unit) }))
     .filter(({ notice }) => notice !== '')
     .map(({ unit, index, notice }) => ({
-      key: unit.unit_key ?? `${index}-${unit.name}`,
-      text: unit.name,
-      notice,
+      unit,
+      row: { key: unit.unit_key ?? `${index}-${unit.name}`, text: unit.name, notice },
     }));
 }
 
