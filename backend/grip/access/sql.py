@@ -377,6 +377,25 @@ class SqlRelationSource:
         )
         return outcome
 
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        from grip.mandates import grants
+
+        found: tuple[tuple[UUID, ...], ...] = await self._once(
+            ("mandate_chains", person_id),
+            lambda: grants.chain_members(self._db, person_id, clock.today()),
+        )
+        return found
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool:
+        from grip.mandates import grants
+
+        return bool(
+            await self._once(
+                ("passes_mandate_on", person_id),
+                lambda: grants.passes_on(self._db, person_id, clock.today()),
+            )
+        )
+
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(
             select(Peer).where(Peer.peer_id == peer_id, Peer.is_active.is_(True))

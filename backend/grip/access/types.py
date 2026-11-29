@@ -108,6 +108,15 @@ class Action(StrEnum):
     # See the chosen mandate regulation, its versions and adoptions: the
     # owner of the organisation and the beheerder.
     READ_MANDATE_REGULATION = "read_mandate_regulation"
+    # Give a person a sub-mandate: the giver, when one of his chains lets him
+    # pass his mandate on, and the owner of the organisation for any giver.
+    GRANT_SUB_MANDATE = "grant_sub_mandate"
+    # Withdraw a sub-mandate: the giver, who stands above him in one of his
+    # chains, and the owner of the organisation.
+    WITHDRAW_SUB_MANDATE = "withdraw_sub_mandate"
+    # See the chains of mandate of a person: the person, who stands in one of
+    # them, the owner of the organisation and the beheerder.
+    READ_PERSON_MANDATE = "read_person_mandate"
     # Decide on received quotes at all, for the navigation: a mandate that
     # reaches some amount, or without a regulation the right tekenbevoegde.
     DECIDE_RECEIVED_QUOTES = "decide_received_quotes"
@@ -174,6 +183,8 @@ class ResourceKind(StrEnum):
     LANGUAGE_MODEL = "language_model"
     # The function families and groups of the Functiegebouw Rijk.
     FUNCTION_FRAMEWORK = "function_framework"
+    # A sub-mandate; ``person_id`` is its giver.
+    SUB_MANDATE = "sub_mandate"
     # A child instance of this one, named by its FSC peer id in the property
     # ``peer_id``: what it hands over to its parent (ADR 0064).
     CHILD_INSTANCE = "child_instance"
@@ -292,6 +303,10 @@ class Resource:
     @classmethod
     def instance(cls) -> Resource:
         return cls(ResourceKind.INSTANCE)
+
+    @classmethod
+    def sub_mandate(cls, sub_mandate_id: UUID | None, giver_id: UUID) -> Resource:
+        return cls(ResourceKind.SUB_MANDATE, id=sub_mandate_id, person_id=giver_id)
 
     @classmethod
     def child_instance(cls, peer_id: str) -> Resource:

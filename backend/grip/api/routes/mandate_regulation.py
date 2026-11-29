@@ -1,4 +1,4 @@
-"""The mandate regulation of the instance: what was chosen and adopted."""
+"""The mandate regulation of the instance: what the platform set and adopted."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.access import (
     Action,
+    DataClass,
     Decider,
     Resource,
     Subject,
@@ -19,15 +20,15 @@ from grip.access import (
     schema_classes,
 )
 from grip.access.deps import AccessDecider, CurrentSubject, require
-from grip.api.reference_support import may
 from grip.core.database import get_db
 from grip.mandates import insight, regulations, service
 from grip.schema.mandates import (
-    MandateAdoptionIn,
     MandateAdoptionOut,
     MandateArticleOut,
     MandateFunctionOut,
+    MandateLinkOut,
     MandateRegulationOut,
+    MandateSourceOut,
     MandateTrialIn,
     MandateTrialOut,
     MandateVersionDetailOut,
@@ -62,6 +63,7 @@ async def _out(db: AsyncSession, decider: Decider, subject: Subject) -> dict[str
     except (ValueError, OSError):
         logger.warning("mandate regulation versions unreadable", exc_info=True)
         found = []
+    ids = await service.regulation_ids(db)
     value = MandateRegulationOut(
         regulation_id=regulation_id,
         versions=[
@@ -71,15 +73,16 @@ async def _out(db: AsyncSession, decider: Decider, subject: Subject) -> dict[str
             MandateAdoptionOut.model_validate(row, from_attributes=True)
             for row in await service.adoptions(db)
         ],
-        may_adopt=await may(
-            decider, subject, Action.ADOPT_MANDATE_REGULATION, Resource.instance()
-        ),
         name=insight.name_of(found),
         available=regulations.available(),
-        may_choose=await may(
-            decider, subject, Action.CHOOSE_MANDATE_REGULATION, Resource.instance()
-        ),
         in_force=await insight.in_force_version(db),
+        organisation_part=await service.organisation_part(db),
+        head_function=await service.head_function(db),
+        regulations=ids,
+        sources=[
+            MandateSourceOut(title=source.title, url=source.url)
+            for source in insight.sources(ids)
+        ],
     )
     return build_response(value, permitted)
 
@@ -105,26 +108,6 @@ async def get_mandate_regulation(
 ) -> dict[str, Any]:
     """The chosen regulation, its versions and the adoptions, for the owner of
     the organisation and the beheerder."""
-    return await _out(db, decider, subject)
-
-
-@router.post(
-    "/adoptions",
-    response_model=None,
-    status_code=status.HTTP_201_CREATED,
-)
-async def adopt_mandate_regulation(
-    body: MandateAdoptionIn,
-    subject: CurrentSubject,
-    decider: AccessDecider,
-    db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
-    """Adopt a version of the decree from a date. Nobody may: the platform
-    adopts with ``just vaststellen``."""
-    await require(
-        decider, subject, Action.ADOPT_MANDATE_REGULATION, Resource.instance()
-    )
-    await service.adopt(db, await service.chosen(db), body.version, body.effective_from)
     return await _out(db, decider, subject)
 
 
@@ -157,7 +140,6 @@ async def get_mandate_version(
             MandateFunctionOut(
                 function_title=f.function_title,
                 maximum_cents=f.maximum_cents,
-                may_adopt=f.may_adopt,
                 in_regulation=f.in_regulation,
             )
             for f in detail.functions
@@ -173,12 +155,25 @@ async def try_mandate_regulation(
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    """What the engine answers for a function and an amount. Decides nothing
-    and leaves nothing behind."""
+    """What the engine answers for a function or a person's chains and an
+    amount. Decides nothing and leaves nothing behind."""
     await require(decider, subject, Action.READ_MANDATE_REGULATION, Resource.instance())
+    if body.person_id is not None:
+        await require(
+            decider,
+            subject,
+            Action.READ_PERSON_MANDATE,
+            Resource.person(body.person_id),
+            DataClass.STAFFING_ROSTER,
+        )
     try:
         result = await insight.trial(
-            db, body.version, body.function_title, body.amount_cents
+            db,
+            body.version,
+            amount_cents=body.amount_cents,
+            title=body.function_title if body.person_id is None else None,
+            person_id=body.person_id,
+            kind=body.kind,
         )
     except KeyError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, UNKNOWN_VERSION) from None
@@ -189,12 +184,28 @@ async def try_mandate_regulation(
     value = MandateTrialOut(
         covers=result.covers,
         maximum_cents=result.maximum_cents,
-        may_adopt=result.may_adopt,
         article=result.article,
         regulation_id=result.regulation_id,
         valid_from=result.valid_from,
         sha256=result.sha256,
         engine_version=result.engine_version,
         receipt=result.receipt,
+        chain=[
+            MandateLinkOut(
+                position=shown.link.position,
+                person_id=shown.link.person_id,
+                person_name=shown.person_name,
+                function_title=shown.link.function_title,
+                organisation_part=shown.link.organisation_part,
+                maximum_cents=shown.maximum_cents,
+                may_pass_on=shown.link.may_pass_on,
+                since=shown.link.since,
+                sub_mandate_id=shown.link.sub_mandate_id,
+            )
+            for shown in result.chain
+        ],
+        joint_required=result.joint_required,
+        co_signers=result.co_signers,
+        co_signer_functions=list(result.co_signer_functions),
     )
     return await _readable(decider, subject, value)

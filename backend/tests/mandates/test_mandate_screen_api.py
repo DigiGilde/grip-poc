@@ -24,7 +24,15 @@ URL = "/api/instance-settings/mandate-regulation"
 DETAIL = f"{URL}/versions/{VALID_FROM.isoformat()}"
 TRIALS = f"{URL}/trials"
 UNAVAILABLE = "De regeling kan nu niet worden uitgerekend."
-NEW_FIELDS = {"name", "available", "may_choose", "in_force"}
+NEW_FIELDS = {
+    "name",
+    "available",
+    "in_force",
+    "organisation_part",
+    "head_function",
+    "regulations",
+    "sources",
+}
 
 
 async def _choose(db) -> None:
@@ -118,15 +126,12 @@ async def test_version_detail_gives_articles_and_the_mandate_per_function(
     assert rows["teamleider"] == {
         "function_title": "teamleider",
         "maximum_cents": 1_500_000,
-        "may_adopt": False,
         "in_regulation": True,
     }
     assert rows["directeur"]["maximum_cents"] == 500_000_000
-    assert rows["directeur"]["may_adopt"] is True
     assert body["functions"][-1] == {
         "function_title": "projectleider",
         "maximum_cents": 0,
-        "may_adopt": False,
         "in_regulation": False,
     }
     assert [row["function_title"] for row in body["functions"]].count("directeur") == 1
@@ -142,7 +147,9 @@ async def test_trial_answers_from_the_engine(
     body = resp.json()
     assert body["covers"] is True
     assert body["maximum_cents"] == 500_000_000
-    assert body["may_adopt"] is True
+    assert "may_adopt" not in body
+    assert (body["chain"], body["joint_required"], body["co_signers"]) == ([], False, 0)
+    assert body["co_signer_functions"] == []
     assert body["regulation_id"] == REGULATION
     assert body["valid_from"] == "2026-02-23"
     path = regulations.directory_of(REGULATION) / "2026-02-23.yaml"
@@ -163,7 +170,6 @@ async def test_trial_answers_from_the_engine(
     resp = await client.post(TRIALS, json=_trial("teamleider", 100))
     assert resp.status_code == 200, resp.text
     assert (resp.json()["covers"], resp.json()["maximum_cents"]) == (False, 0)
-    assert resp.json()["may_adopt"] is False
 
 
 @pytest.mark.needs_regelrecht
@@ -273,19 +279,31 @@ async def test_the_regulation_names_itself_what_is_available_and_what_applies(
         "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
         "tijdelijk_besluit_digitale_zaken_ezk_2026",
     ]
-    assert body["may_choose"] is False
     assert body["in_force"] is None
+    assert (body["organisation_part"], body["head_function"]) == ("", "")
+    assert (body["regulations"], body["sources"]) == ([], [])
+    assert not {"may_choose", "may_adopt"} & set(body)
 
     await _choose(db_session)
     body = (await client.get(URL)).json()
     assert body["name"] == "Mandaatbesluit BZK 2025"
-    assert body["may_choose"] is False
     assert body["in_force"] is None
+    assert (body["organisation_part"], body["head_function"]) == ("odi", "directeur")
+    assert body["regulations"] == [REGULATION]
+    assert body["sources"] == [
+        {
+            "title": "Mandaatbesluit BZK 2025",
+            "url": "https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.html",
+        },
+        {
+            "title": "Mandaatbesluit BZK 2025 (BWBR0051453)",
+            "url": "https://wetten.overheid.nl/BWBR0051453",
+        },
+    ]
 
     await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
     body = (await client.get(URL)).json()
     assert body["in_force"] == "2026-02-23"
-    assert body["may_choose"] is False
 
 
 async def test_in_force_is_none_when_the_file_differs_from_its_adoption(
@@ -313,3 +331,51 @@ async def test_the_status_says_who_reads_the_regulation(
     as_person(await create_person("l@example.org", name="L", functions=["lezer"]))
     status = (await client.get("/api/auth/status")).json()
     assert status["reads_mandate_regulation"] is False
+
+
+@pytest.mark.needs_regelrecht
+async def test_a_trial_for_ict_names_the_co_signers(
+    client, db_session, as_person, beheerder
+):
+    await instance_settings.set_values(
+        db_session,
+        {
+            service.MANDATE_REGULATIONS.key: [REGULATION],
+            service.ORGANISATION_PART.key: "BZK Kerndepartement en ABD",
+            service.HEAD_FUNCTION.key: "secretaris-generaal",
+        },
+        actor=None,
+    )
+    await service.adopt(db_session, REGULATION, VALID_FROM, VALID_FROM)
+    as_person(beheerder)
+    trial = {**_trial("Secretaris-generaal", 1_000_000_001), "kind": "ict"}
+    resp = await client.post(TRIALS, json=trial)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert (body["covers"], body["maximum_cents"]) == (True, None)
+    assert (body["joint_required"], body["co_signers"]) == (True, 1)
+    assert sorted(body["co_signer_functions"]) == [
+        "directeur-generaal",
+        "plaatsvervangend secretaris-generaal",
+    ]
+    resp = await client.post(TRIALS, json={**trial, "kind": "overig"})
+    assert resp.json()["joint_required"] is False
+    resp = await client.post(TRIALS, json={**trial, "amount_cents": 1_000_000_000})
+    assert (resp.json()["joint_required"], resp.json()["co_signers"]) == (False, 0)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"kind": "anders"},
+        {"person_id": "00000000-0000-0000-0000-000000000001"},
+        {"function_title": None},
+    ],
+)
+async def test_a_trial_takes_a_function_or_a_person_and_a_known_kind(
+    client, db_session, as_person, beheerder, extra
+):
+    await _choose(db_session)
+    as_person(beheerder)
+    resp = await client.post(TRIALS, json={**_trial("teamleider", 100), **extra})
+    assert resp.status_code == 422, resp.text

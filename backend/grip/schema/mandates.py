@@ -1,16 +1,18 @@
-"""The mandate regulation of the instance and its adoptions."""
+"""The mandate regulation of the instance, its adoptions and a person's chains."""
 
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from grip.access import DataClass, in_class, nested
 
 M = in_class(DataClass.MASTER_DATA)
+# A chain names persons and their functions: the class of a person's function.
+R = in_class(DataClass.STAFFING_ROSTER)
 
 
 class MandateVersionOut(BaseModel):
@@ -28,25 +30,26 @@ class MandateAdoptionOut(BaseModel):
     adopted_at: Annotated[datetime, M]
 
 
+class MandateSourceOut(BaseModel):
+    title: Annotated[str, M]
+    url: Annotated[str, M]
+
+
 class MandateRegulationOut(BaseModel):
-    # Empty when the instance has not chosen a regulation.
+    # The decree; empty when the platform has not set the regulations.
     regulation_id: Annotated[str, M]
     versions: Annotated[list[MandateVersionOut], nested()]
     adoptions: Annotated[list[MandateAdoptionOut], nested()]
-    # Whether the asker may adopt a version.
-    may_adopt: Annotated[bool, M]
     # The name in the newest version of the chosen regulation; empty without one.
     name: Annotated[str, M]
     available: Annotated[list[str], M]
-    # Whether the asker may choose another regulation.
-    may_choose: Annotated[bool, M]
     # The version whose adoption applies today, while its file is unchanged.
     in_force: Annotated[date | None, M]
-
-
-class MandateAdoptionIn(BaseModel):
-    version: date
-    effective_from: date
+    organisation_part: Annotated[str, M]
+    head_function: Annotated[str, M]
+    # The decree first, then the regulations it refers to.
+    regulations: Annotated[list[str], M]
+    sources: Annotated[list[MandateSourceOut], nested()]
 
 
 class MandateArticleOut(BaseModel):
@@ -58,7 +61,6 @@ class MandateFunctionOut(BaseModel):
     function_title: Annotated[str, M]
     # None is no maximum.
     maximum_cents: Annotated[int | None, M]
-    may_adopt: Annotated[bool, M]
     # False for a function people hold today that the regulation does not name.
     in_regulation: Annotated[bool, M]
 
@@ -73,18 +75,87 @@ class MandateVersionDetailOut(BaseModel):
 
 class MandateTrialIn(BaseModel):
     version: date
-    function_title: str = Field(min_length=1)
+    # A function alone, or the chains of a person: one of the two.
+    function_title: str | None = None
+    person_id: UUID | None = None
     amount_cents: int = Field(gt=0, le=10**13)
+    kind: Literal["ict", "overig"] = "overig"
+
+    @model_validator(mode="after")
+    def _one_of_the_two(self) -> MandateTrialIn:
+        has_title = bool(self.function_title and self.function_title.strip())
+        if has_title == (self.person_id is not None):
+            raise ValueError("Kies een functie of een persoon.")
+        return self
+
+
+class MandateLinkOut(BaseModel):
+    position: Annotated[int, R]
+    person_id: Annotated[UUID, R]
+    person_name: Annotated[str, R]
+    function_title: Annotated[str, R]
+    organisation_part: Annotated[str, R]
+    # The most the chain reaches down to this link; None is no maximum.
+    maximum_cents: Annotated[int | None, R]
+    may_pass_on: Annotated[bool, R]
+    since: Annotated[date, R]
+    # Empty for the link with mandate from the decree itself.
+    sub_mandate_id: Annotated[UUID | None, R]
 
 
 class MandateTrialOut(BaseModel):
     covers: Annotated[bool, M]
     # None is no maximum.
     maximum_cents: Annotated[int | None, M]
-    may_adopt: Annotated[bool, M]
     article: Annotated[str | None, M]
     regulation_id: Annotated[str, M]
     valid_from: Annotated[date, M]
     sha256: Annotated[str, M]
     engine_version: Annotated[str, M]
     receipt: Annotated[dict[str, Any], M]
+    # The chain that gave the answer, for a person; empty for a function.
+    chain: Annotated[list[MandateLinkOut], nested()]
+    joint_required: Annotated[bool, M]
+    co_signers: Annotated[int, M]
+    co_signer_functions: Annotated[list[str], M]
+
+
+class PersonMandateLinkOut(MandateLinkOut):
+    # Whether the asker may withdraw the sub-mandate of this link.
+    may_withdraw: Annotated[bool, R]
+
+
+class MandateChainOut(BaseModel):
+    links: Annotated[list[PersonMandateLinkOut], nested()]
+    # None is no maximum.
+    maximum_cents: Annotated[int | None, R]
+
+
+class PersonMandateOut(BaseModel):
+    chains: Annotated[list[MandateChainOut], nested()]
+    # Whether the asker may give this person a sub-mandate.
+    may_grant: Annotated[bool, R]
+
+
+class ConsentIn(BaseModel):
+    function: str = Field(min_length=1, max_length=200)
+    on: date
+    reference: str = Field(min_length=1, max_length=500)
+
+
+class SubMandateIn(BaseModel):
+    giver_id: UUID
+    giver_function: str = Field(min_length=1, max_length=200)
+    receiver_function: str = Field(min_length=1, max_length=200)
+    # The instance's part when empty.
+    organisation_part: str | None = Field(default=None, max_length=200)
+    # None: the most the decree and the giver's chain allow.
+    maximum_cents: int | None = Field(default=None, gt=0, le=10**13)
+    may_pass_on: bool = False
+    effective_from: date
+    decision_reference: str = Field(min_length=1, max_length=500)
+    consent: ConsentIn | None = None
+
+
+class SubMandateWithdrawalIn(BaseModel):
+    on: date

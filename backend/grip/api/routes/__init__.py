@@ -43,6 +43,7 @@ from grip.api.routes.reports import router as reports_router
 from grip.api.routes.search import router as search_router
 from grip.api.routes.signing import router as signing_router
 from grip.api.routes.start import router as start_router
+from grip.api.routes.sub_mandates import router as sub_mandates_router
 from grip.api.routes.tasks import router as tasks_router
 from grip.api.routes.updates import router as updates_router
 from grip.api.routes.vacancies import router as vacancies_router
@@ -101,6 +102,7 @@ api_router.include_router(person_roles_router)
 api_router.include_router(tasks_router)
 api_router.include_router(quote_approvals_router)
 api_router.include_router(mandate_regulation_router)
+api_router.include_router(sub_mandates_router)
 api_router.include_router(quote_drafts_router)
 
 # Deciding with proof (grip.proof): intents, the evidence and checking a bundle.

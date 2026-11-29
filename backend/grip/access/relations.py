@@ -105,6 +105,16 @@ class RelationSource(Protocol):
         """
         ...
 
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        """The person's chains of mandate today, as the persons in each from
+        position 0 down to the person. Empty when they cannot be read."""
+        ...
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool:
+        """One of the person's chains today, allowed by the regulation, lets
+        him pass his mandate on."""
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -218,6 +228,9 @@ class InMemoryRelationSource:
     )
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
+    # person_id -> the persons in each of his chains, from position 0 down.
+    chains: dict[UUID, tuple[tuple[UUID, ...], ...]] = field(default_factory=dict)
+    passing_on: set[UUID] = field(default_factory=set)
     # (owner_id, peer_id): the person owns an assignment this instance gave
     # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
@@ -296,6 +309,12 @@ class InMemoryRelationSource:
 
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         return self.mandate_reaches.get(person_id)
+
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        return self.chains.get(person_id, ())
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool:
+        return person_id in self.passing_on
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

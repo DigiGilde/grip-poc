@@ -113,9 +113,10 @@ async def test_nobody_adopts_through_the_api(
             f"{URL}/adoptions",
             json={"version": VALID_FROM.isoformat(), "effective_from": "2026-03-01"},
         )
-        assert resp.status_code == 403
+        # The route is gone: the platform adopts with `just vaststellen`.
+        assert resp.status_code == 404
         body = (await client.get(URL)).json()
-        assert body["may_adopt"] is False
+        assert "may_adopt" not in body
         assert [v["valid_from"] for v in body["versions"]] == ["2026-01-01"]
     assert await service.adoptions(db_session) == []
 
@@ -268,13 +269,14 @@ async def test_the_owner_and_the_beheerder_read_the_regulation_hr_does_not(
         "regulation_id",
         "versions",
         "adoptions",
-        "may_adopt",
         "name",
         "available",
-        "may_choose",
         "in_force",
+        "organisation_part",
+        "head_function",
+        "regulations",
+        "sources",
     }
-    assert resp.json()["may_adopt"] is False
     hr = await create_person("hr@example.org", name="H", functions=["hr"])
     as_person(hr)
     assert (await client.get(URL)).status_code == 403

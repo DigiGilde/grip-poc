@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import yaml
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.core import clock
 from grip.integrations import regelrecht
 from grip.mandates import regulations, service
-from grip.mandates.chain import Link, engine_rows, normalised
+from grip.mandates.chain import Link, chains_of, engine_rows, normalised
+from grip.models.person import Person
 from grip.repositories.function_title import FunctionTitleRepository
 from grip.services import function_titles
 
@@ -69,6 +70,38 @@ def articles(version: regulations.RegulationVersion) -> list[Article]:
     ]
 
 
+@dataclass(frozen=True)
+class Source:
+    title: str
+    url: str
+
+
+BWB = "https://wetten.overheid.nl/"
+
+
+def sources(regulation_ids: list[str]) -> list[Source]:
+    """Where each regulation is published, from its newest version: the
+    publication it names and, with a BWB number, the consolidated text."""
+    found = []
+    for regulation_id in regulation_ids:
+        try:
+            versions = regulations.versions(regulation_id)
+            document = _document(versions[-1]) if versions else {}
+        except (*_CANNOT, IndexError):
+            logger.warning("mandate regulation source unreadable", exc_info=True)
+            continue
+        title = document.get("officiele_titel") or document.get("name")
+        if not isinstance(title, str) or not title:
+            title = regulation_id
+        url = document.get("url")
+        if isinstance(url, str) and url:
+            found.append(Source(title=title, url=url))
+        bwb = document.get("bwb_id")
+        if isinstance(bwb, str) and bwb:
+            found.append(Source(title=f"{title} ({bwb})", url=f"{BWB}{bwb}"))
+    return found
+
+
 def name_of(found: list[regulations.RegulationVersion]) -> str:
     """The name in the newest of the versions; empty without one or unreadable."""
     if not found:
@@ -95,8 +128,6 @@ class FunctionMandate:
     function_title: str
     # None is no maximum.
     maximum_cents: int | None
-    # Only the owner records the title.
-    may_adopt: bool
     in_regulation: bool
 
 
@@ -110,17 +141,29 @@ class VersionDetail:
 
 
 @dataclass(frozen=True)
+class TrialLink:
+    link: Link
+    person_name: str
+    # The most the chain reaches down to this link; None is no maximum.
+    maximum_cents: int | None
+
+
+@dataclass(frozen=True)
 class Trial:
     covers: bool
     # None is no maximum.
     maximum_cents: int | None
-    may_adopt: bool
     article: str | None
     regulation_id: str
     valid_from: date
     sha256: str
     engine_version: str
     receipt: dict[str, Any]
+    # The links of the chain that gave the answer; empty for a function.
+    chain: tuple[TrialLink, ...] = ()
+    joint_required: bool = False
+    co_signers: int = 0
+    co_signer_functions: tuple[str, ...] = ()
 
 
 async def _chosen_version(
@@ -145,9 +188,12 @@ def _boolean(outputs: Mapping[str, Any], name: str) -> bool:
     return value
 
 
-def _article(receipt: Mapping[str, Any]) -> str | None:
+def article_of(
+    receipt: Mapping[str, Any], output: str = "bedrag_binnen_mandaat"
+) -> str | None:
+    """The article the engine names for an output."""
     node: object = receipt
-    for key in ("results", "output_provenance", "bedrag_binnen_mandaat", "article"):
+    for key in ("results", "output_provenance", output, "article"):
         if not isinstance(node, Mapping):
             return None
         node = node.get(key)
@@ -195,7 +241,6 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
     """
     law = await _chosen_version(session, valid_from)
     part = await service.organisation_part(session)
-    head = await service.head_function(session)
     try:
         extra = await _companions(session)
         common = {"handeling": service.ACCEPT_QUOTE, "organisatieonderdeel": part}
@@ -227,7 +272,6 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
                 FunctionMandate(
                     function_title=title,
                     maximum_cents=maximum,
-                    may_adopt=from_decree or title == head,
                     in_regulation=title in annex or from_decree,
                 )
             )
@@ -243,63 +287,149 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
         raise Unavailable from exc
 
 
+@dataclass(frozen=True)
+class _Judged:
+    covers: bool
+    maximum_cents: int | None
+    joint_required: bool
+    co_signers: int
+    co_signer_functions: tuple[str, ...]
+    evaluation: regelrecht.Evaluation
+
+    @property
+    def rank(self) -> tuple[bool, bool, float]:
+        maximum = self.maximum_cents
+        alone = self.covers and not self.joint_required
+        return alone, self.covers, float("inf") if maximum is None else maximum
+
+
+async def _judge(
+    law: regulations.RegulationVersion,
+    extra: tuple[str, ...],
+    links: tuple[Link, ...],
+    amount_cents: int,
+    kind: str,
+) -> _Judged:
+    """What the version of the decree says of the chain and the amount."""
+    rows = engine_rows(links)
+    evaluation = await _ask(
+        law,
+        extra,
+        service.JUDGE_OUTPUTS,
+        {
+            "handeling": service.ACCEPT_QUOTE,
+            "functie": rows[-1]["functie"],
+            "organisatieonderdeel": rows[-1]["organisatieonderdeel"],
+            "soort_verplichting": kind,
+            "bedrag": amount_cents,
+            "keten": rows,
+        },
+    )
+    outputs = evaluation.outputs
+    allowed = _boolean(outputs, "keten_toegestaan")
+    functions = outputs.get("medeondertekenaar_functies")
+    if not isinstance(functions, list) or not all(
+        isinstance(f, str) for f in functions
+    ):
+        raise ValueError("medeondertekenaar_functies is not a list of functions")
+    return _Judged(
+        covers=allowed and _boolean(outputs, "bedrag_binnen_mandaat"),
+        maximum_cents=(
+            service._maximum(outputs.get("maximum_via_keten")) if allowed else 0
+        ),
+        joint_required=_boolean(outputs, "medeondertekening_vereist"),
+        co_signers=service._whole_cents(outputs.get("aantal_medeondertekenaars")),
+        co_signer_functions=tuple(functions),
+        evaluation=evaluation,
+    )
+
+
 async def trial(
-    session: AsyncSession, valid_from: date, title: str, amount_cents: int
+    session: AsyncSession,
+    valid_from: date,
+    *,
+    amount_cents: int,
+    title: str | None = None,
+    person_id: UUID | None = None,
+    kind: str = service.OTHER_KIND,
 ) -> Trial:
-    """What the engine answers for the function, alone at the top of a chain in
-    the instance's part, and the amount on a version of the decree. Decides
-    nothing and writes nothing.
+    """What a version of the decree answers for the amount: for a function
+    alone at the top of a chain in the instance's part, or for the chains a
+    person has today, the best of them. Decides nothing and writes nothing.
 
     Raises `DomainValidationError` for an empty title, KeyError without a
     chosen regulation or that version, `Unavailable` when the engine cannot
     answer.
     """
-    key = function_titles.normalise(title)
+    key = function_titles.normalise(title) if person_id is None else ""
     law = await _chosen_version(session, valid_from)
     part = await service.organisation_part(session)
-    head = await service.head_function(session)
-    links = (
-        Link(
-            position=0,
-            person_id=uuid4(),
-            function_title=key,
-            organisation_part=part,
-            maximum_cents=None,
-            may_pass_on=True,
-            direct_report=False,
-            consent_recorded=False,
-            sub_mandate_id=None,
-            since=clock.today(),
-        ),
-    )
     try:
-        evaluation = await _ask(
-            law,
-            await _companions(session),
-            [*service.JUDGE_OUTPUTS, "mandaat_uit_besluit"],
-            {
-                "handeling": service.ACCEPT_QUOTE,
-                "functie": key,
-                "organisatieonderdeel": part,
-                "soort_verplichting": service.OTHER_KIND,
-                "bedrag": amount_cents,
-                "keten": engine_rows(links),
-            },
-        )
-        outputs = evaluation.outputs
-        allowed = _boolean(outputs, "keten_toegestaan")
+        extra = await _companions(session)
+        if person_id is None:
+            chains = [
+                (
+                    Link(
+                        position=0,
+                        person_id=uuid4(),
+                        function_title=key,
+                        organisation_part=part,
+                        maximum_cents=None,
+                        may_pass_on=True,
+                        direct_report=False,
+                        consent_recorded=False,
+                        sub_mandate_id=None,
+                        since=clock.today(),
+                    ),
+                )
+            ]
+        else:
+            chains = await chains_of(session, person_id, clock.today())
+        judged = [
+            (links, await _judge(law, extra, links, amount_cents, kind))
+            for links in chains
+        ]
+        if not judged:
+            return Trial(
+                covers=False,
+                maximum_cents=0,
+                article=None,
+                regulation_id=law.regulation_id,
+                valid_from=law.valid_from,
+                sha256=law.sha256,
+                engine_version="",
+                receipt={},
+            )
+        links, best = max(judged, key=lambda item: item[1].rank)
+        shown: tuple[TrialLink, ...] = ()
+        if person_id is not None:
+            shown = tuple(
+                [
+                    TrialLink(
+                        link=link,
+                        person_name=getattr(
+                            await session.get(Person, link.person_id), "name", ""
+                        ),
+                        maximum_cents=(
+                            await _judge(law, extra, links[:end], amount_cents, kind)
+                        ).maximum_cents,
+                    )
+                    for end, link in enumerate(links, start=1)
+                ]
+            )
         return Trial(
-            covers=allowed and _boolean(outputs, "bedrag_binnen_mandaat"),
-            maximum_cents=(
-                service._maximum(outputs.get("maximum_via_keten")) if allowed else 0
-            ),
-            may_adopt=_boolean(outputs, "mandaat_uit_besluit") or key == head,
-            article=_article(evaluation.receipt),
+            covers=best.covers,
+            maximum_cents=best.maximum_cents,
+            article=article_of(best.evaluation.receipt),
             regulation_id=law.regulation_id,
             valid_from=law.valid_from,
             sha256=law.sha256,
-            engine_version=evaluation.engine_version,
-            receipt=dict(evaluation.receipt),
+            engine_version=best.evaluation.engine_version,
+            receipt=dict(best.evaluation.receipt),
+            chain=shown,
+            joint_required=best.joint_required,
+            co_signers=best.co_signers,
+            co_signer_functions=best.co_signer_functions,
         )
     except (*_CANNOT, service.RegulationChanged, KeyError) as exc:
         logger.warning("mandate trial failed", exc_info=True)

@@ -1192,6 +1192,62 @@ async def test_grant_hr_and_choose_regulation_rules():
         assert not (await decide(decider, subject, choose, Resource.instance())).allowed
 
 
+async def test_sub_mandate_rules():
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    def person(*functions):
+        return Subject.for_person(uuid4(), frozenset(functions))
+
+    boss, director, manager, lead = person(), person(), person(), person()
+    stranger, beheerder = person("lezer", "hr"), person("beheerder")
+    chain = (director.person_id, manager.person_id)
+    relations = InMemoryRelationSource(
+        organisation_owners={boss.person_id},
+        chains={
+            manager.person_id: (chain,),
+            lead.person_id: ((*chain, lead.person_id),),
+        },
+        passing_on={director.person_id},
+    )
+    decider = LocalDecider(relations)
+
+    async def reason(subject, action, resource, data_class=None):
+        got = await decide(decider, subject, action, resource, data_class)
+        return got.reason if got.allowed else None
+
+    grant = Action.GRANT_SUB_MANDATE
+    from_director = Resource.sub_mandate(None, director.person_id)
+    assert await reason(director, grant, from_director) == "mandate:giver"
+    assert await reason(boss, grant, from_director) == "organisation:owner"
+    for subject in (manager, stranger, beheerder):
+        assert await reason(subject, grant, from_director) is None
+    # Whoever may not pass his mandate on gives nothing, not even for himself.
+    from_manager = Resource.sub_mandate(None, manager.person_id)
+    assert await reason(manager, grant, from_manager) is None
+    assert await reason(director, grant, Resource.person(director.person_id)) is None
+
+    withdraw = Action.WITHDRAW_SUB_MANDATE
+    given = Resource.sub_mandate(uuid4(), manager.person_id)
+    assert await reason(manager, withdraw, given) == "mandate:giver"
+    assert await reason(director, withdraw, given) == "mandate:above_giver"
+    assert await reason(boss, withdraw, given) == "organisation:owner"
+    for subject in (lead, stranger, beheerder):
+        assert await reason(subject, withdraw, given) is None
+    assert await reason(manager, withdraw, from_manager) is None
+
+    read = Action.READ_PERSON_MANDATE
+    about = Resource.person(lead.person_id)
+    roster = DataClass.STAFFING_ROSTER
+    assert await reason(lead, read, about, roster) == "relation:self"
+    assert await reason(manager, read, about, roster) == "mandate:in_chain"
+    assert await reason(director, read, about) == "mandate:in_chain"
+    assert await reason(boss, read, about, roster) == "organisation:owner"
+    assert await reason(beheerder, read, about, roster) == "function:beheerder"
+    assert await reason(stranger, read, about, roster) is None
+    assert await reason(lead, read, about, DataClass.PERSON_RATE) is None
+    assert await reason(lead, read, Resource.person(None), roster) is None
+
+
 async def test_record_function_title_rule_for_an_adopting_title():
     from dataclasses import replace
 
