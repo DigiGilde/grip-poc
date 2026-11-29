@@ -181,7 +181,6 @@ def _belongs(view: service.TaskView, course: Course, subject: Subject | None) ->
 
 
 def _next(
-    course: Course,  # noqa: ARG001 - unused, kept as found
     states: list[tuple[CourseStep, str]],
     views: list[service.TaskView],
 ) -> tuple[NextView | None, int, int]:
@@ -302,9 +301,7 @@ def _view(
     )
     current = next((step for step, state in states if state == CURRENT), None)
     own = [view for view in views if _belongs(view, course, subject)]
-    told, more_to_do, more_waiting = (
-        (None, 0, 0) if ended else _next(course, states, own)
-    )
+    told, more_to_do, more_waiting = (None, 0, 0) if ended else _next(states, own)
     position = None
     if current is not None:
         index = [step.key for step, _ in states].index(current.key) + 1

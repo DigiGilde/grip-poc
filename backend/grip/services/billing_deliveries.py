@@ -807,7 +807,7 @@ def _overview(read: _Read, today: date) -> Overview:
         terms=terms,
         periods=shown,
         upcoming=upcoming,
-        next_step=_next_step(views, billable=billable, today=today),
+        next_step=_next_step(views, billable=billable),
         closed_cents=sum(v.closed_cents or 0 for v in shown) if all_priced else None,
         delivered_cents=sum(v.delivered_cents for v in shown),
         invoiced_cents=sum(v.invoiced_cents for v in shown),
@@ -820,7 +820,7 @@ def _mail_state(status: str) -> str:
     return {"queued": "queued", "sent": "sent"}.get(status, "failed")
 
 
-def _next_step(views: list[PeriodView], *, billable: bool, today: date) -> NextStep:  # noqa: ARG001 - unused, kept as found
+def _next_step(views: list[PeriodView], *, billable: bool) -> NextStep:
     """The one thing to do now: the oldest open step first.
 
     A naverrekening on a period that was delivered before comes after the

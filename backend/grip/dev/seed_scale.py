@@ -334,7 +334,6 @@ async def _assignment(
         db,
         name=plan.name,
         kind="internal" if plan.internal else "external",
-        traffic_form=None if plan.internal else "document",
         client_organisation_id=None if plan.internal else client.id,
         contractor_organisation_id=own.id,
         client_contact=None if plan.internal else f"Contactpersoon {client.name}",

@@ -64,7 +64,7 @@ def _require_configured(settings: Settings) -> None:
         )
 
 
-def _may_register(request: Request, settings: Settings) -> bool:  # noqa: ARG001 - unused, kept as found
+def _may_register(request: Request) -> bool:
     """A new passkey needs a session that began at the identity provider.
 
     A session that began with a passkey cannot make another one: every
@@ -89,7 +89,7 @@ async def list_own(
         available=passkeys.configured(settings),
         login_enabled=passkeys.login_enabled(settings),
         login_max_age_days=settings.PASSKEY_LOGIN_MAX_AGE_DAYS,
-        may_register=_may_register(request, settings),
+        may_register=_may_register(request),
         items=[PasskeyOut.model_validate(item) for item in items],
     )
 
@@ -102,7 +102,7 @@ async def register_options(
     settings: Settings = Depends(get_settings),
 ) -> OptionsOut:
     _require_configured(settings)
-    if not _may_register(request, settings):
+    if not _may_register(request):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Log in via de gewone weg om een passkey vast te leggen.",
@@ -124,7 +124,7 @@ async def register_verify(
 ) -> PasskeyOut:
     _require_configured(settings)
     challenge = request.session.pop(_REGISTER_CHALLENGE, None)
-    if not challenge or not _may_register(request, settings):
+    if not challenge or not _may_register(request):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Begin opnieuw met het vastleggen van de passkey.",
