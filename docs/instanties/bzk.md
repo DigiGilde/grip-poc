@@ -62,6 +62,7 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 - Dorien Digitalisering: directeur-generaal, beleidsverantwoordelijke ([MIN-DG](../personas/MIN-DG.md))
 - Tess Teken: directeur, budgethouder ([MIN-DIR](../personas/MIN-DIR.md))
 - Anouk Aanvraag: senior beleidsmedewerker, opdrachtgever namens de directie ([MIN-BEL](../personas/MIN-BEL.md))
+- Vera Vastgoed: plaatsvervangend directeur-generaal, continuïteitsverantwoordelijke van ODI ([MIN-VBR](../personas/MIN-VBR.md))
 - Coen Controle: controller FEZ ([MIN-FEZ](../personas/MIN-FEZ.md))
 - Astrid Administratie: medewerker financiële administratie, prestatieverklaarder ([MIN-ADM](../personas/MIN-ADM.md))
 - Ivo Informatie: adviseur CIO-office ([MIN-CIO](../personas/MIN-CIO.md))
