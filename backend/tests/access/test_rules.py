@@ -19,6 +19,7 @@ from grip.access import (
 )
 from grip.access.decider import PROPERTY_EXAMPLE_DATA
 from grip.access.types import ResourceKind
+from grip.mandates.service import MandateOutcome
 from grip.models import role as role_model
 
 
@@ -514,10 +515,158 @@ async def test_accept_quote(world) -> None:
     )
 
 
+def _outcome(reason: str, *, maximum: int = 3_000_000) -> MandateOutcome:
+    return MandateOutcome(
+        covered=reason == "covered",
+        reason=reason,
+        maximum_cents=maximum,
+        function_title="afdelingshoofd",
+        title_since=date(2025, 1, 1),
+        title_recorded_by_id=uuid4(),
+        regulation_id="mandaatregeling_voorbeeld",
+        version=date(2026, 1, 1),
+        regulation_sha256="0" * 64,
+        engine_version="" if reason == "unavailable" else "0.3.0",
+    )
+
+
+async def _accepts(world, name: str, resource: Resource) -> Decision:
+    return await decide(
+        world.decider, world.subject(name), Action.ACCEPT_QUOTE, resource
+    )
+
+
+async def test_a_mandate_in_force_decides_the_acceptance(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("owner").person_id
+    mandates = world.relations.quote_mandates
+
+    mandates[(person, world.commissioned_quote)] = _outcome("covered")
+    decision = await _accepts(world, "owner", received)
+    assert decision.allowed
+    assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    # The same mandate gives where the invoice goes with the acceptance.
+    assert await decide(
+        world.decider,
+        world.subject("owner"),
+        Action.GIVE_BILLING_DETAILS,
+        received,
+    )
+
+    mandates[(person, world.commissioned_quote)] = _outcome("insufficient")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+    mandates[(person, world.commissioned_quote)] = _outcome("no_function_title")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+    mandates[(person, world.commissioned_quote)] = _outcome("unavailable")
+    decision = await _accepts(world, "owner", received)
+    assert not decision.allowed and decision.reason == "mandate_unavailable"
+
+
+async def test_with_a_mandate_in_force_the_right_tekenbevoegde_does_not_sign(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    signer = world.subject("tekenbevoegde").person_id
+    world.relations.quote_mandates[(signer, world.commissioned_quote)] = _outcome(
+        "insufficient"
+    )
+    decision = await _accepts(world, "tekenbevoegde", received)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+
+
+async def test_without_a_regulation_in_force_the_right_tekenbevoegde_signs(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    decision = await _accepts(world, "tekenbevoegde", received)
+    assert decision.allowed and decision.reason == "function:tekenbevoegde"
+
+
+async def test_an_invited_signer_signs_whatever_the_mandate_says(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("owner").person_id
+    world.relations.invitations[world.commissioned_quote] = [(None, None, person)]
+    for reason in ("insufficient", "unavailable"):
+        world.relations.quote_mandates[(person, world.commissioned_quote)] = _outcome(
+            reason
+        )
+        decision = await _accepts(world, "owner", received)
+        assert decision.allowed and decision.reason == "relation:guest_signer"
+
+
+async def test_a_mandate_does_not_reach_a_quote_this_instance_issued(world) -> None:
+    issued = Resource.quote(world.quote, world.own)
+    person = world.subject("owner").person_id
+    world.relations.quote_mandates[(person, world.quote)] = _outcome("covered")
+    assert not await _accepts(world, "owner", issued)
+
+
+async def test_a_mandate_reads_a_received_quote_as_a_tekenbevoegde_does(world) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("outsider").person_id
+    mandates = world.relations.quote_mandates
+    assert not await _read(world, "outsider", received, DataClass.ASSIGNMENT_BASIC)
+
+    for reason in ("covered", "insufficient"):
+        mandates[(person, world.commissioned_quote)] = _outcome(reason)
+        for data_class in CORE_DATA_CLASSES:
+            mandated = await _read(world, "outsider", received, data_class)
+            signer = await _read(world, "tekenbevoegde", received, data_class)
+            assert mandated.allowed is signer.allowed, (reason, data_class)
+        decision = await _read(world, "outsider", received, DataClass.ASSIGNMENT_BASIC)
+        assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+
+    # Nothing beyond the quote: not the assignment, not its people.
+    for data_class in CORE_DATA_CLASSES:
+        assert not await _read(
+            world, "outsider", Resource.assignment(world.commissioned), data_class
+        ), data_class
+
+
+async def test_no_read_on_a_mandate_that_reaches_nothing_or_cannot_be_checked(
+    world,
+) -> None:
+    received = Resource.quote(world.commissioned_quote, world.commissioned)
+    person = world.subject("outsider").person_id
+    for reason, maximum in (
+        ("unavailable", 0),
+        ("unavailable", 3_000_000),
+        ("no_function_title", 0),
+        ("insufficient", 0),
+    ):
+        world.relations.quote_mandates[(person, world.commissioned_quote)] = _outcome(
+            reason, maximum=maximum
+        )
+        assert not await _read(
+            world, "outsider", received, DataClass.ASSIGNMENT_BASIC
+        ), reason
+    # A quote this instance issued is the client's to read, not the mandate's.
+    issued = Resource.quote(world.quote, world.own)
+    world.relations.quote_mandates[(person, world.quote)] = _outcome("covered")
+    assert not await _read(world, "outsider", issued, DataClass.ASSIGNMENT_BASIC)
+
+
 async def test_hr_records_a_function_title_for_someone_else(world) -> None:
-    other = Resource.person(world.member)
+    from dataclasses import replace
+
+    from grip.access.decider import PROPERTY_FUNCTION_TITLE
+
+    def titled(person_id):
+        return replace(
+            Resource.person(person_id),
+            properties=((PROPERTY_FUNCTION_TITLE, "jurist"),),
+        )
+
+    other = titled(world.member)
     assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, other) == {"hr"}
-    own = Resource.person(world.subject("hr").person_id)
+    # Without a title only the owner is asked: HR is not enough.
+    bare = Resource.person(world.member)
+    assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, bare) == set()
+    own = titled(world.subject("hr").person_id)
     assert await _allowed_subjects(world, Action.RECORD_FUNCTION_TITLE, own) == set()
     decision = await decide(
         world.decider,
@@ -1023,3 +1172,108 @@ async def test_billing_details_are_given_by_the_client(world) -> None:
     assert not await decide(
         decider, world.subject("peer_contractor"), gives, commissioned
     )
+
+
+async def test_grant_hr_and_choose_regulation_rules():
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
+    relations = InMemoryRelationSource(
+        mandate_adopters={boss.person_id}, mandate_adopted=True
+    )
+    decider = LocalDecider(relations)
+    target = Resource.person(uuid4())
+    for resource in (target, Resource.person(boss.person_id)):
+        got = await decide(decider, boss, Action.GRANT_HR, resource)
+        assert got.allowed and got.reason == "organisation:owner"
+    assert not (await decide(decider, beheerder, Action.GRANT_HR, target)).allowed
+    choose = Action.CHOOSE_MANDATE_REGULATION
+    assert (await decide(decider, boss, choose, Resource.instance())).allowed
+    assert not (await decide(decider, beheerder, choose, Resource.instance())).allowed
+    first = LocalDecider(InMemoryRelationSource())
+    assert (await decide(first, beheerder, choose, Resource.instance())).allowed
+    assert not (await decide(first, boss, choose, Resource.instance())).allowed
+
+
+async def test_record_function_title_rule_for_an_adopting_title():
+    from dataclasses import replace
+
+    from grip.access import InMemoryRelationSource, LocalDecider
+    from grip.access.decider import PROPERTY_FUNCTION_TITLE
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    hr = Subject.for_person(uuid4(), frozenset({"hr"}))
+    relations = InMemoryRelationSource(
+        mandate_adopters={boss.person_id}, adopting_titles={"directeur-generaal"}
+    )
+    decider = LocalDecider(relations)
+    about = uuid4()
+
+    def titled(person_id, title):
+        return replace(
+            Resource.person(person_id), properties=((PROPERTY_FUNCTION_TITLE, title),)
+        )
+
+    record = Action.RECORD_FUNCTION_TITLE
+    got = await decide(decider, boss, record, titled(about, "directeur-generaal"))
+    assert got.allowed and got.reason == "organisation:owner"
+    own = await decide(
+        decider, boss, record, titled(boss.person_id, "directeur-generaal")
+    )
+    assert not own.allowed and own.reason == "own_person"
+    assert not (
+        await decide(decider, hr, record, titled(about, "directeur-generaal"))
+    ).allowed
+    assert (await decide(decider, hr, record, titled(about, "jurist"))).allowed
+    assert not (await decide(decider, boss, record, titled(about, "jurist"))).allowed
+
+
+async def test_who_decides_on_received_quotes_at_all() -> None:
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    mandated = Subject.for_person(uuid4(), frozenset())
+    short = Subject.for_person(uuid4(), frozenset({"tekenbevoegde"}))
+    signer = Subject.for_person(uuid4(), frozenset({"tekenbevoegde"}))
+    decides = Action.DECIDE_RECEIVED_QUOTES
+
+    # Without a regulation in force: the right tekenbevoegde.
+    without = LocalDecider(InMemoryRelationSource())
+    got = await decide(without, signer, decides, Resource.instance())
+    assert got.allowed and got.reason == "function:tekenbevoegde"
+    assert not (await decide(without, mandated, decides, Resource.instance())).allowed
+
+    # With one: a mandate that reaches some amount, whatever the rights.
+    relations = InMemoryRelationSource(
+        mandate_reaches={
+            mandated.person_id: _outcome("covered"),
+            short.person_id: _outcome("insufficient", maximum=0),
+            signer.person_id: _outcome("unavailable", maximum=0),
+        }
+    )
+    decider = LocalDecider(relations)
+    got = await decide(decider, mandated, decides, Resource.instance())
+    assert got.allowed and got.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    got = await decide(decider, short, decides, Resource.instance())
+    assert not got.allowed and got.reason == "mandate_insufficient"
+    got = await decide(decider, signer, decides, Resource.instance())
+    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert not (
+        await decide(decider, mandated, decides, Resource.person(uuid4()))
+    ).allowed
+
+
+async def test_the_owner_reads_the_roster_view_of_a_person() -> None:
+    from grip.access import InMemoryRelationSource, LocalDecider
+
+    boss = Subject.for_person(uuid4(), frozenset())
+    other = Subject.for_person(uuid4(), frozenset())
+    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={boss.person_id}))
+    about = Resource.person(uuid4())
+    got = await decide(decider, boss, Action.READ, about, DataClass.STAFFING_ROSTER)
+    assert got.allowed and got.reason == "organisation:owner"
+    for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
+        assert not (await decide(decider, boss, Action.READ, about, data_class)).allowed
+    assert not (
+        await decide(decider, other, Action.READ, about, DataClass.STAFFING_ROSTER)
+    ).allowed

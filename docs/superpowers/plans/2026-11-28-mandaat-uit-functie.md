@@ -229,9 +229,10 @@
 - Relatie: `async def is_organisation_owner(self, person_id: UUID) -> bool`: waar als de functie van de persoon vandaag volgens de ingestelde regeling (de versie in werking, of zonder vaststelling de nieuwste versie van de gekozen regeling) `mag_vaststellen` geeft. Zonder gekozen regeling of zonder engine: onwaar.
 - Regel: `GRANT_HR` op `Resource.person(pid)` is `allow("organisation:owner")` als de actor eigenaar is, ook als `pid` de eigenaar zelf is; anders `deny(_NO_GRANT)`. De beheerder heeft geen uitzondering.
 - `function_titles.record` en `end` weigeren met "Alleen de eigenaar van de organisatie legt deze functie vast." als de titel volgens de regeling `mag_vaststellen` geeft en de actor geen eigenaar is.
+- Zodra er een vaststelling is, kiest alleen de eigenaar een andere regeling: het wijzigen van de instelling `mandate.regulation` weigert dan voor ieder ander, ook de beheerder, met "Alleen de eigenaar van de organisatie kiest een andere mandaatregeling." Zonder vaststelling kiest de beheerder de eerste regeling.
 - `async def set_first_owner(session, email: str, title: str) -> PersonFunctionTitle`: legt de functie vast met `recorded_by_id` leeg en een auditregel met bron `bootstrap`; weigert als er al een eigenaar is.
 
-- [ ] **Step 1:** tests: een eigenaar kent HR toe en trekt het in; een beheerder krijgt 403; HR legt `directeur-generaal` niet vast bij een ander; de eigenaar wel; `set_first_owner` werkt één keer en weigert daarna. Draai: faalt.
+- [ ] **Step 1:** tests: een eigenaar kent HR toe en trekt het in; een beheerder krijgt 403; HR legt `directeur-generaal` niet vast bij een ander; de eigenaar wel; `set_first_owner` werkt één keer en weigert daarna; na een vaststelling weigert het wijzigen van `mandate.regulation` door de beheerder en lukt het de eigenaar. Draai: faalt.
 - [ ] **Step 2:** implementeer. Draai `just test`, `just lint`: slaagt. Commit.
 
 ## Bekende tussenstand

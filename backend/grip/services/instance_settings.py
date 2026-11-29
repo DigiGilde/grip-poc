@@ -9,7 +9,7 @@ an audit row. Another part of grip that needs a setting declares it with
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,6 +23,9 @@ from grip.services import stale
 from grip.services.errors import DomainValidationError
 
 Check = Callable[[Any], Any]
+# Called with the old and the new value before a change is written; raises
+# DomainValidationError when the change may not happen now.
+Guard = Callable[[AsyncSession, Any, Any], Awaitable[None]]
 
 
 @dataclass(frozen=True)
@@ -33,14 +36,17 @@ class Setting:
     check: Check
     # What the setting does, for the beheerder.
     label: str
+    guard: Guard | None = None
 
 
 _declared: dict[str, Setting] = {}
 
 
-def declare(key: str, default: Any, check: Check, label: str) -> Setting:
+def declare(
+    key: str, default: Any, check: Check, label: str, *, guard: Guard | None = None
+) -> Setting:
     """Make a setting known. Declaring the same key again replaces it."""
-    setting = Setting(key, default, check, label)
+    setting = Setting(key, default, check, label, guard)
     _declared[key] = setting
     return setting
 
@@ -115,6 +121,14 @@ async def set_values(
     await stale.check_value(
         db, SETTINGS_KEY, await version(db), "de instellingen", trail="instance"
     )
+    for key, value in checked.items():
+        guard = _declared[key].guard
+        if guard is None:
+            continue
+        row = await db.get(InstanceSetting, key)
+        before = _declared[key].default if row is None else row.value
+        if before != value:
+            await guard(db, before, value)
     old: dict[str, Any] = {}
     new: dict[str, Any] = {}
     for key, value in checked.items():

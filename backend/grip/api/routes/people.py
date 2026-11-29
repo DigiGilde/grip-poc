@@ -10,6 +10,7 @@ assignments; whether they grant anything is the decider's call.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -30,6 +31,7 @@ from grip.access import (
     permitted_classes,
     schema_classes,
 )
+from grip.access.decider import PROPERTY_FUNCTION_TITLE
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.assignment_support import DbSession, RequestAccess
 from grip.api.reference_support import may, period_or_today
@@ -39,6 +41,7 @@ from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.models.person import Person
 from grip.models.person_details import Hire, PersonScale
+from grip.models.role import FUNCTIONS, HR
 from grip.schema.function_titles import (
     FunctionTitleEndIn,
     FunctionTitleIn,
@@ -122,6 +125,7 @@ async def _person_out(
     rate_book: calc.RateBook,
     day: date,
     standing_view: standing.StandingView | None = None,
+    may_grant: list[str] | None = None,
 ) -> PersonOut:
     facts = team.rate_facts(rate_book, scales, person.id, day)
     hire = _current_hire(hires, day)
@@ -148,6 +152,7 @@ async def _person_out(
         can_log_in=bool(person.email) and person.is_active,
         manager_id=person.manager_id,
         manager_name=names.get(person.manager_id) if person.manager_id else None,
+        may_grant=may_grant or [],
         functions=functions,
         function_grants=[
             FunctionGrantOut(
@@ -231,9 +236,20 @@ async def _visible_persons(
             rate_book=rate_book,
             day=period[0],
             standing_view=standings.get(person.id),
+            may_grant=await _grantable(decider, subject, person.id),
         )
         result.append(build_response(value, permitted))
     return result
+
+
+async def _grantable(decider: Decider, subject: Subject, person_id: UUID) -> list[str]:
+    """The rights in grip the asker may give the person or end, in a fixed order."""
+    resource = Resource.person(person_id)
+    manages = await may(decider, subject, Action.MANAGE_USERS, resource)
+    gives_hr = await may(decider, subject, Action.GRANT_HR, resource)
+    return [
+        function for function in FUNCTIONS if (gives_hr if function == HR else manages)
+    ]
 
 
 async def _one(
@@ -509,6 +525,23 @@ async def remove_hire(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+async def _after_function_change(
+    db: AsyncSession, decider: Decider, subject: Subject, person_id: UUID
+) -> Any:
+    """The person as the asker may see them; nothing if they may not."""
+    try:
+        return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    except HTTPException as error:
+        if error.status_code != status.HTTP_404_NOT_FOUND:
+            raise
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _function_action(function: str) -> Action:
+    """The right HR is the owner's to give; every other right is the beheerder's."""
+    return Action.GRANT_HR if function == HR else Action.MANAGE_USERS
+
+
 @router.put("/{person_id}/functions/{function}", response_model=None)
 async def grant_function(
     person_id: UUID,
@@ -517,11 +550,13 @@ async def grant_function(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """Let a person hold a function from today."""
-    await require(decider, subject, Action.MANAGE_USERS, Resource.person(person_id))
+    await require(
+        decider, subject, _function_action(function), Resource.person(person_id)
+    )
     await team.grant_function(db, person_id, function, actor=actor)
-    return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    return await _after_function_change(db, decider, subject, person_id)
 
 
 @router.delete("/{person_id}/functions/{function}", response_model=None)
@@ -532,11 +567,13 @@ async def revoke_function(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """End a function a person holds."""
-    await require(decider, subject, Action.MANAGE_USERS, Resource.person(person_id))
+    await require(
+        decider, subject, _function_action(function), Resource.person(person_id)
+    )
     await team.revoke_function(db, person_id, function, actor=actor)
-    return await _one(db, decider, subject, person_id, period_or_today(None, None))
+    return await _after_function_change(db, decider, subject, person_id)
 
 
 async def _function_titles_out(
@@ -568,14 +605,52 @@ async def _function_titles_out(
                 title=row.title,
                 start_date=row.start_date,
                 end_date=row.end_date,
+                may_end=await may(
+                    decider,
+                    subject,
+                    Action.RECORD_FUNCTION_TITLE,
+                    _titled(person_id, row.title),
+                ),
             )
             for row in await function_titles.history(db, person_id)
         ],
-        may_record=await may(
-            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
-        ),
+        may_record=await _may_record_any(decider, subject, person_id),
     )
     return build_response(value, permitted)
+
+
+async def _may_record_any(decider: Decider, subject: Subject, person_id: UUID) -> bool:
+    """Whether the asker records some function for the person: an ordinary one
+    (a probe no regulation names) or, as the owner, an adopting one."""
+    return await may(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, "")
+    ) or await may(
+        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+    )
+
+
+def _titled(person_id: UUID, title: str) -> Resource:
+    """The person, with the title the decision is about."""
+    return replace(
+        Resource.person(person_id),
+        properties=((PROPERTY_FUNCTION_TITLE, title),),
+    )
+
+
+async def _titles_after_change(
+    db: AsyncSession,
+    decider: Decider,
+    subject: Subject,
+    person_id: UUID,
+    unreadable: int,
+) -> Any:
+    """The titles as the asker may see them; nothing if they may not."""
+    try:
+        return await _function_titles_out(db, decider, subject, person_id)
+    except HTTPException as error:
+        if error.status_code != status.HTTP_404_NOT_FOUND:
+            raise
+        return Response(status_code=unreadable)
 
 
 @router.get("/{person_id}/function-titles", response_model=None)
@@ -601,15 +676,18 @@ async def record_function_title(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """Record the function a person holds for a period."""
+    key = function_titles.normalise(body.title)
     await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
     )
     await function_titles.record(
-        db, person_id, body.title, body.start_date, body.end_date, actor=actor
+        db, person_id, key, body.start_date, body.end_date, actor=actor
     )
-    return await _function_titles_out(db, decider, subject, person_id)
+    return await _titles_after_change(
+        db, decider, subject, person_id, status.HTTP_201_CREATED
+    )
 
 
 @router.post("/{person_id}/function-titles/{title_id}/end", response_model=None)
@@ -621,10 +699,20 @@ async def end_function_title(
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
+) -> Any:
     """End a function on a date; the end date still counts as held."""
+    try:
+        key = await function_titles.title_of(db, person_id, title_id)
+    except NotFoundError:
+        # Unknown to the asker means the strictest rule applies before existence shows.
+        await require(
+            decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        )
+        raise
     await require(
-        decider, subject, Action.RECORD_FUNCTION_TITLE, Resource.person(person_id)
+        decider, subject, Action.RECORD_FUNCTION_TITLE, _titled(person_id, key)
     )
     await function_titles.end(db, person_id, title_id, body.end_date, actor=actor)
-    return await _function_titles_out(db, decider, subject, person_id)
+    return await _titles_after_change(
+        db, decider, subject, person_id, status.HTTP_204_NO_CONTENT
+    )

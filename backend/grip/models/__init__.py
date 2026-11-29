@@ -241,3 +241,8 @@ __all__ += ["DeliveryTrouble"]
 from grip.models.function_title import PersonFunctionTitle  # noqa: E402
 
 __all__ += ["PersonFunctionTitle"]
+
+# The adoption of a mandate regulation (migration 0053_mandate_adoption).
+from grip.models.mandate_adoption import MandateAdoption  # noqa: E402
+
+__all__ += ["MandateAdoption"]

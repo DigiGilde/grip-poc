@@ -58,6 +58,7 @@ _NO_GRANT = "no_grant"
 # that says example data may live there.
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
 PROPERTY_EXAMPLE_DATA = "example_data"
+PROPERTY_FUNCTION_TITLE = "function_title"
 
 
 class Decider(Protocol):
@@ -228,16 +229,61 @@ class LocalDecider:
             return deny(_NO_GRANT)
         if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
             return await self._as_manager(req)
-        if action is Action.RECORD_FUNCTION_TITLE:
+        if action is Action.READ_MANDATE_REGULATION:
+            if req.resource.kind is not ResourceKind.INSTANCE:
+                return deny("not_applicable")
+            if BEHEERDER in functions:
+                return allow("function:beheerder")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
+        if action is Action.DECIDE_RECEIVED_QUOTES:
+            return await self._person_decides_received_quotes(req)
+        if action is Action.ADOPT_MANDATE_REGULATION:
+            if await self._relations.may_adopt_mandate_regulation(person_id):
+                return allow("mandate:adopter")
+            return deny(_NO_GRANT)
+        if action is Action.GRANT_HR:
             if (
-                HR not in functions
-                or req.resource.kind is not ResourceKind.PERSON
+                req.resource.kind is not ResourceKind.PERSON
+                or req.resource.person_id is None
+            ):
+                return deny("not_applicable")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
+        if action is Action.CHOOSE_MANDATE_REGULATION:
+            # The beheerder picks the first regulation; once a version was
+            # adopted only the owner switches (ADR 0063).
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            if (
+                BEHEERDER in functions
+                and not await self._relations.has_mandate_adoption()
+            ):
+                return allow("function:beheerder")
+            return deny(_NO_GRANT)
+        if action is Action.RECORD_FUNCTION_TITLE:
+            # A title the regulation lets adopt it is the owner's alone: HR
+            # records every other title. Nobody records their own.
+            if (
+                req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
             ):
                 return deny(_NO_GRANT)
-            if req.resource.person_id == person_id:
-                return deny("own_person")
-            return allow("function:hr")
+            title = req.resource.property(PROPERTY_FUNCTION_TITLE)
+            # Without a title the question is the strictest one: the owner's.
+            if title is None or await self._relations.is_adopting_title(title):
+                if not await self._relations.is_organisation_owner(person_id):
+                    return deny(_NO_GRANT)
+                if req.resource.person_id == person_id:
+                    return deny("own_person")
+                return allow("organisation:owner")
+            if HR in functions:
+                if req.resource.person_id == person_id:
+                    return deny("own_person")
+                return allow("function:hr")
+            return deny(_NO_GRANT)
         if action is Action.ACCEPT_QUOTE:
             return await self._person_accepts_quote(req)
         if action is Action.GIVE_BILLING_DETAILS:
@@ -263,20 +309,59 @@ class LocalDecider:
         return allow(reason) if reason else deny(_NO_GRANT)
 
     async def _person_accepts_quote(self, req: AccessRequest) -> Decision:
+        """A received quote: on the mandate when a regulation is in force (ADR 0063).
+
+        Without one, the right tekenbevoegde. An invited signer signs on the
+        invitation either way.
+        """
         res = req.resource
         if res.kind is not ResourceKind.QUOTE or res.id is None:
             return deny("not_applicable")
-        if (
-            TEKENBEVOEGDE in req.subject.functions
-            and res.assignment_id is not None
-            and await self._relations.instance_is_client(res.assignment_id)
+        refused: Decision | None = None
+        if res.assignment_id is not None and await self._relations.instance_is_client(
+            res.assignment_id
         ):
-            return allow("function:tekenbevoegde")
+            person_id = req.subject.person_id
+            assert person_id is not None
+            outcome = await self._relations.quote_mandate(person_id, res.id)
+            if outcome is None:
+                if TEKENBEVOEGDE in req.subject.functions:
+                    return allow("function:tekenbevoegde")
+            elif outcome.covered:
+                return allow(outcome.grant)
+            else:
+                refused = deny(
+                    "mandate_unavailable"
+                    if outcome.reason == "unavailable"
+                    else "mandate_insufficient"
+                )
         if await self._relations.is_invited_signer(
             res.id, person_id=req.subject.person_id
         ):
             return allow("relation:guest_signer")
-        return deny(_NO_GRANT)
+        return refused if refused is not None else deny(_NO_GRANT)
+
+    async def _person_decides_received_quotes(self, req: AccessRequest) -> Decision:
+        """Whether the person decides on received quotes at all (ADR 0063).
+
+        With a regulation in force: a mandate for accepting that reaches some
+        amount. Without one: the right tekenbevoegde. Each quote is still
+        decided on its own with ``accept_quote``.
+        """
+        if req.resource.kind is not ResourceKind.INSTANCE:
+            return deny("not_applicable")
+        person_id = req.subject.person_id
+        assert person_id is not None
+        outcome = await self._relations.mandate_reach(person_id)
+        if outcome is None:
+            if TEKENBEVOEGDE in req.subject.functions:
+                return allow("function:tekenbevoegde")
+            return deny(_NO_GRANT)
+        if outcome.reason in ("covered", "insufficient") and outcome.maximum_cents > 0:
+            return allow(outcome.grant)
+        if outcome.reason == "unavailable":
+            return deny("mandate_unavailable")
+        return deny("mandate_insufficient")
 
     async def _person_gives_billing_details(self, req: AccessRequest) -> Decision:
         """Where the invoice goes is the client's to say.
@@ -422,12 +507,24 @@ class LocalDecider:
 
         if res.kind is ResourceKind.QUOTE:
             # A quote is read in full by whoever must sign it.
-            if (
-                TEKENBEVOEGDE in functions
-                and assignment_id is not None
-                and await self._relations.instance_is_client(assignment_id)
+            if assignment_id is not None and await self._relations.instance_is_client(
+                assignment_id
             ):
-                return allow("function:tekenbevoegde")
+                if TEKENBEVOEGDE in functions:
+                    return allow("function:tekenbevoegde")
+                # A mandate that reaches some amount, to accept the quote or
+                # to see why not. One that cannot be checked gives nothing.
+                outcome = (
+                    await self._relations.quote_mandate(person_id, res.id)
+                    if res.id is not None
+                    else None
+                )
+                if (
+                    outcome is not None
+                    and outcome.reason in ("covered", "insufficient")
+                    and outcome.maximum_cents > 0
+                ):
+                    return allow(outcome.grant)
             if res.id is not None and await self._relations.is_invited_signer(
                 res.id, person_id=person_id
             ):
@@ -486,6 +583,14 @@ class LocalDecider:
                 and await self._relations.manages_any_assignment(person_id)
             ):
                 return allow("relation:manager")
+            # The owner of the organisation gives HR and records the
+            # functions that adopt: on the page of the person.
+            if (
+                res.kind is ResourceKind.PERSON
+                and res.person_id is not None
+                and await self._relations.is_organisation_owner(person_id)
+            ):
+                return allow("organisation:owner")
         return deny(_NO_GRANT)
 
     async def _person_reads_person_data(

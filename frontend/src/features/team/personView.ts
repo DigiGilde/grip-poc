@@ -118,7 +118,9 @@ interface EventContext {
   person: Person;
   day: string;
   year: number;
-  /** A right is left to grant. */
+  /** The reader keeps people and rights: every event is offered. */
+  mayManage: boolean;
+  /** A right is left that the reader may grant. */
   canGrant: boolean;
   /** The login is bound to an account. */
   loginBound: boolean;
@@ -128,6 +130,7 @@ export function eventGroups({
   person,
   day,
   year,
+  mayManage,
   canGrant,
   loginBound,
 }: EventContext): EventGroup[] {
@@ -151,6 +154,8 @@ export function eventGroups({
     ...(canGrant ? [{ event: 'grant' as const, text: 'Krijgt een recht in grip' }] : []),
     ...(loginBound ? [{ event: 'unbind' as const, text: 'Ontkoppel de login' }] : []),
   ];
+  // Who may only give a right (the owner of the organisation, HR) is offered that.
+  if (!mayManage) return access.length > 0 ? [{ title: 'Toegang', items: access }] : [];
   const record: EventItem[] = [
     { event: 'identity', text: 'Naam of e-mailadres' },
     ...(person.is_sole_beheerder

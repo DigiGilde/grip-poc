@@ -59,7 +59,7 @@ async def test_ordinary_employee_cannot_record(client, world, as_person):
         assert resp.status_code == 403, person.name
 
 
-async def test_end_of_a_title_of_another_person_is_not_found(
+async def test_end_of_a_title_of_another_person_is_refused_before_it_is_known(
     client, world, as_person, create_person
 ):
     hr = await _hr(create_person)
@@ -73,7 +73,8 @@ async def test_end_of_a_title_of_another_person_is_not_found(
         f"{_url(world.hired)}/{body['items'][0]['id']}/end",
         json={"end_date": "2026-02-01"},
     )
-    assert resp.status_code == 404
+    # An unknown title is asked about with the strictest rule, the owner's.
+    assert resp.status_code == 403
 
 
 async def test_function_titles_follow_the_access_to_the_person(
@@ -89,12 +90,24 @@ async def test_function_titles_follow_the_access_to_the_person(
     as_person(world.beheerder)
     body = (await client.get(_url(world.report))).json()
     assert set(body) == {"items", "may_record"}
-    assert set(body["items"][0]) == {"id", "title", "start_date", "end_date"}
+    assert set(body["items"][0]) == {
+        "id",
+        "title",
+        "start_date",
+        "end_date",
+        "may_end",
+    }
+    # The beheerder records no function, so ends none.
+    assert body["items"][0]["may_end"] is False
+
+    as_person(hr)
+    assert (await client.get(_url(world.report))).json()["items"][0]["may_end"]
 
     as_person(world.report)
     own = await client.get(_url(world.report))
     assert own.status_code == 200
     assert own.json()["may_record"] is False
+    assert own.json()["items"][0]["may_end"] is False
 
     # Whoever the person route refuses is refused here alike.
     for person in (world.outsider, world.lead, world.lezer, world.owner):

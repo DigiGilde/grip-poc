@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
 from sqlalchemy import select
 
 from grip.federation.events import register_event_handlers
 from grip.federation.models import OUTBOX_SENT, FederationOutbox
+
+from .conftest import adopt_mandate
 
 
 async def test_list_shows_received_quotes_and_who_may_decide(
@@ -129,3 +132,178 @@ async def test_a_quote_this_instance_issued_is_not_a_received_one(
     assert (await client.get("/api/received-quotes")).json()["items"] == []
     response = await client.get(f"/api/received-quotes/{issued.id}")
     assert response.status_code == 404
+
+
+# --- the mandate (ADR 0063) --------------------------------------------------
+
+
+async def _detail(client, received):
+    response = await client.get(f"/api/received-quotes/{received.quote.id}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+async def test_the_mandate_decides_and_the_screen_learns_why_not(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    await adopt_mandate(db_session, cast, [(cast.requester, "programmadirecteur")])
+    act_as(cast.requester)
+
+    # Exactly at the maximum: covered.
+    received.quote.total_cents = 5_000_000
+    await db_session.flush()
+    body = await _detail(client, received)
+    assert body["may_decide"] is True
+    assert body["accept_denied"] is None and body["mandate_maximum_cents"] is None
+
+    # One cent over: the screen says to what amount the mandate reaches.
+    received.quote.total_cents = 5_000_001
+    await db_session.flush()
+    body = await _detail(client, received)
+    assert body["may_decide"] is False
+    assert body["accept_denied"] == "mandate_insufficient"
+    assert body["mandate_maximum_cents"] == 5_000_000
+    (row,) = (await client.get("/api/received-quotes")).json()["items"]
+    assert row["may_decide"] is False
+    refused = await client.post(
+        f"/api/received-quotes/{received.quote.id}/acceptance",
+        json={"signer_function": "Programmadirecteur"},
+    )
+    assert refused.status_code in (403, 404), refused.text
+
+    # The right tekenbevoegde no longer signs once a regulation is in force;
+    # without a function there is no maximum to tell.
+    act_as(cast.signer)
+    body = await _detail(client, received)
+    assert body["may_decide"] is False
+    assert body["accept_denied"] is None and body["mandate_maximum_cents"] is None
+
+
+async def test_the_mandate_accepts_a_received_quote(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    register_event_handlers()
+    await adopt_mandate(db_session, cast, [(cast.requester, "directeur")])
+    act_as(cast.requester)
+    accepted = await client.post(
+        f"/api/received-quotes/{received.quote.id}/acceptance",
+        json={"signer_function": "Directeur"},
+    )
+    assert accepted.status_code == 201, accepted.text
+
+
+async def test_without_the_engine_the_mandate_is_unavailable(
+    client, db_session, cast, act_as, received, monkeypatch, caplog
+):
+    from types import SimpleNamespace
+
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+
+    service.clear_covers_cache()
+    monkeypatch.setattr(
+        regelrecht,
+        "get_settings",
+        lambda: SimpleNamespace(REGELRECHT_EVALUATE="/nonexistent/evaluate"),
+    )
+    await adopt_mandate(db_session, cast, [(cast.requester, "directeur")])
+    act_as(cast.requester)
+    body = await _detail(client, received)
+    assert body["may_decide"] is False
+    assert body["accept_denied"] == "mandate_unavailable"
+    assert body["mandate_maximum_cents"] is None
+    assert any(
+        r.exc_info and r.exc_info[0] is regelrecht.RuleEngineUnavailable
+        for r in caplog.records
+    )
+    refused = await client.post(
+        f"/api/received-quotes/{received.quote.id}/acceptance",
+        json={"signer_function": "Directeur"},
+    )
+    assert refused.status_code in (403, 404), refused.text
+
+
+async def test_why_not_is_only_for_who_reads_the_amounts(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    # The planner reads the quote without its amounts, and a function the
+    # regulation gives nothing reads no more. A refusal with a maximum would
+    # tell how large the quote is, so it is left out.
+    await adopt_mandate(db_session, cast, [(cast.planner, "medewerker")])
+    act_as(cast.planner)
+    body = await _detail(client, received)
+    assert body["may_decide"] is False
+    assert "accept_denied" not in body and "mandate_maximum_cents" not in body
+    assert "total_cents" not in body["quote"]
+    act_as(cast.outsider)
+    hidden = await client.get(f"/api/received-quotes/{received.quote.id}")
+    assert hidden.status_code == 404
+    assert "5000000" not in hidden.text
+
+
+def _shape(value):
+    """The keys of an answer, all the way down, without the values."""
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(item) for item in value[:1]]
+    return None
+
+
+async def test_a_mandate_reads_what_a_tekenbevoegde_reads_and_no_more(
+    client, db_session, cast, act_as, received, mandate_engine
+):
+    # The outsider holds no right in grip; only the function gives a mandate,
+    # which does not reach the total of 86 400 euro.
+    await adopt_mandate(db_session, cast, [(cast.outsider, "programmadirecteur")])
+    act_as(cast.signer)
+    signer = await _detail(client, received)
+    signer_list = (await client.get("/api/received-quotes")).json()
+    signer_request = await client.get(
+        f"/api/client/assignments/{received.assignment.id}/progress"
+    )
+
+    act_as(cast.outsider)
+    mandated = await _detail(client, received)
+    assert _shape(mandated) == _shape(signer)
+    assert mandated["quote"]["total_cents"] == received.quote.total_cents
+    assert mandated["may_decide"] is False
+    assert mandated["accept_denied"] == "mandate_insufficient"
+    assert mandated["mandate_maximum_cents"] == 5_000_000
+    assert _shape((await client.get("/api/received-quotes")).json()) == _shape(
+        signer_list
+    )
+    request = await client.get(
+        f"/api/client/assignments/{received.assignment.id}/progress"
+    )
+    assert request.status_code == signer_request.status_code
+
+
+@pytest.mark.needs_regelrecht
+async def test_the_real_engine_decides_at_the_boundary(db_session, cast, received):
+    from grip.access import Action, LocalDecider, Resource, Subject, decide
+    from grip.access.sql import SqlRelationSource
+    from grip.core.config import get_settings
+    from grip.mandates import service
+
+    service.clear_covers_cache()
+    await adopt_mandate(db_session, cast, [(cast.requester, "afdelingshoofd")])
+    decider = LocalDecider(
+        SqlRelationSource(
+            db_session, instance_base_uri=get_settings().INSTANCE_BASE_URI
+        )
+    )
+    subject = Subject.for_person(cast.requester.id, frozenset({"aanvrager"}))
+    resource = Resource.quote(received.quote.id, received.assignment.id)
+
+    received.quote.total_cents = 3_000_000
+    await db_session.flush()
+    decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
+    assert decision.allowed
+    assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+
+    received.quote.total_cents = 3_000_001
+    await db_session.flush()
+    decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
+    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    service.clear_covers_cache()

@@ -63,6 +63,7 @@ export const KIND_LABELS: Record<string, string> = {
   function_group: 'Functiegroep',
   form_template: 'Aanvraagformulier',
   instance_setting: 'Instelling',
+  mandate_adoption: 'Vaststelling van de mandaatregeling',
   peer: 'Koppeling',
   delivery_trouble: 'Berichten die niet aankomen',
   mail_outbox: 'Uitgaande mail',

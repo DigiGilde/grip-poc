@@ -96,6 +96,21 @@ class Action(StrEnum):
     GIVE_BILLING_DETAILS = "give_billing_details"
     # Record the function title a person holds in the organisation.
     RECORD_FUNCTION_TITLE = "record_function_title"
+    # Adopt a version of the mandate regulation of the instance, for whoever
+    # holds the function the regulation names as its adopter (ADR 0063).
+    ADOPT_MANDATE_REGULATION = "adopt_mandate_regulation"
+    # Let a person hold the right HR, or end it: the owner of the organisation
+    # only (ADR 0063).
+    GRANT_HR = "grant_hr"
+    # Choose the mandate regulation of the instance: the beheerder until a
+    # version was adopted, the owner of the organisation after.
+    CHOOSE_MANDATE_REGULATION = "choose_mandate_regulation"
+    # See the chosen mandate regulation, its versions and adoptions: the
+    # owner of the organisation and the beheerder.
+    READ_MANDATE_REGULATION = "read_mandate_regulation"
+    # Decide on received quotes at all, for the navigation: a mandate that
+    # reaches some amount, or without a regulation the right tekenbevoegde.
+    DECIDE_RECEIVED_QUOTES = "decide_received_quotes"
     DELIVER_REPORT = "deliver_report"
     # Ask the organisation that makes an expense to make or change the cost
     # item for it (ADR 0052). Only peers do this.

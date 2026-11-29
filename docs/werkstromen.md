@@ -86,7 +86,7 @@ Een verloop is er waar meer stappen over de tijd lopen, meer mensen handelen en 
 |---|---|---|
 | Potentiële opdracht tot akkoord | ja | dagen tot weken, eigenaar, goedkeurder en opdrachtgever |
 | Opdracht in uitvoering | ja | maanden, planner, manager, eigenaar |
-| Ontvangen offerte bij de opdrachtgever | ja | aanvrager wacht, tekenbevoegde besluit |
+| Ontvangen offerte bij de opdrachtgever | ja | aanvrager wacht; wie het mandaat heeft besluit, zonder mandaatregeling de tekenbevoegde |
 | Offerte zelf | nee; haar kaart toont een label en hoe ze is aangeboden | zij is de stappen Offerte tot Akkoord van de opdracht; een tweede verloop zegt het twee keer |
 | Vacature | ja | weken, aanvrager, adviseurs, directie |
 | Vacaturetekst en motivatie | ja | rondes tussen schrijver en beoordelaars |
@@ -131,7 +131,7 @@ Elke stap waar iemand moet handelen is een taak voor precies die persoon. De taa
 |---|---|---|---|---|---|
 | Aanvraag | niemand | | | | volgt uit de zaak zelf |
 | Offerte ontvangen | niemand | | | | Je wacht op de offerte van de opdrachtnemer. |
-| Besluit | tekenbevoegde | Beoordeel de ontvangen offerte | Beoordeel de offerte | Ontvangen offerte | er is akkoord gegeven of afgewezen |
+| Besluit | wie een mandaat heeft dat de offerte dekt; zonder vastgestelde mandaatregeling de tekenbevoegde | Beoordeel de ontvangen offerte | Beoordeel de offerte | Ontvangen offerte | er is akkoord gegeven of afgewezen |
 | Uitvoering | niemand | | | | De opdrachtnemer voert de opdracht uit. |
 
 Wie akkoord geeft, geeft daarbij de factuurinformatie op; heeft de offerte de bijlage Factuurinformatie, dan zijn organisatie, adres en postcode met plaats verplicht. Een nieuw factuuradres geeft de opdrachtgever later op de pagina van de opdracht. Een opdrachtgever die alleen met een tekenlink tekent kan dat niet; de opdrachtmanager past het dan aan in Factuurafspraken (ADR 0058).

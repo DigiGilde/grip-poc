@@ -452,8 +452,20 @@ describe('how a person is doing', () => {
 describe('the function in the organisation', () => {
   const TITLES = {
     items: [
-      { id: 't-2', title: 'afdelingshoofd', start_date: '2026-01-01', end_date: null },
-      { id: 't-1', title: 'teamleider', start_date: '2025-01-01', end_date: '2025-12-31' },
+      {
+        id: 't-2',
+        title: 'afdelingshoofd',
+        start_date: '2026-01-01',
+        end_date: null,
+        may_end: true,
+      },
+      {
+        id: 't-1',
+        title: 'teamleider',
+        start_date: '2025-01-01',
+        end_date: '2025-12-31',
+        may_end: true,
+      },
     ],
     may_record: true,
   };
@@ -511,6 +523,16 @@ describe('the function in the organisation', () => {
     });
   });
 
+  it('offers to end a function only where the server says the reader may', async () => {
+    const titles = {
+      ...TITLES,
+      items: TITLES.items.map((item) => ({ ...item, may_end: false })),
+    };
+    const { container } = await renderPerson({ person: ROSTER, titles });
+    await waitFor(() => expect(button(container, 'Functie vastleggen')).toBeDefined());
+    expect(buttons(container)).not.toContain('Beëindigen');
+  });
+
   it('ends the current function on a date', async () => {
     const { container, calls } = await renderPerson({ person: ROSTER, titles: TITLES });
     await waitFor(() => expect(button(container, 'Beëindigen')).toBeDefined());
@@ -534,7 +556,20 @@ describe('the function in the organisation', () => {
 });
 
 describe('what the beheerder can do', () => {
-  const FULL = { ...ROSTER, ...STAFFING, ...RATE };
+  // The beheerder gives every right but HR, which is the owner's.
+  const FULL = {
+    ...ROSTER,
+    ...STAFFING,
+    ...RATE,
+    may_grant: [
+      'beheerder',
+      'planner',
+      'lezer',
+      'aanvrager',
+      'tekenbevoegde',
+      'offertegoedkeurder',
+    ],
+  };
 
   it('has one action: a menu of what can change, named as events', async () => {
     const { container } = await renderPerson({ person: FULL, kpi: KPI, loginBound: true }, [
@@ -662,13 +697,12 @@ describe('what the beheerder can do', () => {
     const sheet = sheetOf('Recht toekennen aan Rik Medewerker');
     await waitFor(() => expect(sheet.querySelector('select')).not.toBeNull());
     const select = sheet.querySelector('select') as HTMLSelectElement;
-    // The right already held is not offered again.
+    // The right already held is not offered again, and HR is not the beheerder's.
     expect([...select.options].map((o) => o.value)).toEqual([
       '',
       'beheerder',
       'lezer',
       'aanvrager',
-      'hr',
       'tekenbevoegde',
       'offertegoedkeurder',
     ]);
@@ -684,7 +718,8 @@ describe('what the beheerder can do', () => {
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
       el.getAttribute('text')?.includes('Tekenbevoegde geven'),
     ) as HTMLElement;
-    expect(dialog.getAttribute('supporting-text')).toContain('bindt de organisatie');
+    expect(dialog.getAttribute('supporting-text')).toContain('Zonder mandaatregeling');
+    expect(dialog.getAttribute('supporting-text')).toContain('beslist het mandaat');
     fireEvent.click(button(dialog, 'Ken toe') as Element);
     await waitFor(() =>
       expect(calls).toContainEqual({
@@ -780,5 +815,36 @@ describe('the login of a person', () => {
     ]);
     await waitFor(() => expect(calls.some((call) => call.url.endsWith('/login'))).toBe(true));
     expect(menuItems(container)).not.toContain('Ontkoppel de login');
+  });
+});
+
+describe('what the owner of the organisation can do', () => {
+  it('gives HR from a menu of one, after a confirmation', async () => {
+    const { container, calls } = await renderPerson({
+      person: { ...ROSTER, may_grant: ['hr'] },
+    });
+    await waitFor(() => expect(menuItems(container)).toEqual(['Krijgt een recht in grip']));
+    expect(texts(container, 'nldd-menu-group')).toEqual(['Toegang']);
+    choose(container, 'Krijgt een recht in grip');
+    const sheet = sheetOf('Recht toekennen aan Rik Medewerker');
+    await waitFor(() => expect(sheet.querySelector('select')).not.toBeNull());
+    const select = sheet.querySelector('select') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'hr']);
+    fireEvent.change(select, { target: { value: 'hr' } });
+    fireEvent.submit(sheet.querySelector('form') as HTMLFormElement);
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+    const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
+      el.getAttribute('text')?.includes('HR geven'),
+    ) as HTMLElement;
+    expect(dialog.getAttribute('supporting-text')).toContain('welke functie');
+    fireEvent.click(button(dialog, 'Ken toe') as Element);
+    await waitFor(() =>
+      expect(calls).toContainEqual({ method: 'PUT', url: '/api/people/p-1/functions/hr' }),
+    );
+  });
+
+  it('offers no menu to a reader who may give nothing', async () => {
+    const { container } = await renderPerson({ person: { ...ROSTER, may_grant: [] } });
+    expect(buttons(container)).not.toContain('Leg een verandering vast');
   });
 });

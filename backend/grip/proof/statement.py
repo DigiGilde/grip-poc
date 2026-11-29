@@ -45,6 +45,13 @@ MANDATE_NOTE = (
     "deze persoon namens de organisatie mocht beslissen (het mandaat) is "
     "buiten grip vastgelegd en wordt hiermee niet bewezen."
 )
+MANDATE_BASIS_NOTE = (
+    "Het mandaat volgt uit de mandaatregeling die de instantie heeft "
+    "vastgesteld en de functie van deze persoon, beide vastgelegd door de "
+    "instantie zelf. De regeling is genoemd met haar versie en hash en is "
+    "uitgevoerd door de genoemde versie van de engine van RegelRecht."
+)
+BASIS_MANDATE = "mandaat"
 
 
 class StatementError(Exception):
@@ -78,14 +85,21 @@ class Authentication:
 class Authority:
     """What grip relied on to let this person decide."""
 
-    # "uitnodiging", "recht" or "functie".
+    # "uitnodiging", "recht", "functie" or "mandaat".
     basis: str
-    # The right or function, by its key in this instance.
+    # The right or function, by its key in this instance. For a mandate the
+    # function in the organisation, since when and who recorded it.
     right: str | None = None
     since: str | None = None
     granted_by: str | None = None
     # The signer declared to be authorised to sign for the organisation.
     declared_by_signer: bool | None = None
+    # Only for a mandate: the adopted regulation and the engine that ran it.
+    # A statement without them has no such members.
+    regulation: str | None = None
+    regulation_version: str | None = None
+    regulation_sha256: str | None = None
+    engine_version: str | None = None
 
 
 def _iso(moment: datetime | None) -> str | None:
@@ -142,6 +156,21 @@ def build_statement(
     }
     if passkey is not None:
         how["passkey"] = passkey
+    grounds: dict[str, Any] = {
+        "grondslag": authority.basis,
+        "recht": authority.right,
+        "sinds": authority.since,
+        "toegekend_door": authority.granted_by,
+        "verklaring_ondertekenaar": authority.declared_by_signer,
+        "toelichting": MANDATE_BASIS_NOTE
+        if authority.basis == BASIS_MANDATE
+        else MANDATE_NOTE,
+    }
+    if authority.regulation is not None:
+        grounds["regeling"] = authority.regulation
+        grounds["regeling_versie"] = authority.regulation_version
+        grounds["regeling_sha256"] = authority.regulation_sha256
+        grounds["engine"] = authority.engine_version
     instance: dict[str, Any] = {"naam": instance_name, "basis_uri": instance_base_uri}
     if example:
         # Made in an example instance: the statement itself says so, signed
@@ -178,14 +207,7 @@ def build_statement(
             "tijdbron": TIME_SOURCE_INSTANCE,
         },
         "hoe": how,
-        "bevoegdheid": {
-            "grondslag": authority.basis,
-            "recht": authority.right,
-            "sinds": authority.since,
-            "toegekend_door": authority.granted_by,
-            "verklaring_ondertekenaar": authority.declared_by_signer,
-            "toelichting": MANDATE_NOTE,
-        },
+        "bevoegdheid": grounds,
         "toelichting": note,
         "instantie": instance,
     }

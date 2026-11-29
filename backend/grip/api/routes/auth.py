@@ -14,7 +14,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.access import Action, Resource, Subject
+from grip.access.deps import get_decider, get_relation_source
 from grip.access.guest_deps import has_open_invitation
+from grip.api.reference_support import may
 from grip.core import example
 from grip.core import oidc_diagnostics as diagnostics
 from grip.core.auth import (
@@ -538,12 +541,18 @@ async def auth_status(
 
     people = PersonRepository(db)
     visitor = example.visitor_of(request.session)
+    functions = await people.active_function_ids(person.id)
+    subject = Subject.for_person(person.id, frozenset(functions))
+    decider = get_decider(get_relation_source(db, settings))
     return AuthStatus(
         authenticated=True,
         oidc_configured=oidc_configured,
         person=PersonSummary.model_validate(person),
-        functions=await people.active_function_ids(person.id),
+        functions=functions,
         relations=await people.relation_names(person.id),
+        decides_received_quotes=await may(
+            decider, subject, Action.DECIDE_RECEIVED_QUOTES, Resource.instance()
+        ),
         passkey_login=passkey_login,
         passkey_session=is_passkey_session(request.session),
         example=settings.is_example,

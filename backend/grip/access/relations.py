@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from grip.access.types import AssignmentRole, PeerRole
+
+if TYPE_CHECKING:
+    from grip.mandates.service import MandateOutcome
 
 Period = tuple[date, date]
 
@@ -69,6 +72,39 @@ class RelationSource(Protocol):
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         """This instance is the client (opdrachtgever) of the assignment."""
+        ...
+
+    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+        """The regulation says the function the person holds today may adopt it."""
+        ...
+
+    async def is_organisation_owner(self, person_id: UUID) -> bool:
+        """The person is the owner of the organisation: the chosen regulation lets
+        the function they hold today adopt it."""
+        ...
+
+    async def is_adopting_title(self, title: str) -> bool:
+        """Some available regulation lets the function title adopt it, or cannot say."""
+        ...
+
+    async def has_mandate_adoption(self) -> bool:
+        """A version of a regulation has been adopted."""
+        ...
+
+    async def quote_mandate(
+        self, person_id: UUID, quote_id: UUID
+    ) -> MandateOutcome | None:
+        """Whether the person's mandate today covers accepting the quote's total.
+
+        None when no mandate regulation is in force.
+        """
+        ...
+
+    async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
+        """The person's mandate today for accepting a quote, with its maximum.
+
+        None when no mandate regulation is in force.
+        """
         ...
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
@@ -129,6 +165,15 @@ class InMemoryRelationSource:
     # (peer_id, cost_item_id)
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
+    mandate_adopters: set[UUID] = field(default_factory=set)
+    mandate_adopted: bool = False
+    adopting_titles: set[str] = field(default_factory=set)
+    # (person_id, quote_id) -> outcome; absent means no regulation in force.
+    quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
+        default_factory=dict
+    )
+    # person_id -> outcome; absent means no regulation in force.
+    mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
 
     async def assignment_role(
         self, person_id: UUID, assignment_id: UUID
@@ -183,6 +228,26 @@ class InMemoryRelationSource:
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments
+
+    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
+        return person_id in self.mandate_adopters
+
+    async def is_organisation_owner(self, person_id: UUID) -> bool:
+        return person_id in self.mandate_adopters
+
+    async def is_adopting_title(self, title: str) -> bool:
+        return title in self.adopting_titles
+
+    async def has_mandate_adoption(self) -> bool:
+        return self.mandate_adopted
+
+    async def quote_mandate(
+        self, person_id: UUID, quote_id: UUID
+    ) -> MandateOutcome | None:
+        return self.quote_mandates.get((person_id, quote_id))
+
+    async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
+        return self.mandate_reaches.get(person_id)
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

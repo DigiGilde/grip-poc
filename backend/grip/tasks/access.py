@@ -11,6 +11,9 @@ this module only remembers the answers for the length of one request.
 - The person a task is for may always change its status.
 - A task that asks for internal approval of a quote is readable by whoever
   may approve quotes, as the quote itself is.
+- A task that asks for the decision on a received quote is readable by
+  whoever reads that quote: a tekenbevoegde, or a mandate that reaches some
+  amount (ADR 0063).
 - A task of the instance itself is for whoever keeps the instance: who may
   manage it reads and changes it (ADR 0061).
 """
@@ -28,6 +31,7 @@ from grip.access import Action, DataClass, Resource, ResourceKind, Subject
 from grip.access.decider import Decider, decide
 from grip.access.quote_approval import quote_resource
 from grip.access.vacancies import vacancy_resource
+from grip.core import clock
 from grip.models.assignment import AssignmentRole, BudgetLine
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
@@ -93,6 +97,15 @@ def _asks_for_approval(task: Task) -> bool:
     )
 
 
+def _asks_for_decision(task: Task) -> bool:
+    return (
+        task.subject_kind == "received_quote"
+        and task.is_open
+        and task.subject_id is not None
+        and task.assignment_id is not None
+    )
+
+
 class TaskAccess:
     """The rights of one reader on the cases of the tasks at hand."""
 
@@ -105,6 +118,8 @@ class TaskAccess:
         self._roles: dict[UUID, str] | None = None
         self._runs_vacancy: dict[UUID, bool] = {}
         self._instance: CaseRights | None = None
+        self._deciders: dict[str, frozenset[UUID] | None] = {}
+        self._decides_received: bool | None = None
 
     async def _may(
         self, action: Action, resource: Resource, data_class: DataClass | None = None
@@ -240,7 +255,20 @@ class TaskAccess:
 
     async def of_task(self, task: Task) -> CaseRights:
         rights = await self.case(task.case_kind, task.assignment_id, task.vacancy_id)
-        if rights.read or not _asks_for_approval(task):
+        if rights.read:
+            return rights
+        if _asks_for_decision(task):
+            # Whoever reads a received quote, to decide on it or to see why
+            # not, sees the task that asks for that decision; nothing else of
+            # the case.
+            assert task.assignment_id is not None and task.subject_id is not None
+            try:
+                resource = Resource.quote(UUID(task.subject_id), task.assignment_id)
+            except ValueError:
+                return rights
+            read = await self._may(Action.READ, resource, DataClass.ASSIGNMENT_BASIC)
+            return CaseRights(read=read, edit=False)
+        if not _asks_for_approval(task):
             return rights
         # Whoever may approve quotes reads a quote for which approval was
         # asked, without any other relation to the assignment. The task that
@@ -373,6 +401,37 @@ class TaskAccess:
             )
         return self._runs_vacancy[task.vacancy_id]
 
+    async def decides_received_quotes(self) -> bool:
+        """Whether the reader decides on received quotes at all."""
+        if self._decides_received is None:
+            self._decides_received = await self._may(
+                Action.DECIDE_RECEIVED_QUOTES, Resource.instance()
+            )
+        return self._decides_received
+
+    async def _received_quote_deciders(self, task: Task) -> frozenset[UUID] | None:
+        """Who may accept the received quote of the task on a mandate today.
+
+        None while no regulation decides: then the right tekenbevoegde does.
+        """
+        from grip.mandates import service as mandates
+        from grip.models.quote import Quote
+
+        key = task.subject_id or ""
+        if key not in self._deciders:
+            try:
+                quote = await self._db.get(Quote, UUID(key))
+            except ValueError:
+                quote = None
+            self._deciders[key] = (
+                await mandates.quote_deciders(
+                    self._db, quote.total_cents, clock.today()
+                )
+                if quote is not None
+                else None
+            )
+        return self._deciders[key]
+
     async def is_for_reader(self, task: Task) -> bool:
         """Whether this task is the reader's to do."""
         person_id = self.subject.person_id
@@ -381,6 +440,11 @@ class TaskAccess:
         if task.assignee_person_id is not None:
             return task.assignee_person_id == person_id
         role = task.assignee_role
+        if role == "tekenbevoegde" and task.subject_kind == "received_quote":
+            # With a regulation in force the mandate decides (ADR 0063).
+            deciders = await self._received_quote_deciders(task)
+            if deciders is not None:
+                return person_id in deciders
         if role == "planner" and task.assignment_id is not None:
             # Staffing is the planner's work, and also that of whoever may
             # staff this assignment: its owner or a manager does not wait

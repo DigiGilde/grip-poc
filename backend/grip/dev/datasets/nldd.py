@@ -26,6 +26,14 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
     ),
     ExamplePerson(
+        "nina.directie",
+        "Nina Directie",
+        None,
+        functions=(LEZER,),
+        note="directeur-generaal; eigenaar van de organisatie",
+        function_title="directeur-generaal",
+    ),
+    ExamplePerson(
         "daphne.dienst",
         "Daphne Dienst",
         None,

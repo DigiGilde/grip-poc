@@ -42,6 +42,7 @@ from grip.proof.idtoken import IdTokenError, IdTokenFacts, check_id_token
 from grip.proof.jose import sha256_hex
 from grip.proof.nonce import compute_nonce, new_salt, nonce_inputs
 from grip.proof.statement import (
+    BASIS_MANDATE,
     Authentication,
     Authority,
     build_statement,
@@ -238,6 +239,53 @@ async def _right(
     return None, None
 
 
+async def _mandate(
+    db: AsyncSession, intent: SigningIntent, person: Person, day: date
+) -> Authority | None:
+    """The mandate the decision rests on (ADR 0063); None without a regulation.
+
+    Asks the same question as ``decide``, which remembered the answer. When
+    the answer is no longer yes (the file changed, the engine is gone, the
+    day passed), the decision is refused rather than put on the right.
+    """
+    from grip.mandates import service as mandates
+
+    quote = await db.get(Quote, intent.quote_id)
+    if quote is None:
+        return None
+    outcome = await mandates.covers(
+        db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
+    )
+    if outcome is None:
+        return None
+    if not outcome.covered:
+        if outcome.reason == "unavailable":
+            intent.failure = "mandate_unavailable"
+            raise ProofRefusedError(
+                "mandate_unavailable",
+                "Het mandaat is nu niet te controleren. Probeer het later opnieuw.",
+            )
+        intent.failure = "mandate_insufficient"
+        raise ProofRefusedError(
+            "mandate_insufficient", "Je mandaat dekt dit bedrag niet."
+        )
+    recorder = (
+        await db.get(Person, outcome.title_recorded_by_id)
+        if outcome.title_recorded_by_id
+        else None
+    )
+    return Authority(
+        basis=BASIS_MANDATE,
+        right=outcome.function_title,
+        since=outcome.title_since.isoformat() if outcome.title_since else None,
+        granted_by=recorder.name if recorder is not None else "het systeem",
+        regulation=outcome.regulation_id,
+        regulation_version=outcome.version.isoformat() if outcome.version else None,
+        regulation_sha256=outcome.regulation_sha256,
+        engine_version=outcome.engine_version or None,
+    )
+
+
 async def _authority(
     db: AsyncSession, intent: SigningIntent, person: Person | None, day: date
 ) -> Authority:
@@ -263,6 +311,10 @@ async def _authority(
             granted_by=inviter.name if inviter is not None else None,
             declared_by_signer=bool(intent.params.get("confirm_mandate")) or None,
         )
+    if intent.channel == "own_instance" and person is not None:
+        mandate = await _mandate(db, intent, person, day)
+        if mandate is not None:
+            return mandate
     right = (
         RIGHT_OFFERTEGOEDKEURDER
         if intent.channel == "internal"

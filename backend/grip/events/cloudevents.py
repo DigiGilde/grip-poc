@@ -90,6 +90,7 @@ KINDS: dict[str, str] = {
     "function_group": "functiegroep",
     "form_template": "formulier",
     "instance_setting": "instelling",
+    "mandate_adoption": "mandaatvaststelling",
     "login": "aanmelding",
     "passkey_credential": "passkey",
     "push_subscription": "meldingapparaat",
