@@ -13,6 +13,7 @@ Grip is een FastAPI-backend met een React-frontend. De achtergrond staat in `doc
 - Python draait via `uv`, ook losse scripts.
 - Taken staan in de `justfile`. Voeg een recept toe in plaats van een los shellscript.
 - De frontend gebruikt `npm` en `@nldd/design-system`.
+- Bij elke commit draaien snelle controles (`.pre-commit-config.yaml`); installeer ze eenmalig met `just hooks`. Sla ze niet over met `--no-verify`.
 
 ## Lagen in de backend
 
@@ -20,7 +21,7 @@ Onder `backend/grip/`:
 
 | Map | Inhoud |
 |---|---|
-| `core` | Configuratie, app-opbouw, auth, de beslisfunctie |
+| `core` | Configuratie, app-opbouw, auth, de klok |
 | `middleware` | Sessie, CSRF, verplichte authenticatie |
 | `api/routes` | HTTP-routes; dun, geen domeinlogica |
 | `schema` | Pydantic-schema's voor verzoek en antwoord |
@@ -28,6 +29,15 @@ Onder `backend/grip/`:
 | `repositories` | Databasetoegang |
 | `models` | SQLAlchemy-modellen |
 | `calc` | Rekenregels R1 t/m R14 |
+| `access` | De beslisfunctie `decide`, relaties en gegevensklassen |
+| `chronicle` | De kroniek: feiten, `establish` en de leesmodellen |
+| `tasks` | Taken en het plan, afgeleid uit feiten |
+| `events` | De stroom van gebeurtenissen en het logboek |
+| `proof` | Bewijs van een besluit, passkeys |
+| `mandates` | Mandaatregelingen, uitgevoerd door RegelRecht |
+| `federation` | Spoor B: outbox, inbox, FSC en het contract |
+| `integrations` | Koppelingen met andere systemen |
+| `importers` | De import uit Grist |
 | `migrations` | Alembic-migraties |
 
 Een route roept een service aan, een service een repository. Sla geen laag over.
@@ -76,9 +86,6 @@ De volledige regels staan in `docs/ontwerp.md`.
 - Zet de hoofdactie op de regel van de titel (`action` op `Page`) en filters in `ActionBar`. Een scherm heeft één primaire knop.
 - Toevoegen en wijzigen gebeurt in een `FormSheet`. Laat geen formulier standaard openstaan en controleer pas bij opslaan.
 - Toon niet wat er niet is: geen lege of vergrendelde onderdelen, geen melding over wat iets niet is.
-- Zet de velden van een `nldd-form` in één vast element (`FormFields`); het formulier verplaatst zijn directe kinderen.
-- Luister bij een `select` in een `nldd-dropdown` met `onChange` op de `select`, niet ook op de dropdown.
-- Luister in het menu van een knop of icoonknop met `useMenuSelect` als een keuze een paneel of dialoog opent; dan krijgt de knop de focus terug.
 - Schrijf gewoon Nederlands met de vaste woorden uit `docs/ontwerp.md`.
 - Meet een scherm in een zichtbaar browservenster voordat je het af noemt: één linkerrand, afstanden uit de schaal, gelijke hoogte van bedieningselementen.
 

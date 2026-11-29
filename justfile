@@ -209,6 +209,14 @@ lint:
     cd backend && uv run ruff check . && uv run ruff format --check .
     cd frontend && npm run lint
 
+# Install the checks that run on every commit (.pre-commit-config.yaml)
+hooks:
+    uvx pre-commit install
+
+# Run the commit checks on every file, not only the staged ones
+pre-commit:
+    uvx pre-commit run --all-files
+
 # Format the backend code
 format:
     cd backend && uv run ruff format .

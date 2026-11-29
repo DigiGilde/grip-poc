@@ -37,7 +37,7 @@ Dezelfde pagina's, de besluiten en het personaboek staan ook opgemaakt en doorzo
 
 **Je bouwt eraan**
 
-1. [Werken in deze repo](../CLAUDE.md): de regels, kort.
+1. [Werken in deze repo](../AGENTS.md): de regels, kort.
 2. [Architectuur](architectuur.md) en [domein](domein.md).
 3. [Toegang](toegang.md): de beslisfunctie en de gegevensklassen.
 4. [Taken](taken.md) en [werkstromen](werkstromen.md): feiten, taken en het verloop van een zaak.

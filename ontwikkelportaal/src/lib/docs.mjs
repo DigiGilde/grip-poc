@@ -12,7 +12,7 @@ export const REPO_ROOT = resolve(DOCS_ROOT, '..');
 /** Markdown outside docs/ that gets a page of its own, by path from the repository root. */
 export const REPO_PAGES = {
   'README.md': { id: 'repo/readme', title: 'Over grip' },
-  'CLAUDE.md': { id: 'repo/claude' },
+  'AGENTS.md': { id: 'repo/agents' },
 };
 
 /** Where a file of the repository without a page of its own is shown. */

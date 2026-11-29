@@ -5,6 +5,10 @@ Grip.html
 /artifacts/
 /.playwright-mcp/
 
+# Claude Code: personal settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
 # Secrets and local configuration
 .env
 .env.*

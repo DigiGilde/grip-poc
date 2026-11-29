@@ -1,0 +1,57 @@
+# Fast checks on every commit; install once with `just hooks`. The tests, the
+# type check and the build of the ontwikkelportaal stay in CI.
+# The linters run from backend/ and frontend/ themselves (uv.lock and
+# package-lock.json), so a commit checks with the same versions as CI.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+      - id: detect-private-key
+      - id: check-yaml
+        args: ["--allow-multiple-documents"]
+      - id: check-json
+        # tsconfig files allow comments, which JSON does not.
+        exclude: (^|/)tsconfig[^/]*\.json$
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project backend ruff check --force-exclude
+        language: system
+        types: [python]
+        files: ^backend/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project backend ruff format --check --force-exclude
+        language: system
+        types: [python]
+        files: ^backend/
+
+      - id: eslint
+        name: eslint
+        entry: bash -c 'cd frontend && exec npx --no-install eslint "${@#frontend/}"' --
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js|mjs)$
+
+      - id: nldd-lint-frontend
+        name: nldd lint (frontend)
+        entry: bash -c 'cd frontend && exec npx --no-install nldd lint "${@#frontend/}"' --
+        language: system
+        files: ^frontend/.*\.(tsx|jsx|html|css)$
+      - id: nldd-lint-ontwikkelportaal
+        name: nldd lint (ontwikkelportaal)
+        entry: bash -c 'cd ontwikkelportaal && exec npx --no-install nldd lint --max-warnings 0 "${@#ontwikkelportaal/}"' --
+        language: system
+        files: ^ontwikkelportaal/src/.*\.(astro|ts|css)$
+
+      - id: no-en-or-em-dash
+        name: geen en- of em-dash in de documentatie
+        # An alternation, not a character class: pygrep matches bytes, and in
+        # UTF-8 the dashes share their first byte with the euro sign.
+        entry: "–|—"
+        language: pygrep
+        files: \.md$

@@ -61,11 +61,40 @@ Veelgebruikte recepten (`just` zonder iets toont ze allemaal):
 | `just migrate` | Voert de databasemigraties uit |
 | `just test` | Draait de tests van backend en frontend; de backend draait parallel op een eigen wegwerpdatabase (`just test-db`, poort 5435) |
 | `just lint`, `just typecheck` | Controleert stijl en types |
+| `just hooks` | Installeert de controles die bij elke commit draaien; `just pre-commit` draait ze op alle bestanden |
 | `just preview` | De backend met de voorbeeldgegevens als Rijksorganisatie: documenten krijgen het Rijkslint, en het lokale ontwikkelmodel staat aan als het gevonden wordt |
 | `just local-up` | De omgeving zoals die op het platform draait, op eigen poorten; zie [lokale omgeving](docs/lokaal.md) |
 | `just check-spacing`, `just check-access` | Meet elk scherm in een browser: tussenruimte, en wat elke soort lezer ziet en mag |
 
 Lokaal draait grip zonder identiteitsprovider. Dat is een bewuste keuze die `DEV_NO_AUTH` heet; zonder die instelling en zonder provider start grip niet.
+
+## Bijdragen met Claude Code
+
+De regels voor elke assistent staan in [werken in deze repo](AGENTS.md). Claude Code leest ze via `.claude/CLAUDE.md`, met daarnaast regels per pad (`.claude/rules/`), de skills van dit project (`/grip-starten`, `/adr`) en de plugins die erbij horen (`.claude/settings.json`).
+
+Vertrouw de map als Claude Code erom vraagt: pas dan voegt het de marketplaces van het project toe. Installeer daarna de plugins eenmalig en laad ze in een lopende sessie met `/reload-plugins`:
+
+```
+claude plugin install nldd-design-system@nldd --scope project
+claude plugin install nldd-a11y@nldd --scope project
+claude plugin install standaarden@overheid-plugins --scope project
+claude plugin install zad-actions@overheid-plugins --scope project
+claude plugin install developer-overheid@overheid-plugins --scope project
+claude plugin install nerds@overheid-plugins --scope project
+claude plugin install superpowers@claude-plugins-official --scope project
+claude plugin install playwright@claude-plugins-official --scope project
+```
+
+| Plugin | Waarvoor |
+|---|---|
+| `nldd-design-system` | Componenten, tokens en versies van het NLDD Designsysteem, waar de schermen mee gebouwd zijn |
+| `nldd-a11y` | Toegankelijkheid toetsen volgens WCAG |
+| `standaarden` | De standaarden van Logius die grip toepast: FSC, API Design Rules, Logboek Dataverwerkingen |
+| `zad-actions` | Uitrollen op ZAD |
+| `developer-overheid` | De kennisbank van developer.overheid.nl: API-ontwerp en OpenAPI, inloggen en beveiliging, front-end, open source |
+| `nerds` | De Nederlandse Richtlijn Digitale Systemen: privacy en AVG, toegankelijkheid, open source, inkoop |
+| `superpowers` | Een ontwerp en een bouwplan voor een groter stuk werk, in `docs/superpowers/` |
+| `playwright` | Een scherm in een browser bekijken en meten |
 
 ## De code
 
@@ -93,4 +122,4 @@ Het koppelvlak tussen instanties en met een corpus staat in `backend/grip/federa
 
 ## Documentatie
 
-Begin bij [documentatie van grip](docs/README.md): daar staat per soort lezer waar je begint. Wie in de repo werkt leest eerst [werken in deze repo](CLAUDE.md).
+Begin bij [documentatie van grip](docs/README.md): daar staat per soort lezer waar je begint. Wie in de repo werkt leest eerst [werken in deze repo](AGENTS.md).
