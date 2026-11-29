@@ -69,16 +69,36 @@ async def test_without_a_director_the_walk_goes_to_the_top():
     assert await _reads(source, top)
 
 
-async def test_an_owner_who_is_director_has_nobody_above():
-    owner, dg = uuid4(), uuid4()
+async def test_an_owner_who_is_director_has_the_line_to_the_top():
+    owner, dg, sg = uuid4(), uuid4(), uuid4()
     source = _source(
-        _line(owner, dg),
-        {owner: [("directeur", date(2025, 1, 1), None)]},
+        _line(owner, dg, sg),
+        {
+            owner: [("directeur", date(2025, 1, 1), None)],
+            dg: [("directeur-generaal", date(2025, 1, 1), None)],
+            sg: [("secretaris-generaal", date(2025, 1, 1), None)],
+        },
         {(owner, CHILD)},
     )
 
     assert await _reads(source, owner)
-    assert not await _reads(source, dg)
+    assert await _reads(source, dg)
+    assert await _reads(source, sg)
+
+
+async def test_above_a_director_owner_the_next_director_still_ends_the_line():
+    owner, director, top = uuid4(), uuid4(), uuid4()
+    source = _source(
+        _line(owner, director, top),
+        {
+            owner: [("directeur", date(2025, 1, 1), None)],
+            director: [("directeur", date(2025, 1, 1), None)],
+        },
+        {(owner, CHILD)},
+    )
+
+    assert await _reads(source, director)
+    assert not await _reads(source, top)
 
 
 async def test_a_cycle_ends_the_walk():

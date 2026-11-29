@@ -152,9 +152,10 @@ async def in_line_up_to_director(
     """The person is one of the owners, or above one of them in the line.
 
     From each owner the walk goes up one manager at a time and stops at the
-    first person whose function on the day is "directeur", who still counts;
-    an owner who is one has nobody above. Without a director the walk goes to
-    the top. A cycle or ``MAX_LINE_STEPS`` steps end it as well.
+    first person above the owner whose function on the day is "directeur",
+    who still counts. An owner who is a director herself has the line above
+    her to the top: the DG, the SG. Without a director the walk goes to the
+    top as well. A cycle or ``MAX_LINE_STEPS`` steps end it.
     """
     for owner in owners:
         current: UUID | None = owner
@@ -165,9 +166,13 @@ async def in_line_up_to_director(
             if current == person_id:
                 return True
             seen.add(current)
-            title = await title_on(current)
-            if title is not None and " ".join(title.split()).lower() == DIRECTOR_TITLE:
-                break
+            if current != owner:
+                title = await title_on(current)
+                if (
+                    title is not None
+                    and " ".join(title.split()).lower() == DIRECTOR_TITLE
+                ):
+                    break
             current = await manager_of(current)
     return False
 
