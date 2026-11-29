@@ -43,6 +43,8 @@ from grip.federation.outway import (
 from grip.federation.routes import get_outway_client
 from grip.schema.peers import (
     ConnectionTestOut,
+    ContinuityFunctionIn,
+    ContinuityFunctionOut,
     PeerIn,
     PeerListOut,
     PeerOut,
@@ -52,7 +54,12 @@ from grip.schema.peers import (
     UndeliveredListOut,
     UndeliveredMessageOut,
 )
-from grip.services import delivery_trouble, peer_registry, stale
+from grip.services import (
+    continuity_function,
+    delivery_trouble,
+    peer_registry,
+    stale,
+)
 from grip.services.errors import DomainValidationError, NotFoundError
 
 router = APIRouter(prefix="/peers", tags=["peers"])
@@ -262,6 +269,22 @@ async def update_peer(
             new_value={name: new[name] for name in changed},
         )
     return _out(peer, await _not_arriving(db, peer))
+
+
+@router.put("/{peer_row_id}/continuity-function", response_model=ContinuityFunctionOut)
+async def set_continuity_function(
+    peer_row_id: UUID,
+    body: ContinuityFunctionIn,
+    access: RequestAccess,
+    db: DbSession,
+    person: CurrentPerson,
+) -> dict[str, Any]:
+    """Name the function that reads an agency: the owner of the organisation."""
+    await access.require(Action.SET_CONTINUITY_FUNCTION, Resource.instance())
+    peer = await continuity_function.set_continuity_function(
+        db, peer_row_id, body.continuity_function, actor=person
+    )
+    return {"continuity_function": peer.continuity_function}
 
 
 @router.get("/{peer_row_id}/undelivered", response_model=UndeliveredListOut)

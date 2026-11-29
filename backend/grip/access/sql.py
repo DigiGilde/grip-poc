@@ -16,10 +16,15 @@ from sqlalchemy import ColumnElement, Select, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, aliased
 
-from grip.access.relations import Period, _overlaps, in_line_up_to_director
+from grip.access.relations import (
+    Period,
+    _overlaps,
+    continuity_key,
+    in_line_up_to_director,
+)
 from grip.access.types import AssignmentRole, PeerRole
 from grip.core import changes, clock
-from grip.federation.models import Peer
+from grip.federation.models import PEER_ROLE_AGENCY, Peer
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.assignment import AssignmentRole as AssignmentRoleRow
 from grip.models.cost import CostCoverage, CostItem
@@ -327,6 +332,27 @@ class SqlRelationSource:
                 ("owner", person_id),
                 lambda: service.is_owner(self._db, person_id),
             )
+        )
+
+    async def is_continuity_title(self, title: str) -> bool:
+        key = continuity_key(title)
+        if key is None:
+            return False
+        functions: frozenset[str] = await self._once(
+            ("continuity_functions",), self._continuity_functions
+        )
+        return key in functions
+
+    async def _continuity_functions(self) -> frozenset[str]:
+        # Every agency peer, also an inactive one: who records the title stays
+        # the strictest answer.
+        rows = await self._db.scalars(
+            select(Peer.continuity_function).where(
+                Peer.role == PEER_ROLE_AGENCY, Peer.continuity_function != ""
+            )
+        )
+        return frozenset(
+            key for function in rows if (key := continuity_key(function)) is not None
         )
 
     async def title_needs_owner(self, title: str) -> bool:

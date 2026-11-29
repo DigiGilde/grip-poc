@@ -85,6 +85,11 @@ class RelationSource(Protocol):
         mandate from the decree in the instance's part (or that cannot say)."""
         ...
 
+    async def is_continuity_title(self, title: str) -> bool:
+        """The title is the continuity function of an agency peer, case and
+        spacing ignored."""
+        ...
+
     async def mandate_configured(self) -> bool:
         """The platform set the regulations, the part and the head's function."""
         ...
@@ -184,6 +189,18 @@ async def in_line_up_to_director(
     return False
 
 
+def continuity_key(value: str) -> str | None:
+    """What a title and a continuity function compare by; None for none."""
+    # Imported here: the services pull in the database settings.
+    from grip.services.errors import DomainValidationError
+    from grip.services.function_titles import normalise
+
+    try:
+        return normalise(value)
+    except DomainValidationError:
+        return None
+
+
 def _overlaps(start: date, end: date | None, period: Period | None) -> bool:
     if period is None:
         return True
@@ -213,6 +230,8 @@ class InMemoryRelationSource:
     )
     client_assignments: set[UUID] = field(default_factory=set)
     peers: dict[str, frozenset[PeerRole]] = field(default_factory=dict)
+    # peer_id -> the continuity function recorded on the peer.
+    continuity_functions: dict[str, str] = field(default_factory=dict)
     # (peer_id, assignment_id)
     peer_clients: set[tuple[str, UUID]] = field(default_factory=set)
     peer_contractors: set[tuple[str, UUID]] = field(default_factory=set)
@@ -300,6 +319,14 @@ class InMemoryRelationSource:
 
     async def title_needs_owner(self, title: str) -> bool:
         return title in self.owner_titles
+
+    async def is_continuity_title(self, title: str) -> bool:
+        key = continuity_key(title)
+        return key is not None and any(
+            continuity_key(function) == key
+            and PeerRole.AGENCY in self.peers.get(peer_id, frozenset())
+            for peer_id, function in self.continuity_functions.items()
+        )
 
     async def mandate_configured(self) -> bool:
         return self.mandate_is_configured

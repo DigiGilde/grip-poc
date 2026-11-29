@@ -99,6 +99,25 @@ class PeerRegistration(BaseModel):
     def _base(cls, value: str) -> str:
         return value.strip().rstrip("/")
 
+    @field_validator("continuity_function")
+    @classmethod
+    def _continuity(cls, value: str | None) -> str | None:
+        return None if value is None else value.strip()
+
+
+class ContinuityFunctionIn(BaseModel):
+    # Empty clears it.
+    continuity_function: str = Field(max_length=300)
+
+    @field_validator("continuity_function")
+    @classmethod
+    def _continuity(cls, value: str) -> str:
+        return value.strip()
+
+
+class ContinuityFunctionOut(BaseModel):
+    continuity_function: Annotated[str, in_class(M)]
+
 
 class PeerRegistryTest(BaseModel):
     peer_id: str = Field(min_length=1, max_length=64, pattern=r"^[0-9A-Za-z._:-]+$")

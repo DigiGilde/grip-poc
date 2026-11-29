@@ -256,6 +256,12 @@ class LocalDecider:
             if await self._relations.is_organisation_owner(person_id):
                 return allow("organisation:owner")
             return deny(_NO_GRANT)
+        if action is Action.SET_CONTINUITY_FUNCTION:
+            if req.resource.kind is not ResourceKind.INSTANCE:
+                return deny("not_applicable")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
         if action is Action.DECIDE_RECEIVED_QUOTES:
             return await self._person_decides_received_quotes(req)
         if action is Action.GRANT_SUB_MANDATE:
@@ -282,9 +288,9 @@ class LocalDecider:
             # who the owner is.
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
-            # The head's title, and one with mandate from the decree, is the
-            # owner's alone: HR records every other title. Nobody records
-            # their own.
+            # The head's title, one with mandate from the decree, and the
+            # one that reads an agency are the owner's alone: HR records
+            # every other title. Nobody records their own.
             if (
                 req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
@@ -295,7 +301,11 @@ class LocalDecider:
                 return deny(MANDATE_NOT_CONFIGURED)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
             # Without a title the question is the strictest one: the owner's.
-            if title is None or await self._relations.title_needs_owner(title):
+            if (
+                title is None
+                or await self._relations.title_needs_owner(title)
+                or await self._relations.is_continuity_title(title)
+            ):
                 if not await self._relations.is_organisation_owner(person_id):
                     return deny(_NO_GRANT)
                 if req.resource.person_id == person_id:

@@ -24,6 +24,7 @@ from grip.federation.group import (
     same_side,
 )
 from grip.federation.models import (
+    PEER_COUNTERPARTY_ROLES,
     PEER_ROLE_AGENCY,
     PEER_ROLE_CHILD,
     PEER_ROLE_CORPUS,
@@ -58,7 +59,7 @@ _ROLES_FOR_CALLER: dict[str, frozenset[str]] = {
     "peer": _INSTANCE_ROLES,
     # The organisation that requested a cost item here; which items is
     # decided by the provider.
-    "requester": frozenset({PEER_ROLE_COUNTERPART, PEER_ROLE_OWNER, PEER_ROLE_AGENCY}),
+    "requester": frozenset(PEER_COUNTERPARTY_ROLES),
     "parent": frozenset({PEER_ROLE_PARENT}),
     "owner": frozenset({PEER_ROLE_OWNER}),
     "corpus": frozenset({PEER_ROLE_CORPUS}),

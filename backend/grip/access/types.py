@@ -117,6 +117,9 @@ class Action(StrEnum):
     # See the chains of mandate of a person: the person, who stands in one of
     # them, the owner of the organisation and the beheerder.
     READ_PERSON_MANDATE = "read_person_mandate"
+    # Name the function responsible for an agency's continuity on its peer:
+    # the owner of the organisation only, never the beheerder.
+    SET_CONTINUITY_FUNCTION = "set_continuity_function"
     # Decide on received quotes at all, for the navigation: a mandate that
     # reaches some amount, or without a regulation the right tekenbevoegde.
     DECIDE_RECEIVED_QUOTES = "decide_received_quotes"

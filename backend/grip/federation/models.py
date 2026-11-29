@@ -43,6 +43,8 @@ PEER_ROLES = (
     PEER_ROLE_OWNER,
     PEER_ROLE_AGENCY,
 )
+# The roles a cost item can be asked of or by: not a parent, child or corpus.
+PEER_COUNTERPARTY_ROLES = (PEER_ROLE_COUNTERPART, PEER_ROLE_OWNER, PEER_ROLE_AGENCY)
 
 OUTBOX_PENDING = "pending"
 OUTBOX_SENT = "sent"
@@ -143,7 +145,8 @@ class Peer(Base):
     )
     # On an agency peer: the function that is responsible for the agency's
     # continuity, as the organisation decree names it. Set by whoever leads
-    # the organisation, never by the beheerder.
+    # the organisation, never by the beheerder; the bootstrap fills it while
+    # it is empty.
     continuity_function: Mapped[str] = mapped_column(
         String(300), default="", server_default=""
     )
