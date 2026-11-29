@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { waitFor, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuthStatus } from '@/api/auth';
 import { toAuthState } from '@/auth/authState';
@@ -6,7 +6,6 @@ import { AdminPage } from '@/pages/AdminPage';
 import { PATHS } from '@/paths';
 import { MANDATE_REGULATION_READER, routesFor, navLabel } from '@/routes';
 import { renderApp, TEST_PERSON } from '@/test/utils';
-import { fireEvent } from '@testing-library/react';
 import type { MandateRegulation, MandateTrial, MandateVersionDetail } from './api';
 import { MandateRegulationPage } from './MandateRegulationPage';
 
@@ -247,7 +246,7 @@ describe('MandateRegulationPage', () => {
       .dispatchEvent(new CustomEvent('change', { detail: { value: 'teamleider' } }));
     const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
     amount.dispatchEvent(new CustomEvent('input', { detail: { value: '16.000' } }));
-    await waitFor(() => expect(amount.getAttribute('value')).toBe('16.000'));
+    await waitFor(() => expect(amount).toHaveAttribute('value', '16.000'));
     button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
     await waitFor(() =>
       expect(plain(container.textContent)).toContain('Het mandaat dekt dit bedrag niet'),
@@ -278,11 +277,11 @@ describe('MandateRegulationPage', () => {
     expect(
       [...combo.querySelectorAll('nldd-menu-item')].map((item) => item.getAttribute('text')),
     ).toContain('Teamleider');
-    expect(combo.hasAttribute('allow-custom')).toBe(true);
+    expect(combo).toHaveAttribute('allow-custom');
     combo.dispatchEvent(new CustomEvent('change', { detail: { value: 'teamleider' } }));
     const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
     amount.dispatchEvent(new CustomEvent('input', { detail: { value: '16.000' } }));
-    await waitFor(() => expect(amount.getAttribute('value')).toBe('16.000'));
+    await waitFor(() => expect(amount).toHaveAttribute('value', '16.000'));
     button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
 
     await waitFor(() =>
@@ -333,7 +332,7 @@ describe('MandateRegulationPage', () => {
       .dispatchEvent(new CustomEvent('change', { detail: { value: 'teamleider' } }));
     const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
     amount.dispatchEvent(new CustomEvent('input', { detail: { value: '14000' } }));
-    await waitFor(() => expect(amount.getAttribute('value')).toBe('14000'));
+    await waitFor(() => expect(amount).toHaveAttribute('value', '14000'));
     button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
     await waitFor(() =>
       expect(plain(container.textContent)).toContain('Het mandaat dekt dit bedrag'),
@@ -489,7 +488,7 @@ describe('MandateRegulationPage', () => {
     );
     const amount = container.querySelector('nldd-form-field[label="Bedrag"] nldd-text-field')!;
     amount.dispatchEvent(new CustomEvent('input', { detail: { value: '12.000.000' } }));
-    await waitFor(() => expect(amount.getAttribute('value')).toBe('12.000.000'));
+    await waitFor(() => expect(amount).toHaveAttribute('value', '12.000.000'));
     button(container, 'Reken uit')?.dispatchEvent(new Event('click'));
 
     await waitFor(() =>
