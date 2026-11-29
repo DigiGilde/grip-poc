@@ -4,9 +4,9 @@
 
 **Goal:** Grip voert het financiële deel van het Mandaatbesluit BZK 2025 en het EZ-besluit uit met de engine van RegelRecht, volgt de keten van ondermandaat, en laat dat zien in de voorbeelden.
 
-**Architecture:** De besluiten zijn RegelRecht-YAML onder `backend/regels/nl/<laag>/<regeling>/<datum>.yaml`, met de bijlage als tabel en de keten als tabelparameter. Grip legt ondermandaten vast (tabel `sub_mandate` plus een feit in de kroniek zonder leesmodel, zoals het tarievenboek), stelt per persoon de ketens samen en vraagt de engine per keten. `decide` aanvaardt een ontvangen offerte op de keten.
+**Architecture:** De besluiten zijn RegelRecht-YAML onder `regels/nl/<laag>/<regeling>/<datum>.yaml` in de root, met de bijlage als tabel en de keten als tabelparameter. Grip legt ondermandaten vast (tabel `sub_mandate` plus een feit in de kroniek zonder leesmodel, zoals het tarievenboek), stelt per persoon de ketens samen en vraagt de engine per keten. `decide` aanvaardt een ontvangen offerte op de keten.
 
-**Tech Stack:** Python 3 / FastAPI / SQLAlchemy / Alembic (backend), React + `@nldd/design-system` (frontend), RegelRecht `evaluate` CLI en BDD-testloper op de commit uit `backend/regels/engine.toml`, schema v0.8.24.
+**Tech Stack:** Python 3 / FastAPI / SQLAlchemy / Alembic (backend), React + `@nldd/design-system` (frontend), RegelRecht `evaluate` CLI en BDD-testloper op de commit uit `backend/regelrecht.toml`, schema v0.8.24.
 
 **Spec:** `docs/superpowers/specs/2026-11-29-mandaatbesluiten-en-keten-design.md` (richting: `docs/adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md`). Onderzoek en brontekst: `artifacts/mandaat-onderzoek/` (git-ignored, in deze worktree), met de Staatscourant als tekst in `artifacts/mandaat-onderzoek/bronnen/stcrt-*.txt`.
 
@@ -51,10 +51,28 @@
 - [ ] **Step 4: Run** `just test-backend tests/mandates -n 4`; expected PASS (de bestaande mandaattests blijven groen).
 - [ ] **Step 5: Commit** `Regelingen in de indeling van RegelRecht: nl/<laag>/<regeling>/<datum>.yaml`
 
+### Task 1b: De regelingen naar `regels/` in de root
+
+Besluit van de opdrachtgever (29 november 2026): een regeling is geen backendcode; juristen, collega's en een traject in de editor van RegelRecht werken erop. De map gaat naar de root.
+
+**Files:**
+- Move (met `git mv`): `backend/regels/nl/` naar `regels/nl/`; `backend/regels/engine.toml` naar `backend/regelrecht.toml` (de commit van de engine hoort bij het bouwen van het image)
+- Modify: `backend/grip/mandates/regulations.py` (`REGULATIONS_DIR` uit een instelling), `backend/grip/core/config.py` (instelling `REGULATIONS_DIR`), `backend/Dockerfile` (kopieer de tweede bouwbron `regels` naar `/app/regels`, zet `REGULATIONS_DIR=/app/regels`), `.github/workflows/docker.yml` (tweede bouwbron `regels=./regels` bij de backend), `.github/workflows/ci.yml` en `justfile` (pad van `regelrecht.toml`), het recept dat het image lokaal bouwt (zoek `podman build` of `docker build` in `justfile` en `deploy/`), de test die `engine.toml` met de Dockerfile vergelijkt
+- Test: `backend/tests/mandates/test_regulations.py`
+
+**Interfaces:**
+- Produces: `REGULATIONS_DIR` volgt de instelling `REGULATIONS_DIR` (standaard `<repo>/regels`, berekend vanaf het pakket); alle functies van Task 1 ongewijzigd.
+
+- [ ] **Step 1: Write the failing test** `test_regulations_dir_follows_the_setting` (met de instelling op een tijdelijke map vindt `available()` daar een regeling) en `test_default_is_regels_in_the_repo_root` (`REGULATIONS_DIR.name == "regels"` en `REGULATIONS_DIR.parent` bevat `backend`).
+- [ ] **Step 2: Run**; expected FAIL.
+- [ ] **Step 3: Implement**; bouw het image lokaal met podman en de tweede bouwbron (`podman build --build-context regels=./regels -f backend/Dockerfile backend`) en controleer dat `/app/regels/nl/beleidsregel/mandaatregeling_voorbeeld/2026-01-01.yaml` erin staat.
+- [ ] **Step 4: Run** `just test-backend tests/mandates -n 4` met de engine; expected PASS.
+- [ ] **Step 5: Commit** `Regelingen naar regels/ in de root; de commit van de engine naar backend/regelrecht.toml`
+
 ### Task 2: Het Mandaatbesluit BZK 2025 als regeling, met scenario's
 
 **Files:**
-- Create: `backend/regels/nl/ministeriele_regeling/mandaatbesluit_bzk_2025/2025-07-01.yaml`, `.../2026-02-23.yaml`, `.../scenarios/{maximum_per_functie,ondermandaat_keten,samen_met}.feature`
+- Create: `regels/nl/ministeriele_regeling/mandaatbesluit_bzk_2025/2025-07-01.yaml`, `.../2026-02-23.yaml`, `.../scenarios/{maximum_per_functie,ondermandaat_keten,samen_met}.feature`
 - Create: recipe `regels-scenarios` in `justfile`; CI-stap in de workflow die de engine al bouwt (`.github/workflows/`, zoek de job die `just regelrecht` of de engine bouwt)
 - Test: `backend/tests/mandates/test_mandaatbesluit_bzk.py`
 
@@ -71,16 +89,16 @@ Inhoud (bron: `artifacts/mandaat-onderzoek/mandaatbesluit-bzk-2025.md` en `bronn
 - [ ] **Step 2: Run** `REGELRECHT_REQUIRED=1 REGELRECHT_EVALUATE=<engine> just test-backend tests/mandates/test_mandaatbesluit_bzk.py -n 0`; expected FAIL.
 - [ ] **Step 3: Write the YAML** (beide versies; ze verschillen in de vernummering van hoofdstuk 5 en in B1: COO SSC-ICT, RvIG afdelingsmanager, Dienst van de Huurcommissie).
 - [ ] **Step 4: Write the scenarios** in de grammatica van `bdd/grammar.yaml` van RegelRecht: maximum per functie (ODI directeur 500000000, BZK kerndepartement directeur 200000000), keten die mag, te lange keten, verder zonder toestemming, functie buiten B1, ondermandaat boven het bedrag van de gever (het laagste wint), € 50.000 precies zonder instemming (mag) en 5000001 zonder instemming (mag niet), 3.3 lid 2 op en boven de grens.
-- [ ] **Step 5: Add** `just regels-scenarios`: draait in de bron van de engine (`backend/.regelrecht/<commit>/src/packages/engine`) `REGULATION_PATH=<repo>/backend/regels BDD_BUCKET=corpus cargo test --test bdd`; en een CI-stap die dat recept draait.
+- [ ] **Step 5: Add** `just regels-scenarios`: draait in de bron van de engine (`backend/.regelrecht/<commit>/src/packages/engine`) `REGULATION_PATH=<repo>/regels BDD_BUCKET=corpus cargo test --test bdd`; en een CI-stap die dat recept draait.
 - [ ] **Step 6: Run** de test en `just regels-scenarios`; expected PASS.
 - [ ] **Step 7: Commit** `Het Mandaatbesluit BZK 2025 als regeling: bijlage, ondermandaat en samen met`
 
 ### Task 3: Het EZ-besluit, het tijdelijke besluit digitale zaken en het ondermandaatbesluit van de DG ED
 
 **Files:**
-- Create: `backend/regels/nl/ministeriele_regeling/besluit_mandaat_volmacht_machtiging_ezk/2025-08-01.yaml`, `.../2026-02-23.yaml`, scenarios
-- Create: `backend/regels/nl/beleidsregel/ondermandaatbesluit_dg_economie_en_digitalisering_2026/<datum uit het besluit>.yaml`, scenarios
-- Create: `backend/regels/nl/beleidsregel/tijdelijk_besluit_digitale_zaken_ezk_2026/2026-02-23.yaml`, scenarios
+- Create: `regels/nl/ministeriele_regeling/besluit_mandaat_volmacht_machtiging_ezk/2025-08-01.yaml`, `.../2026-02-23.yaml`, scenarios
+- Create: `regels/nl/beleidsregel/ondermandaatbesluit_dg_economie_en_digitalisering_2026/<datum uit het besluit>.yaml`, scenarios
+- Create: `regels/nl/beleidsregel/tijdelijk_besluit_digitale_zaken_ezk_2026/2026-02-23.yaml`, scenarios
 - Test: `backend/tests/mandates/test_besluiten_ezk.py`
 
 **Interfaces:**
@@ -186,7 +204,7 @@ Wat het scherm doet (spec, Schermen; regels in `docs/ontwerp.md`):
 
 **Files:**
 - Modify: `backend/grip/dev/seed.py`, `backend/grip/dev/datasets/{odi,gdi,programma,ezk,nldd}.py`
-- Delete (met `git rm`): `backend/regels/nl/beleidsregel/mandaatregeling_voorbeeld/`; tests die haar gebruiken krijgen een eigen kleine regeling in `backend/tests/mandates/regels/` via monkeypatch op `REGULATIONS_DIR`
+- Delete (met `git rm`): `regels/nl/beleidsregel/mandaatregeling_voorbeeld/`; tests die haar gebruiken krijgen een eigen kleine regeling in `backend/tests/mandates/regels/` via monkeypatch op `REGULATIONS_DIR`
 - Test: `backend/tests/dev/` (de seedtests)
 
 **Interfaces:**
