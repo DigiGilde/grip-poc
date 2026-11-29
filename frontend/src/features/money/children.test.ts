@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  agencyGroupRows,
+  agencyUnitFigures,
+  agencyUnitRows,
   assignmentRow,
   childProblemText,
   childrenRow,
   quotedText,
   statusLabel,
   usedText,
+  type AgencyGroup,
+  type AgencyUnit,
   type ChildAssignment,
 } from './children';
 
@@ -165,5 +170,63 @@ describe('childrenRow', () => {
 
   it('leads to Onderdelen with the count', () => {
     expect(childrenRow(2)).toMatchObject({ text: 'Onderdelen', end: '2' });
+  });
+});
+
+describe('agencyGroupRows', () => {
+  const group = (over: Partial<AgencyGroup>): AgencyGroup => ({
+    kind: 'government',
+    running_count: 8,
+    potential_count: 2,
+    done_count: 3,
+    without_amount_count: 1,
+    ...over,
+  });
+
+  it('names the kinds and says the counts', () => {
+    const rows = agencyGroupRows([group({}), group({ kind: 'third_party', potential_count: 0 })]);
+    expect(rows.map((row) => row.text)).toEqual(['Overheid', 'Derden']);
+    expect(rows[0]?.notice).toBe('8 lopend, 2 potentieel, 3 afgerond');
+    expect(rows[1]?.notice).toBe('8 lopend, 3 afgerond');
+  });
+
+  it('leaves out a group without assignments and carries no amount', () => {
+    const rows = agencyGroupRows([
+      group({ running_count: 0, potential_count: 0, done_count: 0 }),
+      group({ kind: 'third_party' }),
+    ]);
+    expect(rows.map((row) => row.text)).toEqual(['Derden']);
+    expect(JSON.stringify(rows)).not.toMatch(/€/);
+  });
+
+  it('is empty without groups', () => {
+    expect(agencyGroupRows([])).toEqual([]);
+  });
+});
+
+describe('agencyUnitRows', () => {
+  const unit = (over: Partial<AgencyUnit>): AgencyUnit => ({
+    name: 'Voorbeeldmerk',
+    unit_key: 'voorbeeldmerk',
+    running_count: 3,
+    potential_count: 0,
+    done_count: 1,
+    without_amount_count: 1,
+    ...over,
+  });
+
+  it('keys a unit by its key, and tells two of one name apart', () => {
+    const rows = agencyUnitRows([unit({}), unit({ unit_key: null }), unit({ unit_key: null })]);
+    expect(rows[0]?.key).toBe('voorbeeldmerk');
+    expect(new Set(rows.map((row) => row.key)).size).toBe(3);
+    expect(rows[0]?.notice).toBe('3 lopend, 1 afgerond');
+  });
+
+  it('gives figures only with both amounts', () => {
+    expect(agencyUnitFigures(unit({}))).toBeNull();
+    expect(agencyUnitFigures(unit({ budgeted_cents: 300_000_000 }))).toBeNull();
+    const figures = agencyUnitFigures(unit({ budgeted_cents: 300_000_000, used_cents: 0 }));
+    expect(figures?.map((figure) => figure.label)).toEqual(['Begroot', 'Uitgeput']);
+    expect(plain(figures?.[0]?.value)).toBe('€ 3.000.000');
   });
 });

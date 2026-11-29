@@ -14,10 +14,14 @@ import {
   StateNotice,
 } from '@/ui/layout';
 import {
+  agencyGroupRows,
+  agencyUnitFigures,
+  agencyUnitRows,
   assignmentRow,
   childProblemText,
   childrenKey,
   fetchChildren,
+  type Agency,
   type Child,
   type ChildAssignment,
 } from './children';
@@ -27,6 +31,35 @@ const GROUPS: { key: 'running' | 'potential' | 'done'; title: string }[] = [
   { key: 'potential', title: 'Potentieel' },
   { key: 'done', title: 'Afgerond' },
 ];
+
+function ChildGroups({ child, hideEmpty = false }: { child: Child; hideEmpty?: boolean }) {
+  const groups = GROUPS.map((group) => ({ ...group, rows: child[group.key] })).filter(
+    (group): group is typeof group & { rows: ChildAssignment[] } => group.rows.length > 0,
+  );
+  const hasTotals = child.budgeted_cents != null && child.used_cents != null;
+  return (
+    <>
+      {groups.length === 0 && !hideEmpty && <EmptyNotice text="Er zijn geen opdrachten" />}
+      {groups.map((group) => (
+        <Section key={group.key} title={group.title} level={3}>
+          {group.key === 'running' && hasTotals && (
+            <KeyFigures
+              label={`Lopende opdrachten van ${child.name}`}
+              figures={[
+                { label: 'Begroot', value: formatEuro(child.budgeted_cents) },
+                { label: 'Uitgeput', value: formatEuro(child.used_cents) },
+              ]}
+            />
+          )}
+          <LinkRows
+            label={`${group.title}, ${child.name}`}
+            rows={group.rows.map((item, index) => assignmentRow(item, index, group.key))}
+          />
+        </Section>
+      ))}
+    </>
+  );
+}
 
 function ChildSection({ child }: { child: Child }) {
   const { problem } = child;
@@ -38,34 +71,63 @@ function ChildSection({ child }: { child: Child }) {
       </Section>
     );
   }
-  const groups = GROUPS.map((group) => ({ ...group, rows: child[group.key] })).filter(
-    (group): group is typeof group & { rows: ChildAssignment[] } => group.rows.length > 0,
-  );
-  const hasTotals = child.budgeted_cents != null && child.used_cents != null;
   return (
     <Section
       title={child.name}
       {...(child.as_of ? { description: `Stand van ${formatDate(child.as_of)}` } : {})}
     >
       <Stack>
-        {groups.length === 0 && <EmptyNotice text="Er zijn geen opdrachten" />}
-        {groups.map((group) => (
-          <Section key={group.key} title={group.title} level={3}>
-            {group.key === 'running' && hasTotals && (
-              <KeyFigures
-                label={`Lopende opdrachten van ${child.name}`}
-                figures={[
-                  { label: 'Begroot', value: formatEuro(child.budgeted_cents) },
-                  { label: 'Uitgeput', value: formatEuro(child.used_cents) },
-                ]}
-              />
-            )}
-            <LinkRows
-              label={`${group.title}, ${child.name}`}
-              rows={group.rows.map((item, index) => assignmentRow(item, index, group.key))}
-            />
+        <ChildGroups child={child} />
+      </Stack>
+    </Section>
+  );
+}
+
+function AgencySection({ agency }: { agency: Agency }) {
+  const { problem } = agency;
+  if (problem) {
+    const { text, reason } = childProblemText(agency.name, problem);
+    return (
+      <Section title={agency.name}>
+        <StateNotice state="unreachable" text={text} detail={reason} />
+      </Section>
+    );
+  }
+  const clientRows = agencyGroupRows(agency.by_client);
+  const units = agencyUnitRows(agency.by_unit).map((row) => ({
+    row,
+    figures: agencyUnitFigures(
+      agency.by_unit.find((unit, index) => (unit.unit_key ?? `${index}-${unit.name}`) === row.key)!,
+    ),
+  }));
+  const hasOwn = GROUPS.some((group) => agency[group.key].length > 0);
+  return (
+    <Section
+      title={agency.name}
+      {...(agency.as_of ? { description: `Stand van ${formatDate(agency.as_of)}` } : {})}
+    >
+      <Stack>
+        {!hasOwn && clientRows.length === 0 && units.length === 0 && (
+          <EmptyNotice text="Er zijn geen opdrachten" />
+        )}
+        <ChildGroups child={agency} hideEmpty />
+        {clientRows.length > 0 && (
+          <Section title="Andere opdrachtgevers" level={3}>
+            <LinkRows label={`Andere opdrachtgevers, ${agency.name}`} rows={clientRows} />
           </Section>
-        ))}
+        )}
+        {units.length > 0 && (
+          <Section title="Per merk" level={3}>
+            {units.map(({ row, figures }) => (
+              <Stack key={row.key}>
+                <LinkRows label={`${row.text}, ${agency.name}`} rows={[row]} />
+                {figures && (
+                  <KeyFigures label={`Lopende opdrachten van ${row.text}`} figures={figures} />
+                )}
+              </Stack>
+            ))}
+          </Section>
+        )}
       </Stack>
     </Section>
   );
@@ -81,6 +143,7 @@ export function ChildrenPage() {
     refetchOnMount: 'always',
   });
   const children = query.data?.children ?? [];
+  const agencies = query.data?.agencies ?? [];
   return (
     <Page
       kind="list"
@@ -91,9 +154,14 @@ export function ChildrenPage() {
     >
       {query.isPending && <Loading />}
       {query.isError && <LoadError error={query.error} retry={() => void query.refetch()} />}
-      {query.isSuccess && children.length === 0 && <EmptyNotice text="Er zijn geen onderdelen" />}
+      {query.isSuccess && children.length === 0 && agencies.length === 0 && (
+        <EmptyNotice text="Er zijn geen onderdelen" />
+      )}
       {children.map((child, index) => (
         <ChildSection key={`${index}-${child.name}`} child={child} />
+      ))}
+      {agencies.map((agency, index) => (
+        <AgencySection key={`${index}-${agency.name}`} agency={agency} />
       ))}
     </Page>
   );

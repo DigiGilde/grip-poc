@@ -34,8 +34,35 @@ export interface Child {
   used_cents?: number | null;
 }
 
+export type AgencyKind = 'government' | 'third_party';
+
+interface AgencyCounts {
+  running_count: number;
+  potential_count: number;
+  done_count: number;
+  without_amount_count: number;
+}
+
+export interface AgencyGroup extends AgencyCounts {
+  kind: AgencyKind;
+}
+
+export interface AgencyUnit extends AgencyCounts {
+  name: string;
+  unit_key?: string | null;
+  /** Absent for a reader without the amounts, or where the agency left them out. */
+  budgeted_cents?: number | null;
+  used_cents?: number | null;
+}
+
+export interface Agency extends Child {
+  by_client: AgencyGroup[];
+  by_unit: AgencyUnit[];
+}
+
 export interface Children {
   children: Child[];
+  agencies: Agency[];
 }
 
 export const childrenKey = ['reports', 'children'] as const;
@@ -111,4 +138,50 @@ export function assignmentRow(
 export function childrenRow(count: number | undefined): LinkRow | null {
   if (!count) return null;
   return { key: 'children', text: 'Onderdelen', href: PATHS.moneyChildren, end: String(count) };
+}
+
+const KIND_LABELS: Record<AgencyKind, string> = { government: 'Overheid', third_party: 'Derden' };
+
+function countsText(counts: AgencyCounts): string {
+  return [
+    [counts.running_count, 'lopend'],
+    [counts.potential_count, 'potentieel'],
+    [counts.done_count, 'afgerond'],
+  ]
+    .filter(([count]) => count !== 0)
+    .map(([count, word]) => `${count} ${word}`)
+    .join(', ');
+}
+
+/** The groups of other clients: a count per kind, never an amount. */
+export function agencyGroupRows(groups: readonly AgencyGroup[]): LinkRow[] {
+  return groups
+    .map((group) => ({ group, notice: countsText(group) }))
+    .filter(({ notice }) => notice !== '')
+    .map(({ group, notice }) => ({
+      key: group.kind,
+      text: KIND_LABELS[group.kind] ?? group.kind,
+      notice,
+    }));
+}
+
+/** The units of an agency: a count per unit. */
+export function agencyUnitRows(units: readonly AgencyUnit[]): LinkRow[] {
+  return units
+    .map((unit, index) => ({ unit, index, notice: countsText(unit) }))
+    .filter(({ notice }) => notice !== '')
+    .map(({ unit, index, notice }) => ({
+      key: unit.unit_key ?? `${index}-${unit.name}`,
+      text: unit.name,
+      notice,
+    }));
+}
+
+/** Begroot and Uitgeput of a unit; null where the amounts are not there. */
+export function agencyUnitFigures(unit: AgencyUnit): { label: string; value: string }[] | null {
+  if (unit.budgeted_cents == null || unit.used_cents == null) return null;
+  return [
+    { label: 'Begroot', value: formatEuro(unit.budgeted_cents) },
+    { label: 'Uitgeput', value: formatEuro(unit.used_cents) },
+  ];
 }

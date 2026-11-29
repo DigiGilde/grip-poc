@@ -59,6 +59,8 @@ class AgencyUnitOut(BaseModel):
     """The agency itself or a unit under it without its own instance."""
 
     name: Annotated[str, A]
+    # Tells two units of the same name apart; null for the agency itself.
+    unit_key: Annotated[str | None, A]
     running_count: Annotated[int, A]
     potential_count: Annotated[int, A]
     done_count: Annotated[int, A]

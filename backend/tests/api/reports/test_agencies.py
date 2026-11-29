@@ -250,6 +250,7 @@ async def test_the_continuity_function_holder_reads_the_agency(
     assert agency["by_unit"] == [
         {
             "name": "Voorbeeldagentschap",
+            "unit_key": None,
             "running_count": 6,
             "potential_count": 1,
             "done_count": 3,
@@ -259,6 +260,7 @@ async def test_the_continuity_function_holder_reads_the_agency(
         },
         {
             "name": "Voorbeeldmerk",
+            "unit_key": "voorbeeldmerk",
             "running_count": 3,
             "potential_count": 1,
             "done_count": 1,
@@ -438,6 +440,7 @@ async def test_amounts_leave_the_answer_without_class_b():
     )
     unit = AgencyUnitOut(
         name="Voorbeeldmerk",
+        unit_key="voorbeeldmerk",
         running_count=6,
         potential_count=1,
         done_count=3,
@@ -476,6 +479,7 @@ async def test_amounts_leave_the_answer_without_class_b():
     assert agency["by_unit"] == [
         {
             "name": "Voorbeeldmerk",
+            "unit_key": "voorbeeldmerk",
             "running_count": 6,
             "potential_count": 1,
             "done_count": 3,

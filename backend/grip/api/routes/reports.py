@@ -767,6 +767,7 @@ def _agency_out(agency: children.AgencyOverview) -> AgencyOut:
         by_unit=[
             AgencyUnitOut(
                 name=unit.name,
+                unit_key=unit.unit_key,
                 running_count=unit.running,
                 potential_count=unit.potential,
                 done_count=unit.done,

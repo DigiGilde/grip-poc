@@ -91,6 +91,7 @@ class UnitGroup:
     the agency left them out."""
 
     name: str
+    unit_key: str | None
     running: int
     potential: int
     done: int
@@ -173,6 +174,7 @@ def _client_group(group: dict[str, Any]) -> ClientGroup:
 def _unit_group(group: dict[str, Any]) -> UnitGroup:
     return UnitGroup(
         name=group["brand"]["name"],
+        unit_key=group["brand"].get("unit_key"),
         running=group["running_count"],
         potential=group["potential_count"],
         done=group["completed_count"],
