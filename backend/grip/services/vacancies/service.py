@@ -369,9 +369,8 @@ async def update_vacancy(
         if not title:
             raise DomainValidationError("Een vacature heeft een functie nodig.")
         values["function_title"] = title
-    if "fte" in values:
-        if values["fte"] is None or values["fte"] <= 0:
-            raise DomainValidationError("Het aantal fte moet groter zijn dan nul.")
+    if "fte" in values and (values["fte"] is None or values["fte"] <= 0):
+        raise DomainValidationError("Het aantal fte moet groter zijn dan nul.")
     if "vacancy_type" in values:
         values["vacancy_type"] = VacancyType(values["vacancy_type"]).value
     if "contract_type" in values and values["contract_type"] is not None:
@@ -1483,7 +1482,7 @@ async def build_request_form(db: AsyncSession, vacancy_id: UUID) -> GeneratedFor
     vacancy = await _get(db, vacancy_id)
     template = await FormTemplateRepository(db).active(VACANCY_REQUEST_FORM)
     if template is None:
-        raise NoFormTemplateError()
+        raise NoFormTemplateError
     motivation = await established_text(db, vacancy.id, TextKind.motivation)
     values = form_values(vacancy, motivation=motivation.body if motivation else None)
     try:

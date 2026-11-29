@@ -98,7 +98,7 @@ class TestR1Rate:
         )
 
     def test_scale_to_category_mapping_is_per_year(self, scales):
-        moved = {**{s: "A" for s in range(8, 18)}, 14: "E"}
+        moved = {**dict.fromkeys(range(8, 18), "A"), 14: "E"}
         book = RateBook(
             cards=(
                 make_card(2026, RATES_2026),
@@ -223,7 +223,7 @@ class TestR2R3Allocation:
         )
 
     def test_end_before_start_is_rejected(self, rates, scales, allocation):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="before it starts"):
             allocation_amount(
                 allocation(start=date(2026, 3, 1), end=date(2026, 2, 1)), rates, scales
             )

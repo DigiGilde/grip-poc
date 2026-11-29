@@ -63,7 +63,8 @@ async def test_a_person_registers_lists_and_withdraws_a_passkey(
 ):
     client = act_as(world.manager)
     empty = (await client.get("/api/passkeys")).json()
-    assert empty["available"] is True and empty["items"] == []
+    assert empty["available"] is True
+    assert empty["items"] == []
     assert empty["may_register"] is True
 
     made = await _register(client, device)
@@ -85,9 +86,8 @@ async def test_a_person_registers_lists_and_withdraws_a_passkey(
     # The registration record says what the session rested on: here nothing,
     # and it says so.
     login = stored.registration["aanmelding"]
-    assert (
-        login["uitgever"] is None and "lokale ontwikkeling" in login["ontbreekt_omdat"]
-    )
+    assert login["uitgever"] is None
+    assert "lokale ontwikkeling" in login["ontbreekt_omdat"]
 
     listed = (await client.get("/api/passkeys")).json()["items"]
     assert [item["id"] for item in listed] == [made.json()["id"]]
@@ -97,7 +97,8 @@ async def test_a_person_registers_lists_and_withdraws_a_passkey(
     assert (await client.get("/api/passkeys")).json()["items"] == []
     # Withdrawn, not removed: what was confirmed with it stays checkable.
     await db_session.refresh(stored)
-    assert stored.revoked_at is not None and stored.revoked_by_id == world.manager.id
+    assert stored.revoked_at is not None
+    assert stored.revoked_by_id == world.manager.id
 
     events = (
         (
@@ -171,7 +172,8 @@ async def test_nobody_touches_someone_elses_passkey_but_the_beheerder_withdraws(
 
     beheerder = act_as(world.beheerder)
     seen = await beheerder.get(path)
-    assert seen.status_code == 200 and [p["id"] for p in seen.json()] == [made["id"]]
+    assert seen.status_code == 200
+    assert [p["id"] for p in seen.json()] == [made["id"]]
     assert (await beheerder.delete(f"{path}/{made['id']}")).status_code == 204
     stored = await db_session.get(PasskeyCredential, uuid.UUID(made["id"]))
     assert stored.revoked_by_id == world.beheerder.id
@@ -195,13 +197,13 @@ async def test_a_person_has_at_most_ten_passkeys(act_as, world, monkeypatch):
 
 
 def _oidc_settings(**overrides) -> Settings:
-    values = dict(
-        _env_file=None,
-        DEV_NO_AUTH=False,
-        OIDC_ISSUER="https://idp.test.example/realms/test",
-        SESSION_SECRET_KEY="s" * 40,
-        FRONTEND_URL="https://grip.test.example",
-    )
+    values = {
+        "_env_file": None,
+        "DEV_NO_AUTH": False,
+        "OIDC_ISSUER": "https://idp.test.example/realms/test",
+        "SESSION_SECRET_KEY": "s" * 40,
+        "FRONTEND_URL": "https://grip.test.example",
+    }
     values.update(overrides)
     return Settings(**values)
 
@@ -246,11 +248,12 @@ async def test_a_passkey_logs_in_for_a_while_after_the_identity_provider(
     person = await passkeys.login(
         db_session,
         settings,
-        credential=device.assert_(options_json),
+        credential=device.get_assertion(options_json),
         challenge_hex=challenge,
     )
     assert person.id == world.manager.id
-    assert passkey.last_used_at is not None and passkey.sign_count == 1
+    assert passkey.last_used_at is not None
+    assert passkey.sign_count == 1
 
 
 async def test_a_passkey_does_not_outlive_the_identity_provider(world, db_session):
@@ -265,7 +268,7 @@ async def test_a_passkey_does_not_outlive_the_identity_provider(world, db_sessio
         return await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=challenge,
         )
 
@@ -299,7 +302,7 @@ async def test_an_assertion_for_another_challenge_or_host_is_refused(world, db_s
         await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=other_challenge,
         )
     # A page on another host that got the person to use the key.
@@ -309,7 +312,7 @@ async def test_an_assertion_for_another_challenge_or_host_is_refused(world, db_s
         await passkeys.login(
             db_session,
             settings,
-            credential=device.assert_(options_json),
+            credential=device.get_assertion(options_json),
             challenge_hex=challenge,
         )
 
@@ -324,7 +327,8 @@ async def test_logging_in_with_a_passkey_can_be_switched_off(world, db_session):
 async def test_the_login_routes_are_closed_where_login_is_off(client):
     assert (await client.post("/api/auth/passkey/options")).status_code == 501
     status = (await client.get("/api/auth/status")).json()
-    assert status["passkey_login"] is False and status["passkey_session"] is False
+    assert status["passkey_login"] is False
+    assert status["passkey_session"] is False
 
 
 def test_a_passkey_session_holds_no_tokens_and_ends_sooner(world):
@@ -422,7 +426,7 @@ async def test_a_passkey_signs_for_exactly_this_decision_and_the_bundle_proves_i
 
     confirmed = await client.post(
         intent["passkey"]["verify_url"],
-        json={"credential": device.assert_(options.json()["options_json"])},
+        json={"credential": device.get_assertion(options.json()["options_json"])},
     )
     assert confirmed.status_code == 200, confirmed.text
 
@@ -447,7 +451,8 @@ async def test_a_passkey_signs_for_exactly_this_decision_and_the_bundle_proves_i
     assert "Welke mens het apparaat bediende is hiermee niet bewezen" in unproven
     # Facts, not a judgement of strength.
     everything = " ".join(text for _, text in report.findings).lower()
-    assert "zwakker" not in everything and "sterker" not in everything
+    assert "zwakker" not in everything
+    assert "sterker" not in everything
 
     # The event names the use, not the key or the person.
     used = (
@@ -470,7 +475,8 @@ async def test_a_passkey_signs_for_exactly_this_decision_and_the_bundle_proves_i
     missing = copy.deepcopy(bundle)
     del missing["passkey"]
     report = verify_bundle(missing)
-    assert report.sound and any("niet na te gaan" in t for t in report.of(NOT_PROVEN))
+    assert report.sound
+    assert any("niet na te gaan" in t for t in report.of(NOT_PROVEN))
 
 
 async def test_an_assertion_for_another_decision_is_refused(
@@ -482,7 +488,7 @@ async def test_an_assertion_for_another_decision_is_refused(
     first = await _intent(client, quote)
     second = await _intent(client, quote)
     options = await client.post(first["passkey"]["options_url"])
-    assertion = device.assert_(options.json()["options_json"])
+    assertion = device.get_assertion(options.json()["options_json"])
     # Same quote, same person, same decision: another random value, so
     # another challenge.
     refused = await client.post(

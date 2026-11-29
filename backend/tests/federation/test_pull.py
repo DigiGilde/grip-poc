@@ -92,7 +92,7 @@ def _problem(response, status):
     return response.json()
 
 
-@pytest.mark.parametrize("operation,path,schema,role", PULLS)
+@pytest.mark.parametrize(("operation", "path", "schema", "role"), PULLS)
 async def test_without_provider_the_answer_is_501(
     fed_client, make_peer, operation, path, schema, role
 ):
@@ -100,7 +100,7 @@ async def test_without_provider_the_answer_is_501(
     _problem(await fed_client.get(path, headers=as_peer(CONTRACTOR_PEER_ID)), 501)
 
 
-@pytest.mark.parametrize("operation,path,schema,role", PULLS)
+@pytest.mark.parametrize(("operation", "path", "schema", "role"), PULLS)
 async def test_provider_answer_is_returned(
     fed_client, make_peer, operation, path, schema, role
 ):
@@ -223,7 +223,7 @@ async def test_invalid_or_missing_parameter_is_a_400_problem(
     raise AssertionError("no peer was allowed to reach the parameter check")
 
 
-@pytest.mark.parametrize("operation,path,schema,role", PULLS)
+@pytest.mark.parametrize(("operation", "path", "schema", "role"), PULLS)
 async def test_peer_without_the_relation_gets_403_and_no_data(
     fed_client, make_peer, operation, path, schema, role
 ):

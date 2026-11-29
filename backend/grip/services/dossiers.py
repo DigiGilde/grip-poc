@@ -206,7 +206,7 @@ async def keep_dossier_open(
     """
     assignment = await _held(session, assignment_id)
     if assignment.dossier_closed_on is not None:
-        raise DossierClosedError()
+        raise DossierClosedError
     _check_ended(assignment)
     await establish(
         session,

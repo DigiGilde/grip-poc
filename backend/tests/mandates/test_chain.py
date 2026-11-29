@@ -203,7 +203,8 @@ async def test_chains_of_follows_sub_mandates_to_the_decree(
     # The engine is asked about functions, parts, amounts and booleans only.
     example_engine.clear()
     outcome = await service.covers(db_session, lead.id, ACT, 100, today)
-    assert outcome.covered and len(outcome.chain) == 3
+    assert outcome.covered
+    assert len(outcome.chain) == 3
     sent = [json.dumps(params, default=str) for _outputs, params in example_engine]
     assert any('"keten"' in request for request in sent)
     people = (director, manager, lead)
@@ -339,7 +340,8 @@ async def test_engine_gets_only_the_adopted_version(
     )
 
     outcome = await service.covers(db_session, person.id, ACT, 100, day)
-    assert outcome.covered and outcome.version == date(2025, 8, 1)
+    assert outcome.covered
+    assert outcome.version == date(2025, 8, 1)
 
     requests = [json.loads(line) for line in seen.read_text().splitlines() if line]
     assert requests
@@ -349,7 +351,8 @@ async def test_engine_gets_only_the_adopted_version(
     ]
     for request in requests:
         main = yaml.safe_load(request["law_yaml"])
-        assert main["$id"] == EZK and main["valid_from"] == "2025-08-01"
+        assert main["$id"] == EZK
+        assert main["valid_from"] == "2025-08-01"
         assert request["law_yaml"] == regulations.version(EZK, date(2025, 8, 1)).yaml
         assert request["extra_laws"] == expected_extra
         assert request["date"] == day.isoformat()
@@ -385,7 +388,8 @@ async def test_no_maximum_covers_any_amount(db_session, create_person, monkeypat
     got = await decide(
         decider, subject, Action.DECIDE_RECEIVED_QUOTES, Resource.instance()
     )
-    assert got.allowed and got.reason == reach.grant
+    assert got.allowed
+    assert got.reason == reach.grant
 
 
 async def test_without_a_chain_the_mandate_is_insufficient_with_no_maximum(
@@ -417,10 +421,12 @@ async def test_the_highest_chain_that_covers_wins(
     await _grant(db_session, other, "directeur", lead, "teamleider", maximum=9_000)
     today = clock.today()
     outcome = await service.covers(db_session, lead.id, ACT, 5_000, today)
-    assert outcome.covered and outcome.maximum_cents == 9_000
+    assert outcome.covered
+    assert outcome.maximum_cents == 9_000
     assert outcome.chain[0].person_id == other.id
     low = await service.covers(db_session, lead.id, ACT, 9_001, today)
-    assert not low.covered and low.reason == "insufficient"
+    assert not low.covered
+    assert low.reason == "insufficient"
     assert low.maximum_cents == 9_000
 
 
@@ -518,7 +524,8 @@ async def test_odi_teamleider_accepts_15000_via_two_sub_mandates(
     assert (ok.covered, ok.reason, ok.maximum_cents) == (True, "covered", 1_500_000)
     assert len(ok.chain) == 3
     assert (over.covered, over.reason) == (False, "insufficient")
-    assert ok.version == date(2026, 2, 23) and ok.regulation_id == BZK
+    assert ok.version == date(2026, 2, 23)
+    assert ok.regulation_id == BZK
 
 
 @pytest.mark.needs_regelrecht
@@ -554,10 +561,12 @@ async def test_dso_chain_goes_through_four_adopted_regulations(
         1_000_000_000,
         EZK,
     )
-    assert not above.covered and above.reason == "insufficient"
+    assert not above.covered
+    assert above.reason == "insufficient"
     below = await service.covers(db_session, director.id, ACT, 200_000_000, today)
     over = await service.covers(db_session, director.id, ACT, 200_000_001, today)
-    assert below.covered and below.maximum_cents == 200_000_000
+    assert below.covered
+    assert below.maximum_cents == 200_000_000
     assert [link.function_title for link in below.chain] == [
         "directeur-generaal",
         "directeur",
@@ -594,11 +603,13 @@ async def test_ict_above_ten_million_at_the_sg_needs_a_co_signer(
         "joint_required",
         True,
     )
-    assert above.maximum_cents is None and above.reaches_an_amount
+    assert above.maximum_cents is None
+    assert above.reaches_an_amount
     at = await service.covers(db_session, sg.id, ACT, 1_000_000_000, today, kind="ict")
     assert (at.covered, at.reason, at.joint_required) == (True, "covered", False)
     other = await service.covers(db_session, sg.id, ACT, 1_000_000_001, today)
-    assert other.covered and not other.joint_required
+    assert other.covered
+    assert not other.joint_required
 
     subject = Subject.for_person(sg.id, frozenset())
     quote_id, assignment = uuid4(), uuid4()
@@ -612,4 +623,5 @@ async def test_ict_above_ten_million_at_the_sg_needs_a_co_signer(
         Action.ACCEPT_QUOTE,
         Resource.quote(quote_id, assignment),
     )
-    assert not got.allowed and got.reason == "mandate_joint_required"
+    assert not got.allowed
+    assert got.reason == "mandate_joint_required"

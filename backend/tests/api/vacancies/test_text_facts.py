@@ -85,7 +85,8 @@ async def test_a_fact_filled_in_later_appears_in_the_draft(
     assert "Vul de schaal in op de aanvraag" in work["open_passages"]
     assert "Kies het type contract op de aanvraag" in work["open_passages"]
     scale = next(fact for fact in work["facts"] if fact["key"] == "schaal")
-    assert scale["value"] is None and scale["where"] == "request"
+    assert scale["value"] is None
+    assert scale["where"] == "request"
     settle = await _settle(client, vid, version["id"])
     assert settle.status_code == 422
     assert "Vul de schaal in op de aanvraag" in settle.json()["detail"]
@@ -103,7 +104,8 @@ async def test_a_fact_filled_in_later_appears_in_the_draft(
     )
     assert not any("aanvraag" in passage for passage in work["open_passages"])
     scale = next(fact for fact in work["facts"] if fact["key"] == "schaal")
-    assert scale["value"] == "12" and scale["source"] == "uit de aanvraag: Schaal"
+    assert scale["value"] == "12"
+    assert scale["source"] == "uit de aanvraag: Schaal"
 
 
 async def test_a_changed_fact_follows_a_draft_and_flags_a_settled_text(
@@ -130,13 +132,15 @@ async def test_a_changed_fact_follows_a_draft_and_flags_a_settled_text(
     assert settled.status_code in (200, 201), settled.text
     work = await _work(client, vid)
     version = work["versions"][-1]
-    assert work["state"] == "settled" and work["changed_facts"] == []
+    assert work["state"] == "settled"
+    assert work["changed_facts"] == []
     assert "Salaris in schaal 13" in version["text"]
     assert "{" not in version["text"]
     # What leaves grip is the frozen text.
     detail = (await client.get(f"{BASE}/{vid}")).json()
     current = next(t for t in detail["texts"] if t["is_current"])
-    assert "Salaris in schaal 13" in current["body"] and "{" not in current["body"]
+    assert "Salaris in schaal 13" in current["body"]
+    assert "{" not in current["body"]
 
     await client.patch(f"{BASE}/{vid}", json={"scale": 11})
     work = await _work(client, vid)
@@ -196,7 +200,8 @@ async def test_conversion_touches_drafts_only_and_can_be_repeated(
     )
     await db_session.flush()
     changed = await fix_open_places.fix(db_session)
-    assert changed["places"] == 2 and changed["versions"] == 1
+    assert changed["places"] == 2
+    assert changed["versions"] == 1
     assert changed["vacancies"] == 1
     await db_session.refresh(row)
     assert row.body.startswith("Mijn eigen zin over het team.")
@@ -204,7 +209,8 @@ async def test_conversion_touches_drafts_only_and_can_be_repeated(
     assert "- Salaris in schaal 12\n" in work["versions"][-1]["text"]
     assert work["open_passages"] == ["Kies het type contract op de aanvraag"]
     again = await fix_open_places.fix(db_session)
-    assert again["places"] == 0 and again["versions"] == 0
+    assert again["places"] == 0
+    assert again["versions"] == 0
 
 
 @pytest.fixture
@@ -233,10 +239,13 @@ async def test_a_proposal_for_one_open_place_uses_the_facts_and_stores_nothing(
         "Het team bouwt een dienst waarmee burgers zaken regelen."
     )
     sent = passage_model.calls[0]["user"]
-    assert "<<HIER>>" in sent and place not in sent
-    assert "Schaal: schaal 12" in sent and "Rol: Software engineer" in sent
+    assert "<<HIER>>" in sent
+    assert place not in sent
+    assert "Schaal: schaal 12" in sent
+    assert "Rol: Software engineer" in sent
     # The model reads the text as it reads, not the keys.
-    assert "{schaal}" not in sent and "Salaris in schaal 12" in sent
+    assert "{schaal}" not in sent
+    assert "Salaris in schaal 12" in sent
     assert len((await _work(client, vid))["versions"]) == 1
 
     gone = await client.post(
@@ -268,6 +277,7 @@ async def test_a_text_for_a_known_candidate_is_written_when_someone_wants_it(
     response = wanted.json()
     assert response["vacancy_text_skipped"] is False
     work = next(t for t in response["texts"] if t["kind"] == "vacancy_text")
-    assert work["needed"] is True and work["action"]["key"] == "start"
+    assert work["needed"] is True
+    assert work["action"]["key"] == "start"
     row = await db_session.get(Vacancy, vid)
     assert text_flow.is_due(row, "vacancy_text") is True

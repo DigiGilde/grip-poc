@@ -100,7 +100,8 @@ async def test_the_day_is_corrected_with_a_reason(act_as, world, db_session):
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["id"] == quote["id"] and body["status"] == "accepted"
+    assert body["id"] == quote["id"]
+    assert body["status"] == "accepted"
     assert datetime.fromisoformat(body["acceptance"]["signed_at"]) == datetime(
         2026, 3, 4, 12, 0, tzinfo=UTC
     )
@@ -109,7 +110,8 @@ async def test_the_day_is_corrected_with_a_reason(act_as, world, db_session):
     assert grams[-1].fact == "acceptance_date_corrected"
     assert grams[-1].actor_person_id == world.manager.id
     report = await differences(db_session, world.assignment.id)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
 
 
 async def test_a_day_without_a_time_or_zone_is_taken(act_as, world):
@@ -239,7 +241,8 @@ async def test_an_upload_with_such_a_day_records_nothing(
     assert word in response.json()["detail"]
     assert await _facts(db_session, world) == facts
     body = (await client.get(f"/api/quotes/{quote['id']}")).json()
-    assert body["status"] == "issued" and body["acceptance"] is None
+    assert body["status"] == "issued"
+    assert body["acceptance"] is None
 
 
 @pytest.mark.parametrize(

@@ -161,10 +161,8 @@ def test_a_request_without_differences_says_nothing_about_them() -> None:
     html = render_html(
         _content([_line("2026-01", "januari 2026", 1250000)]), Letterhead()
     )
-    assert (
-        "Naverrekening januari" not in html
-        and "komt bovenop factuurverzoek" not in html
-    )
+    assert "Naverrekening januari" not in html
+    assert "komt bovenop factuurverzoek" not in html
 
 
 def test_a_quarter_with_three_roles_fits_one_page() -> None:

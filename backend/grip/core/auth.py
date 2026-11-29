@@ -592,9 +592,9 @@ async def validate_session_token(session: dict[str, Any], settings: Settings) ->
         )
     except httpx.HTTPError as exc:
         logger.warning("Token validation HTTP error: %s", exc)
-        if validated_at and (time.time() - validated_at) < _NETWORK_ERROR_GRACE_SECONDS:
-            return True
-        return False
+        return bool(
+            validated_at and time.time() - validated_at < _NETWORK_ERROR_GRACE_SECONDS
+        )
 
     if resp.status_code == 200:
         session["token_validated_at"] = time.time()

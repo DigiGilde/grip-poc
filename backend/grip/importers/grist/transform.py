@@ -53,7 +53,7 @@ PLACEHOLDER_EMAIL_DOMAIN = "import.invalid"
 
 _PLACEHOLDER_NAME = re.compile(
     r"(#\s*\d+|^\s*(vacature|tbd|n\.?n\.?b\.?|nnb|nog in te vullen|open)\b|\(open\))",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -977,11 +977,12 @@ class _Builder:
                 Decimal("0.001")
             )
             if 0 < implied <= 2 and abs(int(implied * rate * months) - budgeted) < 100:
-                remarks = tuple(
-                    r for r in proposed.remarks if "aangenomen" not in r
-                ) + (
-                    f"Geen FTE genoemd; {implied.normalize()} FTE afgeleid uit het "
-                    "begrote bedrag.",
+                remarks = (
+                    *(r for r in proposed.remarks if "aangenomen" not in r),
+                    (
+                        f"Geen FTE genoemd; {implied.normalize()} FTE afgeleid uit het "
+                        "begrote bedrag."
+                    ),
                 )
                 return replace(proposed, fte=implied, remarks=remarks)
         return replace(
@@ -989,8 +990,11 @@ class _Builder:
             confidence=LOW,
             remarks=(
                 *proposed.remarks,
-                f"Begroot in Grist ({budgeted / 100:.0f} euro) wijkt af van FTE maal "
-                f"maandtarief maal {months} maanden ({expected / 100:.0f} euro).",
+                (
+                    f"Begroot in Grist ({budgeted / 100:.0f} euro) wijkt af van FTE "
+                    f"maal maandtarief maal {months} maanden ({expected / 100:.0f} "
+                    "euro)."
+                ),
             ),
         )
 
@@ -1032,7 +1036,9 @@ class _Builder:
                     f"Inzet niet geladen: {', '.join(problems)}.",
                 )
                 continue
-            assert start and end and pct is not None
+            assert start
+            assert end
+            assert pct is not None
             person_row, line_row = persons[0], lines[0]
             if person_row in self.plan.skipped_persons:
                 self.issue(

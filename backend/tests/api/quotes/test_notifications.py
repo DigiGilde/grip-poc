@@ -92,7 +92,7 @@ class PushService:
         self.requests: list[tuple[str, dict, bytes]] = []
         self.status: dict[str, int] = {}
 
-    async def post(self, url, *, content, headers, timeout):
+    async def post(self, url, *, content, headers, timeout):  # noqa: ASYNC109 - mirrors the httpx signature
         self.requests.append((url, headers, content))
 
         class Answer:
@@ -161,30 +161,27 @@ def test_a_message_is_encrypted_for_one_browser_and_says_who_sends(settings):
     config = push_config(settings)
     browser = Browser()
     target = webpush.Target(
-        **{
-            k: v
-            for k, v in {
-                "endpoint": browser.endpoint,
-                "p256dh": b64url(public_point(browser.key)),
-                "auth": b64url(browser.auth),
-            }.items()
-        }
+        endpoint=browser.endpoint,
+        p256dh=b64url(public_point(browser.key)),
+        auth=b64url(browser.auth),
     )
     headers, body = webpush.request_for(
         config, target, {"k": "tasks", "n": 2}, topic="tasks"
     )
     # Only this browser reads it; another one cannot.
     assert browser.read(body) == {"k": "tasks", "n": 2}
-    with pytest.raises(Exception):
+    with pytest.raises(http_ece.ECEException):
         Browser().read(body)
     assert b"tasks" not in body
     assert headers["Content-Encoding"] == "aes128gcm"
-    assert headers["Topic"] == "tasks" and int(headers["TTL"]) > 0
+    assert headers["Topic"] == "tasks"
+    assert int(headers["TTL"]) > 0
 
     # The token is signed by the instance's key, for this push service only.
     scheme, rest = headers["Authorization"].split(" ", 1)
     parts = dict(item.strip().split("=", 1) for item in rest.split(","))
-    assert scheme == "vapid" and parts["k"] == PUBLIC_KEY == config.public_key
+    assert scheme == "vapid"
+    assert parts["k"] == PUBLIC_KEY == config.public_key
     header, claims, signature = parts["t"].split(".")
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
@@ -251,7 +248,8 @@ async def test_a_task_that_becomes_yours_is_one_notice_and_only_once(
     service = PushService()
     assert await outbox.send_due(db_session, settings, service, now=NOON) == 1
     (url, headers, body) = service.requests[0]
-    assert url == browser.endpoint and headers["Topic"] == "tasks"
+    assert url == browser.endpoint
+    assert headers["Topic"] == "tasks"
     assert browser.read(body) == {
         "v": 1,
         "k": "tasks",
@@ -514,7 +512,8 @@ async def test_a_device_the_push_service_no_longer_knows_is_removed(
     )
     assert await outbox.send_due(db_session, settings, service, now=NOON) == 0
     row = (await _queued(db_session, world.manager))[-1]
-    assert row.status == PUSH_QUEUED and row.next_attempt_at > NOON
+    assert row.status == PUSH_QUEUED
+    assert row.next_attempt_at > NOON
     assert len(await notifications.devices_of(db_session, world.manager.id)) == 1
 
 
@@ -524,12 +523,14 @@ async def test_a_device_the_push_service_no_longer_knows_is_removed(
 async def test_notifications_are_off_without_a_key_pair(act_as, world):
     client = act_as(world.manager)
     seen = (await client.get("/api/notifications")).json()
-    assert seen["available"] is False and seen["public_key"] is None
+    assert seen["available"] is False
+    assert seen["public_key"] is None
     refused = await client.post("/api/notifications/devices", json=Browser().as_json())
     assert refused.status_code == 501
     # The preference can still be set: it also covers what comes by mail.
     saved = await client.put("/api/notifications/preference", json={"overdue": False})
-    assert saved.status_code == 200 and saved.json()["overdue"] is False
+    assert saved.status_code == 200
+    assert saved.json()["overdue"] is False
 
 
 async def test_a_person_manages_only_their_own_devices_and_never_sees_an_endpoint(
@@ -543,7 +544,8 @@ async def test_a_person_manages_only_their_own_devices_and_never_sees_an_endpoin
     assert made.status_code == 201, made.text
     assert set(made.json()) == {"id", "label", "created_at", "last_success_at"}
     seen = (await client.get("/api/notifications")).json()
-    assert seen["available"] is True and seen["public_key"] == PUBLIC_KEY
+    assert seen["available"] is True
+    assert seen["public_key"] == PUBLIC_KEY
     assert [device["label"] for device in seen["devices"]] == ["Telefoon"]
     assert browser.endpoint not in json.dumps(seen)
 
@@ -598,10 +600,12 @@ async def test_a_preference_is_changed_in_parts_and_quiet_hours_come_in_pairs(
         json={"quiet_from": "18:00", "mail_summary": True},
     )
     assert saved.status_code == 200, saved.text
-    assert saved.json()["quiet_from"] == "18:00:00" and saved.json()["tasks"] is True
+    assert saved.json()["quiet_from"] == "18:00:00"
+    assert saved.json()["tasks"] is True
     assert saved.json()["mail_summary"] is True
     off = await client.put("/api/notifications/preference", json={"quiet": False})
-    assert off.json()["quiet_from"] is None and off.json()["quiet_until"] is None
+    assert off.json()["quiet_from"] is None
+    assert off.json()["quiet_until"] is None
     half = await client.put(
         "/api/notifications/preference", json={"quiet_from": "20:00"}
     )

@@ -27,7 +27,8 @@ async def test_fresh_assignment_takes_a_line_without_dates_and_says_what_to_do(
     body = response.json()
     (line,) = _lines(body)
     assert line["period_source"] == "assignment"
-    assert line["start_date"] is None and line["end_date"] is None
+    assert line["start_date"] is None
+    assert line["end_date"] is None
     assert body["period_missing"] is True
     assert body["period_message"] == (
         "Nog geen periode: vul de periode van de opdracht in."
@@ -58,7 +59,8 @@ async def test_fresh_assignment_takes_a_line_without_dates_and_says_what_to_do(
         )
     # A quote cannot be previewed or issued yet, and says why.
     preview = (await client.get(f"{base}/quote-preview")).json()
-    assert preview["can_issue"] is False and preview["content"] is None
+    assert preview["can_issue"] is False
+    assert preview["content"] is None
     assert preview["problem"] == "Nog geen periode: vul de periode van de opdracht in."
     issued = await client.post(f"{base}/quotes", json={})
     assert issued.status_code in (409, 422), issued.text
@@ -77,7 +79,8 @@ async def test_fresh_assignment_takes_a_line_without_dates_and_says_what_to_do(
         "2026-12-31",
     )
     assert line["budgeted_cents"] == 6 * 1800000
-    assert body["period_missing"] is False and body["period_message"] is None
+    assert body["period_missing"] is False
+    assert body["period_message"] is None
     assert (body["assignment_start_date"], body["assignment_end_date"]) == (
         "2026-01-01",
         "2026-12-31",
@@ -186,6 +189,7 @@ async def test_derive_for_a_following_line(world, as_person):
             },
         )
     ).json()
-    assert body["start_date"] is None and body["period_source"] is None
+    assert body["start_date"] is None
+    assert body["period_source"] is None
     assert "Nog geen periode: vul de periode van de opdracht in." in body["notes"]
     assert body["fte"] is None

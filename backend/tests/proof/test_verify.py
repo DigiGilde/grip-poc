@@ -192,7 +192,8 @@ def test_a_token_for_another_quote_or_action_is_refused(provider):
         client_id=CLIENT_ID,
         nonce=compute_nonce(wanted),
     )
-    assert facts.subject == "sub-tekenaar" and facts.email_verified
+    assert facts.subject == "sub-tekenaar"
+    assert facts.email_verified
 
 
 def test_a_token_of_another_issuer_client_or_key_is_refused(provider):
@@ -252,7 +253,8 @@ def test_a_sound_bundle_says_what_is_proven_and_what_is_not(provider, instance_k
     assert report.sound, format_report(report)
     proven = " ".join(report.of("bewezen"))
     assert sha256_hex(QUOTE) in proven
-    assert "nonce" in proven and "akkoord" in proven
+    assert "nonce" in proven
+    assert "akkoord" in proven
     assert "5 seconden voor het besluit" in proven
     assert "Gast Tekenaar" in proven
 
@@ -415,7 +417,8 @@ def test_any_altered_part_makes_the_bundle_fail(provider, instance_key, alter):
 def test_the_file_is_proven_next_to_the_content(provider, instance_key):
     report = verify_bundle(_bundle(provider, instance_key))
     proven = " ".join(report.of("bewezen"))
-    assert sha256_hex(PDF) in proven and "bij het maken" in proven
+    assert sha256_hex(PDF) in proven
+    assert "bij het maken" in proven
 
 
 def test_a_file_someone_holds_is_compared_byte_for_byte(provider, instance_key):
@@ -459,7 +462,8 @@ def test_the_command_checks_a_file_and_exits_accordingly(
     assert main([str(good)]) == 0
     out = capsys.readouterr().out
     assert "De bundel is in zichzelf kloppend." in out
-    assert "Bewezen:" in out and "Niet bewezen:" in out
+    assert "Bewezen:" in out
+    assert "Niet bewezen:" in out
 
     _alter_quote(bundle)
     bad = tmp_path / "gewijzigd.json"
@@ -504,7 +508,8 @@ def test_the_page_says_what_is_proven_and_what_is_not(provider, instance_key):
     page = render_page(report.statement, report.findings)
     assert "<h1>Akkoordverklaring DG-2026-0007</h1>" in page
     assert "Gast Tekenaar gaf akkoord op offerte DG-2026-0007." in page
-    assert "Niet bewezen:" in page and "Bewezen:" in page
+    assert "Niet bewezen:" in page
+    assert "Bewezen:" in page
     assert "mandaat" in page
     # Nothing a visitor typed can become markup.
     risky = _bundle(provider, instance_key)

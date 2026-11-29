@@ -286,7 +286,7 @@ def _cost_section(report: dict[str, Any]) -> str:
     for period in report.get("periods") or []:
         cells = _totals_cells(period.get("totals"))
         if cells is not None:
-            period_rows.append([escape(str(period.get("year")))] + cells)
+            period_rows.append([escape(str(period.get("year"))), *cells])
     if period_rows or whole is not None:
         total_row = ""
         if whole is not None:
@@ -300,7 +300,7 @@ def _cost_section(report: dict[str, Any]) -> str:
             "afgesloten maanden; nog gepland is de geplande inzet van open maanden. "
             "Afwijking is "
             "begroot min verwacht totaal.</caption>\n"
-            + _head(["Periode"] + _TOTALS_HEAD, 1)
+            + _head(["Periode", *_TOTALS_HEAD], 1)
             + f"\n<tbody>\n{_rows(period_rows, 1)}\n{total_row}\n</tbody>\n</table>"
         )
 
@@ -308,11 +308,11 @@ def _cost_section(report: dict[str, Any]) -> str:
     for line in report.get("lines") or []:
         cells = _totals_cells(line.get("totals"))
         if cells is not None:
-            line_rows.append([escape(str(line.get("description") or ""))] + cells)
+            line_rows.append([escape(str(line.get("description") or "")), *cells])
     if line_rows:
         parts.append(
             "<h3>Per begrotingsregel</h3>\n<table>\n"
-            + _head(["Begrotingsregel"] + _TOTALS_HEAD, 1)
+            + _head(["Begrotingsregel", *_TOTALS_HEAD], 1)
             + f"\n<tbody>\n{_rows(line_rows, 1)}\n</tbody>\n</table>"
         )
 

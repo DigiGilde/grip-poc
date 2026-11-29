@@ -182,7 +182,7 @@ class ClaudeCliClient:
             system,
         ]
 
-    async def complete(self, *, system: str, user: str, max_tokens: int = 1500) -> str:
+    async def complete(self, *, system: str, user: str, max_tokens: int = 1500) -> str:  # noqa: ARG002 - same signature as the API client
         if shutil.which(self._command) is None:
             raise LlmResponseError(
                 "Het lokale ontwikkelmodel is niet gevonden: het commando "

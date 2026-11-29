@@ -50,7 +50,7 @@ class Article:
 def _document(version: regulations.RegulationVersion) -> dict[str, Any]:
     loaded = yaml.safe_load(version.yaml)
     if not isinstance(loaded, dict):
-        raise ValueError("the regulation is not a mapping")
+        raise ValueError("the regulation is not a mapping")  # noqa: TRY004 - bad content, caught as ValueError
     return loaded
 
 
@@ -62,7 +62,7 @@ def regulation_name(version: regulations.RegulationVersion) -> str:
 def articles(version: regulations.RegulationVersion) -> list[Article]:
     found = _document(version).get("articles") or []
     if not isinstance(found, list):
-        raise ValueError("the articles are not a list")
+        raise ValueError("the articles are not a list")  # noqa: TRY004 - bad content, caught as ValueError
     return [
         Article(number=str(item.get("number", "")), text=str(item.get("text", "")))
         for item in found
@@ -215,7 +215,7 @@ async def _chosen_version(
 def _boolean(outputs: Mapping[str, Any], name: str) -> bool:
     value = outputs.get(name)
     if not isinstance(value, bool):
-        raise ValueError(f"{name} is not a boolean")
+        raise ValueError(f"{name} is not a boolean")  # noqa: TRY004 - bad content, caught as ValueError
     return value
 
 
@@ -266,11 +266,11 @@ def _annex_functions(outputs: Mapping[str, Any], part: str) -> dict[str, int | N
     """The functions the annex names for the part, in order, with their maximum."""
     rows = outputs.get("maximumbedragen_bijlage")
     if not isinstance(rows, list):
-        raise ValueError("maximumbedragen_bijlage is not a list")
+        raise ValueError("maximumbedragen_bijlage is not a list")  # noqa: TRY004 - bad content, caught as ValueError
     found: dict[str, int | None] = {}
     for row in rows:
         if not isinstance(row, Mapping):
-            raise ValueError("a row of the annex is not a mapping")
+            raise ValueError("a row of the annex is not a mapping")  # noqa: TRY004 - bad content, caught as ValueError
         if normalised(str(row.get("organisatieonderdeel", ""))) != part:
             continue
         title = normalised(str(row.get("functie", "")))

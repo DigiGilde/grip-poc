@@ -5,6 +5,7 @@ from __future__ import annotations
 import smtplib
 import uuid
 from datetime import UTC, datetime
+from typing import ClassVar
 
 import pytest
 
@@ -57,7 +58,7 @@ class FakeSMTP:
     calls: list[str]
     fail_at: str | None = None
     error: Exception | None = None
-    refused: dict = {}
+    refused: ClassVar[dict] = {}
 
     def __init__(self, host, port, timeout=None, **kwargs):
         type(self).calls = [f"connect {host}:{port}"]
@@ -101,14 +102,17 @@ def test_mail_is_off_without_host_and_sender(monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "SMTP_HOST", "")
     monkeypatch.setattr(settings, "SMTP_FROM", "")
-    assert mail_config(settings) is None and not is_configured(settings)
+    assert mail_config(settings) is None
+    assert not is_configured(settings)
     monkeypatch.setattr(settings, "SMTP_HOST", "relay.example")
     assert not is_configured(settings), "a sender address is needed too"
     monkeypatch.setattr(settings, "SMTP_FROM", "noreply@voorbeeld.example")
     config = mail_config(settings)
-    assert config is not None and config.port == 587 and config.tls == "starttls"
+    assert config is not None
+    assert config.port == 587
+    assert config.tls == "starttls"
     monkeypatch.setattr(settings, "SMTP_TLS", "anders")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="SMTP_TLS is one of"):
         mail_config(settings)
 
 

@@ -155,7 +155,7 @@ async def _totals(
     return await pricing.assignment_overview(db, assignment.id, year=year)
 
 
-def _pricing_problem(error: Exception) -> FederationProblem:
+def _pricing_problem(error: Exception) -> FederationProblem:  # noqa: ARG001 - the shape of a problem mapper
     return FederationProblem(
         409,
         "Bedragen niet te berekenen",
@@ -357,7 +357,9 @@ def _no_handover() -> FederationProblem:
 
 
 async def get_handover_assignments(
-    db: AsyncSession, peer: Peer, parameters: dict[str, Any]
+    db: AsyncSession,
+    peer: Peer,
+    parameters: dict[str, Any],  # noqa: ARG001 - the shape of a provider
 ) -> Answer:
     access = peer_access(db, peer)
     context = pull_context(peer)
@@ -476,7 +478,9 @@ async def get_handover_staffing(
 
 
 async def get_handover_capacity(
-    db: AsyncSession, peer: Peer, parameters: dict[str, Any]
+    db: AsyncSession,
+    peer: Peer,
+    parameters: dict[str, Any],  # noqa: ARG001 - the shape of a provider
 ) -> Answer:
     """Deployed, available and sought capacity of this instance, today.
 

@@ -345,5 +345,5 @@ async def test_bad_forwarded_values_are_ignored():
 
 def test_trusted_proxies_must_parse():
     assert len(parse_trusted_proxies("10.0.0.0/8, 127.0.0.1 ,::1")) == 3
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="nonsense"):
         parse_trusted_proxies("10.0.0.0/8, nonsense")

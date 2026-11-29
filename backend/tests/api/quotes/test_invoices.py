@@ -325,7 +325,8 @@ async def test_withdrawing_puts_the_month_back_to_delivered(act_as, world):
     withdrawn = body["invoices"][0]
     assert withdrawn["withdrawn_reason"] == "Bij de verkeerde opdracht vastgelegd"
     assert withdrawn["withdrawn_by_name"] == "Opdracht Manager"
-    assert seen and seen[0]["reason"] == "Bij de verkeerde opdracht vastgelegd"
+    assert seen
+    assert seen[0]["reason"] == "Bij de verkeerde opdracht vastgelegd"
 
     # The delivery is free again, and so is the number.
     assert (await _record(client, world, [export_id])).status_code == 201

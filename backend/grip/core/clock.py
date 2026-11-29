@@ -54,7 +54,7 @@ def local_date(moment: datetime) -> date:
 @contextmanager
 def at(moment: datetime) -> Iterator[None]:
     """Hold the clock at a moment, for a test."""
-    global _frozen
+    global _frozen  # noqa: PLW0603 - the frozen clock of tests and the walk
     if moment.tzinfo is None:
         raise ValueError("Give the moment with its time zone.")
     previous, _frozen = _frozen, moment.astimezone(UTC)

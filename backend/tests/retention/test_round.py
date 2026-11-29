@@ -76,7 +76,7 @@ async def test_the_rules_run_in_order_and_a_failure_stops_none(
         return 3
 
     monkeypatch.setattr(retention, "RULES", (first, broken, last))
-    outcome = await retention.run_once(sessions, get_settings())
+    outcome = await retention.run_once(sessions)
 
     assert ran == ["first", "broken", "last"]
     assert outcome.ran is True
@@ -91,7 +91,7 @@ async def test_the_rules_run_in_order_and_a_failure_stops_none(
 
 
 async def test_the_real_rules_run_on_a_quiet_instance(sessions):
-    outcome = await retention.run_once(sessions, get_settings())
+    outcome = await retention.run_once(sessions)
     assert outcome.failed == []
     assert outcome.counts == {
         "close_unanswered_dossiers": 0,
@@ -110,9 +110,9 @@ async def test_the_rules_get_the_moment_of_the_round(sessions, monkeypatch):
 
     monkeypatch.setattr(retention, "RULES", (rule,))
     moment = datetime(2026, 11, 25, 3, 0, tzinfo=UTC)
-    await retention.run_once(sessions, get_settings(), now=moment)
+    await retention.run_once(sessions, now=moment)
     with clock.at(moment):
-        await retention.run_once(sessions, get_settings())
+        await retention.run_once(sessions)
     assert seen == [moment, moment]
 
 
@@ -131,12 +131,12 @@ async def test_a_second_worker_leaves_the_round_to_the_first(
         await other.execute(
             text("select pg_advisory_xact_lock(:key)"), {"key": retention._LOCK_KEY}
         )
-        outcome = await retention.run_once(sessions, get_settings())
+        outcome = await retention.run_once(sessions)
         await other.rollback()
 
     assert outcome.ran is False
     assert ran == []
-    assert (await retention.run_once(sessions, get_settings())).ran is True
+    assert (await retention.run_once(sessions)).ran is True
     assert ran == ["rule"]
 
 
@@ -151,12 +151,12 @@ def _at(year: int, month: int, day: int, hour: int, minute: int = 0) -> datetime
 @pytest.mark.parametrize(
     ("moment", "due"),
     [
-        # Winter: Amsterdam is UTC+1.
+        # In winter Amsterdam is UTC+1.
         (_at(2026, 1, 15, 2, 59), False),
         (_at(2026, 1, 15, 3, 0), True),
         (_at(2026, 1, 15, 3, 59), True),
         (_at(2026, 1, 15, 4, 0), False),
-        # Summer: Amsterdam is UTC+2.
+        # In summer Amsterdam is UTC+2.
         (_at(2026, 7, 15, 1, 59), False),
         (_at(2026, 7, 15, 2, 0), True),
         (_at(2026, 7, 15, 3, 0), False),

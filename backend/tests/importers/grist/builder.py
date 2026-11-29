@@ -32,8 +32,8 @@ class Table:
     rows: list[dict[str, Any]] = field(default_factory=list)
 
 
-def formula(col_id: str, text: str, type: str = "Numeric") -> Col:
-    return Col(col_id, type, text, is_formula=True)
+def formula(col_id: str, text: str, col_type: str = "Numeric") -> Col:
+    return Col(col_id, col_type, text, is_formula=True)
 
 
 def error(name: str = "ZeroDivisionError") -> bytes:
@@ -124,7 +124,8 @@ def build_grist(path: Path, tables: list[Table]) -> Path:
             quoted = ", ".join(f'"{n}"' for n in names)
             marks = ", ".join("?" for _ in names)
             db.execute(
-                f'INSERT INTO "{table.table_id}" ({quoted}) VALUES ({marks})', values
+                f'INSERT INTO "{table.table_id}" ({quoted}) VALUES ({marks})',  # noqa: S608 - names come from the test's own table definitions
+                values,
             )
     db.commit()
     db.close()

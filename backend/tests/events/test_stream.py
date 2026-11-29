@@ -28,13 +28,13 @@ async def _count(db, kind: str) -> int:
 
 @pytest.mark.parametrize(
     ("event_type", "left_out"),
-    (
+    [
         (events.ASSIGNMENT_REQUEST_CREATED, ("name", "description")),
         (events.QUOTE_ISSUED, ("snapshot",)),
         (events.QUOTE_ACCEPTED, ("signer", "jws")),
         (events.QUOTE_REJECTED, ("reason",)),
         (events.ASSIGNMENT_STATUS_CHANGED, ("reason",)),
-    ),
+    ],
 )
 async def test_what_a_row_holds_stays_out_of_the_stored_event(
     db_session, event_type, left_out
@@ -86,7 +86,9 @@ async def test_an_event_carries_the_whole_record(db_session, world):
         "intended_person_id": "staffing",
     }
     assert event.note == "na overleg"
-    assert event.seq and len(event.hash) == 64 and event.prev_hash
+    assert event.seq
+    assert len(event.hash) == 64
+    assert event.prev_hash
 
 
 async def test_without_a_context_the_system_is_the_actor(db_session):
@@ -145,7 +147,8 @@ async def test_a_traceparent_becomes_the_correlation_id(client, as_person, world
             "/api/events", params={"correlation_id": trace}
         )
     ).json()["items"]
-    assert page and all(item["correlation_id"] == trace for item in page)
+    assert page
+    assert all(item["correlation_id"] == trace for item in page)
 
 
 async def test_the_audit_log_is_the_change_records_of_the_stream(db_session, world):

@@ -85,7 +85,7 @@ def install_problem_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Unhandled error on a federation route")
+        logger.error("Unhandled error on a federation route", exc_info=exc)
         return problem_response(
             FederationProblem(500, "Interne fout"), instance=request.url.path
         )

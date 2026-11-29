@@ -355,7 +355,7 @@ def render_pdf(content: dict[str, Any], letterhead: Letterhead | None = None) ->
     try:
         from weasyprint import HTML
     except (OSError, ImportError) as exc:
-        raise DocumentEngineError() from exc
+        raise DocumentEngineError from exc
     html = render_html(content, letterhead)
     delivered = datetime.fromisoformat(content["delivered_at"])
     with _render_lock:

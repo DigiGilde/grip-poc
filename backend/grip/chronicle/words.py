@@ -83,7 +83,7 @@ def _rejected(fields: Fields, actor: str | None) -> str:
     return f"{_capital(organisation)} wees de offerte af."
 
 
-def _offered(fields: Fields, actor: str | None) -> str:
+def _offered(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     offer = fields["offer"]
     channel = offer.get("channel")
     if channel == "signing_link":
@@ -96,13 +96,13 @@ def _offered(fields: Fields, actor: str | None) -> str:
     return "Offerte aangeboden als document."
 
 
-def _issued(fields: Fields, actor: str | None) -> str:
+def _issued(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     quote = fields["quote"]
     named = f"Offerte {quote['reference']}" if quote.get("reference") else "Offerte"
     return f"{named} gemaakt, {euro_words(int(quote['total_cents']))}."
 
 
-def _received(fields: Fields, actor: str | None) -> str:
+def _received(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     quote = fields["quote"]
     named = f"Offerte {quote['reference']}" if quote.get("reference") else "Offerte"
     sender = received_from(fields)
@@ -110,7 +110,7 @@ def _received(fields: Fields, actor: str | None) -> str:
     return f"{named} ontvangen{source}, {euro_words(int(quote['total_cents']))}."
 
 
-def _line_added(fields: Fields, actor: str | None) -> str:
+def _line_added(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     line = fields["line"]
     name = line_display_name(line.get("role"), line.get("detail"))
     return (
@@ -119,14 +119,14 @@ def _line_added(fields: Fields, actor: str | None) -> str:
 
 
 def _line_named(verb: str) -> Callable[[Fields, str | None], str]:
-    def told(fields: Fields, actor: str | None) -> str:
+    def told(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
         name = str(fields.get("name") or "").strip()
         return f"Begrotingsregel {name} {verb}." if name else f"Begrotingsregel {verb}."
 
     return told
 
 
-def _assignment_changed(fields: Fields, actor: str | None) -> str:
+def _assignment_changed(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     changed = fields.get("changes") or {}
     # In the order of the labels: a stored fact keeps no order of its keys.
     named = [label.lower() for key, label in FIELD_LABELS.items() if key in changed]
@@ -143,7 +143,7 @@ def _corrected(fields: Fields, actor: str | None) -> str:
     return f"{who} corrigeerde de datum van tekenen van {was} naar {now}."
 
 
-def _approved(fields: Fields, actor: str | None) -> str:
+def _approved(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     if not fields.get("self_approved"):
         return "Offerte intern goedgekeurd."
     if fields.get("asked_it"):
@@ -151,19 +151,19 @@ def _approved(fields: Fields, actor: str | None) -> str:
     return "Offerte intern goedgekeurd door wie haar maakte."
 
 
-def _dossier_closed(fields: Fields, actor: str | None) -> str:
+def _dossier_closed(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return f"Dossier gesloten op {day_words(fields.get('dossier_closed_on'))}."
 
 
-def _dossier_reopened(fields: Fields, actor: str | None) -> str:
+def _dossier_reopened(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return "Dossier heropend. Het kan weer worden gewijzigd."
 
 
-def _dossier_kept_open(fields: Fields, actor: str | None) -> str:
+def _dossier_kept_open(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return "Vastgelegd dat het dossier open blijft."
 
 
-def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:
+def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     part = fields.get("organisation_part")
     where = f" voor {part}" if part else ""
     return (
@@ -172,7 +172,7 @@ def _sub_mandate_granted(fields: Fields, actor: str | None) -> str:
     )
 
 
-def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:
+def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return f"Ondermandaat ingetrokken per {day_words(fields['withdrawn_on'])}."
 
 
@@ -180,7 +180,7 @@ def _listed(words: list[str]) -> str:
     return f"{', '.join(words[:-1])} en {words[-1]}" if words[1:] else words[0]
 
 
-def _restated(fields: Fields, actor: str | None) -> str:
+def _restated(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     labels = list(dict.fromkeys(item["label"] for item in fields.get("removed") or ()))
     what = _capital(_listed([label.lower() for label in labels])) if labels else "Tekst"
     # A herstelfeit can restate one that came before it: name the moment itself.

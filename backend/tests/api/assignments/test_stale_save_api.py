@@ -29,7 +29,8 @@ async def test_the_second_save_on_a_budget_line_is_refused(client, world, as_per
     problem = second.json()
     assert problem["code"] == "StaleWriteError"
     assert "deze begrotingsregel intussen gewijzigd" in problem["detail"]
-    assert "changed_by" in problem and "changed_at" in problem
+    assert "changed_by" in problem
+    assert "changed_at" in problem
     assert problem["changed_by"] == world.owner.name
 
     # On top of what stands there now it goes through.

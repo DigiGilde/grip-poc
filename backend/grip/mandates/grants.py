@@ -84,7 +84,7 @@ async def _in_the_decree(laws: service.LawsInForce, part: str, day: date) -> boo
     )
     rows = evaluation.outputs["maximumbedragen_bijlage"]
     if not isinstance(rows, list):
-        raise ValueError("maximumbedragen_bijlage is not a list")
+        raise ValueError("maximumbedragen_bijlage is not a list")  # noqa: TRY004 - bad content, caught as ValueError
     return any(
         isinstance(row, Mapping)
         and normalised(str(row.get("organisatieonderdeel", ""))) == normalised(part)
@@ -165,7 +165,7 @@ async def grant(
             and normalised(row.organisation_part) == normalised(part)
             and (row.withdrawn_on is None or row.withdrawn_on > effective_from)
         ):
-            raise DuplicateGrantError()
+            raise DuplicateGrantError
     try:
         laws = await service.laws_in_force(session, effective_from)
         if laws is None:
@@ -240,7 +240,7 @@ async def withdraw(
 ) -> SubMandate:
     """The sub-mandate no longer counts from ``on``; once only."""
     if row.withdrawn_on is not None:
-        raise AlreadyWithdrawnError()
+        raise AlreadyWithdrawnError
     if on < clock.today():
         raise DomainValidationError("Een ondermandaat trek je in per vandaag of later.")
     if on < row.effective_from:

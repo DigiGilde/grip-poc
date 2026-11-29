@@ -58,7 +58,8 @@ async def test_beheerder_sees_everyone_in_full(client, world, as_person):
     assert hired["hires"][0]["supplier"] == "Voorbeeld Detachering"
     report = by_id(body["items"], world.report)
     assert report["manager_name"] == "Lies Leidinggevende"
-    assert report["is_hired"] is False and report["cost_monthly_rate_cents"] is None
+    assert report["is_hired"] is False
+    assert report["cost_monthly_rate_cents"] is None
     assert by_id(body["items"], world.planner)["functions"] == ["planner"]
 
 
@@ -158,7 +159,8 @@ async def test_person_one_may_not_see_answers_not_found(client, world, as_person
         await client.get("/api/people/00000000-0000-0000-0000-000000000000")
     ).status_code == 404
     own = await client.get(f"/api/people/{world.outsider.id}")
-    assert own.status_code == 200 and own.json()["name"] == "Otto Overig"
+    assert own.status_code == 200
+    assert own.json()["name"] == "Otto Overig"
 
 
 async def test_inactive_persons_are_left_out_by_default(
@@ -228,7 +230,8 @@ async def test_beheerder_creates_and_changes_a_person(client, world, as_person):
     assert resp.status_code == 201
     person = resp.json()
     assert person["manager_name"] == "Lies Leidinggevende"
-    assert person["functions"] == [] and person["billing_scale"] is None
+    assert person["functions"] == []
+    assert person["billing_scale"] is None
 
     duplicate = await client.post(
         "/api/people", json={"name": "Dubbel", "email": "NORA@example.org"}
@@ -239,10 +242,12 @@ async def test_beheerder_creates_and_changes_a_person(client, world, as_person):
         f"/api/people/{person['id']}", json={"manager_id": None, "name": "Nora N."}
     )
     assert resp.status_code == 200
-    assert resp.json()["manager_id"] is None and resp.json()["name"] == "Nora N."
+    assert resp.json()["manager_id"] is None
+    assert resp.json()["name"] == "Nora N."
 
     resp = await client.patch(f"/api/people/{person['id']}", json={"is_active": False})
-    assert resp.status_code == 200 and resp.json()["is_active"] is False
+    assert resp.status_code == 200
+    assert resp.json()["is_active"] is False
 
 
 async def test_reporting_line_cannot_loop(client, world, as_person):
@@ -267,7 +272,8 @@ async def test_scale_history(client, world, as_person):
     ]
     body = await _people(client, period_start="2026-08-01", period_end="2026-08-31")
     report = by_id(body["items"], world.report)
-    assert report["billing_scale"] == 12 and report["rate_category"] == "C"
+    assert report["billing_scale"] == 12
+    assert report["rate_category"] == "C"
 
     # A scale recorded afterwards for a date inside an earlier period: that
     # period ends the day before, and the new one runs until the next.
@@ -321,7 +327,8 @@ async def test_hire_add_and_remove(client, world, as_person):
 async def test_functions_are_granted_and_revoked(client, world, as_person):
     as_person(world.beheerder)
     resp = await client.put(f"/api/people/{world.report.id}/functions/planner")
-    assert resp.status_code == 200 and resp.json()["functions"] == ["planner"]
+    assert resp.status_code == 200
+    assert resp.json()["functions"] == ["planner"]
     # Granting twice changes nothing.
     resp = await client.put(f"/api/people/{world.report.id}/functions/planner")
     assert resp.json()["functions"] == ["planner"]
@@ -333,7 +340,8 @@ async def test_functions_are_granted_and_revoked(client, world, as_person):
 
     as_person(world.beheerder)
     resp = await client.delete(f"/api/people/{world.report.id}/functions/planner")
-    assert resp.status_code == 200 and resp.json()["functions"] == []
+    assert resp.status_code == 200
+    assert resp.json()["functions"] == []
     assert (
         await client.put(f"/api/people/{world.report.id}/functions/koning")
     ).status_code == 422
@@ -427,7 +435,8 @@ async def test_the_internal_approver_of_quotes_is_a_right_that_can_be_granted(
     assert resp.status_code == 200
     assert resp.json()["functions"] == ["offertegoedkeurder"]
     resp = await client.delete(url)
-    assert resp.status_code == 200 and resp.json()["functions"] == []
+    assert resp.status_code == 200
+    assert resp.json()["functions"] == []
 
 
 async def test_beheerder_does_not_grant_hr(client, world, as_person):
@@ -450,4 +459,5 @@ async def test_may_grant_lists_the_rights_the_asker_gives(client, world, as_pers
     ]
     as_person(world.lead)
     own = await client.get(f"/api/people/{world.report.id}")
-    assert own.status_code == 200 and own.json()["may_grant"] == []
+    assert own.status_code == 200
+    assert own.json()["may_grant"] == []

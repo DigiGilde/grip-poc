@@ -107,7 +107,9 @@ def _snapshot_line(
         "kind": line.kind,
     }
     if line.kind == "personnel":
-        assert line.start_date and line.end_date and line.fte is not None
+        assert line.start_date
+        assert line.end_date
+        assert line.fte is not None
         if line.role:
             entry["role"] = line.role
         entry["fte"] = _decimal_text(line.fte)
@@ -322,7 +324,7 @@ async def issue_quote(
     # Asked again under the lock on the stream once the file is laid out:
     # laying it out under that lock would keep everyone else from writing.
     if await dossier_closed(session, assignment.id):
-        raise DossierClosedError()
+        raise DossierClosedError
     if assignment.status not in ("draft", "requested", "quoted", "rejected"):
         raise DomainValidationError(
             f"Voor een opdracht met status '{assignment.status}' kan geen offerte "
@@ -507,7 +509,7 @@ async def receive_quote(
             raise DomainValidationError("Een ontvangen offerte heeft inhoud nodig.")
         canonical = canonical_form(snapshot)
     if hash_of(canonical) != claimed_hash:
-        raise QuoteHashMismatchError()
+        raise QuoteHashMismatchError
     try:
         total_cents = int(read_total(canonical))
     except (KeyError, TypeError, ValueError) as exc:
@@ -1127,7 +1129,7 @@ async def accept_quote(
     if quote.status != "issued":
         raise QuoteAlreadyDecidedError(quote.status)
     if quote_hash != quote.snapshot_hash:
-        raise QuoteHashMismatchError()
+        raise QuoteHashMismatchError
     signed_at = _instant(signed_at or clock.now())
 
     if form == "own_instance" and not jws:
@@ -1294,7 +1296,7 @@ async def reject_quote(
     if quote.status != "issued":
         raise QuoteAlreadyDecidedError(quote.status)
     if quote_hash != quote.snapshot_hash:
-        raise QuoteHashMismatchError()
+        raise QuoteHashMismatchError
     rejected_at = _instant(rejected_at or clock.now())
     assignment = await get_assignment(session, quote.assignment_id)
     await check_transition(session, assignment, "rejected", reason)

@@ -76,7 +76,7 @@ def _translate(
         result = {}
         for name, item in value.items():
             if name == kind_key and isinstance(item, str):
-                item = kinds.get(item, item)
+                item = kinds.get(item, item)  # noqa: PLW2901 - normalised in place
             result[keys.get(name, name)] = _translate(item, keys, kinds, kind_key)
         return result
     if isinstance(value, list):
@@ -134,7 +134,7 @@ def _canonicalise_quotes(connection: sa.Connection) -> None:
         ):
             cited = connection.execute(
                 sa.text(
-                    f"UPDATE {table} SET quote_hash = :new "  # noqa: S608
+                    f"UPDATE {table} SET quote_hash = :new "
                     "WHERE quote_id = :id AND quote_hash = :old RETURNING id"
                 ),
                 {"new": new_hash, "old": old_hash, "id": quote_id},

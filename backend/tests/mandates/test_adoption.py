@@ -86,9 +86,11 @@ async def test_the_platform_adopts_and_the_adoption_names_version_and_hash(
 ):
     await _choose(db_session)
     row = await service.adopt(db_session, REGULATION, VALID_FROM, date(2026, 3, 1))
-    assert row.version == VALID_FROM and row.effective_from == date(2026, 3, 1)
+    assert row.version == VALID_FROM
+    assert row.effective_from == date(2026, 3, 1)
     assert row.regulation_sha256 == regulations.version(REGULATION, VALID_FROM).sha256
-    assert row.adopted_by_id is None and row.function_title == ""
+    assert row.adopted_by_id is None
+    assert row.function_title == ""
     [audit] = (
         (
             await db_session.execute(
@@ -142,9 +144,11 @@ async def test_in_force_takes_latest_adoption_on_or_before_the_day(db_session):
     second = await service.adopt(db_session, REGULATION, VALID_FROM, date(2026, 5, 1))
     assert await service.in_force(db_session, date(2026, 1, 31)) is None
     found = await service.in_force(db_session, date(2026, 2, 1))
-    assert found is not None and found.adoption.id == first.id
+    assert found is not None
+    assert found.adoption.id == first.id
     found = await service.in_force(db_session, date(2026, 5, 1))
-    assert found is not None and found.adoption.id == second.id
+    assert found is not None
+    assert found.adoption.id == second.id
     assert found.regulation.sha256 == second.regulation_sha256
     assert isinstance(found.adoption, MandateAdoption)
 
@@ -223,7 +227,8 @@ async def test_the_mandate_settings_are_listed_and_only_the_platform_sets_them(
         .scalars()
         .all()
     )
-    assert audit.actor_id is None and audit.note == "platform"
+    assert audit.actor_id is None
+    assert audit.note == "platform"
     for wrong in (["onbekend"], BZK, [BZK, BZK], []):
         with pytest.raises(DomainValidationError):
             await service.configure(

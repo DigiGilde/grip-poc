@@ -227,7 +227,8 @@ async def test_create_with_increase_through_the_api(
     card = resp.json()
     assert card["status"] == "draft"
     rates = {b["category"]: b["monthly_rate_cents"] for b in card["rate_bands"]}
-    assert rates["D"] == 1890000 and rates["A"] == 945000
+    assert rates["D"] == 1890000
+    assert rates["A"] == 945000
     assert {"scale": 14, "category": "D"} in [
         {"scale": band["scale"], "category": band["category"]}
         for band in card["scale_bands"]

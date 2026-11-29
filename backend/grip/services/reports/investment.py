@@ -170,7 +170,9 @@ async def _agreed_ids_by_kind(session: AsyncSession) -> dict[str, list[UUID]]:
 class _Rates:
     """The billing rate of a person in a month (R1), or None when unknown."""
 
-    def __init__(self, rates: calc.RateBook, scales: Sequence[calc.PersonScale]):
+    def __init__(
+        self, rates: calc.RateBook, scales: Sequence[calc.PersonScale]
+    ) -> None:
         self._rates = rates
         self._scales = scales
 

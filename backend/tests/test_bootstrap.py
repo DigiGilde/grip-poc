@@ -24,7 +24,8 @@ async def test_creates_person_with_beheerder_and_audit(db_session):
     (person,) = await bootstrap_beheerders(db_session, settings)
 
     assert person.email == "eerste@example.org"
-    assert person.is_active and person.oidc_subject is None
+    assert person.is_active
+    assert person.oidc_subject is None
     repo = PersonRepository(db_session)
     assert await repo.active_function_ids(person.id) == ["beheerder"]
     assert await _count(db_session, AuditLog) == 2
@@ -49,7 +50,8 @@ async def test_existing_person_only_gets_the_function(db_session, create_person)
         db_session, _settings(BOOTSTRAP_BEHEERDER_EMAILS="A@example.org")
     )
 
-    assert person.id == existing.id and person.name == "Bestaand"
+    assert person.id == existing.id
+    assert person.name == "Bestaand"
     repo = PersonRepository(db_session)
     assert await repo.active_function_ids(person.id) == ["beheerder", "lezer"]
 

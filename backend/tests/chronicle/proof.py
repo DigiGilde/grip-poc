@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,7 +61,7 @@ class Proof:
     def conclude(self, test: str) -> None:
         unique = list(dict.fromkeys(self.problems))
         if mode() == REPORT:
-            with open(os.environ["GRIP_RECONSTRUCTION_REPORT"], "a") as out:
+            with Path(os.environ["GRIP_RECONSTRUCTION_REPORT"]).open("a") as out:
                 out.write(
                     f"{test} :: followed {self.requests} requests, compared "
                     f"{self.cases_compared} cases, "

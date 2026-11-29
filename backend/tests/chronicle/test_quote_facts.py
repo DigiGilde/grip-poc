@@ -275,7 +275,8 @@ async def test_a_new_quote_replaces_the_open_one_inside_its_fact(
     assert gram.fact == "quote_issued"
     assert gram.fields["supersedes"] == [str(quote.id)]
     assert "status" not in gram.fields["assignment"], "it stays quoted"
-    assert quote.status == "superseded" and second.status == "issued"
+    assert quote.status == "superseded"
+    assert second.status == "issued"
     await _same(db_session, case.id)
 
 
@@ -412,7 +413,7 @@ async def test_a_moment_without_a_zone_is_read_as_utc(db_session, case):
         quote_id=quote_id,
         uri=f"https://grip.ander.example/id/offerte/{quote_id}",
         claimed_hash=claimed,
-        issued_at=datetime(2026, 3, 2, 9, 0),
+        issued_at=datetime(2026, 3, 2, 9, 0),  # noqa: DTZ001 - a naive moment is the input under test
         snapshot=snapshot,
     )
     assert quote.issued_at == datetime(2026, 3, 2, 9, 0, tzinfo=UTC)
@@ -474,7 +475,8 @@ async def test_opening_a_file_is_no_act_of_who_opens_it(
 
     gram = await _last(db_session, case.id)
     assert gram.fact == "quote_document_fixed"
-    assert gram.actor_person_id is None and gram.actor_kind == "system"
+    assert gram.actor_person_id is None
+    assert gram.actor_kind == "system"
     assert gram.actor_ref == "quote_files.fix_document"
     assert gram.correlation_id == trace
     moments = (await client.get(f"/api/assignments/{case.id}/chronicle")).json()
@@ -489,7 +491,8 @@ async def test_opening_a_file_is_no_act_of_who_opens_it(
         )
     )
     assert audit.correlation_id == trace
-    assert audit.actor_person_id is None and audit.actor_kind == "system"
+    assert audit.actor_person_id is None
+    assert audit.actor_kind == "system"
     assert audit.actor_ref == "quote_files.fix_document"
     assert (
         await ChronicleRepository(db_session).act_end(
@@ -509,7 +512,8 @@ async def test_offering_a_document_is_one_fact(db_session, case, owner, quote):
     assert await _facts(db_session, case.id) == [*before, "quote_offered"]
     gram = await _last(db_session, case.id)
     assert gram.fields["offer"]["id"] == str(offer.id)
-    assert gram.fields["invitation"] is None and gram.fields["shared"] is None
+    assert gram.fields["invitation"] is None
+    assert gram.fields["shared"] is None
     assert (await _types(db_session, case.id))[audit_before:] == ["quote_offer.created"]
     await _same(db_session, case.id)
 
@@ -524,7 +528,8 @@ async def test_offering_by_link_is_one_fact_with_a_new_invitation(
     )
     assert await _facts(db_session, case.id) == [*before, "quote_offered"]
     gram = await _last(db_session, case.id)
-    assert offer.recipient == SIGNER and offer.invitation_id is not None
+    assert offer.recipient == SIGNER
+    assert offer.invitation_id is not None
     assert gram.fields["invitation"]["id"] == str(offer.invitation_id)
     assert gram.fields["invitation"]["expires_at"] is not None
     assert (await _types(db_session, case.id))[audit_before:] == [
@@ -558,9 +563,11 @@ async def test_offering_a_known_address_again_renews_inside_the_fact(
     gram = await _last(db_session, case.id)
     assert gram.fields["invitation"] is None
     assert gram.fields["renewed"]["invitation_id"] == str(first.invitation_id)
-    assert second.invitation_id == first.invitation_id and second.id != first.id
+    assert second.invitation_id == first.invitation_id
+    assert second.id != first.id
     invitation = await db_session.get(QuoteInvitation, first.invitation_id)
-    assert invitation.withdrawn_at is None and invitation.expires_at == until
+    assert invitation.withdrawn_at is None
+    assert invitation.expires_at == until
     assert (await _types(db_session, case.id))[audit_before:] == [
         "quote_invitation.updated",
         "quote_offer.created",
@@ -579,7 +586,8 @@ async def test_offering_to_the_clients_instance_shares_inside_the_fact(
     assert await _facts(db_session, case.id) == [*before, "quote_offered"]
     gram = await _last(db_session, case.id)
     assert gram.fields["shared"]["shared_with_instance_uri"] == INSTANCE
-    assert offer.recipient == INSTANCE and case.shared_with_instance_uri == INSTANCE
+    assert offer.recipient == INSTANCE
+    assert case.shared_with_instance_uri == INSTANCE
     assert (await _types(db_session, case.id))[audit_before:] == [
         "quote_offer.created",
         "quote.offered",
@@ -589,7 +597,8 @@ async def test_offering_to_the_clients_instance_shares_inside_the_fact(
     shared_at = case.shared_at
     await quotes.offer_quote(db_session, quote.id, "client_instance", actor=owner)
     gram = await _last(db_session, case.id)
-    assert gram.fact == "quote_offered" and gram.fields["shared"] is None
+    assert gram.fact == "quote_offered"
+    assert gram.fields["shared"] is None
     assert case.shared_at == shared_at
     await _same(db_session, case.id)
 
@@ -718,7 +727,8 @@ async def test_a_link_withdrawn_renewed_and_opened_is_a_fact_each(
 
     await quotes.renew_invitation(db_session, quote.id, invitation.id, actor=owner)
     assert (await _last(db_session, case.id)).fact == "invitation_renewed"
-    assert invitation.withdrawn_at is None and invitation.withdrawn_by_id is None
+    assert invitation.withdrawn_at is None
+    assert invitation.withdrawn_by_id is None
     await _same(db_session, case.id)
 
     await quotes.mark_invitation_opened(db_session, quote.id, f" {SIGNER.upper()} ")
@@ -757,7 +767,8 @@ async def test_a_recorded_pdf_is_one_fact_counting_from_the_day_signed(
         "quote_hash": quote.snapshot_hash,
         "document_sha256": acceptance.document_sha256,
     }
-    assert quote.status == "accepted" and case.status == "accepted"
+    assert quote.status == "accepted"
+    assert case.status == "accepted"
     assert (await _types(db_session, case.id))[audit_before:] == [
         "assignment.updated",
         "assignment.status_changed",
@@ -800,7 +811,8 @@ async def test_signing_by_link_uses_the_invitation_inside_the_fact(
     assert gram.fields["declared_mandate"] is True
     assert gram.fields["invitation"]["id"] == str(invitation.id)
     assert gram.fields["invitation"]["person_id"] == str(signer.id)
-    assert invitation.used_at is not None and invitation.person_id == signer.id
+    assert invitation.used_at is not None
+    assert invitation.person_id == signer.id
     assert (await _types(db_session, case.id))[audit_before:] == [
         "quote_invitation.updated",
         "assignment.updated",
@@ -924,7 +936,8 @@ async def test_rejecting_is_one_fact_and_a_new_quote_can_follow(
     gram = await _last(db_session, case.id)
     assert gram.fields["supersedes"] == [], "a rejected quote is not open"
     assert gram.fields["assignment"]["status"] == "quoted"
-    assert second.status == "issued" and quote.status == "rejected"
+    assert second.status == "issued"
+    assert quote.status == "rejected"
     await _same(db_session, case.id)
 
 
@@ -957,7 +970,8 @@ async def test_rejecting_in_the_own_instance_is_a_decision(
     rejection = await reject_received_quote(db_session, quote.id, actor=owner)
     assert rejection.recorded_by_id is None
     gram = await _last(db_session, case.id)
-    assert gram.kind == "decretogram" and gram.actor_person_id == owner.id
+    assert gram.kind == "decretogram"
+    assert gram.actor_person_id == owner.id
     await _same(db_session, case.id)
 
 
@@ -1050,7 +1064,8 @@ async def test_correcting_the_day_is_a_fact_and_the_earlier_one_stays(
         same = await quotes.correct_acceptance_date(
             db_session, quote.id, corrected, "  Datum verkeerd overgenomen ", owner
         )
-    assert same is acceptance and acceptance.signed_at == corrected
+    assert same is acceptance
+    assert acceptance.signed_at == corrected
     assert await _facts(db_session, case.id) == [*before, "acceptance_date_corrected"]
     gram = await _last(db_session, case.id)
     assert gram.effective_on == clock.local_date(corrected).isoformat()
@@ -1164,7 +1179,8 @@ async def test_a_correction_reads_the_date_again_before_it_says_what_stood(
         f"van {words.day_words(second)} naar {words.day_words(third)}."
     )
     report = await differences(db_session, case.id)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
 
 
 # -- internal approval --------------------------------------------------------
@@ -1211,11 +1227,13 @@ async def test_approving_counts_from_the_moment_in_the_statement(
         decided_at=moment,
     )
     gram = await _last(db_session, case.id)
-    assert gram.fact == "approval_approved" and gram.kind == "decretogram"
+    assert gram.fact == "approval_approved"
+    assert gram.kind == "decretogram"
     assert gram.effective_on == "2026-05-01"
     assert gram.fields["decided_by_id"] == str(approver.id)
     assert gram.refs == {"quote_hash": quote.snapshot_hash, "statement_hash": "b" * 64}
-    assert approval.status == "approved" and approval.decided_at == moment
+    assert approval.status == "approved"
+    assert approval.decided_at == moment
     assert (await _types(db_session, case.id))[audit_before:] == [
         "quote_approval.updated",
         "quote_approval.approved",
@@ -1266,10 +1284,12 @@ async def test_taking_back_says_what_stood_and_not_what_was_read_earlier(
     await other_request.flush()
 
     gram = await _last(db_session, case.id)
-    assert gram.fact == "approval_withdrawn" and gram.fields["was"] == "approved"
+    assert gram.fact == "approval_withdrawn"
+    assert gram.fields["was"] == "approved"
     assert title_of(gram.fact, gram.fields) == "Goedkeuring ingetrokken"
     report = await differences(db_session, case.id)
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
 
 
 async def _allow_self(session) -> None:
@@ -1291,7 +1311,8 @@ async def test_who_asked_and_approves_is_told_as_who_asked(
         quote_hash=quote.snapshot_hash,
     )
     gram = await _last(db_session, case.id)
-    assert gram.fields["self_approved"] is True and gram.fields["asked_it"] is True
+    assert gram.fields["self_approved"] is True
+    assert gram.fields["asked_it"] is True
     assert words.statement(gram.fact, gram.fields, actor=None) == (
         "Offerte intern goedgekeurd door wie de goedkeuring zelf vroeg."
     )
@@ -1311,7 +1332,8 @@ async def test_who_made_it_and_approves_is_told_as_who_made_it(
         quote_hash=quote.snapshot_hash,
     )
     gram = await _last(db_session, case.id)
-    assert gram.fields["self_approved"] is True and gram.fields["asked_it"] is False
+    assert gram.fields["self_approved"] is True
+    assert gram.fields["asked_it"] is False
     assert words.statement(gram.fact, gram.fields, actor=None) == (
         "Offerte intern goedgekeurd door wie haar maakte."
     )
@@ -1330,7 +1352,8 @@ async def test_a_second_person_who_approves_is_told_as_nothing_more(
         quote_hash=quote.snapshot_hash,
     )
     gram = await _last(db_session, case.id)
-    assert gram.fields["self_approved"] is False and gram.fields["asked_it"] is False
+    assert gram.fields["self_approved"] is False
+    assert gram.fields["asked_it"] is False
     assert words.statement(gram.fact, gram.fields, actor=None) == (
         "Offerte intern goedgekeurd."
     )
@@ -1699,7 +1722,8 @@ async def test_activating_records_the_shortened_card_in_one_book(db_session):
     facts = await _rate_facts(db_session)
     assert len(facts) == known + 1
     first, second = facts[-1]["fields"]["book"]["cards"]
-    assert first["valid_to"] == "2026-06-30" and second["valid_from"] == "2026-07-01"
+    assert first["valid_to"] == "2026-06-30"
+    assert second["valid_from"] == "2026-07-01"
 
 
 async def test_a_preview_of_an_activation_leaves_no_fact(db_session):
@@ -1924,14 +1948,16 @@ async def test_a_quote_received_from_a_peer(bridged, fed_client, db_session, mak
         gram.fact, gram.fields, actor=None
     )
     assert gram.kind == "executogram"
-    assert gram.origin == "remote" and gram.origin_peer == peer.peer_id
+    assert gram.origin == "remote"
+    assert gram.origin_peer == peer.peer_id
     assert gram.actor_ref == peer.peer_id
     assert gram.correlation_id == UUID(body["id"]).hex
     assert case.status == "quoted"
     await _same(db_session, case.id)
 
     types = await _types(db_session, case.id)
-    assert "quote.created" not in types and "quote.issued" not in types
+    assert "quote.created" not in types
+    assert "quote.issued" not in types
 
     # The same message again is answered as a duplicate and says nothing new.
     again = await fed_client.post(
@@ -2058,7 +2084,8 @@ async def test_an_acceptance_received_from_a_peer(fed_client, db_session, offere
     gram = await _last(db_session, offered.case.id)
     assert gram.fields["received"] == {"from": CLIENT_PEER_ID, "id": body["id"]}
     assert gram.kind == "executogram"
-    assert gram.origin == "remote" and gram.origin_peer == CLIENT_PEER_ID
+    assert gram.origin == "remote"
+    assert gram.origin_peer == CLIENT_PEER_ID
     assert offered.case.status == "accepted"
     assert offered.quote.status == "accepted"
     await _same(db_session, offered.case.id)
@@ -2273,7 +2300,7 @@ async def test_an_acceptance_at_the_far_end_of_the_calendar_is_refused(
 
 
 @pytest.mark.parametrize(
-    "moment", ("1900-01-01T00:00:00Z", "2199-12-31T23:59:59+01:00")
+    "moment", ["1900-01-01T00:00:00Z", "2199-12-31T23:59:59+01:00"]
 )
 async def test_a_rejection_inside_the_years_is_taken(
     fed_client, db_session, offered, moment
@@ -2397,7 +2424,8 @@ async def test_a_stored_message_names_its_peer_when_the_worker_gets_to_it(
         assert event_context.current() == outer, "the worker's own context returns"
 
     row = await db_session.scalar(select(FederationInbox))
-    assert row.processed_at is not None and "refused" not in row.result
+    assert row.processed_at is not None
+    assert "refused" not in row.result
     case = await _case_of_uri(db_session, body[t("assignment_uri")])
     gram = await _last(db_session, case.id)
     assert gram.fact == "quote_received"
@@ -2406,7 +2434,8 @@ async def test_a_stored_message_names_its_peer_when_the_worker_gets_to_it(
         "id": body["id"],
         "received_from": body[t("contractor")][t("name")],
     }
-    assert gram.origin == "remote" and gram.origin_peer == peer.peer_id
+    assert gram.origin == "remote"
+    assert gram.origin_peer == peer.peer_id
     assert gram.actor_ref == peer.peer_id
     assert gram.correlation_id == row.message_id.hex
     await _same(db_session, case.id)

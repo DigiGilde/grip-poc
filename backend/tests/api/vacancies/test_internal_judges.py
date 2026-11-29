@@ -112,7 +112,8 @@ async def test_a_text_is_not_reviewed_by_a_client_side_only_person(
     await _save(client, vid, "## Dit ga je doen\n\nEerste versie.")
     work = (await client.get(f"{BASE}/{vid}/text-work")).json()
     offered = {option["name"] for option in work["reviewer_options"]}
-    assert signatory.name not in offered and colleague.name in offered
+    assert signatory.name not in offered
+    assert colleague.name in offered
     refused = await client.post(
         f"{BASE}/{vid}/text-work/reviews",
         json={"kind": "vacancy_text", "reviewer_ids": [str(signatory.id)]},

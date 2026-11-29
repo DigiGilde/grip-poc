@@ -104,6 +104,7 @@ def evaluate(law_yaml, outputs, params, on, extra_laws):
         input=json.dumps(request).encode(),
         capture_output=True,
         timeout=20,
+        check=False,
     )
     body = json.loads(completed.stdout)
     if completed.returncode != 0:
@@ -179,7 +180,7 @@ ED_ROWS = [
 
 
 def test_the_versions_are_there():
-    for regulation_id, valid_from in VERSIONS.items():
+    for regulation_id in VERSIONS:
         found = _versions(regulation_id)
         assert {v.layer for v in found} == {LAYERS[regulation_id]}
         for version, document in _documents(regulation_id):
@@ -365,7 +366,7 @@ def test_ezk_decrees_answer():
 
     third = ask(
         functie="mt-lid van een directie",
-        keten=ED_DIRECTEUR + [link(2, "mt-lid van een directie")],
+        keten=[*ED_DIRECTEUR, link(2, "mt-lid van een directie")],
     )
     assert third["keten_toegestaan"] is False
     assert third["maximum_via_keten"] == 0
@@ -444,7 +445,7 @@ def test_mandate_from_the_decree(on, functie, part, mandate, maximum):
         ([DG, link(1, "directeur", maximum=1_000_000)], True, 1_000_000),
         ([DG, link(1, "directeur", maximum=900_000_000)], True, 200_000_000),
         # Awb 10:9: the decree does not allow a further sub-mandate.
-        (ED_DIRECTEUR + [link(2, "mt-lid van een directie")], False, 0),
+        ([*ED_DIRECTEUR, link(2, "mt-lid van een directie")], False, 0),
         ([DG, link(2, "directeur")], False, 0),
         # Only the functions of the published decision.
         ([DG, link(1, "afdelingshoofd")], False, 0),

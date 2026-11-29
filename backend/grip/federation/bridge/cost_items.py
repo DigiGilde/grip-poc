@@ -103,7 +103,8 @@ async def _assignment_uri(db: AsyncSession, executor_id: UUID) -> str | None:
 async def _request_message(
     db: AsyncSession, item: CostItem, reference_uri: str, message_id: uuid.UUID
 ) -> dict[str, Any]:
-    assert item.description is not None and item.budgeted_cents is not None
+    assert item.description is not None
+    assert item.budgeted_cents is not None
     assert item.executor_organisation_id is not None
     message: dict[str, Any] = {
         "id": str(message_id),
@@ -215,7 +216,7 @@ async def _ask(peer: Peer, uris: list[str]) -> dict[str, FetchedItem | None] | N
             operation(READ).url_path(),
             params={terms.contract_parameter("referenceUri"): uris},
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - an unreachable peer is no answer
         return None
     if response.status_code != 200:
         return None

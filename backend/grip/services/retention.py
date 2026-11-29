@@ -114,7 +114,6 @@ class Outcome:
 
 async def run_once(
     session_factory: async_sessionmaker[AsyncSession],
-    settings: Settings,
     *,
     now: datetime | None = None,
 ) -> Outcome:
@@ -165,7 +164,7 @@ async def run_retention_loop(
     while True:
         try:
             if retention_due(last, settings):
-                await run_once(session_factory, settings)
+                await run_once(session_factory)
                 last = clock.now()
         except Exception:
             logger.exception("Retention: the round failed")
@@ -173,12 +172,11 @@ async def run_retention_loop(
 
 
 async def _main() -> int:
-    from grip.core.config import get_settings
     from grip.core.database import async_session, close_db
 
     logging.basicConfig(level=logging.INFO)
     try:
-        outcome = await run_once(async_session, get_settings())
+        outcome = await run_once(async_session)
     finally:
         await close_db()
     return 1 if outcome.failed else 0

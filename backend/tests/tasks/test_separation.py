@@ -252,7 +252,8 @@ async def test_the_owner_does_not_wait_for_a_planner_to_staff_her_own_assignment
     owner = as_person(people.owner)
     mine = (await owner.get("/api/tasks/mine")).json()["items"]
     staffing = [t for t in mine if "rol" in t["headline"].lower()]
-    assert staffing and staffing[0]["needs_me"] is True
+    assert staffing
+    assert staffing[0]["needs_me"] is True
     assert staffing[0]["work_href"].endswith("/team")
     # A reader with no right to staff still waits for whoever can.
     found = (await _course(as_person(people.reader), "assignment", assignment.id))[
@@ -265,7 +266,7 @@ async def test_a_refused_hand_over_answers_with_the_refusal(
     as_person, build, people, db_session
 ):
     """Never a success that changed nothing."""
-    assignment, _ = await _approval_asked(build, people, db_session)
+    _assignment, _ = await _approval_asked(build, people, db_session)
     task = await _judging_task(as_person(people.approver))
     owner = as_person(people.owner)
 

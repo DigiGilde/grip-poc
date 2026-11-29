@@ -62,8 +62,10 @@ async def test_events_follow_the_nl_gov_profile(client, db_session, feed_key, wo
         # Optional attributes the profile describes.
         assert datetime.fromisoformat(event["time"]).tzinfo is not None
         assert event["datacontenttype"] == "application/json"
-        assert event["sequence"].isdigit() and event["sequencetype"] == "Integer"
-        assert isinstance(event["subject"], str) and event["subject"]
+        assert event["sequence"].isdigit()
+        assert event["sequencetype"] == "Integer"
+        assert isinstance(event["subject"], str)
+        assert event["subject"]
         ids.add((event["source"], event["id"]))
         # Dutch at the edge, nothing of the values.
         assert set(event["data"]) <= {
@@ -84,7 +86,8 @@ async def test_events_follow_the_nl_gov_profile(client, db_session, feed_key, wo
         "soort": "opdracht",
         "id": str(world.assignment.id),
     }
-    assert "Sam" not in str(body) and "example.org" not in str(body)
+    assert "Sam" not in str(body)
+    assert "example.org" not in str(body)
 
 
 async def test_the_cursor_gives_everything_after_it_in_order(
@@ -134,7 +137,8 @@ def test_every_known_type_has_a_dutch_name():
         translated = cloudevents.event_type(internal)
         assert _TYPE.match(translated), (internal, translated)
         kind, _, verb = internal.partition(".")
-        assert kind in cloudevents.KINDS and verb in cloudevents.VERBS, internal
+        assert kind in cloudevents.KINDS, internal
+        assert verb in cloudevents.VERBS, internal
 
 
 def test_without_an_oin_the_source_is_the_address_of_the_instance():

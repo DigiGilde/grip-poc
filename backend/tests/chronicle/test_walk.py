@@ -170,7 +170,7 @@ async def _start(walk, on):
 
 
 def _instant(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 async def test_the_main_path_with_approval(walk):
@@ -458,7 +458,8 @@ async def test_a_reopened_dossier_says_why_and_who_reopened_it(walk):
     # hears the title and who did it.
     told = await _reopened(walk, walk.cast.planner)
     assert told["actor_name"] == walk.cast.beheerder.name
-    assert "lines" not in told and REOPENED not in json.dumps(told)
+    assert "lines" not in told
+    assert REOPENED not in json.dumps(told)
 
 
 async def test_a_dossier_reopened_without_a_reason_shows_no_line(walk):
@@ -502,8 +503,10 @@ async def test_a_look_back_after_a_text_was_taken_out_is_whole(walk):
         json={"columns": ["assignment.name", "assignment.notes"]},
     )
     assert body["kept"] == [
-        f"De tekst staat ook in offerte {quote['reference']}; "
-        "die blijft zoals ze is gemaakt."
+        (
+            f"De tekst staat ook in offerte {quote['reference']}; "
+            "die blijft zoals ze is gemaakt."
+        )
     ]
     # What was seen live, with the placeholder or nothing where the text stood.
     for seen in walk.seen:
@@ -517,7 +520,8 @@ async def test_a_look_back_after_a_text_was_taken_out_is_whole(walk):
     for moment in moments:
         stand = await walk.stand(moment["seq"])
         told = json.dumps({**stand, "quotes": None})
-        assert name not in told and notes not in told, moment["fact"]
+        assert name not in told, moment["fact"]
+        assert notes not in told, moment["fact"]
     first = await walk.stand(walk.seen[0].seq)
     assert [item["removed"] for item in first["restated"]] == [["Naam", "Notities"]]
     # A quote is a frozen snapshot: it keeps the name it was made with.
@@ -626,7 +630,8 @@ async def test_taking_back_an_approval_and_a_request_say_which(walk, create_pers
     assert taken_back["status"] == "withdrawn"
     assert taken_back["withdrawn_by_name"] == "Priya Voorbeeld"
     assert _instant(taken_back["withdrawn_at"]) == day(4)
-    assert taken_back["decided_by_name"] is None and taken_back["decided_at"] is None
+    assert taken_back["decided_by_name"] is None
+    assert taken_back["decided_at"] is None
     assert request["quotes"][0]["changed"] is True
 
     approval = await walk.stand(seen["goedkeuring ingetrokken"].seq)
@@ -639,7 +644,8 @@ async def test_taking_back_an_approval_and_a_request_say_which(walk, create_pers
 
     decided = await walk.stand(seen["beslist: approve"].seq)
     not_yet = decided["quotes"][0]["approvals"][-1]
-    assert not_yet["withdrawn_by_name"] is None and not_yet["withdrawn_at"] is None
+    assert not_yet["withdrawn_by_name"] is None
+    assert not_yet["withdrawn_at"] is None
     planner = await walk.stand(seen["goedkeuring ingetrokken"].seq, walk.cast.planner)
     assert "approvals" not in planner["quotes"][0]
     assert "withdrawn_at" not in json.dumps(planner)
@@ -757,7 +763,8 @@ async def test_a_rate_card_between_two_steps(walk, db_session):
     # Runs into next year, which has no active card yet: it cannot be priced.
     await _line(walk, 1, "regel over de jaargrens", end_date=f"{YEAR + 1}-06-30")
     waiting = walk.seen[-1].budget
-    assert waiting["total_budgeted_cents"] is None and waiting["pricing_error"]
+    assert waiting["total_budgeted_cents"] is None
+    assert waiting["pricing_error"]
     await add_rate_card(db_session, YEAR + 1, walk.cast.beheerder)
     await _line(walk, 2, "tweede regel", role="Ontwikkelaar", rate_category="B")
     priced = walk.seen[-1].budget
@@ -768,13 +775,16 @@ async def test_a_rate_card_between_two_steps(walk, db_session):
     before = await walk.stand(seen["regel over de jaargrens"].seq)
     assert before["budget"]["total_budgeted_cents"] is None
     assert before["budget"]["pricing_error"] == waiting["pricing_error"]
-    assert before["outside"] == [] and before["outside_values"] == []
+    assert before["outside"] == []
+    assert before["outside_values"] == []
     after = await walk.stand(seen["tweede regel"].seq)
     assert after["budget"]["total_budgeted_cents"] == priced["total_budgeted_cents"]
     assert after["outside"] == ["De tarieven zijn gewijzigd."]
     assert after["outside_values"] == [
-        f"Tarievenkaart Tarieven {YEAR + 1} vastgesteld, geldt vanaf "
-        f"1 januari {YEAR + 1}."
+        (
+            f"Tarievenkaart Tarieven {YEAR + 1} vastgesteld, geldt vanaf "
+            f"1 januari {YEAR + 1}."
+        )
     ]
 
 
@@ -790,7 +800,8 @@ async def test_a_moment_before_the_first_card_stays_without_a_price(
     await walk.begin(0)
     await _line(walk, 1)
     waiting = walk.seen[-1].budget
-    assert waiting["total_budgeted_cents"] is None and waiting["pricing_error"]
+    assert waiting["total_budgeted_cents"] is None
+    assert waiting["pricing_error"]
 
     await add_rate_card(db_session, YEAR, cast.beheerder)
     [rate_fact] = await repository.rate_grams()
@@ -840,7 +851,8 @@ async def test_a_rate_change_leaves_the_earlier_total(walk):
     seen = {item.label: item for item in walk.seen}
     earlier = await walk.stand(seen["regel"].seq)
     assert earlier["budget"]["total_budgeted_cents"] == total
-    assert earlier["outside"] == [] and earlier["outside_values"] == []
+    assert earlier["outside"] == []
+    assert earlier["outside_values"] == []
     later = await walk.stand(seen["tweede regel"].seq)
     assert (
         later["budget"]["lines"][0]["budgeted_cents"]
@@ -1059,7 +1071,8 @@ async def test_a_stand_tells_where_a_signing_link_stood(walk):
     offered = await link_at("aangeboden")
     assert offered["state"] == "invited"
     assert _instant(offered["expires_at"]) == expires
-    assert offered["opened_at"] is None and offered["withdrawn_at"] is None
+    assert offered["opened_at"] is None
+    assert offered["withdrawn_at"] is None
     opened = await link_at("geopend")
     assert opened["state"] == "opened"
     assert _instant(opened["opened_at"]) == day(4)
@@ -1314,7 +1327,8 @@ async def test_the_dev_walk_takes_every_step(db_session, create_person):
         taken.append(step)
         await db_session.flush()
         report = await differences(db_session, case.id)
-        assert report.checked and report.differences == [], step
+        assert report.checked, step
+        assert report.differences == [], step
         assert len(taken) <= len(chronicle_walk.STEPS)
     assert tuple(taken) == chronicle_walk.STEPS
     assert case.status == "in_progress"

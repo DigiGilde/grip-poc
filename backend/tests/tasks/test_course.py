@@ -182,7 +182,7 @@ def test_no_state_of_any_course_is_a_dead_end():
                     subject = Subject(
                         kind=found.subject,
                         repeat_key="x",
-                        facts={n: True for n in case_facts},
+                        facts=dict.fromkeys(case_facts, True),
                     )
                 for subject_kind, facts in by_kind.items():
                     subjects[subject_kind] = [Subject(kind=subject_kind, facts=facts)]
@@ -431,7 +431,8 @@ async def test_internal_approval_is_a_step_only_where_it_is_required(
     # task that leads to the page where a quote is judged.
     theirs = (await as_person(people.approver).get("/api/tasks/mine")).json()
     judging = [t for t in theirs["items"] if t["headline"].startswith("Beoordeel")]
-    assert judging and judging[0]["needs_me"] is True
+    assert judging
+    assert judging[0]["needs_me"] is True
     assert judging[0]["work_href"].startswith("/goedkeuren/")
 
     asked.status = "approved"

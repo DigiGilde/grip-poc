@@ -278,7 +278,8 @@ async def test_advice_from_someone_with_an_account_is_theirs(as_person, world, b
     await build.decision(world.vacancy, "control_advice", person=world.adviser)
     adviser = by_headline(await mine(as_person(world.adviser)))
     task = adviser["Geef het advies van concern control"]
-    assert task["needs_me"] is True and task["action_text"] == "Leg het advies vast"
+    assert task["needs_me"] is True
+    assert task["action_text"] == "Leg het advies vast"
     assert "Vera Vraag" in task["why"]
     # The requester waits, and is told for whom.
     requester = await mine(as_person(world.requester))
@@ -403,7 +404,8 @@ async def test_what_a_person_must_do_now_can_be_read_for_a_notification(
         ("bemensing.rol_invullen", "Vul de rol Ontwerper in"),
         ("uitvoering.starten", "Zet de opdracht in uitvoering"),
     ]
-    assert items[0].href and items[0].href.startswith("/opdrachten/")
+    assert items[0].href
+    assert items[0].href.startswith("/opdrachten/")
 
 
 def test_what_a_destination_asks_of_the_reader_is_the_table_of_the_rules():

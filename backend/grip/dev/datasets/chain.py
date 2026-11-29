@@ -350,7 +350,9 @@ def parent_uri(settings: Settings, shared: Shared, *, own: str) -> str | None:
     return assignment_uri(settings, SHARED[shared.parent], own=own)
 
 
-def rate_book(rates: Mapping[int, Mapping[str, int]], scales: Mapping[int, str]):
+def rate_book(
+    rates: Mapping[int, Mapping[str, int]], scales: Mapping[int, str]
+) -> calc.RateBook:
     """The rate cards of the default dataset as the calculation module reads them.
 
     The client side holds no rate card: it prices the lines of a received

@@ -238,9 +238,9 @@ async def apply_confirmed(
         proposal = current.get((action, email))
         if action == LINK and proposal is not None:
             target = persons_by_id.get(proposal.person_id)
-            if wanted_person_id is not None and wanted_person_id != proposal.person_id:
-                proposal = None
-            elif target is None:
+            if (
+                wanted_person_id is not None and wanted_person_id != proposal.person_id
+            ) or target is None:
                 proposal = None
             else:
                 colleague = colleagues_by_email.get(email)

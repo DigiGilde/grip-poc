@@ -43,7 +43,8 @@ async def test_owner_sees_what_a_person_implies_before_saving(world, as_person):
     # The outsider has no billing scale: no category, and a note that says so.
     assert body["rate_category"] is None
     assert any("geen inzetschaal" in note for note in body["notes"])
-    assert "rate_summary" in body and body["rate_summary"] is None
+    assert "rate_summary" in body
+    assert body["rate_summary"] is None
 
     body = (
         await as_person(world.owner).post(
@@ -64,9 +65,11 @@ async def test_owner_sees_what_a_person_implies_before_saving(world, as_person):
     )
     assert body["monthly_rates"] == [{"year": 2026, "monthly_rate_cents": 1500000}]
     assert body["budgeted_cents"] == 6 * 1500000
-    assert body["period_proposed"] is False and body["period_source"] == "given"
+    assert body["period_proposed"] is False
+    assert body["period_source"] == "given"
     # The colleague is on the Productmanager line for 30 percent all year.
-    assert body["role"] == "Productmanager" and body["role_source"] == "history"
+    assert body["role"] == "Productmanager"
+    assert body["role_source"] == "history"
     assert body["role_source_text"] == "laatst ingezet als Productmanager"
     assert body["role_alternatives"] == []
     assert Decimal(body["free_pct"]) == Decimal(70)
@@ -85,7 +88,8 @@ async def test_owner_sees_what_a_person_implies_before_saving(world, as_person):
         )
     ).json()
     assert (body["start_date"], body["end_date"]) == ("2026-01-01", "2026-12-31")
-    assert body["period_proposed"] is True and body["period_source"] == "assignment"
+    assert body["period_proposed"] is True
+    assert body["period_source"] == "assignment"
     assert body["period_source_text"] == "periode van de opdracht"
     assert Decimal(body["fte"]) == Decimal("0.7")
     # The proposed size prices the line.
@@ -122,7 +126,9 @@ async def test_derive_shows_a_planner_no_category_or_amount(world, as_person):
     ):
         assert hidden not in body
     text = response.text
-    assert "categorie" not in text and "Schaal" not in text and "15.000" not in text
+    assert "categorie" not in text
+    assert "Schaal" not in text
+    assert "15.000" not in text
 
 
 async def test_who_may_ask_what_a_person_implies(world, as_person):
@@ -172,7 +178,8 @@ async def test_create_derives_reserves_and_shows_the_person_to_staffing_readers(
             "/api/allocations", params={"assignment_id": str(world.assignment.id)}
         )
     ).json()
-    assert line["intended_allocation_id"] in response.text and listed
+    assert line["intended_allocation_id"] in response.text
+    assert listed
 
     # A planner sees who, not what that person bills.
     planner_line = _line(
@@ -215,7 +222,8 @@ async def test_planner_names_a_person_on_an_existing_line(world, as_person, db_s
     # The colleague bills in C on a line that assumes D: the planner gets the
     # signal, not the categories.
     assert line["intended_category_differs"] is True
-    assert "intended_category" not in line and "rate_category" not in line
+    assert "intended_category" not in line
+    assert "rate_category" not in line
     await db_session.refresh(world.line)
     assert world.line.rate_category == "D"  # unchanged by naming someone
 

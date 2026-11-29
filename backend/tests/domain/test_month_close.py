@@ -181,7 +181,7 @@ async def test_allocation_may_not_enter_or_leave_a_closed_month(
 async def test_billing_export_is_frozen(db_session, staffed, beheerder):
     from grip.services import rates
 
-    assignment, _, allocation, _ = staffed
+    assignment, _, _allocation, _ = staffed
     await month_close.close_month(db_session, assignment.id, JAN, actor=beheerder)
     export = await month_close.create_billing_export(
         db_session, assignment.id, JAN, actor=beheerder

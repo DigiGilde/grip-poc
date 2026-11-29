@@ -92,7 +92,8 @@ async def test_only_the_beheerder_is_offered_the_reopen(ended, as_person):
     owners.append(await offered(world.owner))
     beheerders.append(await offered(world.beheerder))
     for owner in owners:
-        assert owner["close_dossier"] is True and owner["reopen_dossier"] is False
+        assert owner["close_dossier"] is True
+        assert owner["reopen_dossier"] is False
     for beheerder in beheerders:
         assert beheerder["close_dossier"] is True
         assert beheerder["reopen_dossier"] is True
@@ -122,7 +123,8 @@ async def test_closing_without_a_body_closes_today(ended, as_person):
 async def test_a_closed_dossier_offers_no_change(ended, as_person):
     client = as_person(ended.owner)
     before = (await client.get(_url(ended))).json()["permissions"]
-    assert before["edit_basic"] and before["edit_financial"]
+    assert before["edit_basic"]
+    assert before["edit_financial"]
     closed = (await client.post(_url(ended, "close"))).json()["permissions"]
     for name in ("edit_basic", "edit_financial", "edit_staffing", "manage_roles"):
         assert closed[name] is False, name

@@ -22,7 +22,7 @@ def test_every_status_has_a_phase_a_commitment_and_a_label():
         assert isinstance(phase.commitment_of(status), Commitment)
         assert phase.STATUS_LABELS[status]
     assert set(phase.STATUS_LABELS) == set(ASSIGNMENT_STATUSES)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unknown assignment status"):
         phase.phase_of("klaar")
 
 
@@ -101,7 +101,8 @@ async def test_creation_needs_only_a_name(db_session, beheerder):
     assert assignment.status == "draft"
     assert phase.assignment_phase(assignment) is Phase.POTENTIAL
     assert assignment.client_organisation_id is None
-    assert assignment.start_date is None and assignment.end_date is None
+    assert assignment.start_date is None
+    assert assignment.end_date is None
     assert assignment.quoted_amount_cents is None
 
 

@@ -18,7 +18,8 @@ async def test_list_shows_received_quotes_and_who_may_decide(
 ):
     act_as(cast.signer)
     (row,) = (await client.get("/api/received-quotes")).json()["items"]
-    assert row["id"] == str(received.quote.id) and row["status"] == "issued"
+    assert row["id"] == str(received.quote.id)
+    assert row["status"] == "issued"
     assert row["assignment_name"] == "Opdracht Alfa"
     assert row["contractor_name"] == "Voorbeeldgilde"
     assert row["total_cents"] == received.quote.total_cents
@@ -27,11 +28,13 @@ async def test_list_shows_received_quotes_and_who_may_decide(
     # The requester owns the assignment and reads the quote, but does not sign.
     act_as(cast.requester)
     (row,) = (await client.get("/api/received-quotes")).json()["items"]
-    assert row["may_decide"] is False and "total_cents" in row
+    assert row["may_decide"] is False
+    assert "total_cents" in row
 
     act_as(cast.planner)
     (row,) = (await client.get("/api/received-quotes")).json()["items"]
-    assert "total_cents" not in row and row["may_decide"] is False
+    assert "total_cents" not in row
+    assert row["may_decide"] is False
 
     act_as(cast.outsider)
     assert (await client.get("/api/received-quotes")).json()["items"] == []
@@ -44,18 +47,22 @@ async def test_detail_is_the_snapshot_as_issued_with_its_hash(
     response = await client.get(f"/api/received-quotes/{received.quote.id}")
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["may_decide"] is True and body["deliveries"] == []
+    assert body["may_decide"] is True
+    assert body["deliveries"] == []
     quote = body["quote"]
     assert quote["snapshot_hash"] == received.quote.snapshot_hash
     assert quote["total_cents"] == 6 * 1440000
     (line,) = quote["content"]["lines"]
-    assert line["description"] == "Productmanager" and line["fte"] == "0.8"
+    assert line["description"] == "Productmanager"
+    assert line["fte"] == "0.8"
 
     # Without class B the content, the hash and the amounts are absent.
     act_as(cast.planner)
     body = (await client.get(f"/api/received-quotes/{received.quote.id}")).json()
-    assert "snapshot_hash" not in body["quote"] and "content" not in body["quote"]
-    assert "6 * 1440000" not in str(body) and str(6 * 1440000) not in str(body)
+    assert "snapshot_hash" not in body["quote"]
+    assert "content" not in body["quote"]
+    assert "6 * 1440000" not in str(body)
+    assert str(6 * 1440000) not in str(body)
 
     act_as(cast.outsider)
     hidden = await client.get(f"/api/received-quotes/{received.quote.id}")
@@ -78,11 +85,13 @@ async def test_decision_and_its_delivery_show_on_the_quote(
     assert accepted.status_code == 201, accepted.text
 
     body = (await client.get(f"/api/received-quotes/{received.quote.id}")).json()
-    assert body["quote"]["status"] == "accepted" and body["may_decide"] is False
+    assert body["quote"]["status"] == "accepted"
+    assert body["may_decide"] is False
     assert body["quote"]["acceptance"]["form"] == "own_instance"
     (delivery,) = body["deliveries"]
     assert delivery["operation"] == "sendAcceptance"
-    assert delivery["status"] == "pending" and delivery["sent_at"] is None
+    assert delivery["status"] == "pending"
+    assert delivery["sent_at"] is None
 
     # The worker delivered it.
     queued = await db_session.scalar(
@@ -94,7 +103,8 @@ async def test_decision_and_its_delivery_show_on_the_quote(
     assert body["deliveries"][0]["status"] == "sent"
 
     (row,) = (await client.get("/api/received-quotes")).json()["items"]
-    assert row["status"] == "accepted" and row["may_decide"] is False
+    assert row["status"] == "accepted"
+    assert row["may_decide"] is False
 
 
 async def test_a_quote_this_instance_issued_is_not_a_received_one(
@@ -156,7 +166,8 @@ async def test_the_mandate_decides_and_the_screen_learns_why_not(
     await db_session.flush()
     body = await _detail(client, received)
     assert body["may_decide"] is True
-    assert body["accept_denied"] is None and body["mandate_maximum_cents"] is None
+    assert body["accept_denied"] is None
+    assert body["mandate_maximum_cents"] is None
 
     # One cent over: the screen says to what amount the mandate reaches.
     received.quote.total_cents = 5_000_001
@@ -178,7 +189,8 @@ async def test_the_mandate_decides_and_the_screen_learns_why_not(
     act_as(cast.signer)
     body = await _detail(client, received)
     assert body["may_decide"] is False
-    assert body["accept_denied"] is None and body["mandate_maximum_cents"] is None
+    assert body["accept_denied"] is None
+    assert body["mandate_maximum_cents"] is None
 
 
 async def test_the_mandate_accepts_a_received_quote(
@@ -235,7 +247,8 @@ async def test_why_not_is_only_for_who_reads_the_amounts(
     act_as(cast.planner)
     body = await _detail(client, received)
     assert body["may_decide"] is False
-    assert "accept_denied" not in body and "mandate_maximum_cents" not in body
+    assert "accept_denied" not in body
+    assert "mandate_maximum_cents" not in body
     assert "total_cents" not in body["quote"]
     act_as(cast.outsider)
     hidden = await client.get(f"/api/received-quotes/{received.quote.id}")
@@ -313,5 +326,6 @@ async def test_the_real_engine_decides_at_the_boundary(db_session, cast, receive
     received.quote.total_cents = 500_000_001
     await db_session.flush()
     decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
-    assert not decision.allowed and decision.reason == "mandate_insufficient"
+    assert not decision.allowed
+    assert decision.reason == "mandate_insufficient"
     service.clear_covers_cache()

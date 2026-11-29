@@ -289,10 +289,12 @@ async def test_what_the_receiver_answered_reaches_no_one(
     ):
         response = await client.get(path)
         assert response.status_code == 200, path
-        assert ANSWER not in response.text and "last_error" not in response.text
+        assert ANSWER not in response.text
+        assert "last_error" not in response.text
     resent = await client.post(f"/api/peers/{peer.id}/undelivered/{refused.id}/resend")
     assert resent.status_code == 200
-    assert ANSWER not in resent.text and "last_error" not in resent.text
+    assert ANSWER not in resent.text
+    assert "last_error" not in resent.text
 
     # Nor through the task it gives the beheerder, or the events around it.
     registry.register_delivery_reporter(deliveries.report)
@@ -300,7 +302,8 @@ async def test_what_the_receiver_answered_reaches_no_one(
     await engine.evaluate_instance(db_session)
     await db_session.flush()
     trouble = await db_session.get(DeliveryTrouble, peer.id)
-    assert trouble is not None and trouble.message_count == 2
+    assert trouble is not None
+    assert trouble.message_count == 2
     mine = await client.get("/api/tasks/mine")
     assert "Voorbeeldgilde" in mine.text
     for path, params in (
@@ -312,14 +315,16 @@ async def test_what_the_receiver_answered_reaches_no_one(
     ):
         response = await client.get(path, params=params)
         assert response.status_code == 200, (path, params)
-        assert ANSWER not in response.text and "last_error" not in response.text
+        assert ANSWER not in response.text
+        assert "last_error" not in response.text
     (task_id,) = [
         item["id"]
         for item in (await client.get("/api/tasks/mine")).json()["items"]
         if item["case_kind"] == "instance"
     ]
     response = await client.get(f"/api/tasks/{task_id}")
-    assert ANSWER not in response.text and "last_error" not in response.text
+    assert ANSWER not in response.text
+    assert "last_error" not in response.text
 
 
 async def test_the_beheerder_sets_a_final_message_aside(
@@ -335,7 +340,8 @@ async def test_the_beheerder_sets_a_final_message_aside(
     assert response.status_code == 200, response.text
     assert ANSWER not in response.text
     await db_session.refresh(refused)
-    assert refused.status == OUTBOX_REJECTED and refused.set_aside_at is not None
+    assert refused.status == OUTBOX_REJECTED
+    assert refused.set_aside_at is not None
     listed = (await client.get(f"/api/peers/{peer.id}/undelivered")).json()["items"]
     assert [item["id"] for item in listed] == [str(tried.id)]
     assert (await client.get(f"/api/peers/{peer.id}")).json()["undelivered"] == 1

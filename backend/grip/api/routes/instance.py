@@ -8,7 +8,7 @@ from grip.schema.instance import InstanceInfo
 router = APIRouter(prefix="/instance", tags=["instance"])
 
 
-@router.get("", response_model=InstanceInfo)
+@router.get("")
 async def get_instance(
     settings: Settings = Depends(get_settings),
 ) -> InstanceInfo:

@@ -118,7 +118,8 @@ async def test_prospective_colleague_cannot_log_in_until_the_address_arrives(
         db_session, sub="sub-nova", email="nova.nieuw@example.org", email_verified=True
     )
 
-    assert logged_in is not None and logged_in.id == person.id
+    assert logged_in is not None
+    assert logged_in.id == person.id
     assert person.identity_source == "wies"
     assert (await db_session.get(PersonStanding, person.id)).stage == "colleague"
     assert (await db_session.get(ColleagueProposal, person.id)).state == "confirmed"
@@ -292,7 +293,8 @@ async def test_withdrawn_hire_is_removed_after_the_retention_period(db_session):
         for row in (await db_session.execute(select(AuditLog))).scalars()
         if row.entity == "person" and row.action == "delete"
     ]
-    assert names and all("Nova" not in value for value in names)
+    assert names
+    assert all("Nova" not in value for value in names)
 
 
 async def test_only_a_hire_that_has_not_started_can_be_withdrawn(

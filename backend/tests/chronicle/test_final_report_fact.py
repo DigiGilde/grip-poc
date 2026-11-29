@@ -61,7 +61,8 @@ async def test_issuing_records_the_fact(db_session, priya, completed):
         "report_hash": issued.report_hash,
     }
     text = json.dumps(fact.fields)
-    assert "summary" not in text and SUMMARY not in text
+    assert "summary" not in text
+    assert SUMMARY not in text
     assert "Voorbeeldkoppeling" not in text
     assert issued.report_id == uuid5(
         NAMESPACE_URL, f"{completed.uri}#{issued.report_hash}"

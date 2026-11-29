@@ -240,7 +240,7 @@ async def sync(
                     "period_key": period_key,
                     # The first month of the difference, for readers of the
                     # event from before corrections were kept per period.
-                    "month": sorted(months)[0],
+                    "month": min(months),
                     "difference_cents": amount,
                     "cause": cause,
                 },

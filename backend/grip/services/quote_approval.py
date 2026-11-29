@@ -418,7 +418,7 @@ async def check_decision(
     quote = await _quote(db, quote_id)
     # Only a question: deciding asks again, under the lock on the stream.
     if await dossier_closed(db, quote.assignment_id):
-        raise DossierClosedError()
+        raise DossierClosedError
     state = await state_of(db, quote)
     approval = state.current
     if approval is None or approval.status != APPROVAL_REQUESTED:

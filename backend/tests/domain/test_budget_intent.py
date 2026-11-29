@@ -34,14 +34,14 @@ async def _allocations(db_session, line_id) -> list[Allocation]:
 
 
 async def _add(db_session, assignment, actor, person=None, **kwargs):
-    values = dict(
-        description="Productmanager",
-        kind="personnel",
-        role="Productmanager",
-        fte=Decimal("0.8"),
-        start_date=YEAR[0],
-        end_date=YEAR[1],
-    )
+    values = {
+        "description": "Productmanager",
+        "kind": "personnel",
+        "role": "Productmanager",
+        "fte": Decimal("0.8"),
+        "start_date": YEAR[0],
+        "end_date": YEAR[1],
+    }
     values.update(kwargs)
     return await budget_intent.add_line(
         db_session,
@@ -78,7 +78,8 @@ async def test_person_implies_category_rate_and_budget(
     assert derived.monthly_rate_by_year == {2026: 18_000_00}
     assert derived.budgeted_cents == 172_800_00
     assert derived.period_proposed is False
-    assert derived.notes == () and derived.category_notes == ()
+    assert derived.notes == ()
+    assert derived.category_notes == ()
 
 
 async def test_period_comes_from_the_assignment_and_size_from_the_room(
@@ -95,7 +96,8 @@ async def test_period_comes_from_the_assignment_and_size_from_the_room(
         date(2026, 3, 1),
         date(2026, 8, 31),
     )
-    assert derived.period_source == "assignment" and derived.period_proposed is True
+    assert derived.period_source == "assignment"
+    assert derived.period_proposed is True
     assert derived.period_source_text == "periode van de opdracht"
     # Nothing planned yet: all of the person is free.
     assert derived.free_pct == Decimal(100)
@@ -212,7 +214,8 @@ async def test_fully_booked_person_gets_no_size_and_a_note(
         start_date=date(2026, 1, 1),
         end_date=date(2026, 12, 31),
     )
-    assert derived.free_pct == Decimal(0) and derived.fte is None
+    assert derived.free_pct == Decimal(0)
+    assert derived.fte is None
     assert any("volledig ingezet" in note for note in derived.notes)
 
     # Editing the line that holds the reservation: its own inzet does not count.
@@ -224,7 +227,8 @@ async def test_fully_booked_person_gets_no_size_and_a_note(
         end_date=date(2026, 12, 31),
         exclude_line_id=line.id,
     )
-    assert own.free_pct == Decimal(100) and own.fte == Decimal("1.00")
+    assert own.free_pct == Decimal(100)
+    assert own.fte == Decimal("1.00")
     assert own.busy_on == ()
 
 
@@ -252,7 +256,8 @@ async def test_without_any_period_the_person_side_proposes_one(
     )
     # Booked until the end of June: the first month with room is July.
     assert (derived.start_date, derived.end_date) == (date(2026, 7, 1), None)
-    assert derived.period_source == "person" and derived.period_proposed is True
+    assert derived.period_source == "person"
+    assert derived.period_proposed is True
     assert "eerste maand waarin deze persoon ruimte heeft" in derived.period_source_text
     assert derived.fte == Decimal("1.00")
     assert "in de zes maanden vanaf 1 juli 2026" in derived.fte_source_text
@@ -264,7 +269,8 @@ async def test_without_any_period_the_person_side_proposes_one(
         db_session, fresh.id, free_now.id, today=date(2026, 5, 10)
     )
     assert now.start_date == date(2026, 5, 10)
-    assert now.period_source == "person" and now.period_source_text
+    assert now.period_source == "person"
+    assert now.period_source_text
 
 
 async def test_role_is_the_one_last_staffed_in_with_alternatives(
@@ -390,7 +396,8 @@ async def test_summary_says_who_how_much_and_what_was_assumed(
     )
     assert derived.billing_scale == 12
     staffing_text = " ".join(derived.summary) + " ".join(derived.notes)
-    assert "categorie" not in staffing_text and "15.000" not in staffing_text
+    assert "categorie" not in staffing_text
+    assert "15.000" not in staffing_text
     assert "Schaal" not in staffing_text
 
 
@@ -532,7 +539,8 @@ async def test_hired_person_is_budgeted_at_the_billing_rate(
         fte=Decimal(1),
     )
     assert derived.budgeted_cents == 12 * 18_000_00
-    assert "15000" not in repr(derived) and "1500000" not in repr(derived)
+    assert "15000" not in repr(derived)
+    assert "1500000" not in repr(derived)
 
 
 async def test_inactive_person_and_fixed_line_are_refused(
@@ -584,7 +592,8 @@ async def test_naming_a_person_derives_the_category_and_reserves_tentatively(
         True,
         False,
     )
-    assert intent.implied_category == "D" and intent.notes == ()
+    assert intent.implied_category == "D"
+    assert intent.notes == ()
     # Planning sees the reservation, marked tentative.
     (staffed,) = await staffing.staffed_allocations(db_session, person_ids=[person.id])
     assert staffed.tentative is True
@@ -700,7 +709,8 @@ async def test_replacing_and_removing_the_person(
         db_session, line.id, actor=beheerder, intended_person_id=second.id
     )
     (reservation,) = await _allocations(db_session, line.id)
-    assert reservation.person_id == second.id and reservation.from_budget
+    assert reservation.person_id == second.id
+    assert reservation.from_budget
     assert line.rate_category == "D"  # not changed silently
     assert (await _intent(db_session, line)).category_differs is True
 
@@ -759,7 +769,8 @@ async def test_closed_month_keeps_the_established_inzet(
         (first.id, False, "own")
     ]
     intent = await _intent(db_session, line)
-    assert intent.person_id == second.id and intent.allocation_id is None
+    assert intent.person_id == second.id
+    assert intent.allocation_id is None
     assert any("geen inzet op de regel" in note for note in intent.notes)
     # After the closed month the new person can be reserved.
     await budget_intent.update_line(

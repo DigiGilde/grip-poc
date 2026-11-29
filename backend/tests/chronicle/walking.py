@@ -288,7 +288,8 @@ def _same_course(stand: dict[str, Any], seen: Seen, where: str) -> None:
     live, then = comparable(seen.course), comparable(stand["course"])
     if seen.started:
         # Whose turn it is after the start rests on what the chronicle has not.
-        assert then is not None and then["next"] is None, where
+        assert then is not None, where
+        assert then["next"] is None, where
         assert live is not None, where
         live = {**live, "next": None}
     assert then == live, where
@@ -354,7 +355,7 @@ def _same_assignment(stand: dict[str, Any], seen: Seen, where: str) -> None:
 
 
 def _instant(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def _instants(quotes: list[dict[str, Any]]) -> list[dict[str, Any]]:

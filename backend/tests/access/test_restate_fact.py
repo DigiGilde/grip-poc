@@ -35,7 +35,8 @@ async def test_taking_a_text_out_is_no_right_to_edit(world) -> None:
     beheerder = world.subject("beheerder")
     resource = Resource.assignment(world.other)
     decision = await decide(world.decider, beheerder, Action.RESTATE_FACT, resource)
-    assert decision.allowed and decision.reason == "function:beheerder"
+    assert decision.allowed
+    assert decision.reason == "function:beheerder"
     assert not await decide(
         world.decider, beheerder, Action.EDIT, resource, DataClass.ASSIGNMENT_BASIC
     )

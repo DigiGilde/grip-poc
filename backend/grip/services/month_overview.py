@@ -78,7 +78,7 @@ def parse_month(text: str) -> Month:
     try:
         year_text, month_text = text.split("-")
         if len(year_text) != 4 or len(month_text) != 2:
-            raise ValueError(text)
+            raise ValueError(text)  # noqa: TRY301 - handled by the except below
         return Month(int(year_text), int(month_text))
     except ValueError as exc:
         raise DomainValidationError(

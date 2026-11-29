@@ -31,12 +31,6 @@ from grip.models.stream_event import StreamEvent
 from grip.models.update_feed import UpdateFeedMarker
 
 __all__ = [
-    "VacancyPublication",
-    "VacancyTextRemark",
-    "VacancyTextReview",
-    "VacancyTextSharedSection",
-    "VacancyTextTemplate",
-    "VacancyTextVerdict",
     "AuditLog",
     "HttpSession",
     "InstanceSetting",
@@ -45,6 +39,12 @@ __all__ = [
     "Role",
     "StreamEvent",
     "UpdateFeedMarker",
+    "VacancyPublication",
+    "VacancyTextRemark",
+    "VacancyTextReview",
+    "VacancyTextSharedSection",
+    "VacancyTextTemplate",
+    "VacancyTextVerdict",
 ]
 
 # Domain models (migration 0002_domain).
@@ -56,14 +56,14 @@ __all__ += [
     "BillingExport",
     "BillingExportLine",
     "BudgetLine",
+    "CatalogueRole",
+    "CatalogueRoleSyncRun",
     "CostCoverage",
     "CostItem",
     "Hire",
     "InvoiceLine",
     "MonthClose",
     "MonthCloseLine",
-    "CatalogueRole",
-    "CatalogueRoleSyncRun",
     "Organisation",
     "OrganisationSyncRun",
     "PersonScale",

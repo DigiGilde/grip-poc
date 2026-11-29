@@ -85,10 +85,12 @@ async def test_offering_queues_the_mail_and_says_so(act_as, world, db_session, m
     assert body["signing_link_mail"] is True
     (offer,) = body["offers"]
     assert offer["mail"]["state"] == "queued"
-    assert offer["mail"]["sent_at"] is None and offer["mail"]["failed_reason"] is None
+    assert offer["mail"]["sent_at"] is None
+    assert offer["mail"]["failed_reason"] is None
 
     (row,) = await _mails(db_session)
-    assert row.kind == "signing_link" and row.status == "queued"
+    assert row.kind == "signing_link"
+    assert row.status == "queued"
     assert row.recipient == world.signer.email
     assert row.reply_to == world.manager.email
     assert row.sender_name == "Voorbeeldgilde"
@@ -106,28 +108,34 @@ async def test_the_mail_names_the_quote_and_how_to_check_it_and_no_amount(
     for body in (row.text_body, row.html_body):
         assert link in body
         assert quote["reference"] in body
-        assert "Voorbeeldgilde" in body and "Voorbeeldministerie" in body
+        assert "Voorbeeldgilde" in body
+        assert "Voorbeeldministerie" in body
         assert "Opdracht Alfa" in body
         assert world.signer.email in body
         # How a reader can tell the message is real.
         assert "begint met https://grip.voorbeeld.example" in body
         assert "nooit om een wachtwoord" in body
         # Mail is not a confidential channel: no money, in any notation.
-        assert "€" not in body and "EUR" not in body
+        assert "€" not in body
+        assert "EUR" not in body
         # The quote id is a random UUID and can hold the same digits.
         bare = body.replace(quote["id"], "")
-        assert "172" not in bare and "18.000" not in bare
+        assert "172" not in bare
+        assert "18.000" not in bare
     # Nothing is fetched from elsewhere and nothing tracks: the only address
     # in the HTML is the link itself, written out as its own text.
     html = row.html_body
-    assert "<img" not in html and "<script" not in html and "<link" not in html
+    assert "<img" not in html
+    assert "<script" not in html
+    assert "<link" not in html
     assert html.count("http") == 3
     assert f'<a href="{link}">{link}</a>' in html
 
     names = (await db_session.execute(text("SELECT name FROM person"))).scalars().all()
     assert len(names) >= 6
     for name in names:
-        assert name not in row.text_body and name not in row.html_body
+        assert name not in row.text_body
+        assert name not in row.html_body
         assert name not in row.subject
 
 
@@ -145,15 +153,19 @@ async def test_the_worker_sends_it_and_the_text_does_not_stay(
     assert "Voorbeeldgilde" in message["From"]
 
     (row,) = await _mails(db_session)
-    assert row.status == "sent" and row.sent_at is not None
-    assert row.text_body is None and row.html_body is None
+    assert row.status == "sent"
+    assert row.sent_at is not None
+    assert row.text_body is None
+    assert row.html_body is None
     # A second pass sends nothing again.
     again = await outbox.send_due(db_session, mail_on, sender=relay)
-    assert again.total == 0 and len(relay.messages) == 1
+    assert again.total == 0
+    assert len(relay.messages) == 1
 
     shown = await act_as(world.manager).get(f"/api/quotes/{quote['id']}")
     (offer,) = shown.json()["offers"]
-    assert offer["mail"]["state"] == "sent" and offer["mail"]["sent_at"]
+    assert offer["mail"]["state"] == "sent"
+    assert offer["mail"]["sent_at"]
 
 
 async def test_a_busy_relay_is_tried_again_and_given_up_on_with_a_reason(
@@ -168,7 +180,9 @@ async def test_a_busy_relay_is_tried_again_and_given_up_on_with_a_reason(
     )
     first = await outbox.send_due(db_session, mail_on, sender=relay)
     (row,) = await _mails(db_session)
-    assert first.retried == 1 and row.status == "queued" and row.attempts == 1
+    assert first.retried == 1
+    assert row.status == "queued"
+    assert row.attempts == 1
     assert row.next_attempt_at > datetime.now(UTC)
     assert row.text_body, "the text stays while the message still has to go"
     # Not due yet: nothing happens.
@@ -178,7 +192,8 @@ async def test_a_busy_relay_is_tried_again_and_given_up_on_with_a_reason(
     await db_session.flush()
     second = await outbox.send_due(db_session, mail_on, sender=relay)
     assert second.failed == 1
-    assert row.status == "failed" and row.failure == transport.RELAY_UNREACHABLE
+    assert row.status == "failed"
+    assert row.failure == transport.RELAY_UNREACHABLE
     assert row.text_body is None
 
     shown = await act_as(world.manager).get(f"/api/quotes/{quote['id']}")
@@ -197,7 +212,9 @@ async def test_a_refused_address_fails_at_once(act_as, world, db_session, mail_o
     )
     stats = await outbox.send_due(db_session, mail_on, sender=relay)
     (row,) = await _mails(db_session)
-    assert stats.failed == 1 and row.status == "failed" and row.attempts == 1
+    assert stats.failed == 1
+    assert row.status == "failed"
+    assert row.attempts == 1
     assert signing_mail.state_of(row)["failed_reason"] == (
         "het adres is geweigerd door de mailserver"
     )
@@ -254,7 +271,8 @@ async def test_an_expired_link_is_renewed_before_it_is_mailed_again(
     assert offer["mail"]["state"] == "queued"
     rows = await _mails(db_session)
     # The new mail states the new end date.
-    assert rows[-1].text_body and "geldig tot en met" in rows[-1].text_body
+    assert rows[-1].text_body
+    assert "geldig tot en met" in rows[-1].text_body
 
 
 async def test_only_who_manages_sees_the_mail_and_may_send_it_again(
@@ -270,7 +288,8 @@ async def test_only_who_manages_sees_the_mail_and_may_send_it_again(
         assert shown.status_code == 200, shown.text
         (offer,) = shown.json()["offers"]
         assert offer.get("mail") is None
-        assert offer.get("invitation") is None and offer.get("recipient") is None
+        assert offer.get("invitation") is None
+        assert offer.get("recipient") is None
         assert (await act_as(reader).post(url)).status_code == 403
     for stranger in (world.planner, world.member, world.outsider):
         assert (await act_as(stranger).post(url)).status_code in (403, 404)

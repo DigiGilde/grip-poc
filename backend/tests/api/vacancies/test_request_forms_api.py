@@ -47,8 +47,10 @@ async def test_the_form_is_made_once_and_the_kept_bytes_are_served(
     url = f"{BASE}/{vid}/request-forms"
 
     before = (await client.get(url)).json()
-    assert before["available"] is True and before["may_make"] is True
-    assert before["current"] is None and before["earlier"] == []
+    assert before["available"] is True
+    assert before["may_make"] is True
+    assert before["current"] is None
+    assert before["earlier"] == []
 
     made = await client.post(url)
     assert made.status_code == 201, made.text
@@ -58,7 +60,8 @@ async def test_the_form_is_made_once_and_the_kept_bytes_are_served(
 
     first = await client.get(f"{url}/{current['id']}")
     again = await client.get(f"{url}/{current['id']}?download=true")
-    assert first.status_code == 200 and first.content == again.content
+    assert first.status_code == 200
+    assert first.content == again.content
     assert first.headers["x-document-sha256"] == current["sha256"]
     assert first.headers["content-disposition"].startswith("inline;")
     assert again.headers["content-disposition"].startswith("attachment;")
@@ -102,7 +105,8 @@ async def test_a_change_makes_the_form_out_of_date_and_says_what_changed(
     remade = await client.post(url)
     assert remade.status_code == 201, remade.text
     out = remade.json()
-    assert out["current"]["id"] != first["id"] and out["changed"] == []
+    assert out["current"]["id"] != first["id"]
+    assert out["changed"] == []
     assert [version["id"] for version in out["earlier"]] == [first["id"]]
     # The earlier version is still the file it was.
     old = await client.get(f"{url}/{first['id']}")
@@ -201,7 +205,8 @@ async def test_the_forms_go_when_the_vacancy_has_closed(
     )
     assert removed == 2
     out = (await client.get(url)).json()
-    assert out["current"] is None and out["signed"] == []
+    assert out["current"] is None
+    assert out["signed"] == []
 
 
 async def test_no_form_and_no_request_while_the_motivation_is_not_settled(

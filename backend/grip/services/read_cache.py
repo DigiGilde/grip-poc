@@ -213,7 +213,7 @@ class Stamp:
 
 
 @sa_event.listens_for(Session, "before_flush")
-def _on_flush(session: Session, flush_context: Any, instances: Any) -> None:
+def _on_flush(session: Session, flush_context: Any, instances: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     changed = False
     recorded = bool(session.info.get(ACT_OPEN))
     for obj in session.new:
@@ -261,7 +261,7 @@ _SHARED_SQL = text(
                OR subject_kind <> ALL(:local))
         ORDER BY seq DESC LIMIT 1
     ) AS shared ON true
-    """
+    """  # noqa: S608 - READ_TYPE is a constant
 ).bindparams(
     bindparam("unrelated", type_=ARRAY(String)),
     bindparam("local", type_=ARRAY(String)),
@@ -370,7 +370,7 @@ _HEAD_SQL = text(
         SELECT seq FROM stream_event WHERE type <> '{READ_TYPE}'
         ORDER BY seq DESC LIMIT 1
     )
-    """
+    """  # noqa: S608 - READ_TYPE is a constant
 )
 
 
@@ -429,7 +429,7 @@ async def remember_many[T](
     value must be plain data (dataclasses, tuples, numbers, text); it is
     shared between requests and must not be changed.
     """
-    global hits, misses
+    global hits, misses  # noqa: PLW0603 - cache counters
     wanted = list(dict.fromkeys(assignment_ids))
     current = mode()
     if current == MODE_OFF or not wanted:
@@ -505,7 +505,7 @@ async def remember_all[T](
     For a read model over many assignments or persons at once (a report):
     kept until the next event that is not a read.
     """
-    global hits, misses
+    global hits, misses  # noqa: PLW0603 - cache counters
     current = mode()
     if current == MODE_OFF:
         return await compute()
@@ -592,7 +592,7 @@ def by_content[T](name: str, content: str, compute: Callable[[], T]) -> T:
     computation must be pure: no database, no clock, nothing but its
     arguments. The value is shared between requests and must not be changed.
     """
-    global content_hits, content_misses
+    global content_hits, content_misses  # noqa: PLW0603 - cache counters
     current = mode()
     if current == MODE_OFF:
         return compute()

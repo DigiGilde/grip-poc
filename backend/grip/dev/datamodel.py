@@ -234,11 +234,13 @@ def table_label(table: Table) -> str:
     pk = {c.name for c in table.primary_key.columns}
     fk_cols: dict[str, bool] = {}
     for fk in table.foreign_key_constraints:
-        for name in fk.columns.keys():
+        for name in fk.columns.keys():  # noqa: SIM118 - iterating a ColumnCollection gives columns
             fk_cols[name] = fk_cols.get(name, False) or not is_actor(fk)
     rows = [
-        f'<TR><TD BGCOLOR="{HEADER}" ALIGN="LEFT" CELLPADDING="6">'
-        f"{font(table.name, INK, bold=True)}</TD></TR>"
+        (
+            f'<TR><TD BGCOLOR="{HEADER}" ALIGN="LEFT" CELLPADDING="6">'
+            f"{font(table.name, INK, bold=True)}</TD></TR>"
+        )
     ]
     shown = [c.name for c in table.columns if c.name in pk or c.name in fk_cols]
     marks = {
@@ -280,8 +282,10 @@ def reference_label(table: str, cluster: Cluster) -> str:
 def header(kind: str) -> list[str]:
     return [
         f"digraph {kind} {{",
-        f'  graph [rankdir=LR, bgcolor="transparent", nodesep=0.3, ranksep=0.6, '
-        f'fontname="{FONT}", pad=0.1];',
+        (
+            f'  graph [rankdir=LR, bgcolor="transparent", nodesep=0.3, ranksep=0.6, '
+            f'fontname="{FONT}", pad=0.1];'
+        ),
         f'  node [shape=plain, fontname="{FONT}", fontsize=11, fontcolor="{INK}"];',
         f'  edge [color="{EDGE}", arrowsize=0.7, penwidth=1, dir=both];',
     ]
@@ -300,7 +304,7 @@ def cluster_dot(cluster: Cluster, metadata: MetaData, owner: dict[str, Cluster])
             target = fk.referred_table.name
             if owner[target] is not cluster:
                 references.add(target)
-            source_cols = [table.columns[c] for c in fk.columns.keys()]
+            source_cols = [table.columns[c] for c in fk.columns.keys()]  # noqa: SIM118 - iterating a ColumnCollection gives columns
             unique = all(c.primary_key for c in source_cols) or any(
                 c.unique for c in source_cols
             )

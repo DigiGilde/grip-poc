@@ -295,7 +295,8 @@ async def test_no_item_and_no_option_about_an_assignment_the_reader_cannot_see(
         assert (await client.get(f"/api/assignments/{beta.id}")).status_code == 404
         options = await client.get(FILTERS)
         assert options.status_code == 200
-        assert str(beta.id) not in options.text and beta.name not in options.text
+        assert str(beta.id) not in options.text
+        assert beta.name not in options.text
         # Nor who did what happened on it.
         assert world.outsider.name not in options.text
         for item in await _everything(client):
@@ -328,11 +329,13 @@ async def test_an_id_the_reader_cannot_see_answers_as_one_that_does_not_exist(
                 "persoon": str(world.outsider.id),
             },
         )
-        assert both.status_code == 200 and both.json() == NOTHING
+        assert both.status_code == 200
+        assert both.json() == NOTHING
     # An assignment the team may open, and the outsider may not.
     outsider = as_person(world.outsider)
     alfa = await outsider.get(FEED, params={"opdracht": str(world.assignment.id)})
-    assert alfa.status_code == 200 and alfa.json() == NOTHING
+    assert alfa.status_code == 200
+    assert alfa.json() == NOTHING
     # What is no id at all is refused before anything is looked up.
     assert (await outsider.get(FEED, params={"opdracht": "x"})).status_code == 422
 
@@ -361,7 +364,8 @@ async def test_an_assignment_named_in_news_about_you_but_closed_to_you_is_no_cho
         "Je bent ingezet op Opdracht Alfa 2026 door Eva Eigenaar",
     ]
     options = await client.get(FILTERS)
-    assert str(alfa.id) not in options.text and alfa.name not in options.text
+    assert str(alfa.id) not in options.text
+    assert alfa.name not in options.text
     assert await _feed(client, opdracht=str(alfa.id)) == NOTHING
 
 

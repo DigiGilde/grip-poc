@@ -53,7 +53,7 @@ def _report(session: Session, what: str) -> None:
         session.info[_TAINTED] = True
 
 
-def _on_flush(session: Session, flush_context: Any, instances: Any) -> None:
+def _on_flush(session: Session, flush_context: Any, instances: Any) -> None:  # noqa: ARG001 - the SQLAlchemy event signature
     blessed = session.info.get(BLESSED, ())
     for obj in session.new:
         if isinstance(obj, StreamEvent):
@@ -86,7 +86,7 @@ def _on_execute(state: Any) -> None:
 
 
 def install() -> None:
-    global _installed
+    global _installed  # noqa: PLW0603 - installed once per process
     if not _installed:
         sa_event.listen(Session, "before_flush", _on_flush)
         sa_event.listen(Session, "do_orm_execute", _on_execute)

@@ -196,7 +196,8 @@ async def test_an_older_version_is_asked_on_its_last_day_in_force(
     titles = [row["function_title"] for row in resp.json()["functions"]]
     assert "directeur" in titles
     assert "projectleider" not in titles
-    assert asked and set(asked) == {last_day}
+    assert asked
+    assert set(asked) == {last_day}
 
     asked.clear()
     resp = await client.post(TRIALS, json=_trial("directeur", 100, version=older))

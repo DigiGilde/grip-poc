@@ -403,9 +403,11 @@ def render(report: ReconciliationReport, *, all_rows: bool = False) -> str:
     best = report.best
     if best is None:
         lines += [
-            "Er is niets vergeleken: de koppeling noemt geen kolommen met bedragen "
-            "die Grist berekent (begroot, uitputting, prognose, dekking, KPI), of "
-            "er is niets geladen.",
+            (
+                "Er is niets vergeleken: de koppeling noemt geen kolommen met bedragen "
+                "die Grist berekent (begroot, uitputting, prognose, dekking, KPI), of "
+                "er is niets geladen."
+            ),
             "",
             "Uitkomst: NIET AANGETOOND.",
         ]

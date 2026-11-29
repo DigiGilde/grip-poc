@@ -42,7 +42,8 @@ async def test_no_amounts_and_categories_only_for_who_may_see_them(world, as_per
     planner = (await as_person(world.planner).get(URL)).json()
     bar = _row(planner, world.colleague)["bars"][0]
     assert bar["category_mismatch"] is True
-    assert "person_category" not in bar and "line_category" not in bar
+    assert "person_category" not in bar
+    assert "line_category" not in bar
 
     owner = (await as_person(world.owner).get(URL)).json()
     bar = _row(owner, world.colleague)["bars"][0]
@@ -50,7 +51,8 @@ async def test_no_amounts_and_categories_only_for_who_may_see_them(world, as_per
 
     for body in (planner, owner):
         text = str(body)
-        assert "cents" not in text and "amount" not in text
+        assert "cents" not in text
+        assert "amount" not in text
 
 
 async def test_owner_sees_bars_on_own_assignment_without_the_persons_totals(
@@ -296,14 +298,16 @@ async def test_staffing_shows_demand_fill_and_the_gap(world, as_person, db_sessi
             f"/api/assignments/{world.assignment.id}/staffing"
         )
     ).json()
-    assert body["role_count"] == 1 and body["staffed_count"] in (0, 1)
+    assert body["role_count"] == 1
+    assert body["staffed_count"] in (0, 1)
     api_role = body["roles"][0]
     assert {bar["person_name"] for bar in api_role["bars"]} == {
         "Lot Lid",
         "Cas Collega",
     }
     assert api_role["can_fill"] is True
-    assert "cents" not in str(body) and "amount" not in str(body)
+    assert "cents" not in str(body)
+    assert "amount" not in str(body)
 
 
 async def test_staffing_for_a_team_member_is_names_only(world, as_person):

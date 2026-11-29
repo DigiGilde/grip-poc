@@ -119,14 +119,16 @@ def test_person_and_scale_decisions() -> None:
     person.status = CONFIRMED
     person.values["email"] = "vera@voorbeeld.example"
     decision = confirmations.person("person:1")
-    assert decision is not None and decision.load
+    assert decision is not None
+    assert decision.load
     assert decision.email == "vera@voorbeeld.example"
     person.values["email"] = "geen adres"
     with pytest.raises(ConfirmationError, match="geen e-mailadres"):
         confirmations.person("person:1")
     person.status = SKIPPED
     skipped = confirmations.person("person:1")
-    assert skipped is not None and not skipped.load
+    assert skipped is not None
+    assert not skipped.load
 
     scale.status = CONFIRMED
     scale_decision = confirmations.scale("person_scale:1")
@@ -154,7 +156,8 @@ def test_merge_resets_a_decision_when_the_source_changed() -> None:
     item = result.merged.items[0]
     assert result.reset == ("budget_line:1",)
     assert item.status == PROPOSED
-    assert item.previous_values is not None and item.previous_values["fte"] == "0.5"
+    assert item.previous_values is not None
+    assert item.previous_values["fte"] == "0.5"
     assert any("gewijzigd" in remark for remark in item.remarks)
 
 

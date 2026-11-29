@@ -69,7 +69,8 @@ async def test_a_field_is_mapped_from_the_fixed_list(
     wrong = await client.put(f"{base}/fields/functie", json={"source": "salaris"})
     assert wrong.status_code == 422
     box = await client.put(f"{base}/fields/decl_ja", json={"source": "scale"})
-    assert box.status_code == 422 and "selectievakje" in box.json()["detail"]
+    assert box.status_code == 422
+    assert "selectievakje" in box.json()["detail"]
     no_choice = await client.put(
         f"{base}/fields/decl_ja", json={"source": "declarable"}
     )

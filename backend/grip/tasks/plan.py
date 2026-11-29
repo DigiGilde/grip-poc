@@ -138,7 +138,7 @@ class Plan:
 
 
 def _fact_name(condition: str) -> str:
-    return condition[4:] if condition.startswith("not ") else condition
+    return condition.removeprefix("not ")
 
 
 def _template(case_kind: str, tracks: set[str], raw: dict[str, Any]) -> Template:
