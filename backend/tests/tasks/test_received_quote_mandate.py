@@ -100,6 +100,27 @@ async def test_the_mandate_decides_whose_task_it_is(
     assert TITLE not in await _mine(as_person(signer))
 
 
+async def test_a_mandate_without_any_relation_sees_the_task(
+    db_session, build, evaluate, create_person, as_person, engine_calls
+):
+    owner = await create_person("eigenaar@example.org", name="Eva Eigenaar")
+    mandated = await create_person("dirk@example.org", name="Dirk Directeur")
+    short = await create_person("thea@example.org", name="Thea Teamleider")
+    await _title(db_session, mandated, "directeur")
+    await _title(db_session, short, "teamleider")
+    assignment = await _received(build, owner)
+    await evaluate()
+    await _adopt(db_session)
+
+    assert TITLE in await _mine(as_person(mandated))
+    # The task is not the case: neither opens the rest of it.
+    for person in (mandated, short):
+        client = as_person(person)
+        case = await client.get(f"/api/tasks/cases/assignment/{assignment.id}")
+        assert case.status_code == 404
+    assert TITLE not in await _mine(as_person(short))
+
+
 async def test_a_quote_no_mandate_covers_says_so(
     db_session, build, evaluate, create_person, as_person, engine_calls
 ):

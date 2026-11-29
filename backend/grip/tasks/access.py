@@ -11,6 +11,9 @@ this module only remembers the answers for the length of one request.
 - The person a task is for may always change its status.
 - A task that asks for internal approval of a quote is readable by whoever
   may approve quotes, as the quote itself is.
+- A task that asks for the decision on a received quote is readable by
+  whoever reads that quote: a tekenbevoegde, or a mandate that reaches some
+  amount (ADR 0063).
 - A task of the instance itself is for whoever keeps the instance: who may
   manage it reads and changes it (ADR 0061).
 """
@@ -88,6 +91,15 @@ def separated(task: Task) -> bool:
 def _asks_for_approval(task: Task) -> bool:
     return (
         task.subject_kind == "quote_approval"
+        and task.is_open
+        and task.subject_id is not None
+        and task.assignment_id is not None
+    )
+
+
+def _asks_for_decision(task: Task) -> bool:
+    return (
+        task.subject_kind == "received_quote"
         and task.is_open
         and task.subject_id is not None
         and task.assignment_id is not None
@@ -243,7 +255,20 @@ class TaskAccess:
 
     async def of_task(self, task: Task) -> CaseRights:
         rights = await self.case(task.case_kind, task.assignment_id, task.vacancy_id)
-        if rights.read or not _asks_for_approval(task):
+        if rights.read:
+            return rights
+        if _asks_for_decision(task):
+            # Whoever reads a received quote, to decide on it or to see why
+            # not, sees the task that asks for that decision; nothing else of
+            # the case.
+            assert task.assignment_id is not None and task.subject_id is not None
+            try:
+                resource = Resource.quote(UUID(task.subject_id), task.assignment_id)
+            except ValueError:
+                return rights
+            read = await self._may(Action.READ, resource, DataClass.ASSIGNMENT_BASIC)
+            return CaseRights(read=read, edit=False)
+        if not _asks_for_approval(task):
             return rights
         # Whoever may approve quotes reads a quote for which approval was
         # asked, without any other relation to the assignment. The task that
