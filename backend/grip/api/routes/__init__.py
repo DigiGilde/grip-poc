@@ -21,6 +21,7 @@ from grip.api.routes.inspection import router as inspection_router
 from grip.api.routes.instance import router as instance_router
 from grip.api.routes.integrations_wies import router as integrations_wies_router
 from grip.api.routes.kpi import router as kpi_router
+from grip.api.routes.mandate_agencies import router as mandate_agencies_router
 from grip.api.routes.mandate_regulation import router as mandate_regulation_router
 from grip.api.routes.month_close import router as month_close_router
 from grip.api.routes.node_picker import router as node_picker_router
@@ -102,6 +103,7 @@ api_router.include_router(person_roles_router)
 api_router.include_router(tasks_router)
 api_router.include_router(quote_approvals_router)
 api_router.include_router(mandate_regulation_router)
+api_router.include_router(mandate_agencies_router)
 api_router.include_router(sub_mandates_router)
 api_router.include_router(quote_drafts_router)
 
