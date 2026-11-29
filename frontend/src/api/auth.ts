@@ -21,6 +21,11 @@ export interface AuthStatus {
    */
   relations?: string[];
   /**
+   * Whether the person decides on received quotes at all: a mandate that
+   * reaches some amount, or without a regulation the right tekenbevoegde.
+   */
+  decides_received_quotes?: boolean;
+  /**
    * Someone invited to sign a quote who has no person record here. Such a
    * visitor is not authenticated for the application: only the signing
    * pages are open to them.

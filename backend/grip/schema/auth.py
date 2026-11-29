@@ -29,6 +29,10 @@ class AuthStatus(BaseModel):
     # Kinds of relation the person has to anything here: assignment_manager,
     # line_manager, team_member. For the navigation only; no route trusts it.
     relations: list[str] = []
+    # Whether the person decides on received quotes at all: a mandate that
+    # reaches some amount, or without a regulation the right tekenbevoegde.
+    # For the navigation only; each quote is decided on its own.
+    decides_received_quotes: bool = False
     guest: GuestSummary | None = None
     # Whether a passkey alone can log in here: the login page then offers it.
     passkey_login: bool = False
