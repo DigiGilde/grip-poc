@@ -1,0 +1,663 @@
+$schema: https://raw.githubusercontent.com/NederlandseDigitaleDienst/regelrecht/refs/tags/schema-v0.8.24/schema/v0.8.24/schema.json
+$id: besluit_mandaat_volmacht_machtiging_ezk
+regulatory_layer: MINISTERIELE_REGELING
+bwb_id: BWBR0052019
+stcrt_id: stcrt-2025-40897
+name: Besluit mandaat, volmacht en machtiging EZ 2025
+publication_date: '2026-07-07'
+valid_from: '2026-02-02'
+url: https://zoek.officielebekendmakingen.nl/stcrt-2025-40897.html
+competent_authority:
+  name: Minister van Economische Zaken
+  type: INSTANCE
+legal_basis:
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:3'
+    description: Een bestuursorgaan kan mandaat verlenen, tenzij bij of krachtens wettelijk voorschrift anders is bepaald of de aard van de bevoegdheid zich daartegen verzet.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:9'
+    description: De mandaatgever kan toestaan dat ondermandaat wordt verleend.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:12'
+    description: Volmacht en machtiging worden gelijkgesteld met mandaat.
+preamble:
+  text: >-
+    De Minister van Economische Zaken, Handelende met instemming van de Minister van Klimaat
+    en Groene Groei en de Minister van Landbouw, Visserij, Voedselzekerheid en Natuur; Gelet
+    op afdeling 10.1.1 van de Algemene wet bestuursrecht en artikel 3, tweede lid, van het
+    Coördinatiebesluit organisatie en bedrijfsvoering rijksdienst; Gezien de schriftelijke
+    instemming van de secretaris-generaal van het Ministerie van Klimaat en Groene Groei en
+    van de secretaris-generaal, de plaatsvervangend secretaris-generaal, de directeur
+    Bestuurlijke en Politieke Zaken, en de inspecteur-generaal van de Nederlandse Voedsel- en
+    Warenautoriteit, allen functionarissen van het Ministerie van Landbouw, Visserij,
+    Voedselzekerheid en Natuur; Besluit:
+  url: https://zoek.officielebekendmakingen.nl/stcrt-2025-40897.html
+
+# Version of 2 February 2026: the base text of Stcrt. 2025, 40897 as Stcrt. 2026, 24094
+# amended artikel 1, onderdeel d (onderdeel A of 24094, retroactive to 2 February 2026: the
+# secretariaat of the Wetenschappelijke Klimaatraad also serves the Raad voor Energie, the
+# secretaris-directeur of the Productiviteitsraad becomes hoofd van dienst). The other
+# changes of 24094 take effect on 8 July 2026 and touch no article here except 6, zesde
+# lid, and 13, vierde lid, as text; they change nothing grip executes, so they are not in
+# this file. Stcrt. 2026, 25183 changes only the Bijlage Organisatie.
+#
+# Only what grip executes is here, with what explains it: artikel 1 (who is hoofd van
+# dienst), 6 (their mandate), 13 to 16 (ondermandaat and vervanging). The other articles
+# are left out.
+#
+# The decree names no amounts. The secretaris-generaal, the plaatsvervangend
+# secretaris-generaal and the hoofden van dienst have mandate without a maximum in the
+# decree; each hoofd van dienst sets the amounts below him in a published decision under
+# artikel 14. Of those, grip reads the decision of the directeur-generaal Economie en
+# Digitalisering (ondermandaatbesluit_dg_economie_en_digitalisering_2026), which travels
+# beside this decree in `extra_laws`.
+#
+# Grip passes function and organisational part in lower case, without surrounding spaces.
+# Amounts are eurocents.
+
+# The RFC-042 reading of this decree (RegelRecht has no mandate construct yet), plus what
+# grip adds. The engine does not read this block; a test lays it beside the articles.
+grip_mandaat:
+  rfc: RFC-042
+  mandans: minister van economische zaken
+  handeling: het aangaan van financiële verplichtingen en het doen van uitgaven
+  mandatarissen:
+    # Artikel 4, eerste lid, onder a en e; ondermandaat under artikel 13.
+    - mandataris: {function: secretaris-generaal, organisation_part: null}
+      artikel: '4'
+      maximum: null
+      submandate_allowed: true
+    # Artikel 5; ondermandaat under artikel 13, vijfde lid (the role of CIO only).
+    - mandataris: {function: plaatsvervangend secretaris-generaal, organisation_part: null}
+      artikel: '5'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: dg economie en digitalisering}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: dg bedrijfsleven en innovatie}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: dg realisatie groene groei}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: dg klimaat en energie}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie bestuurlijke en politieke zaken}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie europese en internationale zaken}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie financieel-economische zaken}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie wetgeving en juridische zaken}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie toezicht economische veiligheid en eigenaars- en aandeelhoudersadvisering}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie communicatie}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie informatievoorziening}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: directie mens en organisatie}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: programmadirecteur, organisation_part: programmadirectie klaar voor de toekomst}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: secretaris-directeur, organisation_part: secretariaat van de wetenschappelijke klimaatraad en de raad voor energie}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: secretaris-directeur, organisation_part: secretariaat van de productiviteitsraad}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur, organisation_part: centraal planbureau}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: algemeen directeur, organisation_part: dienst ict uitvoering}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: inspecteur-generaal der mijnen, organisation_part: staatstoezicht op de mijnen}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: directeur-generaal, organisation_part: rijksdienst voor ondernemend nederland}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+    - mandataris: {function: inspecteur-generaal, organisation_part: rijksinspectie digitale infrastructuur}
+      artikel: '6'
+      maximum: null
+      submandate_allowed: true
+  ondermandaat:
+    artikelen: ['13', '14']
+    # The holder of mandate from the decree and one published sub-mandate: the decree does
+    # not allow a further one (Awb 10:9).
+    max_schakels: 2
+    verder_ondermandaat: false
+    zelfde_onderdeel: true
+    instemming: false
+    ondermandaatbesluiten: [ondermandaatbesluit_dg_economie_en_digitalisering_2026]
+  samen_met: []
+
+articles:
+  - number: '1'
+    text: |-
+      In dit besluit wordt verstaan onder:
+
+      a. minister: Minister van Economische Zaken;
+      b. secretaris-generaal: secretaris-generaal van het Ministerie van Economische Zaken;
+      c. plaatsvervangend secretaris-generaal: plaatsvervangend secretaris-generaal van het Ministerie van Economische Zaken;
+      d. hoofden van dienst:
+         1°. de directeur-generaal Economie en Digitalisering;
+         2°. de directeur-generaal Bedrijfsleven en Innovatie;
+         3°. de directeur-generaal Realisatie Groene Groei;
+         4°. de directeur-generaal Klimaat en Energie;
+         5°. de directeur Bestuurlijke en Politieke Zaken;
+         6°. de directeur Europese en Internationale Zaken;
+         7°. de directeur Financieel-Economische Zaken;
+         8°. de directeur Wetgeving en Juridische Zaken;
+         9°. de directeur Toezicht Economische Veiligheid en Eigenaars- en Aandeelhoudersadvisering;
+         10°. de directeur Communicatie;
+         11°. de directeur Informatievoorziening;
+         12°. de directeur Mens en Organisatie;
+         13°. de programmadirecteur van de programmadirectie Klaar voor de toekomst;
+         14°. de secretaris-directeur van de Wetenschappelijke Klimaatraad en de Raad voor Energie;
+         15°. de secretaris-directeur van de Productiviteitsraad;
+         16°. de directeur van het Centraal Planbureau;
+         17°. de algemeen directeur van de Dienst ICT Uitvoering;
+         18°. de inspecteur-generaal der mijnen;
+         19°. de directeur-generaal Rijksdienst voor Ondernemend Nederland;
+         20°. de inspecteur-generaal van de Rijksinspectie Digitale Infrastructuur;
+      e. P&O-aangelegenheden: aangelegenheden op het gebied van personeel, organisatie en formatie en het daarmee samenhangende budget;
+      f. CAO Rijk: laatstelijk afgesloten collectieve arbeidsovereenkomst voor ambtenaren, werkzaam binnen de sector Rijk.
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel1
+    machine_readable:
+      definitions:
+        # Onderdeel d, one row per hoofd van dienst: the function and the organisational
+        # part it heads, named as the Bijlage Organisatie names the part ("directoraat-
+        # generaal" shortened to "dg").
+        hoofden_van_dienst:
+          value:
+            - {organisatieonderdeel: dg economie en digitalisering, functie: directeur-generaal, onderdeel: 1°}
+            - {organisatieonderdeel: dg bedrijfsleven en innovatie, functie: directeur-generaal, onderdeel: 2°}
+            - {organisatieonderdeel: dg realisatie groene groei, functie: directeur-generaal, onderdeel: 3°}
+            - {organisatieonderdeel: dg klimaat en energie, functie: directeur-generaal, onderdeel: 4°}
+            - {organisatieonderdeel: directie bestuurlijke en politieke zaken, functie: directeur, onderdeel: 5°}
+            - {organisatieonderdeel: directie europese en internationale zaken, functie: directeur, onderdeel: 6°}
+            - {organisatieonderdeel: directie financieel-economische zaken, functie: directeur, onderdeel: 7°}
+            - {organisatieonderdeel: directie wetgeving en juridische zaken, functie: directeur, onderdeel: 8°}
+            - {organisatieonderdeel: directie toezicht economische veiligheid en eigenaars- en aandeelhoudersadvisering, functie: directeur, onderdeel: 9°}
+            - {organisatieonderdeel: directie communicatie, functie: directeur, onderdeel: 10°}
+            - {organisatieonderdeel: directie informatievoorziening, functie: directeur, onderdeel: 11°}
+            - {organisatieonderdeel: directie mens en organisatie, functie: directeur, onderdeel: 12°}
+            - {organisatieonderdeel: programmadirectie klaar voor de toekomst, functie: programmadirecteur, onderdeel: 13°}
+            - {organisatieonderdeel: secretariaat van de wetenschappelijke klimaatraad en de raad voor energie, functie: secretaris-directeur, onderdeel: 14°}
+            - {organisatieonderdeel: secretariaat van de productiviteitsraad, functie: secretaris-directeur, onderdeel: 15°}
+            - {organisatieonderdeel: centraal planbureau, functie: directeur, onderdeel: 16°}
+            - {organisatieonderdeel: dienst ict uitvoering, functie: algemeen directeur, onderdeel: 17°}
+            - {organisatieonderdeel: staatstoezicht op de mijnen, functie: inspecteur-generaal der mijnen, onderdeel: 18°}
+            - {organisatieonderdeel: rijksdienst voor ondernemend nederland, functie: directeur-generaal, onderdeel: 19°}
+            - {organisatieonderdeel: rijksinspectie digitale infrastructuur, functie: inspecteur-generaal, onderdeel: 20°}
+      execution:
+        output:
+          - name: functies_hoofd_van_dienst
+            type: array
+            description: De hoofden van dienst, een rij per functie en organisatieonderdeel.
+            columns:
+              - {name: organisatieonderdeel, type: string}
+              - {name: functie, type: string}
+              - {name: onderdeel, type: string}
+        actions:
+          - output: functies_hoofd_van_dienst
+            value: $hoofden_van_dienst
+
+  - number: '6'
+    text: |-
+      1. Aan de hoofden van dienst wordt, ieder voor zich en voor zover van toepassing, mandaat, volmacht en machtiging verleend voor aangelegenheden op zijn werkterrein, als bedoeld in de bijlage van dit besluit, waaronder begrepen de P&O-aangelegenheden van zijn dienst, met uitzondering van aangelegenheden waarvoor mandaat, volmacht en machtiging is verleend aan de secretaris-generaal, de plaatsvervangend secretaris-generaal of aan een ander hoofd van dienst.
+      2. Aan de hoofden van dienst wordt voorts, ieder voor zijn werkterrein en voor zover van toepassing, mandaat en machtiging verleend voor aangelegenheden inzake de benoeming, ontslag en vergoeding van leden van adviescommissies ter zake van subsidieverstrekking.
+      3. Aan de directeur-generaal Economie en Digitalisering, de directeur-generaal Bedrijfsleven en Innovatie, de directeur-generaal Realisatie Groene Groei en de directeur-generaal Klimaat en Energie wordt tevens, ieder voor zich, mandaat en machtiging verleend voor het afnemen van de eed of de belofte bij de indiensttreding van een werknemer bij het kerndepartement, bedoeld in artikel 5, eerste lid, onderdeel a, van de Ambtenarenwet 2017.
+      4. Aan de inspecteur-generaal van de Rijksinspectie Digitale Infrastructuur wordt op zijn werkterrein, mandaat en machtiging verleend voor het vaststellen van beleidsregels.
+      5. Aan de directeur-generaal Rijksdienst voor Ondernemend Nederland, de inspecteur-generaal van de Rijksinspectie Digitale Infrastructuur, en de algemeen directeur van de Dienst ICT Uitvoering wordt, ieder voor zich, volmacht en machtiging verleend voor het inschrijven van zijn dienst en zijn machtigingenbeheerders in een machtigingenregister als bedoeld in het Afsprakenstelsel Elektronische Toegangsdiensten, met inachtneming van door de secretaris-generaal gestelde regels.
+      6. Aan de directeur-generaal Bedrijfsleven en Innovatie wordt mandaat en machtiging verleend inzake benoeming, ontslag en vergoeding van de leden van topteams als genoemd in het Instellingsbesluit topteams topsectorenbeleid.
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel6
+    machine_readable:
+      definitions:
+        # Artikel 4 (secretaris-generaal) and 5 (plaatsvervangend secretaris-generaal):
+        # mandate for the whole ministry.
+        ministeriebreed:
+          - secretaris-generaal
+          - plaatsvervangend secretaris-generaal
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            description: De functie, in kleine letters.
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel, in kleine letters.
+          - name: soort_verplichting
+            type: string
+            description: ict of overig.
+          - name: bedrag
+            type: amount
+            type_spec:
+              unit: eurocent
+        input:
+          - name: hoofden
+            type: array
+            source:
+              output: functies_hoofd_van_dienst
+        output:
+          - name: mandaat_uit_besluit
+            type: boolean
+          - name: maximum_uit_besluit
+            type: amount
+            nullable: true
+            description: Leeg als het besluit geen maximum noemt; 0 zonder mandaat uit het besluit.
+            type_spec:
+              unit: eurocent
+          - name: medeondertekening_vereist
+            type: boolean
+          - name: aantal_medeondertekenaars
+            type: number
+          - name: medeondertekenaar_functies
+            type: array
+        actions:
+          - output: mandaat_uit_besluit
+            value:
+              operation: OR
+              conditions:
+                - {operation: IN, subject: $functie, value: $ministeriebreed}
+                - operation: FOREACH
+                  collection: $hoofden
+                  as: hoofd
+                  filter:
+                    operation: AND
+                    conditions:
+                      - {operation: EQUALS, subject: $hoofd.functie, value: $functie}
+                      - {operation: EQUALS, subject: $hoofd.organisatieonderdeel, value: $organisatieonderdeel}
+                  body: true
+                  combine: OR
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZ 2025
+              bwb_id: BWBR0052019
+              article: '6'
+              paragraph: '1'
+              explanation: >-
+                Mandaat, volmacht en machtiging uit het besluit hebben de secretaris-generaal
+                ("aangelegenheden op het gebied van personeel, financiën, organisatie en
+                bedrijfsvoering, voor zover niet vallend onder het werkterrein van een hoofd
+                van dienst", artikel 4, eerste lid, onder e), de plaatsvervangend
+                secretaris-generaal (artikel 5) en elk hoofd van dienst van artikel 1, onder
+                d, op zijn werkterrein.
+          - output: maximum_uit_besluit
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $mandaat_uit_besluit, value: true}
+                  then: null
+              default: 0
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZ 2025
+              bwb_id: BWBR0052019
+              article: '6'
+              paragraph: '1'
+              explanation: >-
+                Het besluit noemt geen bedragen: alleen het budget begrenst het mandaat, en
+                dat kent grip niet. Bedragen staan in de ondermandaatbesluiten die de hoofden
+                van dienst op grond van artikel 14 vaststellen.
+          # "ieder voor zich": no one acts together with another.
+          - output: medeondertekening_vereist
+            value: false
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZ 2025
+              bwb_id: BWBR0052019
+              article: '6'
+              paragraph: '1'
+              explanation: >-
+                De hoofden van dienst hebben mandaat "ieder voor zich"; het besluit kent geen
+                bevoegdheid die een functionaris samen met een ander heeft.
+          - output: aantal_medeondertekenaars
+            value: 0
+          - output: medeondertekenaar_functies
+            value:
+              operation: LIST
+              items: []
+
+  - number: '13'
+    text: |-
+      1. De secretaris-generaal kan aan een hoofd van dienst binnen diens werkterrein ondermandaat en machtiging verlenen voor benoeming, schorsing, ontslag en vergoeding van ambtenaren en andere personen in organen van rechtspersonen, zelfstandige bestuursorganen, colleges en commissies.
+      2. De secretaris-generaal kan tevens aan een hoofd van dienst ondermandaat, volmacht en machtiging verlenen voor P&O-aangelegenheden van zijn dienst, waarvoor de secretaris-generaal krachtens dit besluit mandaat, volmacht en machtiging heeft verkregen.
+      3. De secretaris-generaal kan voorts aan de plaatsvervangend secretaris-generaal ondermandaat, volmacht en machtiging verlenen voor de aangelegenheden op zijn werkterrein, waaronder voor P&O-aangelegenheden.
+      4. De secretaris-generaal kan aan de directeur, MT-leden en medewerkers van de directie Toezicht Economische Veiligheid en Eigenaars- en Aandeelhoudersadvisering ondermandaat, volmacht en machtiging verlenen voor aangelegenheden als bedoeld in artikel 4, eerste lid, onderdelen f en g. De directeur kan, voor zover nog van toepassing, ondermandaat, volmacht en machtiging verlenen voor deze aangelegenheden aan MT-leden en medewerkers binnen de directie.
+      5. De plaatsvervangend secretaris-generaal kan voor wat betreft de bevoegdheden verband houdend met de rol van CIO ondermandaat, volmacht en machtiging verlenen aan de uitvoerend CIO.
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel13
+
+  - number: '14'
+    text: |-
+      1. De hoofden van dienst kunnen, ieder voor zich, voor hun werkterrein, voor aangelegenheden als bedoeld in de artikelen 6, eerste lid, en 7 tot en met 11, ondermandaat, volmacht en machtiging verlenen aan hun plaatsvervangers, en wat het werkterrein van ondergeschikte organisatieonderdelen of functionarissen betreft, aan de hoofden van die onderdelen en aan die functionarissen en aan hun plaatsvervangers.
+      2. Voor P&O-aangelegenheden geldt, in afwijking van het eerste lid, dat geen ondermandaat, volmacht en machtiging mag worden verleend voor de volgende aangelegenheden:
+         a. het aanbieden en het beëindigen van een arbeidsovereenkomst voor onbepaalde of bepaalde tijd;
+         b. het verlenen van langdurend verlof, bedoeld in hoofdstuk 4 van de CAO Rijk;
+         c. het opdragen van een andere functie;
+         d. het opdragen van tijdelijke andere werkzaamheden;
+         e. het toekennen van een hogere salarisschaal;
+         f. het toekennen van beloningen;
+         g. het toekennen van verplichte en onverplichte schadeloosstellingen, vergoedingen en overige geldelijke tegemoetkomingen;
+         h. het treffen van ordemaatregelen, bedoeld in hoofdstuk 15 van de CAO Rijk;
+         i. het toekennen van een terugkeergarantie;
+         j. het afnemen van de eed en belofte;
+         k. het aangaan van een arbeidsovereenkomst voor bepaalde tijd met en het inlenen op basis van een uitzend- of detacheringsovereenkomst dan wel op basis van een overeenkomst van opdracht van een persoon die de AOW-leeftijd heeft bereikt;
+         l. het behandelen en beslissen op aanvragen voor een RVU-uitkering.
+      3. De secretaris-generaal kan aan hoofden van dienst schriftelijk toestemming geven voor het, in afwijking van het tweede lid, verlenen van ondermandaat, volmacht en machtiging. Een afschrift hiervan wordt aan de directeur Wetgeving en Juridische zaken toegezonden.
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel14
+    machine_readable:
+      requires:
+        - fact: gepubliceerd_ondermandaatbesluit
+          description: >-
+            Het ondermandaatbesluit dat een hoofd van dienst op grond van dit artikel
+            vaststelt en in de Staatscourant publiceert: aan welke functie, tot welk bedrag.
+          parameters:
+            - keten
+      definitions:
+        ministeriebreed:
+          - secretaris-generaal
+          - plaatsvervangend secretaris-generaal
+      execution:
+        parameters:
+          - name: handeling
+            type: string
+            description: >-
+              De handeling in grip (offerte_aanvaarden, uitgave_doen, offerte_uitgeven). Het
+              besluit en de ondermandaatbesluiten kennen het aangaan van financiële
+              verplichtingen, en elke handeling valt daaronder; de uitkomst hangt er niet van
+              af.
+          - name: keten
+            type: array
+            description: >-
+              De schakels van mandaat naar handelende functionaris, een rij per schakel.
+              Positie 0 heeft mandaat uit dit besluit, 1 ondermandaat van positie 0 uit een
+              gepubliceerd ondermandaatbesluit. Functie en organisatieonderdeel in kleine
+              letters.
+            columns:
+              - {name: positie, type: number}
+              - {name: functie, type: string}
+              - {name: organisatieonderdeel, type: string}
+              - {name: maximum_in_besluit, type: amount, description: Het lagere bedrag dat het ondermandaat noemt; leeg als het geen bedrag noemt.}
+              - {name: mag_verder_ondermandateren, type: boolean}
+              - {name: rechtstreeks_ondergeschikt, type: boolean}
+              - {name: instemming_vastgelegd, type: boolean}
+          - name: bedrag
+            type: amount
+            type_spec:
+              unit: eurocent
+        input:
+          - name: hoofden
+            type: array
+            source:
+              output: functies_hoofd_van_dienst
+          # The published decisions under this article that grip reads.
+          - name: ondermandaten_dg_economie_en_digitalisering
+            type: array
+            source:
+              regulation: ondermandaatbesluit_dg_economie_en_digitalisering_2026
+              output: maximumbedragen_bijlage
+        output:
+          - name: schakels
+            type: array
+            description: Per schakel wat het besluit en de ondermandaatbesluiten erover zeggen.
+            columns:
+              - {name: positie, type: number}
+              - {name: organisatieonderdeel, type: string}
+              - {name: uit_besluit, type: boolean}
+              - {name: hoofd_van_dienst, type: boolean}
+              - {name: in_ondermandaatbesluit, type: boolean}
+              - {name: maximum, type: amount}
+          - name: keten_toegestaan
+            type: boolean
+          - name: maximum_via_keten
+            type: amount
+            nullable: true
+            description: Het laagste maximum over de schakels; leeg als geen schakel een maximum heeft, 0 als de keten niet mag.
+            type_spec:
+              unit: eurocent
+          - name: bedrag_binnen_mandaat
+            type: boolean
+          - name: maximumbedragen_bijlage
+            type: array
+            description: De bedragen uit de ondermandaatbesluiten die grip leest, een rij per organisatieonderdeel en functie.
+            columns:
+              - {name: organisatieonderdeel, type: string}
+              - {name: functie, type: string}
+              - {name: maximum, type: amount}
+        actions:
+          - output: schakels
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: schakel
+              body:
+                operation: RECORD
+                fields:
+                  positie: $schakel.positie
+                  organisatieonderdeel: $schakel.organisatieonderdeel
+                  uit_besluit:
+                    operation: OR
+                    conditions:
+                      - {operation: IN, subject: $schakel.functie, value: $ministeriebreed}
+                      - operation: FOREACH
+                        collection: $hoofden
+                        as: hoofd
+                        filter:
+                          operation: AND
+                          conditions:
+                            - {operation: EQUALS, subject: $hoofd.functie, value: $schakel.functie}
+                            - {operation: EQUALS, subject: $hoofd.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                        body: true
+                        combine: OR
+                  hoofd_van_dienst:
+                    operation: FOREACH
+                    collection: $hoofden
+                    as: hoofd
+                    filter:
+                      operation: AND
+                      conditions:
+                        - {operation: EQUALS, subject: $hoofd.functie, value: $schakel.functie}
+                        - {operation: EQUALS, subject: $hoofd.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                    body: true
+                    combine: OR
+                  in_ondermandaatbesluit:
+                    operation: FOREACH
+                    collection: $ondermandaten_dg_economie_en_digitalisering
+                    as: rij
+                    filter:
+                      operation: AND
+                      conditions:
+                        - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                        - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                    body: true
+                    combine: OR
+                  # Position 0 has no maximum in the decree; a sub-mandate has the amount
+                  # of its published decision (0 without one), lowered to the amount the
+                  # grant names.
+                  maximum:
+                    operation: IF
+                    cases:
+                      - when: {operation: EQUALS, subject: $schakel.positie, value: 0}
+                        then: $schakel.maximum_in_besluit
+                      - when: {operation: EQUALS, subject: $schakel.maximum_in_besluit, value: null}
+                        then:
+                          operation: FOREACH
+                          collection: $ondermandaten_dg_economie_en_digitalisering
+                          as: rij
+                          filter:
+                            operation: AND
+                            conditions:
+                              - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                              - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                          body: $rij.maximum
+                          combine: ADD
+                    default:
+                      operation: MIN
+                      values:
+                        - $schakel.maximum_in_besluit
+                        - operation: FOREACH
+                          collection: $ondermandaten_dg_economie_en_digitalisering
+                          as: rij
+                          filter:
+                            operation: AND
+                            conditions:
+                              - {operation: EQUALS, subject: $rij.functie, value: $schakel.functie}
+                              - {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $schakel.organisatieonderdeel}
+                          body: $rij.maximum
+                          combine: ADD
+          - output: keten_toegestaan
+            value:
+              operation: AND
+              conditions:
+                # One holder of mandate from the decree and at most one sub-mandate:
+                # positions 0 and 1, each once.
+                - operation: EQUALS
+                  subject: {operation: FOREACH, collection: $schakels, as: s, filter: {operation: EQUALS, subject: $s.positie, value: 0}, body: 1, combine: ADD}
+                  value: 1
+                - operation: LESS_THAN_OR_EQUAL
+                  subject: {operation: FOREACH, collection: $schakels, as: s, filter: {operation: EQUALS, subject: $s.positie, value: 1}, body: 1, combine: ADD}
+                  value: 1
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  body: {operation: IN, subject: $s.positie, values: [0, 1]}
+                  combine: AND
+                  legal_basis:
+                    law: Algemene wet bestuursrecht
+                    bwb_id: BWBR0005537
+                    article: '10:9'
+                    paragraph: '1'
+                    explanation: >-
+                      Ondermandaat mag alleen als de mandaatgever het toestaat. Dit besluit
+                      laat de hoofden van dienst ondermandaat verlenen (artikel 14) en staat
+                      niet toe dat wie ondermandaat kreeg het verder verleent.
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  filter: {operation: EQUALS, subject: $s.positie, value: 0}
+                  body: $s.uit_besluit
+                  combine: AND
+                # Lid 1: the hoofd van dienst grants within his own werkterrein, in a
+                # published decision (the toelichting on artikel 13 and 14) that grip reads.
+                - operation: FOREACH
+                  collection: $schakels
+                  as: s
+                  filter: {operation: EQUALS, subject: $s.positie, value: 1}
+                  body:
+                    operation: AND
+                    conditions:
+                      - $s.in_ondermandaatbesluit
+                      - operation: FOREACH
+                        collection: $schakels
+                        as: wortel
+                        filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+                        body:
+                          operation: AND
+                          conditions:
+                            - $wortel.hoofd_van_dienst
+                            - {operation: EQUALS, subject: $s.organisatieonderdeel, value: $wortel.organisatieonderdeel}
+                        combine: OR
+                  combine: AND
+                  legal_basis:
+                    law: Besluit mandaat, volmacht en machtiging EZ 2025
+                    bwb_id: BWBR0052019
+                    article: '14'
+                    paragraph: '1'
+                    explanation: >-
+                      Een hoofd van dienst verleent ondermandaat voor zijn werkterrein aan
+                      functionarissen van ondergeschikte onderdelen, in een eigen
+                      ondermandaatbesluit dat in de Staatscourant wordt gepubliceerd. Grip
+                      leest alleen de ondermandaatbesluiten die naast dit besluit zijn
+                      opgenomen; een schakel daarbuiten geeft geen mandaat. Artikel 15 vraagt
+                      overeenstemming over de formulering, niet over het verlenen: instemming
+                      speelt hier geen rol.
+          # Never above any giver: the lowest maximum over the links that have one.
+          - output: maximum_via_keten
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                  then:
+                    operation: FOREACH
+                    collection: $schakels
+                    as: s
+                    filter:
+                      operation: NOT
+                      value: {operation: EQUALS, subject: $s.maximum, value: null}
+                    body: $s.maximum
+                    combine: MIN
+              default: 0
+          - output: bedrag_binnen_mandaat
+            value:
+              operation: AND
+              conditions:
+                - {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                - operation: IF
+                  cases:
+                    - when: {operation: EQUALS, subject: $maximum_via_keten, value: null}
+                      then: true
+                  default: {operation: LESS_THAN_OR_EQUAL, subject: $bedrag, value: $maximum_via_keten}
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZ 2025
+              bwb_id: BWBR0052019
+              article: '6'
+              paragraph: '1'
+              explanation: >-
+                Mandaat, volmacht en machtiging omvatten het aangaan van financiële
+                verplichtingen en het doen van uitgaven op het werkterrein. Elke handeling van
+                grip (een offerte aanvaarden, een uitgave doen, een offerte uitgeven) valt
+                daaronder; de parameter handeling verandert de uitkomst daarom niet.
+          - output: maximumbedragen_bijlage
+            value: $ondermandaten_dg_economie_en_digitalisering
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZ 2025
+              bwb_id: BWBR0052019
+              article: '14'
+              paragraph: '1'
+              explanation: >-
+                Het besluit heeft geen bijlage met bedragen; de bedragen staan in de
+                ondermandaatbesluiten van de hoofden van dienst.
+
+  - number: '15'
+    text: |-
+      1. Het verlenen van ondermandaat, volmacht en machtiging alsmede wijziging daarvan, geschiedt schriftelijk en wat de formulering betreft in overeenstemming met de directeur Wetgeving en Juridische Zaken.
+      2. Een afschrift van besluiten inzake ondermandaat, volmacht en machtiging als bedoeld in de artikelen 14 en 15 wordt gezonden aan de secretaris-generaal, de plaatsvervangend secretaris-generaal, de directeur Wetgeving en Juridische Zaken, de directeur Financieel-Economische Zaken, de directeur Informatievoorziening, de directeur Mens en Organisatie en de Auditdienst Rijk.
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel15
+
+  - number: '16'
+    text: |-
+      1. De uit dit besluit voor de secretaris-generaal voortvloeiende bevoegdheden gaan in geval van afwezigheid over op de plaatsvervangend secretaris-generaal. Bij afwezigheid van zowel de secretaris-generaal als de plaatsvervangend secretaris-generaal gaan deze bevoegdheden over op een door de secretaris-generaal aangewezen directeur-generaal.
+      2. De uit dit besluit voor de plaatsvervangend secretaris-generaal voortvloeiende bevoegdheden gaan in geval van afwezigheid over op de secretaris-generaal. Bij afwezigheid van zowel de plaatsvervangend secretaris-generaal als de secretaris-generaal gaan deze bevoegdheden over op een door de secretaris-generaal aangewezen directeur-generaal.
+      3. De uit dit besluit voor de hoofden van dienst voortvloeiende bevoegdheden gaan in geval van afwezigheid over op hun plaatsvervanger, met uitzondering van de bevoegdheid tot het verlenen van ondermandaat, volmacht en machtiging.
+      4. De uit dit besluit voor de directeur Financieel-Economische Zaken voortvloeiende bevoegdheden gaan in geval van afwezigheid over op de directeur Financieel-Economische Zaken van het Ministerie van Klimaat en Groene Groei, behalve waar het gaat over aangelegenheden met betrekking tot de begroting van het Ministerie van Economische Zaken. Voor die aangelegenheden wordt de directeur Financieel-Economische Zaken vervangen door het MT-lid Begrotingszaken EZ en Control (BEC).
+    url: https://wetten.overheid.nl/BWBR0052019/2026-02-02#Artikel16

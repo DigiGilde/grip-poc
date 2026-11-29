@@ -255,7 +255,13 @@ async def test_the_regulation_names_itself_what_is_available_and_what_applies(
     as_person(beheerder)
     body = (await client.get(URL)).json()
     assert body["name"] == ""
-    assert body["available"] == ["mandaatbesluit_bzk_2025", REGULATION]
+    assert body["available"] == [
+        "besluit_mandaat_volmacht_machtiging_ezk",
+        "mandaatbesluit_bzk_2025",
+        REGULATION,
+        "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
+        "tijdelijk_besluit_digitale_zaken_ezk_2026",
+    ]
     assert body["may_choose"] is True
     assert body["in_force"] is None
 
