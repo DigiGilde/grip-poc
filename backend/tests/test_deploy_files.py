@@ -97,7 +97,7 @@ def test_the_root_build_context_holds_only_the_portal_and_docs() -> None:
         "!docs",
         "!ontwikkelportaal",
         "!README.md",
-        "!CLAUDE.md",
+        "!AGENTS.md",
     ]
     assert "**/.env" in allowlist
     assert "ontwikkelportaal/node_modules" in allowlist

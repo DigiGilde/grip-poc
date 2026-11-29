@@ -11,7 +11,7 @@ COPY ontwikkelportaal/ ./
 # The site reads its Markdown from ../docs, as in the repository, and the pages
 # of REPO_PAGES (src/lib/docs.mjs) from the root.
 COPY docs /src/docs
-COPY README.md CLAUDE.md /src/
+COPY README.md AGENTS.md /src/
 # Builds the site and its Pagefind index, then checks links, scripts and navigation.
 RUN npm run build && npm run check
 

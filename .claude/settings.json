@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "nldd": {
+      "source": { "source": "github", "repo": "NederlandseDigitaleDienst/ai-plugins" }
+    },
+    "overheid-plugins": {
+      "source": { "source": "github", "repo": "developer-overheid-nl/skills-marketplace" }
+    }
+  },
+  "enabledPlugins": {
+    "nldd-design-system@nldd": true,
+    "nldd-a11y@nldd": true,
+    "standaarden@overheid-plugins": true,
+    "zad-actions@overheid-plugins": true,
+    "superpowers@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(just test)",
+      "Bash(just test-backend)",
+      "Bash(just test-backend *)",
+      "Bash(just test-frontend)",
+      "Bash(just lint)",
+      "Bash(just typecheck)",
+      "Bash(just kroniek-check)",
+      "Bash(just contract-check)",
+      "Bash(just datamodel-check)",
+      "Bash(just ontwikkelportaal)"
+    ]
+  }
+}

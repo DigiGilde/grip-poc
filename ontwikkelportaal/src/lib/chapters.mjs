@@ -44,7 +44,7 @@ export const CHAPTERS = [
     groups: [
       {
         docs: [
-          'repo/claude',
+          'repo/agents',
           'architectuur',
           'bouwstenen',
           'kroniek',
