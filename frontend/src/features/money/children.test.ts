@@ -5,6 +5,7 @@ import {
   childProblemText,
   childrenRow,
   countsChildren,
+  quotedText,
   statusLabel,
   usedText,
   type ChildAssignment,
@@ -34,6 +35,17 @@ describe('usedText', () => {
   });
 });
 
+describe('quotedText', () => {
+  it('says the quote amount', () => {
+    expect(plain(quotedText(1_250_000))).toBe('offerte € 12.500');
+  });
+
+  it('is empty without a quote or without amounts', () => {
+    expect(quotedText(null)).toBe('');
+    expect(quotedText(undefined)).toBe('');
+  });
+});
+
 describe('statusLabel', () => {
   it('uses the words of the assignments', () => {
     expect(statusLabel('in_progress')).toBe('In uitvoering');
@@ -58,7 +70,7 @@ describe('childProblemText', () => {
 
 describe('assignmentRow', () => {
   it('shows the client and period quietly, the status as tag and the amounts at the end', () => {
-    const row = assignmentRow(ASSIGNMENT, 3);
+    const row = assignmentRow(ASSIGNMENT, 3, 'running');
     expect(row.key).toBe('3-Zaaksysteem koppelen');
     expect(row.text).toBe('Zaaksysteem koppelen');
     expect(plain(row.notice)).toMatch(/^BZK, vanaf .*2026$/);
@@ -77,9 +89,34 @@ describe('assignmentRow', () => {
         used_cents: undefined,
       },
       0,
+      'running',
     );
     expect(row.notice).toBeUndefined();
     expect(row.end).toBeUndefined();
+  });
+});
+
+describe('assignmentRow by group', () => {
+  const quoted: ChildAssignment = {
+    ...ASSIGNMENT,
+    status: 'quoted',
+    budgeted_cents: 0,
+    used_cents: 0,
+    quoted_cents: 1_250_000,
+  };
+
+  it('shows the quote amount for a potential assignment, not what is used', () => {
+    expect(plain(assignmentRow(quoted, 0, 'potential').end)).toBe('offerte € 12.500');
+  });
+
+  it('shows nothing at the end of a potential assignment without a quote', () => {
+    expect(assignmentRow({ ...quoted, quoted_cents: null }, 0, 'potential').end).toBeUndefined();
+  });
+
+  it('keeps what is used of what is budgeted for running and done', () => {
+    for (const group of ['running', 'done'] as const) {
+      expect(plain(assignmentRow(ASSIGNMENT, 0, group).end)).toBe('uitgeput € 1.200 van € 10.000');
+    }
   });
 });
 

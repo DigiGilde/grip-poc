@@ -62,7 +62,7 @@ function ChildSection({ child }: { child: Child }) {
           <Section key={group.key} title={group.title} level={3}>
             <LinkRows
               label={`${group.title}, ${child.name}`}
-              rows={group.rows.map((item, index) => assignmentRow(item, index))}
+              rows={group.rows.map((item, index) => assignmentRow(item, index, group.key))}
             />
           </Section>
         ))}

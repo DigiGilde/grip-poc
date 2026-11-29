@@ -20,6 +20,8 @@ export interface ChildAssignment {
 
 export type ChildProblem = 'unreachable' | 'refused' | 'bad_answer';
 
+export type ChildGroup = 'running' | 'potential' | 'done';
+
 export interface Child {
   name: string;
   as_of: string | null;
@@ -50,6 +52,11 @@ export function usedText(
   return `uitgeput ${formatEuro(used)} van ${formatEuro(budgeted)}`;
 }
 
+export function quotedText(quoted: number | null | undefined): string {
+  if (quoted == null) return '';
+  return `offerte ${formatEuro(quoted)}`;
+}
+
 export const statusLabel = (status: string) => STATUS_LABELS[status] ?? status;
 
 const PROBLEM_REASONS: Record<ChildProblem, string> = {
@@ -62,11 +69,18 @@ export function childProblemText(name: string, problem: ChildProblem) {
   return { text: `Niet op te halen bij ${name}`, reason: PROBLEM_REASONS[problem] };
 }
 
-export function assignmentRow(assignment: ChildAssignment, index: number): LinkRow {
+export function assignmentRow(
+  assignment: ChildAssignment,
+  index: number,
+  group: ChildGroup,
+): LinkRow {
   const notice = [assignment.client_name, formatPeriod(assignment.start_date, assignment.end_date)]
     .filter(Boolean)
     .join(', ');
-  const end = usedText(assignment.used_cents, assignment.budgeted_cents);
+  const end =
+    group === 'potential'
+      ? quotedText(assignment.quoted_cents)
+      : usedText(assignment.used_cents, assignment.budgeted_cents);
   return {
     key: `${index}-${assignment.name}`,
     text: assignment.name,
