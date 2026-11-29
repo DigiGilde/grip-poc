@@ -65,7 +65,7 @@ Een opdracht die de dochter niet kan prijzen, slaat ze over zonder melding. De m
 - Personas die het onderdeel zien: de lezers en beheerders van BZK, ODI en EZK (onder meer MIN-FEZ, ODI-BC, EZK-FEZ): In Grip en Scenario's.
 - `docs/toegang.md`: de rij Moeder zegt dat de moeder A en B leest en aantallen, geen namen (de code doet dat al; de tekst noemt C).
 
-## 6. Keuzes van de ontwerper (te valideren)
+## 6. Keuzes van de ontwerper (akkoord van de eigenaar, 29 november 2026)
 
 - Het onderdeel staat onder Geld, niet als eigen plek: het gaat om cijfers en de lezers van Geld zijn de mensen die het moeten zien.
 - Alleen wie alle cijfers mag lezen, ziet het, niet iedereen bij de moeder.
