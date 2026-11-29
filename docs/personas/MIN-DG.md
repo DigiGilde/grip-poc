@@ -26,7 +26,7 @@ grips:
 
 ## Wie
 
-Dorien is directeur-generaal en draagt de politieke opdracht voor digitalisering van de overheid. Ze stuurt drie directies aan, praat wekelijks met de bewindspersoon en ziet het programma vooral via de directeur en de stuurgroep.
+Dorien is directeur-generaal en draagt de politieke opdracht voor digitalisering van de overheid. Boven haar staat de secretaris-generaal, daarboven de bewindspersonen; wie waarover beslist, staat bij [het ministerie](../instanties/bzk.md). Ze stuurt drie directies aan, praat wekelijks met de bewindspersoon en ziet het programma vooral via de directeur en de stuurgroep.
 
 ## Verantwoordelijk voor
 

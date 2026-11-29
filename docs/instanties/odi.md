@@ -6,6 +6,14 @@
 
 ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het Ministerie van BZK voorbeeld geeft ODI de opdracht voor de uitvoering, en ODI laat het werk doen door DigiGilde voorbeeld. DigiGilde is een merk van ODI; in grip is ODI de moeder van DigiGilde. ODI voert de administratie: facturen en kosten horen daar. Hoe dat in grip gaat, met goedkeuring vooraf en achteraf, is een ontwerp en nog niet gebouwd. De echte Rijksorganisatie ODI hoort bij BZK en biedt tijdelijke versterking bij complexe vraagstukken ([Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl)).
 
+**BZK is de eigenaar.** ODI is een agentschap binnen het DG Vastgoed en Bedrijfsvoering Rijk van BZK ([Organisatiebesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29668.pdf), art. 14). De Regeling agentschappen 2024 kent drie rollen; tussen haakjes staat de oude naam ([Regeling agentschappen 2024](https://zoek.officielebekendmakingen.nl/stcrt-2024-32572.pdf), art. 1 en 6):
+
+- **Continuïteitsverantwoordelijke (eigenaar):** de SG van BZK of diens plaatsvervanger. Bij ODI treedt de plaatsvervangend DG Vastgoed en Bedrijfsvoering Rijk op met mandaat. Die toetst en keurt de begroting, de tarieven, het jaarplan en de jaarrekening goed.
+- **Beleidsverantwoordelijke (opdrachtgever):** de DG of directeur die ODI om werk vraagt. In de demo is dat het ministerie met de opdracht Uitvoering MOZa voorbeeld 2026.
+- **Eindverantwoordelijke (opdrachtnemer):** de hoogste ambtenaar van ODI, in de demo Arjan Agentschap. Die is verantwoordelijk voor de uitvoering, het financieel beheer en de bedrijfsvoering.
+
+In grip staat alleen de rol van beleidsverantwoordelijke: het ministerie is opdrachtgever van ODI. De eigenaar leest de begroting en de cijfers van ODI niet mee. Wie bij BZK waarover beslist, staat bij [het ministerie](bzk.md).
+
 **De afgesproken route voor het werk van BZK (ontwerp, niet gebouwd)**
 
 - BZK stuurt de aanvraag naar DigiGilde, als merk van ODI.
@@ -17,7 +25,7 @@ ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het
 
 ## Hoort bij
 
-- **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld; in grip is het ministerie opdrachtgever, geen moeder.
+- **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld, en in het echt is BZK de eigenaar; in grip is het ministerie opdrachtgever, geen moeder.
 - **Dochters:** [DigiGilde voorbeeld](digigilde.md)
 
 ## Koppelingen
@@ -80,3 +88,6 @@ Dataset `odi`.
 ## Bronnen
 
 - [Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl): hoort bij BZK, tijdelijke versterking bij complexe vraagstukken
+- [Regeling agentschappen 2024](https://zoek.officielebekendmakingen.nl/stcrt-2024-32572.pdf): de drie rollen en wat de continuïteitsverantwoordelijke goedkeurt (art. 1 en 6)
+- [Organisatiebesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29668.pdf): ODI hoort bij het DG Vastgoed en Bedrijfsvoering Rijk (art. 14)
+- [Wijziging Mandaatbesluit BZK 2025, bijlage 1](https://zoek.officielebekendmakingen.nl/stcrt-2026-8144.pdf): de mandaten bij ODI

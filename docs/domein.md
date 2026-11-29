@@ -281,7 +281,7 @@ De praktijk zegt "uitnutting"; grip zegt uitputting (R9) en beschikbaar (R10).
 **Kan het in de praktijk zo?**
 
 De top van de keten staat zo in de openbare stukken:
-- De Programmeringsraad GDI stelt elk jaar het GDI-programmeringsplan op "met bijbehorende begroting". De staatssecretaris van BZK besluit, na advies van het OBDO, in het gewone begrotingsproces ([Besluit sturing digitale overheid 2022](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf), artikel 8).
+- De Programmeringsraad GDI stelt elk jaar het GDI-programmeringsplan op "met bijbehorende begroting". De staatssecretaris van BZK besluit, na advies van het OBDO, in het gewone begrotingsproces ([Besluit sturing digitale overheid 2022](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf), artikel 8 en de toelichting bij artikel 4).
 - Het geld komt uit de Centrale Financiering GDI op de begroting van BZK. Het plan verantwoordt de besteding, en de opdrachtnemers verantwoorden via hun rapportages aan de opdrachtgever ([GDI-programmeringsplan 2026](https://zoek.officielebekendmakingen.nl/blg-1229236.pdf)).
 
 Niet in de stukken gevonden:
