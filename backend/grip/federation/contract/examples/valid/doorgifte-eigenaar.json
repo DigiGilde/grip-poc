@@ -1,5 +1,5 @@
 {
-  "peilmoment": "2026-09-30T12:00:00Z",
+  "peilmoment": "2026-09-30",
   "eigen": [
     {
       "opdracht": {
@@ -51,18 +51,10 @@
   "per_opdrachtgever": [
     {
       "soort": "overheid",
-      "lopend": 4,
-      "potentieel": 1,
-      "afgerond": 2,
-      "zonder_bedrag": 0,
-      "begroot": {
-        "bedrag_centen": 250000000,
-        "valuta": "EUR"
-      },
-      "uitputting": {
-        "bedrag_centen": 180000000,
-        "valuta": "EUR"
-      }
+      "lopend": 8,
+      "potentieel": 2,
+      "afgerond": 3,
+      "zonder_bedrag": 1
     },
     {
       "soort": "derden",
@@ -78,16 +70,16 @@
         "tooi_uri": "https://identifier.overheid.nl/tooi/id/oorg/oorg00000",
         "naam": "Voorbeelddienst"
       },
-      "lopend": 3,
+      "lopend": 4,
       "potentieel": 1,
       "afgerond": 2,
       "zonder_bedrag": 0,
       "begroot": {
-        "bedrag_centen": 200000000,
+        "bedrag_centen": 300000000,
         "valuta": "EUR"
       },
       "uitputting": {
-        "bedrag_centen": 150000000,
+        "bedrag_centen": 210000000,
         "valuta": "EUR"
       }
     },
@@ -99,6 +91,17 @@
       },
       "lopend": 2,
       "potentieel": 0,
+      "afgerond": 1,
+      "zonder_bedrag": 1
+    },
+    {
+      "merk": {
+        "tooi_uri": "https://identifier.overheid.nl/tooi/id/oorg/oorg00000",
+        "naam": "Tweede voorbeeldmerk",
+        "eenheid_kenmerk": "tweede-voorbeeldmerk"
+      },
+      "lopend": 3,
+      "potentieel": 1,
       "afgerond": 1,
       "zonder_bedrag": 1
     }

@@ -6,8 +6,8 @@
   "properties": {
     "peilmoment": {
       "type": "string",
-      "format": "date-time",
-      "description": "Moment waarop deze stand geldt."
+      "format": "date",
+      "description": "Datum waarop deze stand geldt."
     },
     "eigen": {
       "type": "array",
