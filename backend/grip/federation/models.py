@@ -43,8 +43,14 @@ PEER_ROLES = (
     PEER_ROLE_OWNER,
     PEER_ROLE_AGENCY,
 )
-# The roles a cost item can be asked of or by: not a parent, child or corpus.
-PEER_COUNTERPARTY_ROLES = (PEER_ROLE_COUNTERPART, PEER_ROLE_OWNER, PEER_ROLE_AGENCY)
+# The roles a cost item can be asked of or by: every instance, not a corpus.
+PEER_COUNTERPARTY_ROLES = (
+    PEER_ROLE_COUNTERPART,
+    PEER_ROLE_PARENT,
+    PEER_ROLE_CHILD,
+    PEER_ROLE_OWNER,
+    PEER_ROLE_AGENCY,
+)
 
 OUTBOX_PENDING = "pending"
 OUTBOX_SENT = "sent"

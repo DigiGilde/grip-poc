@@ -430,6 +430,8 @@ async def test_create_and_request_assignment(world) -> None:
         "peer_client",
         "peer_contractor",
         "peer_stranger",
+        "peer_parent",
+        "peer_child",
     }
 
 
@@ -453,12 +455,14 @@ async def test_issue_quote_and_deliver_report(world) -> None:
     assert await _allowed_subjects(
         world, Action.DELIVER_REPORT, Resource.assignment(world.commissioned)
     ) == {"peer_contractor"}
-    # A quote on the contractor's initiative: any registered counterpart.
+    # A quote on the contractor's initiative: any registered instance.
     unsolicited = Resource.quote(None, None)
     assert await _allowed_subjects(world, Action.ISSUE_QUOTE, unsolicited) == {
         "peer_client",
         "peer_contractor",
         "peer_stranger",
+        "peer_parent",
+        "peer_child",
     }
     assert (
         await _allowed_subjects(world, Action.DELIVER_REPORT, Resource.assignment(None))
@@ -467,12 +471,14 @@ async def test_issue_quote_and_deliver_report(world) -> None:
 
 
 async def test_request_and_read_a_cost_item(world) -> None:
-    # A new request: any counterpart, and only a counterpart.
+    # A new request: any registered instance, not a corpus.
     new = Resource.cost_item(None)
     assert await _allowed_subjects(world, Action.REQUEST_COST_ITEM, new) == {
         "peer_client",
         "peer_contractor",
         "peer_stranger",
+        "peer_parent",
+        "peer_child",
     }
     # An item asked for here: changed only by the peer that asked for it.
     asked = Resource.cost_item(world.other_cost_item)
