@@ -84,6 +84,24 @@ class FunctionTitleRepository:
         )
         return list(result.scalars())
 
+    async def titles_held_on(self, day: date) -> list[str]:
+        """The titles active persons hold on the day, each once."""
+        result = await self.db.execute(
+            select(PersonFunctionTitle.title)
+            .join(Person, Person.id == PersonFunctionTitle.person_id)
+            .where(
+                Person.is_active.is_(True),
+                PersonFunctionTitle.start_date <= day,
+                or_(
+                    PersonFunctionTitle.end_date.is_(None),
+                    PersonFunctionTitle.end_date >= day,
+                ),
+            )
+            .distinct()
+            .order_by(PersonFunctionTitle.title)
+        )
+        return list(result.scalars())
+
     async def holders_on(self, day: date) -> list[UUID]:
         """The active persons who hold a title on the day."""
         result = await self.db.execute(

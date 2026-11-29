@@ -33,6 +33,8 @@ class AuthStatus(BaseModel):
     # reaches some amount, or without a regulation the right tekenbevoegde.
     # For the navigation only; each quote is decided on its own.
     decides_received_quotes: bool = False
+    # Whether the person reads the mandate regulation. For the navigation only.
+    reads_mandate_regulation: bool = False
     guest: GuestSummary | None = None
     # Whether a passkey alone can log in here: the login page then offers it.
     passkey_login: bool = False
