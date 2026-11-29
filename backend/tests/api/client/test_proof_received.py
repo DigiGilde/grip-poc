@@ -83,7 +83,8 @@ async def test_acceptance_in_the_own_instance_is_one_statement(
     assert acceptance.organisation == values["organisation"]
 
     authority = statement["bevoegdheid"]
-    assert authority["grondslag"] == "recht" and authority["recht"] == "tekenbevoegde"
+    assert authority["grondslag"] == "recht"
+    assert authority["recht"] == "tekenbevoegde"
     assert authority["sinds"] is not None
 
     # The event refers to the statement by hash.
@@ -145,7 +146,8 @@ async def test_rejection_in_the_own_instance(
     )
     assert queued is not None
     sent = json.dumps(queued.payload)
-    assert "verklaring" not in sent and "bevoegdheid" not in sent
+    assert "verklaring" not in sent
+    assert "bevoegdheid" not in sent
 
 
 async def test_the_browser_comes_back_on_the_received_quote(
@@ -334,7 +336,8 @@ async def test_a_rejection_on_the_mandate_names_the_mandate(
     )
     evidence = await db_session.get(DecisionEvidence, evidence_id)
     authority = parse_statement(bytes(evidence.statement))["bevoegdheid"]
-    assert authority["grondslag"] == "mandaat" and authority["recht"] == "directeur"
+    assert authority["grondslag"] == "mandaat"
+    assert authority["recht"] == "directeur"
 
 
 async def test_a_statement_on_the_right_has_no_mandate_members(

@@ -491,7 +491,8 @@ def _kid_of(compact: str) -> str | None:
     try:
         header = json.loads(
             base64.urlsafe_b64decode(
-                compact.split(".")[0] + "=" * (-len(compact.split(".")[0]) % 4)
+                compact.split(".", maxsplit=1)[0]
+                + "=" * (-len(compact.split(".", maxsplit=1)[0]) % 4)
             )
         )
     except (ValueError, IndexError):

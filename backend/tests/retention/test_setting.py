@@ -134,7 +134,8 @@ async def test_the_beheerder_sets_it_and_nobody_else_sees_it(
 
     shown = (await act_as(beheerder).get("/api/instance-settings")).json()
     [item] = [item for item in shown["items"] if item["key"] == KEY]
-    assert item["value"] is None and item["default"] is None
+    assert item["value"] is None
+    assert item["default"] is None
     assert item["label"]
 
     rule = {"outcome": "destroy", "years": 7}

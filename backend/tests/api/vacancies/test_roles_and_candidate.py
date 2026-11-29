@@ -88,7 +88,8 @@ async def test_the_candidate_is_the_intended_person_of_the_line(
     # Without the right to see staffing, no name.
     act_as(lezer)
     seen = (await client.get(f"{BASE}/{vacancy['id']}")).json()
-    assert "candidate_name" not in seen and "candidate_person_id" not in seen
+    assert "candidate_name" not in seen
+    assert "candidate_person_id" not in seen
     assert "Fictieve Collega" not in str(seen)
 
 

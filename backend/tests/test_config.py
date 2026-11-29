@@ -143,7 +143,8 @@ def test_http_identity_provider_is_refused_at_startup(name):
     with pytest.raises(ValidationError) as excinfo:
         _settings(**values)
     message = str(excinfo.value)
-    assert name in message and "https" in message
+    assert name in message
+    assert "https" in message
     assert "OIDC_ALLOW_INSECURE_HTTP" in message
 
 

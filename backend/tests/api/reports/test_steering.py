@@ -154,7 +154,7 @@ async def test_the_window_says_what_is_free_and_who_is_idle(db_session, world):
     window = steering.next_months(Month(2026, 10), 4)
     window_rows = await steering.occupancy(db_session, window)
     summary = steering.occupancy_summary(year_rows, window_rows, window)
-    october, november, december, january = summary.window
+    october, _november, _december, january = summary.window
     assert str(october.month) == "2026-10"
     assert (str(october.allocated_fte), str(october.tentative_fte)) == ("2.50", "1.00")
     assert str(october.free_fte) == "0.50"

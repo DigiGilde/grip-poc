@@ -1026,7 +1026,8 @@ async def test_a_conflict_after_a_role_merge_names_who_merged(db_session, owner,
     )
 
     by, at = await stale.last_change(db_session, line.id)
-    assert by == "Wim Voorbeeld" and at is not None
+    assert by == "Wim Voorbeeld"
+    assert at is not None
     with stale.expecting(f'"{line.id}:{started_from}"'):
         with pytest.raises(stale.StaleWriteError) as caught:
             await assignments.update_budget_line(
@@ -1179,7 +1180,8 @@ async def test_starting_an_internal_assignment_is_one_moment(walk):
     assert stand["assignment"]["status"] == "in_progress"
     assert stand["course"]["current_key"] == started.course["current_key"]
     report = await differences(walk.db, UUID(walk.assignment_id))
-    assert report.checked and report.differences == []
+    assert report.checked
+    assert report.differences == []
 
 
 async def test_an_internal_assignment_still_cannot_start_without_a_date(

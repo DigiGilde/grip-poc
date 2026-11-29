@@ -101,7 +101,8 @@ async def test_creation_needs_only_a_name(db_session, beheerder):
     assert assignment.status == "draft"
     assert phase.assignment_phase(assignment) is Phase.POTENTIAL
     assert assignment.client_organisation_id is None
-    assert assignment.start_date is None and assignment.end_date is None
+    assert assignment.start_date is None
+    assert assignment.end_date is None
     assert assignment.quoted_amount_cents is None
 
 

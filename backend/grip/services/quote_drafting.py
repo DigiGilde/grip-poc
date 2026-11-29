@@ -189,13 +189,12 @@ def build_prompt(section_input: SectionInput) -> tuple[str, str]:
         lines += ["", "Passage:", section_input.passage.strip()[:MAX_TEXT_CHARS], ""]
         lines.append(f"De passage staat in het onderdeel '{section_input.heading}'.")
         return _REWRITE_SYSTEM, "\n".join(lines)
-    else:
-        lines.append(
-            f"Schrijf een concept voor het onderdeel '{section_input.heading.strip()}' "
-            "van de offerte, in 80 tot 220 woorden."
-        )
-        if section_input.hint:
-            lines.append(f"Wat in dit onderdeel hoort: {section_input.hint.strip()}")
+    lines.append(
+        f"Schrijf een concept voor het onderdeel '{section_input.heading.strip()}' "
+        "van de offerte, in 80 tot 220 woorden."
+    )
+    if section_input.hint:
+        lines.append(f"Wat in dit onderdeel hoort: {section_input.hint.strip()}")
 
     facts: list[tuple[str, str]] = []
     if section_input.assignment_name:

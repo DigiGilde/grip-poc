@@ -268,7 +268,8 @@ async def test_changes_are_found_among_a_hundred_times_as_many_reads(
     reads = (
         await reader.get("/api/events", params={"limit": 200, "kind": "reads"})
     ).json()
-    assert len(reads["items"]) == 200 and reads["next_before"] is not None
+    assert len(reads["items"]) == 200
+    assert reads["next_before"] is not None
     assert {item["type"] for item in reads["items"]} == {"data.read"}
     assert reads["items"][0]["title"] == "Gegevens van Lot Lid ingezien"
 

@@ -481,7 +481,7 @@ async def _born(
         actor=actor,
         fields=fields,
     )
-    return cast(Assignment, written.row("assignment", assignment_id))
+    return cast("Assignment", written.row("assignment", assignment_id))
 
 
 def _audit_created(
@@ -769,7 +769,7 @@ async def _check_request(
         client_organisation_id=client_organisation_id,
         contractor_organisation_id=contractor_organisation_id,
     )
-    await check_transition(session, cast(Assignment, unborn), "requested", None)
+    await check_transition(session, cast("Assignment", unborn), "requested", None)
 
 
 async def _instance_of(session: AsyncSession, organisation_id: UUID) -> str | None:
@@ -1050,7 +1050,7 @@ async def set_assignment_role(
                 "demoted": demoted,
             },
         )
-        current = cast(AssignmentRole, written.row("assignment_role", role_id))
+        current = cast("AssignmentRole", written.row("assignment_role", role_id))
     # In the flush of the audit row, so the version never moves without an event.
     stale.touch(assignment)
     record_audit(
@@ -1259,7 +1259,7 @@ async def add_budget_line(
         result = await session.execute(
             select(BudgetLine.position).where(BudgetLine.assignment_id == assignment_id)
         )
-        position = max([p for p in result.scalars()], default=0) + 1
+        position = max(list(result.scalars()), default=0) + 1
     line_id = uuid.uuid4()
     written = await establish(
         session,
@@ -1279,7 +1279,7 @@ async def add_budget_line(
             )
         },
     )
-    line = cast(BudgetLine, written.row("budget_line", line_id))
+    line = cast("BudgetLine", written.row("budget_line", line_id))
     record_audit(
         session,
         actor=actor,

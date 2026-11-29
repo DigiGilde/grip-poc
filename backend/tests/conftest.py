@@ -28,8 +28,8 @@ os.environ.setdefault("DEV_NO_AUTH", "1")
 # fails the test (grip.services.read_cache).
 os.environ.setdefault("READ_CACHE", "verify")
 
-from grip.core.config import get_settings  # noqa: E402
-from tests import databases  # noqa: E402
+from grip.core.config import get_settings
+from tests import databases
 
 # Every test process works in a database of its own (tests.databases). The
 # engine of the application is made at import, so this comes before the rest.

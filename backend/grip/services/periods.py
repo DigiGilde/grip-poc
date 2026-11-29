@@ -56,10 +56,12 @@ class PeriodChangeBlockedError(MonthClosedError):
     def __init__(self, month: str, line_description: str) -> None:
         super().__init__(month)
         self.args = (
-            f"De periode kan niet zo wijzigen: de inzet op '{line_description}' zou "
-            f"dan in de afgesloten maand {month} beginnen of eruit verdwijnen. Wat "
-            "in een afgesloten maand is vastgesteld blijft staan. Heropen de "
-            "maand, of geef die inzet een eigen periode.",
+            (
+                f"De periode kan niet zo wijzigen: de inzet op '{line_description}' zou "
+                f"dan in de afgesloten maand {month} beginnen of eruit verdwijnen. Wat "
+                "in een afgesloten maand is vastgesteld blijft staan. Heropen de "
+                "maand, of geef die inzet een eigen periode."
+            ),
         )
         self.line_description = line_description
 
@@ -84,9 +86,9 @@ def line_period(
     """
     follows = assignment_period(assignment)
     if source is None:
-        if start is None and end is None:
-            source = FOLLOWS_ASSIGNMENT
-        elif follows != (None, None) and (start, end) == follows:
+        if (start is None and end is None) or (
+            follows != (None, None) and (start, end) == follows
+        ):
             source = FOLLOWS_ASSIGNMENT
         else:
             source = OWN
@@ -111,9 +113,10 @@ def allocation_period(
 ) -> tuple[str, date, date]:
     """The source and dates of an allocation, from what was sent."""
     if source is None:
-        if start is None and end is None:
-            source = FOLLOWS_LINE
-        elif (start, end) == (line.start_date, line.end_date):
+        if (start is None and end is None) or (start, end) == (
+            line.start_date,
+            line.end_date,
+        ):
             source = FOLLOWS_LINE
         else:
             source = OWN
@@ -201,7 +204,8 @@ async def follow_line(
     moved = []
     for allocation in followers:
         if (allocation.start_date, allocation.end_date) != new:
-            assert new[0] is not None and new[1] is not None
+            assert new[0] is not None
+            assert new[1] is not None
             allocation.start_date, allocation.end_date = new[0], new[1]
             moved.append(allocation.id)
     await session.flush()
@@ -269,7 +273,8 @@ async def follow_assignment(
     for line in lines:
         for allocation in followers[line.id]:
             if (allocation.start_date, allocation.end_date) != new:
-                assert new[0] is not None and new[1] is not None
+                assert new[0] is not None
+                assert new[1] is not None
                 allocation.start_date, allocation.end_date = new[0], new[1]
                 moved_allocations.append(str(allocation.id))
     await session.flush()

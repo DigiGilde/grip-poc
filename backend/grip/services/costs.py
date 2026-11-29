@@ -109,7 +109,7 @@ async def update_cost_item(
     actor: Person | None,
     description: str | None = None,
     budgeted_cents: int | None = None,
-    executor_organisation_id: UUID | None | object = UNCHANGED,
+    executor_organisation_id: UUID | object | None = UNCHANGED,
 ) -> CostItem:
     """Change a cost item.
 
@@ -185,7 +185,8 @@ async def update_cost_item(
         new_value=audit_fields(item, _ITEM_FIELDS),
     )
     if item.executor_organisation_id is not None:
-        assert item.description is not None and item.budgeted_cents is not None
+        assert item.description is not None
+        assert item.budgeted_cents is not None
         await cost_references.ask(
             session,
             item,

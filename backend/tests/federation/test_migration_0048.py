@@ -117,7 +117,8 @@ async def test_final_messages_get_their_reason_and_start_set_aside():
         for name, (_status, _code, _error, reason) in ROWS.items():
             row = rows[ids[name]]
             assert row.failure == reason, name
-            assert row.failing_since is not None and row.set_aside_at is not None
+            assert row.failing_since is not None
+            assert row.set_aside_at is not None
             assert row.retry_until is None
         pending = rows[ids["pending"]]
         assert (pending.failure, pending.failing_since, pending.set_aside_at) == (

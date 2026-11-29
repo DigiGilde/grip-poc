@@ -215,7 +215,8 @@ async def test_with_the_annex_signing_asks_for_the_details(
 
     await _sign(signer, quote, billing_details=DETAILS)
     terms = await _terms(db_session, world)
-    assert terms is not None and terms.details == DETAILS
+    assert terms is not None
+    assert terms.details == DETAILS
 
 
 async def test_rejecting_ignores_billing_details(act_as, with_annex, db_session):
@@ -278,7 +279,8 @@ async def test_a_signed_pdf_carries_the_annex_as_typed_over(act_as, world, db_se
         )
     assert response.status_code == 201, response.text
     terms = await _terms(db_session, world)
-    assert terms is not None and terms.details == DETAILS
+    assert terms is not None
+    assert terms.details == DETAILS
     assert terms.details_given_at.isoformat() == "2026-06-10T12:30:00+00:00"
 
 

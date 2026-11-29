@@ -270,8 +270,10 @@ def render(data: Mapping[str, Any] | None) -> str:
             compare_auth_time(first.get("auth_time"), second.get("auth_time")),
             f"auth_time eerste aanmelding: {first.get('times', {}).get('auth_time')}",
             f"auth_time tweede aanmelding: {second.get('times', {}).get('auth_time')}",
-            f"acr en amr tweede aanmelding: {second.get('plain', {}).get('acr')}, "
-            f"{second.get('plain', {}).get('amr')}",
+            (
+                f"acr en amr tweede aanmelding: {second.get('plain', {}).get('acr')}, "
+                f"{second.get('plain', {}).get('amr')}"
+            ),
             f"tijd tussen vertrek en terugkomst: {data.get('reauth_seconds')} s"
             if data and data.get("reauth_seconds") is not None
             else "",

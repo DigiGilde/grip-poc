@@ -204,7 +204,7 @@ def _case_lookups(bind) -> dict[str, dict[str, dict[str, str]]]:
         if "id" not in names or not wanted or table in ("audit_log", "stream_event"):
             continue
         rows = bind.execute(
-            sa.text(f'SELECT id::text, {", ".join(wanted)} FROM "{table}"')  # noqa: S608
+            sa.text(f'SELECT id::text, {", ".join(wanted)} FROM "{table}"')
         ).all()
         lookups[table] = {
             row[0]: {

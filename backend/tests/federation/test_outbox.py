@@ -132,7 +132,8 @@ async def test_message_goes_through_the_outway_with_the_grant_hash(
     )
     assert "Fsc-Authorization" not in request.headers, "the outway sets that header"
     assert json.loads(request.content) == example("quote")
-    assert row.status == OUTBOX_SENT and row.sent_at is not None
+    assert row.status == OUTBOX_SENT
+    assert row.sent_at is not None
     assert (row.attempts, row.last_status_code, row.last_error) == (1, 201, None)
 
 
@@ -154,7 +155,8 @@ async def test_sent_message_is_not_sent_again(
     fake_outway.handler = lambda _request: httpx.Response(201, json=RECEIPT)
     await send_due(db_session, outway, fed_settings)
     stats = await send_due(db_session, outway, fed_settings)
-    assert stats.total == 0 and len(fake_outway.requests) == 1
+    assert stats.total == 0
+    assert len(fake_outway.requests) == 1
 
 
 @pytest.mark.parametrize(
@@ -215,7 +217,8 @@ async def test_network_error_is_retried(
     fake_outway.handler = unreachable
     stats = await send_due(db_session, outway, fed_settings)
     assert stats.retried == 1
-    assert row.status == OUTBOX_PENDING and "ConnectError" in row.last_error
+    assert row.status == OUTBOX_PENDING
+    assert "ConnectError" in row.last_error
     assert row.last_status_code is None
     assert row.failure == FAILURE_NO_CONNECTION
 
@@ -335,7 +338,8 @@ async def test_missing_grant_is_a_configuration_error_that_is_retried(
     peer = await make_peer(CLIENT_PEER_ID, base_uri=CLIENT_BASE, grant_hashes={})
     row = await enqueue(db_session, peer, "sendQuote", example("quote"))
     await send_due(db_session, outway, fed_settings)
-    assert row.status == OUTBOX_PENDING and "configuration" in row.last_error
+    assert row.status == OUTBOX_PENDING
+    assert "configuration" in row.last_error
     assert row.failure == FAILURE_CONFIGURATION
     assert fake_outway.requests == []
 
@@ -346,7 +350,8 @@ async def test_without_outway_url_nothing_leaves(
     settings = fed_settings.model_copy(update={"OUTWAY_URL": ""})
     row = await enqueue(db_session, client_peer, "sendQuote", example("quote"))
     await send_due(db_session, fake_outway.client(settings), settings)
-    assert row.status == OUTBOX_PENDING and "OUTWAY_URL" in row.last_error
+    assert row.status == OUTBOX_PENDING
+    assert "OUTWAY_URL" in row.last_error
     assert row.failure == FAILURE_CONFIGURATION
     assert fake_outway.requests == []
 
@@ -404,7 +409,8 @@ async def test_a_final_message_is_sent_again_as_the_same_message(
         again = await undelivered.resend(db_session, client_peer.id, row.id, actor=None)
 
     # The hook hears it before the row changes, so it can still say no.
-    assert again.id == row.id and heard == [(row.id, OUTBOX_REJECTED, None)]
+    assert again.id == row.id
+    assert heard == [(row.id, OUTBOX_REJECTED, None)]
     assert (row.status, row.attempts, row.retry_until) == (OUTBOX_PENDING, 0, None)
     assert row.next_attempt_at == T0
     # Until it arrives it still does not arrive, since the first time.
@@ -415,7 +421,8 @@ async def test_a_final_message_is_sent_again_as_the_same_message(
 
     fake_outway.handler = lambda _request: httpx.Response(201, json=RECEIPT)
     await send_due(db_session, outway, fed_settings)
-    assert row.status == OUTBOX_SENT and row.failing_since is None
+    assert row.status == OUTBOX_SENT
+    assert row.failing_since is None
     assert json.loads(fake_outway.requests[-1].content) == example("quote")
     assert await undelivered.of_peer(db_session, client_peer.id) == []
 
@@ -528,7 +535,8 @@ async def test_after_every_round_the_domain_hears_what_does_not_arrive(
     assert set(by_peer) == {other.id, client_peer.id}
     gone = by_peer[other.id]
     assert (gone.failure, gone.final, gone.retry_until) == (FAILURE_GONE, True, None)
-    assert gone.peer_name == other.name and gone.since == refused.failing_since
+    assert gone.peer_name == other.name
+    assert gone.since == refused.failing_since
     retried = by_peer[client_peer.id]
     assert (retried.count, retried.final, retried.failure) == (
         1,
@@ -549,7 +557,8 @@ async def test_a_report_that_fails_does_not_stop_the_sending(
     row = await enqueue(db_session, client_peer, "sendQuote", example("quote"))
     fake_outway.handler = lambda _request: httpx.Response(201, json=RECEIPT)
     stats = await send_due(db_session, outway, fed_settings)
-    assert stats.sent == 1 and row.status == OUTBOX_SENT
+    assert stats.sent == 1
+    assert row.status == OUTBOX_SENT
 
 
 async def test_a_report_that_fails_does_not_stop_sending_again(

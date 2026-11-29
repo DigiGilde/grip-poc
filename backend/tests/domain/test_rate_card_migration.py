@@ -126,7 +126,8 @@ async def test_year_cards_become_cards_with_a_validity_and_back():
             )
         except Exception as exc:  # noqa: BLE001
             overlap = exc
-        assert overlap is not None and "ex_rate_card_no_overlap" in str(overlap)
+        assert overlap is not None
+        assert "ex_rate_card_no_overlap" in str(overlap)
 
         # Down: refused while a card does not span one calendar year ...
         refused = alembic("downgrade", "0021_quote_reference", ok=False)

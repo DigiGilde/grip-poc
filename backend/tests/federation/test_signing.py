@@ -50,7 +50,7 @@ def test_header_names_es256_and_the_published_key(settings):
 
 
 @pytest.mark.parametrize(
-    "field,value",
+    ("field", "value"),
     [
         ("quote_hash", "0" * 64),
         ("signed_at", "2026-06-11T14:30:00+02:00"),
@@ -168,7 +168,8 @@ def test_retired_keys_stay_published(settings):
         update={"FEDERATION_RETIRED_JWKS": json.dumps(retired)}
     )
     kids = [key["kid"] for key in signing.own_jwks(with_retired)["keys"]]
-    assert kids[1:] == ["voorbeeld-2026-01"] and len(kids) == 2
+    assert kids[1:] == ["voorbeeld-2026-01"]
+    assert len(kids) == 2
     # An acceptance signed with the retired key still verifies.
     signing.verify_acceptance(example("acceptance"), signing.own_jwks(with_retired))
 

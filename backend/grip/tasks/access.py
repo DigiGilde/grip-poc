@@ -261,7 +261,8 @@ class TaskAccess:
             # Whoever reads a received quote, to decide on it or to see why
             # not, sees the task that asks for that decision; nothing else of
             # the case.
-            assert task.assignment_id is not None and task.subject_id is not None
+            assert task.assignment_id is not None
+            assert task.subject_id is not None
             try:
                 resource = Resource.quote(UUID(task.subject_id), task.assignment_id)
             except ValueError:
@@ -273,7 +274,8 @@ class TaskAccess:
         # Whoever may approve quotes reads a quote for which approval was
         # asked, without any other relation to the assignment. The task that
         # asks for that approval is theirs to see; nothing else of the case is.
-        assert task.assignment_id is not None and task.subject_id is not None
+        assert task.assignment_id is not None
+        assert task.subject_id is not None
         resource = quote_resource(
             UUID(task.subject_id), task.assignment_id, approval_requested=True
         )

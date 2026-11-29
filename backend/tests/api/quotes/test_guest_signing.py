@@ -402,14 +402,16 @@ async def test_status_reports_a_guest_distinctly(guest_api):
     async with guest_api(_guest_session()) as client:
         body = (await client.get("/api/auth/status")).json()
     assert body["authenticated"] is False
-    assert body["person"] is None and body["functions"] == []
+    assert body["person"] is None
+    assert body["functions"] == []
     assert body["guest"] == {"name": "Gast Tekenaar", "email": GUEST_EMAIL}
 
 
 async def test_status_without_a_session_reports_no_guest(guest_api):
     async with guest_api({}) as client:
         body = (await client.get("/api/auth/status")).json()
-    assert body["authenticated"] is False and body["guest"] is None
+    assert body["authenticated"] is False
+    assert body["guest"] is None
 
 
 async def test_a_guest_can_check_a_bundle(guest_api):
@@ -421,7 +423,8 @@ async def test_a_guest_can_check_a_bundle(guest_api):
         )
         assert response.status_code == 200, response.text
         body = response.json()
-        assert body["sound"] is False and body["wrong"]
+        assert body["sound"] is False
+        assert body["wrong"]
         # The route for persons stays closed to a guest.
         assert (
             await client.post("/api/proof/verify", json={"bundle": {}})

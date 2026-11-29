@@ -98,7 +98,7 @@ class TestR1Rate:
         )
 
     def test_scale_to_category_mapping_is_per_year(self, scales):
-        moved = {**{s: "A" for s in range(8, 18)}, 14: "E"}
+        moved = {**dict.fromkeys(range(8, 18), "A"), 14: "E"}
         book = RateBook(
             cards=(
                 make_card(2026, RATES_2026),

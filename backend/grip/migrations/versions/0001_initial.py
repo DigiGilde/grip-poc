@@ -23,8 +23,10 @@ _ROLES = [
     (
         "beheerder",
         "Beheerder",
-        "Beheert tarievenkaarten, gebruikers en functies; mag gesloten jaren "
-        "wijzigen met een auditregel.",
+        (
+            "Beheert tarievenkaarten, gebruikers en functies; mag gesloten jaren "
+            "wijzigen met een auditregel."
+        ),
     ),
     (
         "planner",

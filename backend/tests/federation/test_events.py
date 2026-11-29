@@ -80,7 +80,7 @@ async def test_request_goes_to_the_contractor_instance(db_session, make_peer):
 
 
 @pytest.mark.parametrize(
-    "event,name,operation,path",
+    ("event", "name", "operation", "path"),
     [
         (
             "quote.accepted",
@@ -350,7 +350,8 @@ async def test_a_not_delivered_item_queues_a_valid_message(
         {t("description"): "Handleiding"},
     ]
     assert row.payload[t("summary")] == summary
-    assert len(summary) == 2000 and summary == summary.strip()
+    assert len(summary) == 2000
+    assert summary == summary.strip()
     schema = operation("sendFinalReport").request_schema
     assert validation_errors(schema, row.payload) == []
 
@@ -359,7 +360,8 @@ async def test_period_and_total_cost_queue_a_valid_message(
     db_session, shared_completed_with_period
 ):
     draft = await final_reports.draft(db_session, shared_completed_with_period.id)
-    assert draft["period"] and draft["total_cost"]
+    assert draft["period"]
+    assert draft["total_cost"]
     await assignments.issue_final_report(
         db_session,
         shared_completed_with_period.id,
@@ -400,7 +402,8 @@ async def test_the_queued_message_without_its_id_hashes_to_the_fact(
     (row,) = await _outbox(db_session)
     received = {name: value for name, value in row.payload.items() if name != "id"}
     assert received[t("assignment_uri")] == ASSIGNMENT_URI
-    assert t("issued_at") in received and t("period") in received
+    assert t("issued_at") in received
+    assert t("period") in received
     digest = hashlib.sha256(rfc8785.dumps(received)).hexdigest()
     assert digest == issued.report_hash
     fact = (await ChronicleRepository(db_session).grams(issued.assignment.id))[-1]

@@ -97,7 +97,8 @@ async def test_loads_everything_through_the_services(
         "cost_coverage": 2,
     }
     card = await RateRepository(db_session).get_card(2026)
-    assert card is not None and card.status == "active"
+    assert card is not None
+    assert card.status == "active"
     assert await count(db_session, RateBand) == 5
     assert await count(db_session, ScaleBand) == 10
 
@@ -120,8 +121,10 @@ async def test_loads_everything_through_the_services(
         "personnel",
         "fixed",
     ]
-    assert lines[0].fte == Decimal("0.8") and lines[0].rate_category == "D"
-    assert lines[2].amount_cents == 6_000_000 and lines[2].year == 2026
+    assert lines[0].fte == Decimal("0.8")
+    assert lines[0].rate_category == "D"
+    assert lines[2].amount_cents == 6_000_000
+    assert lines[2].year == 2026
 
     allocations = await imported(db_session, Allocation, "allocation")
     assert [a.fte_pct for a in allocations] == [
@@ -245,7 +248,8 @@ async def test_the_actor_is_in_the_audit_log(
     by_actor = await db_session.scalar(
         select(func.count()).select_from(AuditLog).where(AuditLog.actor_id == actor.id)
     )
-    assert by_actor and by_actor > 30
+    assert by_actor
+    assert by_actor > 30
 
 
 async def test_unconfirmed_lines_load_as_text_with_an_amount(

@@ -43,7 +43,8 @@ async def test_the_reason_names_the_relation_before_the_function(world) -> None:
     manager = world.subject("manager")
     both = Subject.for_person(manager.person_id, {BEHEERDER})
     decision = await decide(world.decider, both, Action.CLOSE_DOSSIER, own)
-    assert decision.allowed and decision.reason == "relation:manager"
+    assert decision.allowed
+    assert decision.reason == "relation:manager"
     alone = await decide(
         world.decider,
         world.subject("beheerder"),
@@ -87,12 +88,14 @@ async def test_the_beheerder_reopens_on_the_function(world) -> None:
     decision = await decide(
         world.decider, world.subject("beheerder"), Action.REOPEN_DOSSIER, own
     )
-    assert decision.allowed and decision.reason == "function:beheerder"
+    assert decision.allowed
+    assert decision.reason == "function:beheerder"
     # Managing the assignment as well adds nothing: no relation reopens.
     manager = world.subject("manager")
     both = Subject.for_person(manager.person_id, {BEHEERDER})
     decision = await decide(world.decider, both, Action.REOPEN_DOSSIER, own)
-    assert decision.allowed and decision.reason == "function:beheerder"
+    assert decision.allowed
+    assert decision.reason == "function:beheerder"
 
 
 async def test_reopening_a_dossier_needs_one_assignment(world) -> None:

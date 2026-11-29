@@ -189,7 +189,8 @@ async def test_a_line_with_a_running_vacancy_is_open_but_not_offered_again(
     offered = (await client.get(f"{BASE}/unfilled-roles")).json()
     assert [r["budget_line_id"] for r in offered] == [str(budget_line.id)]
     (role,) = await service.open_roles(db_session)
-    assert role.vacancy_id is None and role.vacancy_status is None
+    assert role.vacancy_id is None
+    assert role.vacancy_status is None
 
 
 async def test_open_roles_leave_out_a_vacancy_without_a_line_and_a_filled_line(
@@ -364,7 +365,8 @@ async def test_published_vacancy_is_public_without_names(
     assert seen["published_text"]["body"] == "Wij zoeken een ontwikkelaar."
     assert seen["published_text"]["model_assisted"] is False
     assert not any(seen["permissions"].values())
-    assert "Fictie" not in response.text and "Opdracht Alfa" not in response.text
+    assert "Fictie" not in response.text
+    assert "Opdracht Alfa" not in response.text
 
     roles = (await client.get(f"{BASE}/open-roles")).json()
     assert len(roles) == 1
@@ -433,7 +435,8 @@ async def test_naming_is_editing_and_deciding_is_not(
     )
     assert response.status_code == 200, response.text
     decision = response.json()["decisions"][0]
-    assert decision["agreed"] is None and decision["has_account"] is True
+    assert decision["agreed"] is None
+    assert decision["has_account"] is True
 
     # An address without an account is refused.
     response = await _decide(
@@ -472,7 +475,8 @@ async def test_naming_is_editing_and_deciding_is_not(
     assert response.status_code == 200, response.text
     decision = response.json()["decisions"][0]
     assert decision["person_name"] == "Fictieve Adviseur"
-    assert decision["agreed"] is True and decision["decided_on"] == "2026-09-29"
+    assert decision["agreed"] is True
+    assert decision["decided_on"] == "2026-09-29"
     # Not named for the approval.
     response = await _decide(client, vid, "approval", person_name="X", agreed=True)
     assert response.status_code == 403
@@ -521,7 +525,8 @@ async def test_opening_steps_and_the_minimum(
     step = next(
         s for s in response.json()["procedure"] if s["kind"] == "internal_opening"
     )
-    assert step["earliest_end"] == "2026-10-09" and step["recorded"] is True
+    assert step["earliest_end"] == "2026-10-09"
+    assert step["recorded"] is True
 
     # The request and the decisions get their dates elsewhere.
     response = await client.put(
@@ -599,15 +604,18 @@ async def test_model_draft_keeps_its_origin_and_needs_a_person(
     )
     assert response.status_code == 201, response.text
     draft = response.json()["texts"][-1]
-    assert draft["source"] == "model" and draft["model_id"] == "testmodel-1"
-    assert draft["model_assisted"] is True and draft["established_at"] is None
+    assert draft["source"] == "model"
+    assert draft["model_id"] == "testmodel-1"
+    assert draft["model_assisted"] is True
+    assert draft["established_at"] is None
     assert draft["created_by_name"] == "Fictieve Eigenaar"
 
     sent = fake_model.calls[0]["user"]
     assert "vergunningen" in sent
     # No name of a person of the instance goes to the model.
     for name in ("Fictieve Eigenaar", "Fictief Directielid", "Fictieve Beheerder"):
-        assert name not in sent and name not in fake_model.calls[0]["system"]
+        assert name not in sent
+        assert name not in fake_model.calls[0]["system"]
 
     # A summary that names a colleague is refused.
     response = await client.post(
@@ -635,7 +643,8 @@ async def test_model_draft_keeps_its_origin_and_needs_a_person(
         },
     )
     rewritten = response.json()["texts"][-1]
-    assert rewritten["source"] == "human" and rewritten["model_assisted"] is True
+    assert rewritten["source"] == "human"
+    assert rewritten["model_assisted"] is True
     assert rewritten["origin_model_id"] == "testmodel-1"
     response = await client.post(f"{BASE}/{vid}/texts/{rewritten['id']}/establish")
     assert response.status_code == 200
@@ -657,7 +666,8 @@ async def test_model_draft_keeps_its_origin_and_needs_a_person(
     act_as(colleague)
     public = (await client.get(f"{BASE}/{vid}")).json()["published_text"]
     assert public["body"] == "Herschreven tekst."
-    assert public["model_assisted"] is True and public["model_id"] == "testmodel-1"
+    assert public["model_assisted"] is True
+    assert public["model_id"] == "testmodel-1"
     assert public["drafted_at"] is not None
 
 
@@ -712,7 +722,8 @@ async def test_template_upload_inspection_and_activation(
 ) -> None:
     act_as(beheerder)
     bundled = (await client.get("/api/form-templates/bundled-mappings")).json()
-    assert bundled and bundled[0]["mapping"]["fields"]
+    assert bundled
+    assert bundled[0]["mapping"]["fields"]
 
     # Inspection shows the fields and that the form is filled in, never values.
     response = await client.post(
@@ -742,9 +753,8 @@ async def test_template_upload_inspection_and_activation(
     response = await _upload(client, filled_form, test_mapping, clear_values="true")
     assert response.status_code == 201, response.text
     first = response.json()
-    assert (
-        first["is_active"] is True and first["uploaded_by_name"] == "Fictieve Beheerder"
-    )
+    assert first["is_active"] is True
+    assert first["uploaded_by_name"] == "Fictieve Beheerder"
 
     response = await _upload(client, blank_form, test_mapping)
     second = response.json()
@@ -754,7 +764,8 @@ async def test_template_upload_inspection_and_activation(
         second["id"]: True,
     }
     response = await client.post(f"/api/form-templates/{first['id']}/activate")
-    assert response.status_code == 200 and response.json()["is_active"] is True
+    assert response.status_code == 200
+    assert response.json()["is_active"] is True
     listed = (await client.get("/api/form-templates")).json()
     assert {t["id"]: t["is_active"] for t in listed} == {
         first["id"]: True,
@@ -807,7 +818,8 @@ async def test_request_form_download(
     assert status["file_name"] == "aanvraagformulier-vacature-backend-ontwikkelaar.pdf"
     open_sources = {field["source"] for field in status["open_fields"]}
     # The motivation was settled before the request, so the form has it.
-    assert "motivation" not in open_sources and "approver_name" in open_sources
+    assert "motivation" not in open_sources
+    assert "approver_name" in open_sources
     assert "requester_name" not in open_sources
 
     response = await client.get(f"{BASE}/{vid}/request-form")

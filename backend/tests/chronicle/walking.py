@@ -354,7 +354,7 @@ def _same_assignment(stand: dict[str, Any], seen: Seen, where: str) -> None:
 
 
 def _instant(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def _instants(quotes: list[dict[str, Any]]) -> list[dict[str, Any]]:

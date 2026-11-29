@@ -89,7 +89,7 @@ async def _colleagues(settings: Settings) -> list[WiesColleague]:
         ) from exc
 
 
-@router.get("/integrations/wies/role-proposals", response_model=RoleProposalList)
+@router.get("/integrations/wies/role-proposals")
 async def role_proposals(
     db: DbSession,
     settings: Settings = Depends(get_settings),
@@ -118,7 +118,7 @@ def _proposal(proposal: service.RoleProposal) -> dict[str, Any]:
     }
 
 
-@router.post("/integrations/wies/role-proposals", response_model=RoleProposalResult)
+@router.post("/integrations/wies/role-proposals")
 async def confirm_role_proposals(
     confirmation: RoleProposalConfirmation,
     db: DbSession,

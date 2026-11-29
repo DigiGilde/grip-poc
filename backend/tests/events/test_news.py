@@ -258,10 +258,10 @@ async def test_the_feed_never_shows_a_value_or_what_cannot_be_opened(
             )
             assert await access.may_know(event), (name, item["text"])
             # Scales, rates and amounts are never in a sentence.
-            assert "11" not in item["text"] and "12" not in item["text"].replace(
-                "2026", ""
-            )
-            assert "123456" not in str(item) and "1.234" not in str(item)
+            assert "11" not in item["text"]
+            assert "12" not in item["text"].replace("2026", "")
+            assert "123456" not in str(item)
+            assert "1.234" not in str(item)
             assert not words.CODE.search(item["text"]), item["text"]
     assert seen > 5
 
@@ -446,7 +446,8 @@ async def test_someone_who_may_not_know_who_gets_no_name(db_session, world, day)
     )
     feed = await news.read(db_session, access, relations, limit=50)
     joined = [item.text for item in feed.items if item.kind == "joined"]
-    assert joined and not any("Lot Lid" in text or "Cas" in text for text in joined)
+    assert joined
+    assert not any("Lot Lid" in text or "Cas" in text for text in joined)
     assert not any(item.kind == "scale" for item in feed.items)
 
 
@@ -467,7 +468,8 @@ async def test_the_cursor_pages_back_without_repeating(client, as_person, world,
         if cursor is None:
             break
     assert cursor is None
-    assert paged == everything and len(paged) == len(set(paged))
+    assert paged == everything
+    assert len(paged) == len(set(paged))
 
 
 async def test_new_is_what_came_after_the_reader_last_looked(
@@ -476,7 +478,8 @@ async def test_new_is_what_came_after_the_reader_last_looked(
     reader = world.beheerder
     first = await _feed(client, as_person, reader)
     # Never looked: nothing is marked, there is no count to chase.
-    assert first["new_count"] == 0 and not any(item["new"] for item in first["items"])
+    assert first["new_count"] == 0
+    assert not any(item["new"] for item in first["items"])
 
     assert (await as_person(reader).post("/api/updates/seen")).status_code == 204
     assert (await _feed(client, as_person, reader))["new_count"] == 0
@@ -504,7 +507,8 @@ async def test_new_is_what_came_after_the_reader_last_looked(
 
     await as_person(reader).post("/api/updates/seen")
     again = await _feed(client, as_person, reader)
-    assert again["new_count"] == 0 and not any(item["new"] for item in again["items"])
+    assert again["new_count"] == 0
+    assert not any(item["new"] for item in again["items"])
 
 
 async def test_reading_the_feed_is_not_logged_as_a_read_of_sensitive_data(

@@ -318,18 +318,22 @@ def build_tailored_prompt(draft_input: TailoredInput) -> tuple[str, str]:
     lines = [
         "Schrijf een concept voor een vacaturetekst op maat.",
         "",
-        "Schrijf precies deze onderdelen, in deze volgorde. Zet boven elk "
-        "onderdeel een regel '## ' met de kop zoals hieronder; het eerste "
-        "onderdeel zonder kop begint met '## Inleiding'.",
+        (
+            "Schrijf precies deze onderdelen, in deze volgorde. Zet boven elk "
+            "onderdeel een regel '## ' met de kop zoals hieronder; het eerste "
+            "onderdeel zonder kop begint met '## Inleiding'."
+        ),
     ]
     for section in draft_input.outline:
         heading = section.heading or "Inleiding"
         lines.append(f"- {heading} (ongeveer {section.words} woorden)")
     lines += [
         "",
-        "Een lijst schrijf je met een streepje per regel. Schrijf geen andere "
-        "onderdelen: wat de organisatie biedt, waar je komt te werken en hoe "
-        "je solliciteert staan al vast en komen er later bij.",
+        (
+            "Een lijst schrijf je met een streepje per regel. Schrijf geen andere "
+            "onderdelen: wat de organisatie biedt, waar je komt te werken en hoe "
+            "je solliciteert staan al vast en komen er later bij."
+        ),
         "",
         "<gegevens>",
         *(f"{label}: {value}" for label, value in facts),
@@ -352,9 +356,11 @@ def build_tailored_prompt(draft_input: TailoredInput) -> tuple[str, str]:
         lines += [
             "",
             f'<voorbeeld nummer="{number}" rol="{example.role}">',
-            "Dit is een standaardtekst van de organisatie. Neem de toon, de "
-            "opbouw en de lengte over. Neem de inhoud alleen over waar die "
-            "ook voor deze rol en deze opdracht klopt.",
+            (
+                "Dit is een standaardtekst van de organisatie. Neem de toon, de "
+                "opbouw en de lengte over. Neem de inhoud alleen over waar die "
+                "ook voor deze rol en deze opdracht klopt."
+            ),
             example.text.strip()[:MAX_EXAMPLE_CHARS],
             "</voorbeeld>",
         ]
@@ -445,17 +451,21 @@ def build_passage_prompt(passage: PassageInput) -> tuple[str, str]:
     if passage.assignment_name:
         facts.append(("Opdracht", passage.assignment_name.strip()))
     lines = [
-        "In de vacaturetekst hieronder staat één plek open, gemarkeerd met "
-        f"{PASSAGE_MARK}. Schrijf alleen de tekst voor die plek.",
+        (
+            "In de vacaturetekst hieronder staat één plek open, gemarkeerd met "
+            f"{PASSAGE_MARK}. Schrijf alleen de tekst voor die plek."
+        ),
         "",
         "<gevraagd>",
         passage.asked.strip(),
         "</gevraagd>",
         "",
-        "Geef alleen de passage terug: lopende tekst die past in de zin of "
-        "alinea eromheen, zonder kop, zonder lijst, zonder aanhalingstekens "
-        "en zonder toelichting. Noem de interne naam van de opdracht niet; "
-        "beschrijf het team of product in gewone woorden.",
+        (
+            "Geef alleen de passage terug: lopende tekst die past in de zin of "
+            "alinea eromheen, zonder kop, zonder lijst, zonder aanhalingstekens "
+            "en zonder toelichting. Noem de interne naam van de opdracht niet; "
+            "beschrijf het team of product in gewone woorden."
+        ),
         "",
         "<gegevens>",
         *(f"{label}: {value}" for label, value in facts),

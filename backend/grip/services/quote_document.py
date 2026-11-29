@@ -311,8 +311,10 @@ def _font_faces(letterhead: Letterhead) -> str:
         return ""
     regular = (letterhead.font_dir / "RijksSansWeb-Regular.woff2").as_uri()
     rules = [
-        '@font-face { font-family: "RijksSans"; font-style: normal; '
-        f'src: url("{regular}") format("woff2"); }}'
+        (
+            '@font-face { font-family: "RijksSans"; font-style: normal; '
+            f'src: url("{regular}") format("woff2"); }}'
+        )
     ]
     italic = letterhead.font_dir / "RijksSansWeb-Italic.woff2"
     if italic.is_file():
@@ -862,7 +864,7 @@ def _find_homebrew_libraries() -> None:
         found = original(name)
         if found:
             return found
-        stem = name[3:] if name.startswith("lib") else name
+        stem = name.removeprefix("lib")
         for directory in ("/opt/homebrew/lib", "/usr/local/lib"):
             for candidate in (
                 f"lib{stem}.dylib",
@@ -924,7 +926,7 @@ def render_quote_pdf(snapshot: dict[str, Any], context: QuoteDocumentContext) ->
     try:
         from weasyprint import HTML
     except (OSError, ImportError) as exc:
-        raise DocumentEngineError() from exc
+        raise DocumentEngineError from exc
     html = render_quote_html(snapshot, context)
     # An embedded typeface is written with "now" as its modification time
     # unless this variable says otherwise; with it the file is the same on

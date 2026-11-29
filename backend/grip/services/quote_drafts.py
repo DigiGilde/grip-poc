@@ -765,7 +765,7 @@ async def draft_section(
     # Not under the lock on the stream: the model call would hold it. Saving
     # asks again, under the lock.
     if await dossier_closed(session, assignment.id):
-        raise DossierClosedError()
+        raise DossierClosedError
     content, _ = await read_draft(session, assignment)
     section = _find(content, key)
     if not section["draftable"] or section["with_costs"]:

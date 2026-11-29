@@ -218,7 +218,8 @@ async def test_a_planner_gets_the_time_in_fte_and_no_money(as_person, world):
     time = body["time"]
     assert time["person_count"] == 3
     assert len(time["months"]) == 4
-    assert "free_fte" in time and "free_fte" in time["months"][0]
+    assert "free_fte" in time
+    assert "free_fte" in time["months"][0]
     assert "cents" not in response.text
     assert "unvalued_count" not in response.text
 

@@ -126,7 +126,7 @@ async def _usage(
         .where(BudgetLine.role_id.in_(ids))
         .group_by(BudgetLine.role_id)
     )
-    return {role_id: count for role_id, count in rows.all()}
+    return dict(rows.all())
 
 
 async def list_roles(

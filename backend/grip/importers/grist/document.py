@@ -28,7 +28,7 @@ import struct
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 TABLES_META = "_grist_Tables"
 COLUMNS_META = "_grist_Tables_column"
@@ -262,7 +262,7 @@ class GristDocument:
     def close(self) -> None:
         self._db.close()
 
-    def __enter__(self) -> GristDocument:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

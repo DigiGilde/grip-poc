@@ -134,7 +134,7 @@ def _canonicalise_quotes(connection: sa.Connection) -> None:
         ):
             cited = connection.execute(
                 sa.text(
-                    f"UPDATE {table} SET quote_hash = :new "  # noqa: S608
+                    f"UPDATE {table} SET quote_hash = :new "
                     "WHERE quote_id = :id AND quote_hash = :old RETURNING id"
                 ),
                 {"new": new_hash, "old": old_hash, "id": quote_id},

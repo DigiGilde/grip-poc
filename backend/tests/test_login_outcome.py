@@ -61,7 +61,8 @@ async def test_an_absent_verified_claim_is_not_a_verified_address(
     match = await match_login(
         db_session, sub=SSO_SUB, email="collega@example.org", email_verified=None
     )
-    assert match.person is None and match.refusal == REFUSED_EMAIL_UNVERIFIED
+    assert match.person is None
+    assert match.refusal == REFUSED_EMAIL_UNVERIFIED
     assert person.oidc_subject is None
 
 
@@ -73,12 +74,14 @@ async def test_the_address_matches_whatever_its_case(db_session, create_person):
         email=" VOOR.achternaam@voorbeeld.EXAMPLE ",
         email_verified=True,
     )
-    assert match.person is person and match.rule == MATCHED_BY_EMAIL
+    assert match.person is person
+    assert match.rule == MATCHED_BY_EMAIL
     again = await match_login(
         db_session, sub=SSO_SUB, email="iets@anders.example", email_verified=False
     )
     # Bound by subject: a later change of address at the provider is harmless.
-    assert again.person is person and again.rule == MATCHED_BY_SUBJECT
+    assert again.person is person
+    assert again.rule == MATCHED_BY_SUBJECT
 
 
 async def test_a_changed_subject_for_a_known_address_binds_nothing(
@@ -88,7 +91,8 @@ async def test_a_changed_subject_for_a_known_address_binds_nothing(
     match = await match_login(
         db_session, sub="tweede-sub", email="collega@example.org", email_verified=True
     )
-    assert match.person is None and match.candidate is person
+    assert match.person is None
+    assert match.candidate is person
     assert person.oidc_subject == "eerste-sub"
 
 
@@ -221,7 +225,8 @@ async def test_a_refused_login_is_on_record_with_its_reason(
     response = await auth_routes.callback(_request(session), db_session, _settings())
 
     assert response.headers["location"].endswith("login_error=geen_toegang")
-    assert "person_id" not in session and "access_token" not in session
+    assert "person_id" not in session
+    assert "access_token" not in session
     (event,) = await _events(db_session)
     assert event.type == "login.refused"
     assert event.payload == {
@@ -284,7 +289,8 @@ def test_the_report_gives_shapes_and_never_values():
     assert "email: <7 tekens>@Voorbeeld.example (bevat hoofdletters)" in report
     assert "sub: urn:collab:person:voorbeeld.example:<6 tekens>" in report
     assert "email_verified: true" in report
-    assert "Voorbeelddienst" in report and "00000001" in report
+    assert "Voorbeelddienst" in report
+    assert "00000001" in report
     assert "JA: auth_time is 42 seconden nieuwer" in report
     assert "geen persoon met dit e-mailadres" in report
 

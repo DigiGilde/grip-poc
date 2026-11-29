@@ -129,7 +129,7 @@ def _renderer(codes: set[str]) -> Callable[[str, int], str]:
     md = new_markdown()
 
     def link(href: str) -> str | None:
-        if href.startswith("#") or href.startswith(("http://", "https://", "mailto:")):
+        if href.startswith(("#", "http://", "https://", "mailto:")):
             return href
         local = PERSONA_LINK.fullmatch(href)
         if local:

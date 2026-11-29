@@ -43,7 +43,7 @@ def _squash(formula: str) -> str:
     return re.sub(r"\s+", "", formula)
 
 
-_DATEDIF = re.compile(r"DATEDIF\((?P<args>[^)]*)\)", re.I)
+_DATEDIF = re.compile(r"DATEDIF\((?P<args>[^)]*)\)", re.IGNORECASE)
 
 
 def classify_partial_months(formula: str) -> tuple[PartialMonths | None, str]:
@@ -58,8 +58,10 @@ def classify_partial_months(formula: str) -> tuple[PartialMonths | None, str]:
         if unit == "M" and re.search(r"\+1(?!\d)", rest):
             return (
                 PartialMonths.GRIST_DATEDIF,
-                'Aantal maanden is DATEDIF(start, eind, "M") + 1; elke maand telt '
-                "volledig.",
+                (
+                    'Aantal maanden is DATEDIF(start, eind, "M") + 1; elke maand telt '
+                    "volledig."
+                ),
             )
         if unit == "M":
             return None, 'DATEDIF met "M" zonder + 1: een maand minder dan verwacht.'
@@ -73,8 +75,10 @@ def classify_partial_months(formula: str) -> tuple[PartialMonths | None, str]:
     ):
         return (
             PartialMonths.WHOLE_MONTHS,
-            "Telt kalendermaanden uit jaar en maand; elke geraakte maand telt "
-            "volledig.",
+            (
+                "Telt kalendermaanden uit jaar en maand; elke geraakte maand telt "
+                "volledig."
+            ),
         )
     if "monthrange" in flat or re.search(r"\.days\b", flat):
         return (

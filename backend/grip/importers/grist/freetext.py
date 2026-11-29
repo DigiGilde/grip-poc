@@ -51,25 +51,27 @@ _MONTHS = {
 }
 _MONTH_ALT = "|".join(sorted(_MONTHS, key=len, reverse=True))
 
-_BAND = re.compile(r"schaal\s*(?P<low>\d{1,2})\s*/\s*(?P<high>\d{1,2})", re.I)
-_SINGLE = re.compile(r"schaal\s*(?P<scale>\d{1,2})(?!\s*/|\d)", re.I)
-_BILLS_AT = re.compile(r"reken(?:t|en)?\s+met\s+(?:schaal\s*)?(?P<scale>\d{1,2})", re.I)
-_UNSURE = re.compile(r"(niet\s+(?:100\s*%\s+)?zeker|onbekend|\?)", re.I)
-_FTE = re.compile(r"(?P<fte>\d+(?:[.,]\d+)?)\s*fte\b", re.I)
-_PCT_FTE = re.compile(r"(?P<pct>\d{1,3})\s*%", re.I)
-_FROM_QUARTER = re.compile(r"(?:vanaf\s+)?\bQ(?P<q>[1-4])\b", re.I)
-_UNTIL_QUARTER = re.compile(r"(?:t/m|tot en met|tot)\s+Q(?P<q>[1-4])\b", re.I)
+_BAND = re.compile(r"schaal\s*(?P<low>\d{1,2})\s*/\s*(?P<high>\d{1,2})", re.IGNORECASE)
+_SINGLE = re.compile(r"schaal\s*(?P<scale>\d{1,2})(?!\s*/|\d)", re.IGNORECASE)
+_BILLS_AT = re.compile(
+    r"reken(?:t|en)?\s+met\s+(?:schaal\s*)?(?P<scale>\d{1,2})", re.IGNORECASE
+)
+_UNSURE = re.compile(r"(niet\s+(?:100\s*%\s+)?zeker|onbekend|\?)", re.IGNORECASE)
+_FTE = re.compile(r"(?P<fte>\d+(?:[.,]\d+)?)\s*fte\b", re.IGNORECASE)
+_PCT_FTE = re.compile(r"(?P<pct>\d{1,3})\s*%", re.IGNORECASE)
+_FROM_QUARTER = re.compile(r"(?:vanaf\s+)?\bQ(?P<q>[1-4])\b", re.IGNORECASE)
+_UNTIL_QUARTER = re.compile(r"(?:t/m|tot en met|tot)\s+Q(?P<q>[1-4])\b", re.IGNORECASE)
 _FROM_MONTH = re.compile(
     rf"(?:vanaf|start(?:\s+per)?|per)\s+(?:(?P<day>\d{{1,2}})\s+)?(?P<month>{_MONTH_ALT})\b",
-    re.I,
+    re.IGNORECASE,
 )
 _UNTIL_MONTH = re.compile(
     rf"(?:t/m|tot en met|tot)\s+(?:(?P<day>\d{{1,2}})\s+)?(?P<month>{_MONTH_ALT})\b",
-    re.I,
+    re.IGNORECASE,
 )
-_AMOUNT_K = re.compile(r"(?<![\w.,])(?P<n>\d+(?:[.,]\d+)?)\s*k\b", re.I)
+_AMOUNT_K = re.compile(r"(?<![\w.,])(?P<n>\d+(?:[.,]\d+)?)\s*k\b", re.IGNORECASE)
 _AMOUNT_EURO = re.compile(r"€\s*(?P<n>\d[\d.]*(?:,\d{1,2})?)")
-_FIXED_WORD = re.compile(r"\bstelpost\b", re.I)
+_FIXED_WORD = re.compile(r"\bstelpost\b", re.IGNORECASE)
 _YEAR_SUFFIX = re.compile(r"^(?P<base>.+?)[\s\-_]+(?P<year>20\d{2})\s*$")
 
 

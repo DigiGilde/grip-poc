@@ -100,8 +100,10 @@ def test_every_level_of_both_branches_is_in_the_block_with_its_relation() -> Non
         '  - implementeert het doel "Diensten hergebruiken bouwstenen"',
         '    - volgt uit de politieke input (motie, 12345-67) "Motie over hergebruik"',
         '    - draagt bij aan het doel "In een keer goed"',
-        "      - volgt uit de politieke input (coalitieakkoord) "
-        '"Passage over dienstverlening"',
+        (
+            "      - volgt uit de politieke input (coalitieakkoord) "
+            '"Passage over dienstverlening"'
+        ),
         "  - verwijst naar een node in het corpus Ander Ministerie",
     ):
         assert line in text.splitlines(), line
@@ -138,7 +140,8 @@ def test_the_budget_drops_descriptions_far_away_first_and_says_so() -> None:
     text = tight.text
     assert len(text) <= 760
     # Titles, kinds and relations of every level stay.
-    assert '"In een keer goed"' in text and '"Motie over hergebruik"' in text
+    assert '"In een keer goed"' in text
+    assert '"Motie over hergebruik"' in text
     # The political origin keeps its description before anything else does.
     assert "Verzoekt de regering hergebruik de norm te maken." in text
     assert "De overheid regelt het in een keer goed." in text
@@ -210,9 +213,8 @@ def test_a_long_description_is_trimmed_at_a_word() -> None:
     long = _node("x", "doel", "Lang doel", "woord " * 400)
     brief = context_brief.build([context_brief.LinkedNode(node=long)])
     line = next(line for line in brief.lines if "Omschrijving" in line)
-    assert (
-        line.endswith("[…]") and len(line) < context_brief.NODE_DESCRIPTION_CHARS + 40
-    )
+    assert line.endswith("[…]")
+    assert len(line) < context_brief.NODE_DESCRIPTION_CHARS + 40
 
 
 def test_nothing_without_context() -> None:
@@ -267,23 +269,25 @@ async def test_fetching_says_what_became_of_asking() -> None:
     used = await context_fetch.for_assignment(
         None, assignment, corpus=_Corpus(), reachable=True
     )
-    assert used.state == "used" and used.lines[0].startswith("Contextnode 1")
+    assert used.state == "used"
+    assert used.lines[0].startswith("Contextnode 1")
 
     none = await context_fetch.for_assignment(
         None, _Assignment([]), corpus=_Corpus(), reachable=True
     )
-    assert none.state == "none" and none.lines == ()
+    assert none.state == "none"
+    assert none.lines == ()
 
     for corpus, reachable in ((_Corpus(), False), (_Corpus(fail=True), True)):
         gone = await context_fetch.for_assignment(
             None, assignment, corpus=corpus, reachable=reachable
         )
-        assert gone.state == "unreachable" and gone.lines == ()
+        assert gone.state == "unreachable"
+        assert gone.lines == ()
 
     # The node without its chain is still worth having.
     alone = await context_fetch.for_assignment(
         None, assignment, corpus=_Corpus(fail_chain=True), reachable=True
     )
-    assert alone.state == "used" and "Waar dit uit voortkomt" not in "\n".join(
-        alone.lines
-    )
+    assert alone.state == "used"
+    assert "Waar dit uit voortkomt" not in "\n".join(alone.lines)

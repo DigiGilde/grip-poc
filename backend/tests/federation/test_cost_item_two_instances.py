@@ -240,7 +240,8 @@ async def test_request_create_read_book_and_change(instances):
         assert owned is not None
         assert (owned.description, owned.budgeted_cents) == ("Zaal en catering", 450000)
         requester = await db.get(Organisation, owned.requester_organisation_id)
-        assert requester is not None and requester.instance_uri == client.base_uri
+        assert requester is not None
+        assert requester.instance_uri == client.base_uri
         (expected,) = await CostRepository(db).invoice_lines([owned.id])
         assert (expected.kind, expected.amount_cents, expected.period) == (
             "estimate",
@@ -363,7 +364,8 @@ async def test_what_cannot_be_read_does_not_count(instances):
     try:
         overview = await _overview(client, item_id)
         assert overview.reference.state is ReferenceState.UNREACHABLE
-        assert overview.budgeted_cents is None and not overview.counts
+        assert overview.budgeted_cents is None
+        assert not overview.counts
         line = await _line_figures(client, assignment_id)
         assert (line.coverage_cents, line.incomplete_by) == (0, (GILDE,))
         async with client.session() as db:
@@ -402,11 +404,13 @@ async def test_what_is_passed_on_says_what_could_not_be_read(instances, monkeypa
                 db, peer, {"assignmentId": assignment_id, "year": 2026}
             )
             handover = await providers.get_handover_costs(db, peer, {"year": 2026})
-        assert usage is not None and handover is not None
+        assert usage is not None
+        assert handover is not None
         return terms.to_contract(usage), terms.to_contract(handover)
 
     usage, handover = await passed_on()
-    assert "onvolledig_door" not in usage and "onvolledig_door" not in handover
+    assert "onvolledig_door" not in usage
+    assert "onvolledig_door" not in handover
     assert [r["omschrijving"] for r in handover["resultaten"]] == ["Zaal en catering"]
 
     reachable, client.outway = client.outway, _unreachable(client)
@@ -730,7 +734,8 @@ async def test_a_request_is_bound_to_the_calling_peer(instances):
     assert response.status_code == 201, response.text
     async with contractor.session() as db:
         item = await CostRepository(db).by_reference_uri(own)
-        assert item is not None and item.description == "Zaal voor een bijeenkomst"
+        assert item is not None
+        assert item.description == "Zaal voor een bijeenkomst"
         # Neither does the service take a reference of another organisation.
         other = await from_reference(
             db, {"name": "Ander voorbeeld", "instance_uri": OTHER_BASE}
