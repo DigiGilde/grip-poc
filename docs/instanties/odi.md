@@ -12,7 +12,9 @@ ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het
 - **Beleidsverantwoordelijke (opdrachtgever):** de DG of directeur die ODI om werk vraagt. In de demo is dat het ministerie met de opdracht Uitvoering MOZa voorbeeld 2026.
 - **Eindverantwoordelijke (opdrachtnemer):** de hoogste ambtenaar van ODI, in de demo Arjan Agentschap. Die is verantwoordelijk voor de uitvoering, het financieel beheer en de bedrijfsvoering.
 
-In grip staat alleen de rol van beleidsverantwoordelijke: het ministerie is opdrachtgever van ODI. De eigenaar leest de begroting en de cijfers van ODI niet mee. Wie bij BZK waarover beslist, staat bij [het ministerie](bzk.md).
+In grip staan de rollen van beleidsverantwoordelijke en continuïteitsverantwoordelijke. Het ministerie is opdrachtgever van ODI, en BZK is in grip ook de eigenaar van ODI ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Alleen de continuïteitsverantwoordelijke leest dan mee: de opdrachten waarvan BZK de opdrachtgever is per stuk, de andere opdrachten van ODI in totalen. De begroting, de tarieven, het jaarplan en de jaarrekening keurt hij buiten grip goed. Wie bij BZK waarover beslist, staat bij [het ministerie](bzk.md).
+
+**Merken.** ODI werkt onder meer merken. Een merk zonder eigen grip, zoals de Rijksconsultants bij de echte ODI, is in grip een eenheid onder ODI: een organisatie met ODI als bovenliggende en zonder instantie-adres. In de demo zijn dat Rijksconsultants voorbeeld en Intercoach voorbeeld. DigiGilde heeft een eigen grip en is daarom een dochter; haar werk telt niet mee in wat BZK als eigenaar ziet.
 
 **De afgesproken route voor het werk van BZK (ontwerp, niet gebouwd)**
 
@@ -25,14 +27,16 @@ In grip staat alleen de rol van beleidsverantwoordelijke: het ministerie is opdr
 
 ## Hoort bij
 
-- **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld, en in het echt is BZK de eigenaar; in grip is het ministerie opdrachtgever, geen moeder.
+- **Moeder:** geen moeder in de demo. In het personaboek hangt ODI onder het Ministerie van BZK voorbeeld. In grip is het ministerie de eigenaar en opdrachtgever, geen moeder.
+- **Eigenaar:** [Ministerie van BZK voorbeeld](bzk.md)
 - **Dochters:** [DigiGilde voorbeeld](digigilde.md)
 
 ## Koppelingen
 
-**[Ministerie van BZK voorbeeld](bzk.md): opdrachtgever of opdrachtnemer (`counterpart`)**
+**[Ministerie van BZK voorbeeld](bzk.md): eigenaar (`owner`)**
 
-- Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en vraagt de stand op als iemand daar de opdracht opent.
+- Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en vraagt de stand op als iemand daar de opdracht opent. Een eigenaar geldt ook als tegenpartij.
+- Als eigenaar haalt het ministerie het overzicht op (`getOwnerOverview`): de opdrachten waarvan BZK de opdrachtgever is per stuk, met de bedragen, ook zonder financiële inzage. Van de andere opdrachten waarvan ODI of een merk de opdrachtnemer is, alleen aantallen per soort opdrachtgever (overheid en derden) en per merk. Alleen een merk heeft bedragen, en een merk met één of twee lopende opdrachten met een bedrag niet. Zolang de verborgen merken samen één of twee van zulke opdrachten hebben, verliest ook het kleinste andere merk zijn bedragen ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 **[DigiGilde voorbeeld](digigilde.md): dochter (`child`)**
 
@@ -66,7 +70,15 @@ Dataset `odi`.
 - Uitvoering MOZa voorbeeld 2026, van het Ministerie van BZK voorbeeld, heel 2026. Eén regel: Inzet DigiGilde voorbeeld via ODI voorbeeld (€ 300.000). Offerte van 1 december 2025, akkoord op 15 december 2025. Eigenaar Dilara. De opdracht is in uitvoering.
 - ODI heeft geen tariefkaart en geeft DigiGilde in grip geen opdracht.
 
-**Organisaties:** ODI voorbeeld, Voorbeeldgilde als dochter, en het Ministerie van BZK voorbeeld.
+**Opdrachten van andere opdrachtgevers**, op papier overeengekomen, elk een heel jaar en met één vaste regel, eigenaar Dilara
+
+- Voor ODI zelf, van het Ministerie van EZK voorbeeld: Inrichting dienstverlening EZK voorbeeld 2026 (€ 120.000), Advies datastrategie EZK voorbeeld 2026 (€ 65.000) en Ondersteuning aanbesteding EZK voorbeeld 2026 (€ 48.000). In uitvoering.
+- Voor Rijksconsultants voorbeeld, van het Ministerie van EZK voorbeeld: Verandertraject EZK voorbeeld 2026 (€ 90.000), Organisatieadvies EZK voorbeeld 2026 (€ 55.000) en Interimmanagement EZK voorbeeld 2026 (€ 140.000). Van Stichting Publieke Waarde voorbeeld: Strategisch advies Publieke Waarde voorbeeld 2026 (€ 30.000) en Verkenning governance Publieke Waarde voorbeeld 2027 (€ 25.000). Alle in uitvoering, op de verkenning na: daarvan staat de offerte nog open.
+- Voor Intercoach voorbeeld, van Stichting Publieke Waarde voorbeeld: Coachingstraject Publieke Waarde voorbeeld 2026 (€ 18.000). In uitvoering.
+
+Wat BZK als eigenaar ziet: Uitvoering MOZa voorbeeld 2026 per stuk. Per soort opdrachtgever: overheid 6 lopend, derden 2 lopend en 1 potentieel. Per merk: Rijksconsultants voorbeeld met 4 lopend, 1 potentieel en de bedragen; Intercoach voorbeeld (1 lopend) en ODI voorbeeld zelf (3 lopend) zonder bedragen. Intercoach is klein, en ODI is het kleinste andere merk.
+
+**Organisaties:** ODI voorbeeld, Voorbeeldgilde als dochter, de merken Rijksconsultants voorbeeld en Intercoach voorbeeld, het Ministerie van BZK voorbeeld, het Ministerie van EZK voorbeeld en Stichting Publieke Waarde voorbeeld, die geen TOOI-URI heeft.
 
 ## Op de demo-omgeving
 

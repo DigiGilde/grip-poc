@@ -69,6 +69,7 @@ Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, beslui
 | [0063](0063-een-mandaat-volgt-uit-regeling-en-functie.md) | Een mandaat volgt uit regeling en functie | voorgesteld |
 | [0064](0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md) | Een moeder leest de opdrachten van haar dochters live onder Geld | voorgesteld |
 | [0065](0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md) | Een mandaat volgt uit het mandaatbesluit en de keten van ondermandaat | voorgesteld |
+| [0066](0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md) | De eigenaar van een agentschap leest de eigen opdrachten en totalen | voorgesteld |
 
 ## Welke besluiten later zijn bijgesteld
 

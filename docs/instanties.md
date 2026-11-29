@@ -4,14 +4,14 @@ Grip draait per organisatie een eigen instantie: een eigen database, eigen mense
 
 ## De keten
 
-`└──` is een dochter van de instantie erboven, `→` een opdracht of kostenpost die de instantie geeft. De letter is de peer in FSC.
+`└──` is een dochter van de instantie erboven, `◆` een agentschap waarvan de instantie erboven de eigenaar is, `→` een opdracht of kostenpost die de instantie geeft. De letter is de peer in FSC.
 
 ```
 GDI voorbeeld                                  peer g   keurt het programma MOZa goed
   → Ministerie van BZK voorbeeld               peer b   gedelegeerd opdrachtgever namens GDI
       └── MOZa voorbeeld                       peer d   programma, krijgt het programmabudget als opdracht
             → DigiGilde voorbeeld                       voert een kostenpost voor het programma uit
-      → ODI voorbeeld                          peer o   opdrachtnemer van de uitvoering, agentschap
+      ◆ ODI voorbeeld                          peer o   agentschap, BZK is eigenaar; opdrachtnemer van de uitvoering
           └── DigiGilde voorbeeld              peer a   merk van ODI, doet het werk (nog niet in grip)
 
 Ministerie van EZK voorbeeld                   peer z   moeder van NLDD
@@ -20,6 +20,7 @@ Ministerie van EZK voorbeeld                   peer z   moeder van NLDD
 ```
 
 - DigiGilde voorbeeld staat drie keer in de boom. Het is één instantie, met drie verhoudingen.
+- BZK is de eigenaar van ODI en ook opdrachtgever van de uitvoering. Als eigenaar leest alleen de continuïteitsverantwoordelijke mee: de opdrachten van BZK aan ODI per stuk, en de andere opdrachten van ODI in totalen per soort opdrachtgever en per merk ([ADR 0066](adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Een merk is een eenheid van ODI zonder eigen grip, zoals Rijksconsultants voorbeeld en Intercoach voorbeeld; DigiGilde heeft een eigen grip en is daarom een dochter.
 - Dat ODI het werk voor MOZa door DigiGilde laat doen, staat nog niet in grip. De afgesproken route is ontwerp: BZK vraagt DigiGilde als merk van ODI, ODI is de opdrachtnemer op de offerte, en het werk staat in de grip van DigiGilde, zonder tweede opdracht van ODI aan DigiGilde ([ODI voorbeeld](instanties/odi.md)).
 
 ## De zeven
@@ -28,10 +29,10 @@ Ministerie van EZK voorbeeld                   peer z   moeder van NLDD
 |---|---|---|---|---|
 | [NLDD voorbeeld](instanties/nldd.md) | Dienst | Opdrachtgever van DigiGilde | [Ministerie van EZK voorbeeld](instanties/ezk.md) | [NLDD-DIR](personas/NLDD-DIR.md), [NLDD-TRJ](personas/NLDD-TRJ.md), [NLDD-BEH](personas/NLDD-BEH.md) |
 | [Ministerie van EZK voorbeeld](instanties/ezk.md) | Ministerie | Moeder van NLDD | geen | [EZK-DG](personas/EZK-DG.md), [EZK-FEZ](personas/EZK-FEZ.md), [EZK-BEH](personas/EZK-BEH.md) |
-| [Ministerie van BZK voorbeeld](instanties/bzk.md) | Ministerie | Gedelegeerd opdrachtgever namens GDI, opdrachtgever van MOZa en ODI, moeder van MOZa | geen | [MIN-DG](personas/MIN-DG.md), [MIN-DIR](personas/MIN-DIR.md), [MIN-BEL](personas/MIN-BEL.md), [MIN-FEZ](personas/MIN-FEZ.md), [MIN-ADM](personas/MIN-ADM.md), [MIN-CIO](personas/MIN-CIO.md), [MIN-BEH](personas/MIN-BEH.md) |
+| [Ministerie van BZK voorbeeld](instanties/bzk.md) | Ministerie | Gedelegeerd opdrachtgever namens GDI, opdrachtgever van MOZa en ODI, moeder van MOZa, eigenaar van ODI | geen | [MIN-DG](personas/MIN-DG.md), [MIN-DIR](personas/MIN-DIR.md), [MIN-BEL](personas/MIN-BEL.md), [MIN-FEZ](personas/MIN-FEZ.md), [MIN-ADM](personas/MIN-ADM.md), [MIN-CIO](personas/MIN-CIO.md), [MIN-BEH](personas/MIN-BEH.md) |
 | [GDI voorbeeld](instanties/gdi.md) | Programmeringsraad | Keurt het programma goed, legt het opdrachtgeverschap bij BZK | geen | [GDI-VZ](personas/GDI-VZ.md), [GDI-SEC](personas/GDI-SEC.md), [GDI-BEH](personas/GDI-BEH.md) |
 | [MOZa voorbeeld](instanties/moza.md) | Programma | Opdrachtnemer van BZK, opdrachtgever van leveranciers | [Ministerie van BZK voorbeeld](instanties/bzk.md) | [PRG-DIR](personas/PRG-DIR.md), [PRG-CTRL](personas/PRG-CTRL.md), [PRG-SEC](personas/PRG-SEC.md), [PRG-PO](personas/PRG-PO.md), [PRG-TEAM](personas/PRG-TEAM.md), [PRG-BEH](personas/PRG-BEH.md) |
-| [ODI voorbeeld](instanties/odi.md) | Agentschap | Opdrachtnemer van BZK voor de uitvoering van MOZa | geen | [ODI-AD](personas/ODI-AD.md), [ODI-DIG](personas/ODI-DIG.md), [ODI-BV](personas/ODI-BV.md), [ODI-BC](personas/ODI-BC.md), [ODI-BEH](personas/ODI-BEH.md) |
+| [ODI voorbeeld](instanties/odi.md) | Agentschap | Opdrachtnemer van BZK voor de uitvoering van MOZa, en van andere opdrachtgevers; BZK is eigenaar | geen | [ODI-AD](personas/ODI-AD.md), [ODI-DIG](personas/ODI-DIG.md), [ODI-BV](personas/ODI-BV.md), [ODI-BC](personas/ODI-BC.md), [ODI-BEH](personas/ODI-BEH.md) |
 | [DigiGilde voorbeeld](instanties/digigilde.md) | Merk van ODI | Opdrachtnemer van NLDD, uitvoerder voor MOZa | [ODI voorbeeld](instanties/odi.md) | [GLD-MGR](personas/GLD-MGR.md), [GLD-PGM](personas/GLD-PGM.md), [GLD-ACC](personas/GLD-ACC.md), [GLD-EIG](personas/GLD-EIG.md), [GLD-PLAN](personas/GLD-PLAN.md), [GLD-VAK](personas/GLD-VAK.md), [GLD-DEV](personas/GLD-DEV.md), [GLD-GOED](personas/GLD-GOED.md), [GLD-BEH](personas/GLD-BEH.md) |
 
 De Voorbeeldbeheerorganisatie ([BHO-SVC](personas/BHO-SVC.md), [BHO-PM](personas/BHO-PM.md)) heeft geen eigen grip en staat daarom niet in dit boek.
