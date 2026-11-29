@@ -394,6 +394,24 @@ class SqlRelationSource:
         )
         return outcome
 
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        from grip.models.purchase_invoice import PurchaseInvoice
+        from grip.services import purchase_invoices
+
+        async def ask() -> str | None:
+            invoice = await self._db.get(PurchaseInvoice, invoice_id)
+            if invoice is None:
+                return None
+            found = await purchase_invoices.authority(
+                self._db, invoice, person_id, clock.today()
+            )
+            return f"mandate:{found.basis}" if found is not None else None
+
+        reason: str | None = await self._once(
+            ("invoice_authority", person_id, invoice_id), ask
+        )
+        return reason
+
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         from grip.mandates import service
 

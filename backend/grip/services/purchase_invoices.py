@@ -330,6 +330,16 @@ async def authority(
     return Authority(outcome) if outcome is not None else None
 
 
+async def responsible_id(session: AsyncSession, invoice: PurchaseInvoice) -> UUID:
+    return await _responsible_id(session, invoice)
+
+
+async def derived_approver(
+    session: AsyncSession, invoice: PurchaseInvoice, day: date
+) -> approval.Approver:
+    return await _derived_approver(session, invoice, day)
+
+
 async def _derived_approver(
     session: AsyncSession, invoice: PurchaseInvoice, day: date
 ) -> approval.Approver:

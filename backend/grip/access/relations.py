@@ -103,6 +103,11 @@ class RelationSource(Protocol):
         """
         ...
 
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        """Why the person may approve the purchase invoice today (the ground of
+        the mandate), or None when they may not or the engine cannot say."""
+        ...
+
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         """The person's mandate today for accepting a quote, with its maximum.
 
@@ -253,6 +258,8 @@ class InMemoryRelationSource:
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
     )
+    # (person_id, invoice_id) -> the ground; absent means no authority.
+    invoice_authorities: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
     # person_id -> the persons in each of his chains, from position 0 down.
@@ -343,6 +350,9 @@ class InMemoryRelationSource:
         self, person_id: UUID, quote_id: UUID
     ) -> MandateOutcome | None:
         return self.quote_mandates.get((person_id, quote_id))
+
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        return self.invoice_authorities.get((person_id, invoice_id))
 
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         return self.mandate_reaches.get(person_id)
