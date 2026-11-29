@@ -79,6 +79,18 @@ FACT_NAMES = frozenset(
         "quote_received",
         "quote_rejected",
         "rates_established",
+        "afkeuring_overruled",
+        "afkeuring_teruggenomen",
+        "afwezigheid_gewijzigd",
+        "afwezigheid_vastgelegd",
+        "akkoord_gevraagd",
+        "inkoopfactuur_afgekeurd",
+        "inkoopfactuur_betaald",
+        "inkoopfactuur_goedgekeurd",
+        "inkoopfactuur_ingetrokken",
+        "inkoopfactuur_opgevoerd",
+        "inkoopfactuur_vervangen",
+        "prestatie_verklaard",
     }
 )
 

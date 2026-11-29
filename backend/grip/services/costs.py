@@ -331,6 +331,31 @@ async def delete_invoice_line(
     await session.flush()
 
 
+async def drop_invoice_line_of(
+    session: AsyncSession, purchase_invoice_id: UUID, *, actor: Person | None
+) -> None:
+    """Remove the line a purchase invoice wrote, when it has written one."""
+    line = (
+        await session.execute(
+            select(InvoiceLine).where(
+                InvoiceLine.purchase_invoice_id == purchase_invoice_id
+            )
+        )
+    ).scalar_one_or_none()
+    if line is None:
+        return
+    record_audit(
+        session,
+        actor=actor,
+        action=DELETE,
+        entity="invoice_line",
+        entity_id=line.id,
+        old_value=audit_fields(line, _INVOICE_FIELDS),
+    )
+    await session.delete(line)
+    await session.flush()
+
+
 async def set_coverage(
     session: AsyncSession,
     cost_item_id: UUID,
