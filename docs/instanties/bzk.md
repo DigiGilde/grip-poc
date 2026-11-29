@@ -53,7 +53,7 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 
 - Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent. Een agentschap geldt ook als tegenpartij.
 - De uitputting als iemand erom vraagt. Als eigenaar leest het ministerie de bedragen van zijn eigen opdrachten aan ODI ook zonder financiële inzage.
-- De koppeling noemt de functie van de continuïteitsverantwoordelijke: plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk. De bootstrap vult die in als de koppeling er nog geen heeft; daarna wijzigt alleen de eigenaar van de organisatie haar, niet de beheerder, op [Mandaatregeling](../mandaten.md#het-scherm) onder Agentschappen.
+- De koppeling noemt de functie van de continuïteitsverantwoordelijke: plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk. De bootstrap vult die in als de koppeling er nog geen heeft; daarna wijzigt alleen de eigenaar van de organisatie haar, niet de beheerder, op Beheer, Mandaatregeling, onder Agentschappen ([het scherm](../mandaten.md#het-scherm) in mandaten en RegelRecht).
 - Onder Geld, Onderdelen staat ODI als eigen blok, met Van ons, Andere opdrachtgevers en Per merk. Het ministerie haalt het op als iemand de pagina opent en bewaart niets. Alleen de continuïteitsverantwoordelijke leest het; de beheerder en de lezers niet ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 ## Wie werkt er

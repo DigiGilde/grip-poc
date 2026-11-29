@@ -15,7 +15,6 @@ R = in_class(DataClass.STAFFING_ROSTER)
 
 
 class ContinuityHolderOut(BaseModel):
-    person_id: Annotated[UUID, R]
     name: Annotated[str, R]
 
 

@@ -7,7 +7,6 @@ import { apiGet, apiPut, type RequestHeaders } from '@/api/client';
 import { functionText } from './api';
 
 export interface ContinuityHolder {
-  person_id: string;
   name: string;
 }
 
@@ -47,11 +46,9 @@ export function setContinuityFunction(
   );
 }
 
-/** The function as the table shows it. */
-export function continuityText(agency: MandateAgency): string {
-  return agency.continuity_function
-    ? functionText(agency.continuity_function)
-    : 'Nog niet ingevuld';
+/** The function as the line under the name shows it; nothing when empty. */
+export function continuityText(agency: MandateAgency): string | undefined {
+  return agency.continuity_function ? functionText(agency.continuity_function) : undefined;
 }
 
 /** Who holds the function today, as the table shows it. */
@@ -61,9 +58,13 @@ export function holdersText(agency: MandateAgency): string {
     : 'Niemand';
 }
 
-/** What is wrong with the typed function, checked on save; null when nothing. */
-export function functionProblem(value: string): string | null {
-  return value.trim().length > MAX_FUNCTION_LENGTH
-    ? `De functie mag niet langer zijn dan ${MAX_FUNCTION_LENGTH} tekens.`
-    : null;
+/**
+ * What a save sends for the typed function, checked on save: the trimmed text,
+ * where empty clears the function, or the problem with it.
+ */
+export function continuityInput(typed: string): { value: string } | { problem: string } {
+  const value = typed.trim();
+  return value.length > MAX_FUNCTION_LENGTH
+    ? { problem: `De functie mag niet langer zijn dan ${MAX_FUNCTION_LENGTH} tekens.` }
+    : { value };
 }

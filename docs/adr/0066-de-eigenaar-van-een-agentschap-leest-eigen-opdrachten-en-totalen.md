@@ -36,7 +36,7 @@ Per groep staan het aantal lopende opdrachten (aanvaard en in uitvoering), poten
 
 - De continuïteitsverantwoordelijke ziet wat het agentschap doet zonder dat hij een opdracht van een ander ministerie herkent, met naam, bedragen of periode.
 - In de voorbeelddata is BZK de eigenaar van ODI: de bootstrap registreert ODI bij BZK als `agency` met de functie "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk", en BZK bij ODI als `owner`. ODI heeft opdrachten van het Ministerie van EZK voorbeeld en van een stichting zonder TOOI-URI, voor ODI zelf en voor twee merken, Rijksconsultants voorbeeld en Intercoach voorbeeld. Intercoach is klein, en ODI zelf verliest daardoor ook zijn bedragen.
-- De eigenaar van de organisatie stelt de functie in op [Mandaatregeling](../mandaten.md#het-scherm), onder Agentschappen. Daar ziet hij per agentschap ook wie de functie vandaag heeft; de beheerder ziet hetzelfde en wijzigt niets.
+- De eigenaar van de organisatie stelt de functie in op Beheer, Mandaatregeling, onder Agentschappen ([het scherm](../mandaten.md#het-scherm) in mandaten en RegelRecht). Daar ziet hij per agentschap ook wie de functie vandaag heeft; de beheerder ziet hetzelfde en wijzigt niets.
 - Er is geen instelling om de eigenaar meer of minder te laten zien, en geen goedkeuring van begroting, tarieven, jaarplan of jaarrekening in grip. Wat DigiGilde aan ODI doorgeeft, gaat niet door naar BZK.
 - Bekende grenzen:
   - Een eigenaar die op twee dagen ophaalt, kan de bedragen van één opdracht afleiden als het aantal opdrachten met een bedrag van een merk tussen de twee keer met één verandert. De eigenaar van grip accepteert dat voor nu (29 november 2026).

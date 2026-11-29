@@ -1,9 +1,10 @@
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, errorMessage } from '@/api/client';
 import { renderApp, TEST_PERSON } from '@/test/utils';
 import {
+  continuityInput,
   continuityText,
-  functionProblem,
   holdersText,
   type MandateAgencies,
   type MandateAgency,
@@ -17,10 +18,7 @@ const ODI: MandateAgency = {
   version: 3,
   name: 'Voorbeeldagentschap ODI',
   continuity_function: 'plaatsvervangend directeur-generaal vastgoed en bedrijfsvoering rijk',
-  holders: [
-    { person_id: 'p-1', name: 'Ad Adjunct' },
-    { person_id: 'p-2', name: 'Bea Beleid' },
-  ],
+  holders: [{ name: 'Ad Adjunct' }, { name: 'Bea Beleid' }],
   may_change: true,
 };
 
@@ -66,16 +64,30 @@ describe('the agencies on the mandate regulation', () => {
     expect(continuityText(ODI)).toBe(
       'Plaatsvervangend directeur-generaal vastgoed en bedrijfsvoering rijk',
     );
-    expect(continuityText(EMPTY)).toBe('Nog niet ingevuld');
+    expect(continuityText(EMPTY)).toBeUndefined();
     expect(holdersText(ODI)).toBe('Ad Adjunct, Bea Beleid');
     expect(holdersText(EMPTY)).toBe('Niemand');
   });
 
-  it('checks the length of the function as the server does, after trimming', () => {
-    expect(functionProblem('')).toBeNull();
-    expect(functionProblem(` ${'x'.repeat(100)} `)).toBeNull();
-    expect(functionProblem('x'.repeat(101))).toBe(
-      'De functie mag niet langer zijn dan 100 tekens.',
+  it('sends the trimmed function, and checks its length after trimming', () => {
+    expect(continuityInput(`  ${'x'.repeat(100)}  `)).toEqual({ value: 'x'.repeat(100) });
+    expect(continuityInput('x'.repeat(101))).toEqual({
+      problem: 'De functie mag niet langer zijn dan 100 tekens.',
+    });
+    expect(continuityInput(' Plaatsvervangend  DG ')).toEqual({ value: 'Plaatsvervangend  DG' });
+  });
+
+  it('sends an empty function to clear it', () => {
+    expect(continuityInput('')).toEqual({ value: '' });
+    expect(continuityInput('   ')).toEqual({ value: '' });
+  });
+
+  it("shows the server's refusal in its own words", () => {
+    const refusal = new ApiError(422, 'Unprocessable Entity', '', {
+      detail: 'Alleen een agentschap heeft een functie voor de continuïteit.',
+    });
+    expect(errorMessage(refusal)).toBe(
+      'Alleen een agentschap heeft een functie voor de continuïteit.',
     );
   });
 
@@ -97,7 +109,7 @@ describe('the agencies on the mandate regulation', () => {
       plain(cell.textContent),
     );
     expect(functions).toEqual([
-      'Nog niet ingevuld',
+      '',
       'Plaatsvervangend directeur-generaal vastgoed en bedrijfsvoering rijk',
     ]);
     expect(

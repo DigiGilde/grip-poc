@@ -80,8 +80,8 @@ async def test_the_owner_sees_each_agency_with_who_holds_its_function(
     await _peer(db_session, 4, "Tegenpartij", role="counterpart", function=FUNCTION)
     await _peer(db_session, 5, "Oud agentschap", function=FUNCTION, active=False)
     # A title kept as typed still counts: titles compare by their key.
-    bea = await _holding(db_session, create_person, "b@example.org", "Bea", TYPED)
-    ad = await _holding(db_session, create_person, "a@example.org", "Ad", FUNCTION)
+    await _holding(db_session, create_person, "b@example.org", "Bea", TYPED)
+    await _holding(db_session, create_person, "a@example.org", "Ad", FUNCTION)
     await _holding(
         db_session, create_person, "e@example.org", "Ex", FUNCTION, ended=True
     )
@@ -105,10 +105,7 @@ async def test_the_owner_sees_each_agency_with_who_holds_its_function(
         "version": odi.version,
         "name": "Voorbeeldagentschap ODI",
         "continuity_function": FUNCTION,
-        "holders": [
-            {"person_id": str(ad.id), "name": "Ad"},
-            {"person_id": str(bea.id), "name": "Bea"},
-        ],
+        "holders": [{"name": "Ad"}, {"name": "Bea"}],
         "may_change": True,
     }
     assert by_id[str(empty.id)]["continuity_function"] == ""
@@ -120,16 +117,14 @@ async def test_the_beheerder_reads_them_and_may_not_change_them(
     client, db_session, create_person, act_as
 ):
     await _peer(db_session, 1, "Voorbeeldagentschap ODI", function=FUNCTION)
-    holder = await _holding(
-        db_session, create_person, "h@example.org", "Hans", FUNCTION
-    )
+    await _holding(db_session, create_person, "h@example.org", "Hans", FUNCTION)
     beheerder = await create_person("b@example.org", functions=["beheerder"])
     act_as(beheerder)
     response = await client.get(URL)
     assert response.status_code == 200, response.text
     [item] = response.json()["items"]
     assert item["may_change"] is False
-    assert item["holders"] == [{"person_id": str(holder.id), "name": "Hans"}]
+    assert item["holders"] == [{"name": "Hans"}]
 
 
 async def test_without_agencies_the_list_is_empty(client, db_session, boss, act_as):
@@ -144,14 +139,21 @@ async def test_the_agencies_do_not_leak_to_who_may_not_read_the_regulation(
     client, db_session, create_person, act_as
 ):
     await _peer(db_session, 1, "Voorbeeldagentschap ODI", function=FUNCTION)
-    await _holding(db_session, create_person, "h@example.org", "Hans Houder", FUNCTION)
+    # Holding the function reads the agency, not the regulation.
+    holder = await _holding(
+        db_session, create_person, "h@example.org", "Hans Houder", FUNCTION
+    )
+    readers = [holder]
     for functions in (["hr"], ["planner"], ["lezer"], ["tekenbevoegde"], []):
-        person = await create_person(
-            f"{'-'.join(functions) or 'niemand'}@example.org", functions=functions
+        readers.append(
+            await create_person(
+                f"{'-'.join(functions) or 'niemand'}@example.org", functions=functions
+            )
         )
+    for person in readers:
         act_as(person)
         response = await client.get(URL)
-        assert response.status_code == 403, (functions, response.text)
+        assert response.status_code == 403, (person.email, response.text)
         text = response.text.lower()
         for secret in ("items", "odi", "vastgoed", "hans", "holders"):
-            assert secret not in text, (functions, secret)
+            assert secret not in text, (person.email, secret)

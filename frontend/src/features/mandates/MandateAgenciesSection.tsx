@@ -7,9 +7,9 @@ import { OpenCell, OpenRow } from '@/ui/RowActions';
 import { useStaleForm } from '@/ui/useStaleForm';
 import {
   AGENCIES_KEY,
+  continuityInput,
   continuityText,
   fetchMandateAgencies,
-  functionProblem,
   holdersText,
   setContinuityFunction,
   type MandateAgency,
@@ -17,6 +17,7 @@ import {
 import { functionText } from './api';
 
 interface FunctionSheetProps {
+  /** As the page holds it now: a refresh after a conflict brings the new version. */
   agency: MandateAgency | null;
   open: boolean;
   onClose: () => void;
@@ -53,9 +54,10 @@ function FunctionSheet({ agency, open, onClose }: FunctionSheetProps) {
 
   function submit() {
     setFailure(null);
-    const found = functionProblem(value);
-    setProblem(found);
-    if (found === null) save.run(value.trim());
+    const input = continuityInput(value);
+    if ('problem' in input) return setProblem(input.problem);
+    setProblem(null);
+    save.run(input.value);
   }
 
   return (
@@ -69,13 +71,7 @@ function FunctionSheet({ agency, open, onClose }: FunctionSheetProps) {
       error={problem ?? failure}
     >
       {save.panel}
-      <TextField
-        label="Functie"
-        hint="Leeg: niemand leest het agentschap."
-        value={value}
-        onChange={setValue}
-        optional
-      />
+      <TextField label="Functie" value={value} onChange={setValue} optional />
     </FormSheet>
   );
 }
@@ -91,8 +87,11 @@ export function MandateAgenciesSection() {
     queryFn: fetchMandateAgencies,
     retry: false,
   });
-  const [editing, setEditing] = useState<MandateAgency | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const editing = query.data?.items.find((agency) => agency.peer_row_id === editingId) ?? null;
+  // The row is gone after a refresh: there is nothing left to change.
+  if (open && query.data && editing === null) setOpen(false);
 
   if (query.isError) {
     const failure = loadFailure(query.error);
@@ -117,9 +116,10 @@ export function MandateAgenciesSection() {
           <nldd-text-cell text="Vervuld door" />
         </nldd-table-row>
         {agencies.map((agency) => {
+          const line = continuityText(agency);
           const edit = agency.may_change
             ? () => {
-                setEditing(agency);
+                setEditingId(agency.peer_row_id);
                 setOpen(true);
               }
             : undefined;
@@ -127,7 +127,7 @@ export function MandateAgenciesSection() {
             <OpenRow key={agency.peer_row_id} {...(edit ? { onOpen: edit } : {})}>
               <OpenCell
                 text={agency.name}
-                supportingText={continuityText(agency)}
+                {...(line ? { supportingText: line } : {})}
                 {...(edit
                   ? {
                       onOpen: edit,

@@ -60,8 +60,7 @@ async def list_mandate_agencies(
                 name=agency.peer.name,
                 continuity_function=agency.peer.continuity_function or "",
                 holders=[
-                    ContinuityHolderOut(person_id=person.id, name=person.name)
-                    for person in agency.holders
+                    ContinuityHolderOut(name=person.name) for person in agency.holders
                 ],
                 may_change=may_change,
             )
