@@ -156,6 +156,15 @@ class Action(StrEnum):
     # the connection with it: the FSC bootstrap only, where example data may
     # live (ADR 0062). A person changes the registry with MANAGE_USERS.
     REGISTER_PEER = "register_peer"
+    # Record, replace, withdraw and mark paid a purchase invoice, and ask for
+    # approval of it: the function administratie.
+    RECORD_PURCHASE_INVOICE = "record_purchase_invoice"
+    # Declare the performance of a purchase invoice, and reject it or take
+    # a rejection back: the responsible colleague, or whoever may approve.
+    DECLARE_PERFORMANCE = "declare_performance"
+    # Approve a purchase invoice, and overrule a rejection of it: whoever the
+    # mandate lets approve this amount.
+    APPROVE_PURCHASE_INVOICE = "approve_purchase_invoice"
 
 
 class SubjectKind(StrEnum):
@@ -194,6 +203,9 @@ class ResourceKind(StrEnum):
     # The totals an agency gives its owner over the assignments of its other
     # clients (class B). Only the owner's peer reads them.
     AGENCY_TOTALS = "agency_totals"
+    # A purchase invoice on a cost item, decided in
+    # ``grip.access.purchase_invoices``.
+    PURCHASE_INVOICE = "purchase_invoice"
 
 
 class PeerRole(StrEnum):
@@ -299,6 +311,19 @@ class Resource:
     @classmethod
     def quote(cls, quote_id: UUID | None, assignment_id: UUID | None) -> Resource:
         return cls(ResourceKind.QUOTE, id=quote_id, assignment_id=assignment_id)
+
+    @classmethod
+    def purchase_invoice(
+        cls,
+        invoice_id: UUID | None,
+        cost_item_id: UUID,
+        properties: tuple[tuple[str, str], ...] = (),
+    ) -> Resource:
+        return cls(
+            ResourceKind.PURCHASE_INVOICE,
+            id=invoice_id,
+            properties=(("cost_item_id", str(cost_item_id)), *properties),
+        )
 
     @classmethod
     def cost_item(cls, cost_item_id: UUID | None = None) -> Resource:

@@ -95,6 +95,7 @@ COVERED_BY: dict[str, tuple[str, ...]] = {
         "final_report",
         # The factuurverzoek is made with the delivery it belongs to.
         "billing_delivery",
+        "purchase_invoice",
     ),
     "function_family": ("function_framework",),
     "function_group": ("function_framework",),

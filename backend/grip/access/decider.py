@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from dataclasses import replace
 from typing import Protocol
 
-from grip.access import quote_approval, vacancies
+from grip.access import purchase_invoices, quote_approval, vacancies
 from grip.access.relations import RelationSource
 from grip.access.types import (
     IMPLIED_BY,
@@ -134,6 +134,8 @@ class LocalDecider:
         # rules in a separate module.
         if request.resource.kind in vacancies.KINDS:
             return await vacancies.evaluate(self._relations, request)
+        if request.resource.kind is ResourceKind.PURCHASE_INVOICE:
+            return await purchase_invoices.evaluate(self._relations, request)
         # Internal approval of a quote: its own module answers the questions
         # it has a rule for and leaves every other one to the matrix.
         approval = await quote_approval.evaluate(self._relations, request)
