@@ -122,7 +122,7 @@ SCALES: dict[int, str] = {
 DRAFT_YEAR = 2028
 DEFAULT_DATASET = "voorbeeld"
 
-# The mandate decrees (backend/regels), the decree first and then the
+# The mandate decrees (regels/ at the repo root), the decree first and then the
 # regulations it refers to, as the setting mandate.regulations takes them.
 BZK_REGULATIONS = ("mandaatbesluit_bzk_2025",)
 EZK_REGULATIONS = (
