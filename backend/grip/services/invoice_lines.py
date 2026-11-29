@@ -62,7 +62,9 @@ async def update_invoice_line(
     line = await get_invoice_line(session, cost_item_id, invoice_line_id)
     await stale.check(session, line, "deze factuur")
     costs.ensure_not_from_invoice(line)
-    if changes.get("kind") == "actual" and line.kind != "actual":
+    if (changes.get("kind") or line.kind) == "actual" and (
+        {"kind", "amount_cents", "period"} & changes.keys()
+    ):
         item = await costs.get_cost_item(session, cost_item_id)
         if item.responsible_id is not None:
             raise DomainValidationError(costs.ACTUALS_FROM_INVOICES)
