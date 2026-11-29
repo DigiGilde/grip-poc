@@ -55,13 +55,15 @@ grip_mandaat:
   mandans: minister van economische zaken
   handeling: het aangaan van financiële verplichtingen en het doen van uitgaven
   mandatarissen:
-    # Artikel 4, eerste lid, onder a en e; ondermandaat under artikel 13.
-    - mandataris: {function: secretaris-generaal, organisation_part: null}
+    # Artikel 4, eerste lid, onder a en e, in the algemene leiding (Bijlage, II), not in
+    # the part of a hoofd van dienst; ondermandaat under artikel 13.
+    - mandataris: {function: secretaris-generaal, organisation_part: algemene leiding}
       artikel: '4'
       maximum: null
       submandate_allowed: true
-    # Artikel 5; ondermandaat under artikel 13, vijfde lid (the role of CIO only).
-    - mandataris: {function: plaatsvervangend secretaris-generaal, organisation_part: null}
+    # Artikel 5, in the algemene leiding (Bijlage, II); ondermandaat under artikel 13,
+    # vijfde lid (the role of CIO only).
+    - mandataris: {function: plaatsvervangend secretaris-generaal, organisation_part: algemene leiding}
       artikel: '5'
       maximum: null
       submandate_allowed: true
@@ -234,10 +236,12 @@ articles:
     machine_readable:
       definitions:
         # Artikel 4 (secretaris-generaal) and 5 (plaatsvervangend secretaris-generaal):
-        # mandate for the whole ministry.
+        # mandate for what is not the werkterrein of a hoofd van dienst (4, eerste lid,
+        # onder e; 6, eerste lid), the algemene leiding (Bijlage, II).
         ministeriebreed:
           - secretaris-generaal
           - plaatsvervangend secretaris-generaal
+        algemene_leiding: algemene leiding
       execution:
         parameters:
           - name: functie
@@ -278,7 +282,10 @@ articles:
             value:
               operation: OR
               conditions:
-                - {operation: IN, subject: $functie, value: $ministeriebreed}
+                - operation: AND
+                  conditions:
+                    - {operation: IN, subject: $functie, value: $ministeriebreed}
+                    - {operation: EQUALS, subject: $organisatieonderdeel, value: $algemene_leiding}
                 - operation: FOREACH
                   collection: $hoofden
                   as: hoofd
@@ -295,12 +302,15 @@ articles:
               article: '6'
               paragraph: '1'
               explanation: >-
-                Mandaat, volmacht en machtiging uit het besluit hebben de secretaris-generaal
-                ("aangelegenheden op het gebied van personeel, financiën, organisatie en
+                Elk hoofd van dienst van artikel 1, onder d, heeft mandaat, volmacht en
+                machtiging op zijn werkterrein, met uitzondering van wat aan een ander is
+                verleend (artikel 6, eerste lid). De secretaris-generaal heeft het voor
+                "aangelegenheden op het gebied van personeel, financiën, organisatie en
                 bedrijfsvoering, voor zover niet vallend onder het werkterrein van een hoofd
-                van dienst", artikel 4, eerste lid, onder e), de plaatsvervangend
-                secretaris-generaal (artikel 5) en elk hoofd van dienst van artikel 1, onder
-                d, op zijn werkterrein.
+                van dienst" (artikel 4, eerste lid, onder e), de plaatsvervangend
+                secretaris-generaal voor de taken van artikel 5; grip leest dat als de
+                algemene leiding (Bijlage, II), niet als het onderdeel van een hoofd van
+                dienst. Een onderdeel dat het besluit niet kent, geeft geen mandaat.
           - output: maximum_uit_besluit
             value:
               operation: IF
@@ -374,6 +384,7 @@ articles:
         ministeriebreed:
           - secretaris-generaal
           - plaatsvervangend secretaris-generaal
+        algemene_leiding: algemene leiding
       execution:
         parameters:
           - name: handeling
@@ -455,7 +466,10 @@ articles:
                   uit_besluit:
                     operation: OR
                     conditions:
-                      - {operation: IN, subject: $schakel.functie, value: $ministeriebreed}
+                      - operation: AND
+                        conditions:
+                          - {operation: IN, subject: $schakel.functie, value: $ministeriebreed}
+                          - {operation: EQUALS, subject: $schakel.organisatieonderdeel, value: $algemene_leiding}
                       - operation: FOREACH
                         collection: $hoofden
                         as: hoofd

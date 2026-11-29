@@ -115,20 +115,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/regelrecht"
           cp target/release/evaluate "$RUNNER_TEMP/regelrecht/evaluate"
 
-      - name: Run tests
-        env:
-          REGELRECHT_EVALUATE: ${{ runner.temp }}/regelrecht/evaluate
-          REGELRECHT_REQUIRED: "1"
-        run: uv run pytest -n auto --cov --cov-report=term-missing
-
-      - uses: extractions/setup-just@v4
-
-      - name: Run the scenarios of the regulations
+      - name: Check out the RegelRecht source
         working-directory: .
         env:
           COMMIT: ${{ steps.regelrecht.outputs.commit }}
-          TOOLCHAIN: ${{ steps.regelrecht.outputs.toolchain }}
-          RUSTUP_TOOLCHAIN: ${{ steps.regelrecht.outputs.toolchain }}
           REGELRECHT_SRC: ${{ runner.temp }}/regelrecht-src
         run: |
           # With the program from the cache, the build step left no source.
@@ -139,6 +129,23 @@ jobs:
             # rm, not trash: a CI runner has no Trash
             rm -f "$REGELRECHT_SRC/packages/.cargo/config.toml"
           fi
+
+      - name: Run tests
+        env:
+          REGELRECHT_EVALUATE: ${{ runner.temp }}/regelrecht/evaluate
+          REGELRECHT_REQUIRED: "1"
+          REGELRECHT_SRC: ${{ runner.temp }}/regelrecht-src
+        run: uv run pytest -n auto --cov --cov-report=term-missing
+
+      - uses: extractions/setup-just@v4
+
+      - name: Run the scenarios of the regulations
+        working-directory: .
+        env:
+          TOOLCHAIN: ${{ steps.regelrecht.outputs.toolchain }}
+          RUSTUP_TOOLCHAIN: ${{ steps.regelrecht.outputs.toolchain }}
+          REGELRECHT_SRC: ${{ runner.temp }}/regelrecht-src
+        run: |
           rustup toolchain install "$TOOLCHAIN" --profile minimal
           just regels-scenarios
 

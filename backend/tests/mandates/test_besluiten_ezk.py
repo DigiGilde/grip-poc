@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import tomllib
 from datetime import date
@@ -18,7 +19,7 @@ BZK = "mandaatbesluit_bzk_2025"
 BACKEND = Path(__file__).resolve().parents[2]
 
 VERSIONS = {
-    EZK: [date(2025, 8, 1), date(2026, 2, 2), date(2026, 2, 23)],
+    EZK: [date(2025, 8, 1), date(2026, 2, 2), date(2026, 2, 23), date(2026, 7, 8)],
     DG_ED: [date(2025, 8, 1)],
     DIGITAL: [date(2026, 2, 23)],
 }
@@ -33,6 +34,8 @@ DSO = "dg digitale samenleving en overheid"
 KERN = "bzk kerndepartement en abd"
 IV = "directie informatievoorziening"
 PRODUCTIVITY = "secretariaat van de productiviteitsraad"
+LEADERSHIP = "algemene leiding"
+UNKNOWN = "onbekend onderdeel"
 
 OUTPUTS = [
     "mandaat_uit_besluit",
@@ -47,6 +50,7 @@ OUTPUTS = [
 ]
 # A day on which the version of 23 February 2026 of every decree is in force.
 NOW = date(2026, 3, 1)
+LATER = date(2026, 8, 1)
 
 
 class EngineRefusedError(Exception):
@@ -55,7 +59,9 @@ class EngineRefusedError(Exception):
 
 def _schema() -> dict | None:
     commit = tomllib.loads((BACKEND / "regelrecht.toml").read_text())["commit"]
-    path = BACKEND / ".regelrecht" / commit / "src/schema/v0.8.24/schema.json"
+    pinned = BACKEND / ".regelrecht" / commit / "src"
+    source = os.environ.get("REGELRECHT_SRC") or pinned
+    path = Path(source) / "schema/v0.8.24/schema.json"
     return json.loads(path.read_text()) if path.is_file() else None
 
 
@@ -213,7 +219,7 @@ def test_the_heads_of_service_follow_article_1():
             assert function == function.strip().lower()
         assert (ED, "directeur-generaal") in keys
         assert DSO not in {part for part, _ in keys}
-    base, february, renamed = (
+    base, february, renamed, july = (
         {(r["organisatieonderdeel"], r["functie"]) for r in t} for t in tables
     )
     assert len(base) == 19
@@ -229,6 +235,25 @@ def test_the_heads_of_service_follow_article_1():
         ("secretariaat van de wetenschappelijke klimaatraad", "secretaris-directeur")
     }
     assert renamed == february
+    assert july == february
+
+
+def test_the_version_of_8_july_2026_changes_text_only():
+    # Stcrt. 2026, 24094, onderdelen C and E, from the day after publication.
+    *_, (_, february), (july_version, july) = _documents(EZK)
+    assert july_version.valid_from == date(2026, 7, 8)
+    lid_6 = "6. Aan de directeur-generaal Bedrijfsleven en Innovatie"
+    assert lid_6 in _article(february, "6")["text"]
+    assert lid_6 not in _article(july, "6")["text"]
+    assert "onderdelen f en g." in _article(february, "13")["text"]
+    assert "onderdelen i en j." in _article(july, "13")["text"]
+    assert [a["number"] for a in july["articles"]] == [
+        a["number"] for a in february["articles"]
+    ]
+    for old, new in zip(february["articles"], july["articles"], strict=True):
+        assert old.get("machine_readable") == new.get("machine_readable")
+    assert july["grip_mandaat"] == february["grip_mandaat"]
+    assert july["name"] == february["name"]
 
 
 def test_the_grip_mandaat_blocks_follow_the_articles():
@@ -236,8 +261,8 @@ def test_the_grip_mandaat_blocks_follow_the_articles():
         block = document["grip_mandaat"]
         heads = _definition(document, "1", "hoofden_van_dienst")
         expected = {
-            (None, "secretaris-generaal"),
-            (None, "plaatsvervangend secretaris-generaal"),
+            (LEADERSHIP, "secretaris-generaal"),
+            (LEADERSHIP, "plaatsvervangend secretaris-generaal"),
         } | {(h["organisatieonderdeel"], h["functie"]) for h in heads}
         stated = {
             (m["mandataris"]["organisation_part"], m["mandataris"]["function"])
@@ -303,7 +328,10 @@ def test_the_grip_mandaat_blocks_follow_the_articles():
 def test_versions_match_the_schema():
     schema = _schema()
     if schema is None:
-        pytest.skip("the RegelRecht source with the schema is not checked out")
+        message = "the RegelRecht source with the schema is not checked out"
+        if get_settings().REGELRECHT_REQUIRED:
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
     validator = Draft7Validator(schema)
     for regulation_id in VERSIONS:
         for version, document in _documents(regulation_id):
@@ -315,7 +343,8 @@ def test_versions_match_the_schema():
 def test_ezk_decrees_answer():
     sg = ask(
         functie="secretaris-generaal",
-        keten=[link(0, "secretaris-generaal")],
+        organisatieonderdeel=LEADERSHIP,
+        keten=[link(0, "secretaris-generaal", LEADERSHIP)],
         bedrag=1_000_000_000_000,
     )
     assert sg["mandaat_uit_besluit"] is True
@@ -360,8 +389,21 @@ def test_ezk_decrees_answer():
 @pytest.mark.parametrize(
     ("on", "functie", "part", "mandate", "maximum"),
     [
-        (date(2025, 10, 1), "secretaris-generaal", ED, True, None),
-        (date(2025, 10, 1), "plaatsvervangend secretaris-generaal", IV, True, None),
+        (date(2025, 10, 1), "secretaris-generaal", LEADERSHIP, True, None),
+        (LATER, "plaatsvervangend secretaris-generaal", LEADERSHIP, True, None),
+        # Artikel 4, eerste lid, onder e, and 6, eerste lid: not in the part of a
+        # hoofd van dienst.
+        (date(2025, 10, 1), "secretaris-generaal", ED, False, 0),
+        (NOW, "secretaris-generaal", ED, False, 0),
+        (NOW, "plaatsvervangend secretaris-generaal", ED, False, 0),
+        (date(2025, 10, 1), "plaatsvervangend secretaris-generaal", IV, False, 0),
+        # The tijdelijke besluit names the SG and pSG of BZK, not those of EZK.
+        (NOW, "secretaris-generaal", DSO, False, 0),
+        (NOW, "plaatsvervangend secretaris-generaal", DSO, False, 0),
+        # A part the decree does not know gives no mandate.
+        (NOW, "secretaris-generaal", UNKNOWN, False, 0),
+        (date(2025, 10, 1), "secretaris-generaal", UNKNOWN, False, 0),
+        (NOW, "directeur-generaal", UNKNOWN, False, 0),
         (date(2025, 10, 1), "directeur-generaal", ED, True, None),
         (date(2025, 10, 1), "directeur", IV, True, None),
         # Sub-mandate from the DG, not mandate from the decree.
@@ -373,9 +415,10 @@ def test_ezk_decrees_answer():
         (date(2026, 2, 10), "directeur-generaal", DSO, False, 0),
         (NOW, "directeur-generaal", DSO, True, 1_000_000_000),
         (NOW, "directeur", DSO, False, 0),
-        (NOW, "secretaris-generaal", DSO, True, None),
         (NOW, "directeur-generaal", "dg bedrijfsleven en innovatie", True, None),
         (NOW, "secretaris-directeur", PRODUCTIVITY, True, None),
+        (LATER, "directeur-generaal", DSO, True, 1_000_000_000),
+        (LATER, "directeur-generaal", ED, True, None),
     ],
 )
 def test_mandate_from_the_decree(on, functie, part, mandate, maximum):
@@ -424,11 +467,17 @@ def test_mandate_from_the_decree(on, functie, part, mandate, maximum):
         ([DG, DG], False, 0),
         ([], False, 0),
         ([link(0, "directeur", IV)], True, None),
-        ([link(0, "secretaris-generaal", "directie communicatie")], True, None),
+        ([link(0, "secretaris-generaal", LEADERSHIP)], True, None),
+        ([link(0, "plaatsvervangend secretaris-generaal", LEADERSHIP)], True, None),
+        # Not in the part of a hoofd van dienst, not in a part the decree does not know.
+        ([link(0, "secretaris-generaal", "directie communicatie")], False, 0),
+        ([link(0, "secretaris-generaal", DSO)], False, 0),
+        ([link(0, "secretaris-generaal", UNKNOWN)], False, 0),
+        ([link(0, "directeur-generaal", UNKNOWN)], False, 0),
     ],
 )
 def test_chains_under_the_ezk_decree(keten, allowed, maximum):
-    for on in (date(2025, 10, 1), NOW):
+    for on in (date(2025, 10, 1), NOW, LATER):
         out = ask(
             on, functie=keten[-1]["functie"] if keten else "directeur", keten=keten
         )

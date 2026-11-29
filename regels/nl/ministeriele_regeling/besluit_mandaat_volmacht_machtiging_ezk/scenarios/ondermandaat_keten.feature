@@ -126,3 +126,22 @@ Feature: Ondermandaat in een keten volgens het Besluit mandaat, volmacht en mach
     When I evaluate outputs "keten_toegestaan,bedrag_binnen_mandaat" of "besluit_mandaat_volmacht_machtiging_ezk"
     Then output "keten_toegestaan" is false
     And output "bedrag_binnen_mandaat" is false
+
+  Scenario: De secretaris-generaal op het werkterrein van een hoofd van dienst is geen positie 0
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie             | organisatieonderdeel  | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | secretaris-generaal | directie communicatie | null               | false                      | true                       | false                 |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten,bedrag_binnen_mandaat" of "besluit_mandaat_volmacht_machtiging_ezk"
+    Then output "keten_toegestaan" is false
+    And output "maximum_via_keten" equals 0
+    And output "bedrag_binnen_mandaat" is false
+
+  Scenario: Een keten in een onderdeel dat het besluit niet kent mag niet
+    Given parameter "bedrag" is 1
+    Given parameter "keten" is the collection:
+      | positie | functie            | organisatieonderdeel | maximum_in_besluit | mag_verder_ondermandateren | rechtstreeks_ondergeschikt | instemming_vastgelegd |
+      | 0       | directeur-generaal | onbekend onderdeel   | null               | false                      | true                       | false                 |
+    When I evaluate outputs "keten_toegestaan,maximum_via_keten" of "besluit_mandaat_volmacht_machtiging_ezk"
+    Then output "keten_toegestaan" is false
+    And output "maximum_via_keten" equals 0

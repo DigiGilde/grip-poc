@@ -1,4 +1,5 @@
 import json
+import os
 import tomllib
 from datetime import date
 from pathlib import Path
@@ -7,6 +8,7 @@ import pytest
 import yaml
 from jsonschema import Draft7Validator
 
+from grip.core.config import get_settings
 from grip.integrations.regelrecht import evaluate
 from grip.mandates import regulations
 
@@ -30,7 +32,9 @@ OUTPUTS = [
 
 def _schema() -> dict | None:
     commit = tomllib.loads((BACKEND / "regelrecht.toml").read_text())["commit"]
-    path = BACKEND / ".regelrecht" / commit / "src/schema/v0.8.24/schema.json"
+    pinned = BACKEND / ".regelrecht" / commit / "src"
+    source = os.environ.get("REGELRECHT_SRC") or pinned
+    path = Path(source) / "schema/v0.8.24/schema.json"
     return json.loads(path.read_text()) if path.is_file() else None
 
 
@@ -196,7 +200,10 @@ def test_the_grip_mandaat_block_follows_the_articles():
 def test_versions_match_the_schema():
     schema = _schema()
     if schema is None:
-        pytest.skip("the RegelRecht source with the schema is not checked out")
+        message = "the RegelRecht source with the schema is not checked out"
+        if get_settings().REGELRECHT_REQUIRED:
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
     validator = Draft7Validator(schema)
     for version, document in _documents():
         errors = [e.message for e in validator.iter_errors(document)]
