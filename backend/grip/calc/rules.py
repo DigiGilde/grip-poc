@@ -1,4 +1,4 @@
-"""Calculation rules R1 to R14.
+"""Calculation rules R1 to R15.
 
 Pure functions: no database, no HTTP, standard library only. Nothing else in
 grip may implement one of these rules again.
@@ -44,6 +44,7 @@ from grip.calc.types import (
     CoverageExceededError,
     InvalidInputError,
     InvoiceLine,
+    InvoiceLineKind,
     MismatchDirection,
     MissingPeriodError,
     MissingPersonScaleError,
@@ -404,6 +405,26 @@ def forecast(
         if line.cost_item_id == cost_item.id
         and (year is None or (line.period is not None and line.period.year == year))
     )
+
+
+def fits_budget(
+    cost_item: CostItem,
+    invoice_lines: Iterable[InvoiceLine],
+    amount_cents: int,
+) -> bool:
+    """R15: whether an invoice amount fits the budget of a cost item.
+
+    The actual lines of the cost item over all periods, plus the amount, may
+    not exceed the budgeted amount. Estimate lines do not count.
+    """
+    if amount_cents <= 0:
+        raise InvalidInputError("an invoice amount must be positive")
+    actual = sum(
+        line.amount_cents
+        for line in invoice_lines
+        if line.cost_item_id == cost_item.id and line.kind is InvoiceLineKind.ACTUAL
+    )
+    return actual + amount_cents <= cost_item.budgeted_cents
 
 
 def _coverage_basis(
