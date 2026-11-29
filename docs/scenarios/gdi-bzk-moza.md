@@ -81,19 +81,21 @@ Deels.
 
 ## Open vragen
 
-De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan; de eigenaar van grip valideert ze.
+De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan. De eigenaar van grip besprak ze op 29 november 2026; wat hij besloot, staat erbij. Een keuze met "te valideren" is nog van de ontwerper.
 
 1. Wat ziet BZK van MOZa: de totalen van het programma, elke opdracht met status en bedragen, of ook wie er werkt?
 
    Dat bepaalt welke doorgifte BZK vraagt, en of namen uit klasse C over de lijn gaan.
 
-   **Keuze voor nu (te valideren):** Elke opdracht van MOZa met status, periode en bedragen (begroot en uitgeput), en de totalen daarvan. Geen namen: wie er werkt blijft bij MOZa, tot er een reden is om het te delen.
+   **Besloten (eigenaar, 29 november 2026):** Elke opdracht van MOZa met status, periode en bedragen (begroot en uitgeput), en de totalen daarvan. Geen namen: wie er werkt blijft bij MOZa, tot er een reden is om het te delen.
 
 2. Wie bij BZK zet het meelezen aan en voor wie, en wie bij MOZa stemt in?
 
    Nu geeft de verhouding moeder de klassen A, B en C zonder dat iemand iets beslist, en BZK heeft veel lezers die niets met MOZa te maken hebben.
 
-   **Keuze voor nu (te valideren):** De beheerder van MOZa stemt in door BZK in het register als moeder te zetten; dat is nu al zo. Bij BZK leest wie onder Geld de cijfers over alle opdrachten mag lezen: de lezers met financiële inzage, niet iedereen.
+   **Gebouwd:** De beheerder van MOZa stemt in door BZK in het register als moeder te zetten; dat is nu al zo. Bij BZK leest wie onder Geld de cijfers over alle opdrachten mag lezen: de lezers met financiële inzage, niet iedereen.
+
+   **Besloten (eigenaar, 29 november 2026), nog niet gebouwd:** Ook de opdrachtgever bij BZK ziet het, met die afdeling en de lijn tot de directeur. In de voorbeelddata is dat Anouk Aanvraag, eigenaar van de opdracht MOZa voorbeeld 2026, en boven haar Tess Teken, directeur. Grip kent een leidinggevende per persoon (`manager_id`, één niveau) en een functie per persoon (ADR 0063), maar geen afdeling en geen lijn tot de directeur.
 
 3. Leest GDI via BZK mee of direct bij MOZa, en ziet GDI dan het programma als totaal of dezelfde opdrachten als BZK?
 
@@ -117,7 +119,7 @@ De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan; d
 
    Met Mark bij DigiGilde staat dezelfde functie anders op twee plekken begroot, en volgens de route heeft ODI geen eigen opdracht voor dit werk.
 
-   **Keuze voor nu (te valideren):** Ja voor beide. De regel Programmamanager verdwijnt uit MOZa voorbeeld 2026, en de uitvoering verhuist naar de grip van DigiGilde met ODI als opdrachtnemer op papier. Dat komt in een volgende stap met de route zelf.
+   **Besloten (eigenaar, 29 november 2026):** Ja voor beide, in een volgende stap met de route zelf. Voor een realistisch voorbeeld telt dat de programmamanager bij ODI in dienst is en vanuit DigiGilde komt. De kosten komen ten laste van MOZa en BZK, tegen de vastgestelde tarieven. De regel Programmamanager verdwijnt uit MOZa voorbeeld 2026, en de uitvoering verhuist naar de grip van DigiGilde met ODI als opdrachtnemer op papier.
 
 7. Hangt de opdracht voor de uitvoering onder het programma MOZa voorbeeld 2026 of naast het programma onder de opdracht van GDI?
 
@@ -135,13 +137,15 @@ De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan; d
 
    BZK kent nu alleen ODI, en ODI is de partij die de administratie voert.
 
-   **Keuze voor nu (te valideren):** Ja. De beheerder van DigiGilde legt de koppeling en zet de financiële inzage aan, zoals nu voor NLDD; ODI ziet het als moeder.
+   **Keuze voor nu (eigenaar akkoord, 29 november 2026):** Ja. De beheerder van DigiGilde legt de koppeling en zet de financiële inzage aan, zoals nu voor NLDD; ODI ziet het als moeder.
+
+   **Vanuit het stelsel:** de koppeling loopt tussen twee grips, en het werk staat in de grip van DigiGilde, dus technisch koppelt BZK met DigiGilde. Juridisch koppelt BZK met ODI: DigiGilde is een merk en geen eigen rechtspersoon. In het echt draait de grip van DigiGilde daarom onder de identiteit van ODI, bijvoorbeeld met een sub-OIN die Logius voor een organisatieonderdeel van ODI uitgeeft. In de demo heeft elke instantie een eigen peer-id; zie [DigiGilde voorbeeld](../instanties/digigilde.md).
 
 10. Wie is bij DigiGilde de eigenaar van de opdracht voor MOZa?
 
     Een aanvraag uit een andere grip komt zonder eigenaar binnen, en de eigenaar sluit de maanden af en schrijft het eindrapport.
 
-    **Keuze voor nu (te valideren):** Priya Product ([GLD-EIG](../personas/GLD-EIG.md)), als eigenaar van opdrachten van DigiGilde; Mark Manager is lid van het team.
+    **Besloten (eigenaar, 29 november 2026):** ODI is de eigenaar: ODI is de opdrachtnemer en draagt de verantwoordelijkheid. De dagelijkse leiding ligt bij de managers van DigiGilde. In de grip van DigiGilde heeft daarom een manager van DigiGilde de rol eigenaar van de opdracht; in het voorbeeld Priya Product ([GLD-EIG](../personas/GLD-EIG.md)) als opdrachtmanager, met Dana Directie ([GLD-MGR](../personas/GLD-MGR.md)) als hoofd DigiGilde boven haar. Mark Manager is lid van het team.
 
 11. Krijgen BZK en MOZa naast moeder en dochter ook de verhouding opdrachtgever en opdrachtnemer?
 

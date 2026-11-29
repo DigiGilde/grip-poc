@@ -11,6 +11,12 @@ DigiGilde voorbeeld doet het werk: het maakt offertes, zet mensen in, sluit maan
 - BZK stuurt de aanvraag naar DigiGilde, als merk van ODI. Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet; iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van DigiGilde tot een grens.
 - De grip van DigiGilde doet het werk: begroting, team, maanden en eindrapport. In dat team zit de programmamanager van MOZa ([GLD-PGM](../personas/GLD-PGM.md)). Er is geen tweede opdracht van ODI aan DigiGilde.
 - ODI is de moeder en houdt de facturen, de goedkeuringen en het betaalbaar stellen.
+- ODI is de eigenaar van het werk; de managers van DigiGilde hebben de dagelijkse leiding. In de grip van DigiGilde heeft een manager van DigiGilde de rol eigenaar van de opdracht.
+- De programmamanager is in dienst bij ODI en werkt vanuit DigiGilde. De kosten komen ten laste van MOZa en BZK, tegen de vastgestelde tarieven.
+
+**Wie koppelt met wie**
+
+Een koppeling loopt tussen twee grips. Het werk staat in de grip van DigiGilde, dus koppelt een opdrachtgever technisch met DigiGilde. Juridisch is de partij ODI: DigiGilde is een merk en geen eigen rechtspersoon. In het echt draait de grip van DigiGilde daarom onder de identiteit van ODI, bijvoorbeeld met een sub-OIN die Logius voor een organisatieonderdeel van ODI uitgeeft. In de demo heeft elke instantie een eigen peer-id.
 
 ## Hoort bij
 

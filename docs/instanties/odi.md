@@ -12,6 +12,8 @@ ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het
 - Op de offerte is ODI de opdrachtnemer en DigiGilde het merk dat het werk doet. Iemand met mandaat binnen ODI tekent, bijvoorbeeld het hoofd van het merk tot een grens.
 - Het werk staat in de grip van DigiGilde: begroting, team met de programmamanager van MOZa, maanden en eindrapport. Er komt geen tweede opdracht van ODI aan DigiGilde.
 - De grip van ODI is de moeder. ODI ziet wat al zijn merken doen, en houdt volgens het ontwerp van de administratie de facturen, de goedkeuringen en het betaalbaar stellen.
+- ODI is de eigenaar van het werk en de werkgever van de programmamanager. De dagelijkse leiding ligt bij de managers van DigiGilde.
+- BZK koppelt technisch met de grip van DigiGilde en juridisch met ODI; zie [Wie koppelt met wie](digigilde.md).
 
 ## Hoort bij
 
