@@ -31,9 +31,9 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <!-- mensen -->
 <g id="node2" class="node">
 <title>mensen</title>
-<path fill="#ffffff" stroke="#8a94a3" d="M194.19,-48.32C194.19,-48.32 144.19,-48.32 144.19,-48.32 138.19,-48.32 132.19,-42.32 132.19,-36.32 132.19,-36.32 132.19,-12 132.19,-12 132.19,-6 138.19,0 144.19,0 144.19,0 194.19,0 194.19,0 200.19,0 206.19,-6 206.19,-12 206.19,-12 206.19,-36.32 206.19,-36.32 206.19,-42.32 200.19,-48.32 194.19,-48.32"/>
+<path fill="#ffffff" stroke="#8a94a3" d="M196.9,-48.32C196.9,-48.32 141.48,-48.32 141.48,-48.32 135.48,-48.32 129.48,-42.32 129.48,-36.32 129.48,-36.32 129.48,-12 129.48,-12 129.48,-6 135.48,0 141.48,0 141.48,0 196.9,0 196.9,0 202.9,0 208.9,-6 208.9,-12 208.9,-12 208.9,-36.32 208.9,-36.32 208.9,-42.32 202.9,-48.32 196.9,-48.32"/>
 <text xml:space="preserve" text-anchor="start" x="144.99" y="-29.86" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#1d2530">Mensen</text>
-<text xml:space="preserve" text-anchor="start" x="145.34" y="-9.96" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#5c6674">9 tabellen</text>
+<text xml:space="preserve" text-anchor="start" x="142.28" y="-9.96" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#5c6674">10 tabellen</text>
 </g>
 <!-- organisaties -->
 <g id="node3" class="node">
@@ -45,8 +45,8 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <!-- organisaties&#45;&gt;mensen -->
 <g id="edge1" class="edge">
 <title>organisaties&#45;&gt;mensen</title>
-<path fill="none" stroke="#4a5361" d="M276.09,-91.01C256.96,-79.23 233.67,-64.88 213.72,-52.59"/>
-<polygon fill="#4a5361" stroke="#4a5361" points="215.07,-50.54 207.82,-48.96 212.5,-54.71 215.07,-50.54"/>
+<path fill="none" stroke="#4a5361" d="M276.09,-91.01C257.26,-79.41 234.4,-65.33 214.66,-53.17"/>
+<polygon fill="#4a5361" stroke="#4a5361" points="216.07,-51.16 208.83,-49.57 213.5,-55.33 216.07,-51.16"/>
 </g>
 <!-- opdracht -->
 <g id="node4" class="node">
@@ -134,8 +134,8 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <!-- vacatures&#45;&gt;mensen -->
 <g id="edge10" class="edge">
 <title>vacatures&#45;&gt;mensen</title>
-<path fill="none" stroke="#4a5361" d="M439.64,-273.47C454.59,-231.8 477.93,-144.67 436.19,-91.32 409.18,-56.8 283.66,-37.77 214.76,-29.77"/>
-<polygon fill="#4a5361" stroke="#4a5361" points="215.39,-27.37 208.16,-29.01 214.84,-32.24 215.39,-27.37"/>
+<path fill="none" stroke="#4a5361" d="M439.64,-273.47C454.59,-231.8 477.93,-144.67 436.19,-91.32 409.54,-57.26 286.93,-38.27 217.5,-30.09"/>
+<polygon fill="#4a5361" stroke="#4a5361" points="218.04,-27.68 210.81,-29.31 217.48,-32.55 218.04,-27.68"/>
 </g>
 <!-- vacatures&#45;&gt;organisaties -->
 <g id="edge11" class="edge">
@@ -217,8 +217,8 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <!-- platform&#45;&gt;mensen -->
 <g id="edge18" class="edge">
 <title>platform&#45;&gt;mensen</title>
-<path fill="none" stroke="#4a5361" d="M492.75,-97.14C487.24,-95.02 481.61,-93.01 476.19,-91.32 385.22,-62.96 275.36,-42.48 214.82,-32.35"/>
-<polygon fill="#4a5361" stroke="#4a5361" points="215.41,-29.96 208.1,-31.23 214.61,-34.8 215.41,-29.96"/>
+<path fill="none" stroke="#4a5361" d="M492.75,-97.14C487.24,-95.02 481.61,-93.01 476.19,-91.32 386.46,-63.35 278.36,-43.05 217.33,-32.77"/>
+<polygon fill="#4a5361" stroke="#4a5361" points="217.83,-30.37 210.53,-31.64 217.03,-35.2 217.83,-30.37"/>
 </g>
 </g>
 </svg>
