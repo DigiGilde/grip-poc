@@ -22,7 +22,7 @@ from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.mandates import approval
 from grip.mandates.approval import Authority
-from grip.mandates.chain import normalised
+from grip.mandates.chain import named_link
 from grip.models.person import Person
 from grip.models.purchase_invoice import FOLLOW_UPS, OBLIGATION_KINDS, PurchaseInvoice
 from grip.repositories.purchase_invoice import PurchaseInvoiceRepository
@@ -43,6 +43,9 @@ NOT_AWAITING = "Deze factuur wacht niet meer op een besluit."
 NOT_THE_COLLEAGUE = (
     "Alleen de verantwoordelijke collega of iemand met mandaat voor dit bedrag "
     "kan dit doen."
+)
+OVERRULE_HIGHER = (
+    "Een afkeuring overrult alleen iemand die in de lijn hoger staat dan wie afkeurde."
 )
 INSUFFICIENT = "Je mandaat dekt dit bedrag niet."
 JOINT_REQUIRED = "Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet."
@@ -361,19 +364,8 @@ async def _first_approver(
 
 def _proof(found: Authority) -> dict[str, Any]:
     outcome = found.outcome
-    chain = []
-    for link in outcome.chain:
-        named: dict[str, Any] = {
-            "positie": link.position,
-            "functie": link.function_title,
-            "organisatieonderdeel": normalised(link.organisation_part),
-            "sinds": link.since.isoformat(),
-        }
-        if link.sub_mandate_id is not None:
-            named["ondermandaat"] = str(link.sub_mandate_id)
-        chain.append(named)
     return {
-        "chain": chain,
+        "chain": [named_link(link) for link in outcome.chain],
         "regulation": outcome.regulation_id,
         "regulation_version": outcome.version.isoformat() if outcome.version else None,
         "regulation_sha256": outcome.regulation_sha256,
@@ -505,6 +497,7 @@ async def reject(
     actor: Person,
 ) -> None:
     _check_awaiting(invoice)
+    _check_separation(invoice, actor)
     found = await authority(session, invoice, actor.id, clock.today())
     if found is None and actor.id != await _responsible_id(session, invoice):
         raise DomainValidationError(NOT_THE_COLLEAGUE)
@@ -551,16 +544,10 @@ async def overrule(
             "Alleen een afgekeurde factuur kan worden overruled."
         )
     day = clock.today()
+    line = await approval.line_of(session, await _responsible_id(session, invoice))
     rejector = invoice.rejected_by_id
-    if (
-        rejector is None
-        or rejector != await _responsible_id(session, invoice)
-        or await authority(session, invoice, rejector, day) is not None
-    ):
-        raise DomainValidationError(
-            "Alleen een afkeuring door de collega, zonder mandaat voor dit "
-            "bedrag, kan worden overruled."
-        )
+    if rejector not in line or actor.id not in line[line.index(rejector) + 1 :]:
+        raise DomainValidationError(OVERRULE_HIGHER)
     found = await authority(session, invoice, actor.id, day)
     if found is None:
         raise DomainValidationError(await _refusal_reason(session, invoice, day))
@@ -571,9 +558,11 @@ async def overrule(
     invoice.overruled_by_id = actor.id
     invoice.overruled_at = clock.now()
     invoice.overrule_reason = argument
-    if invoice.performance_by_id is None:
+    counted_performance = invoice.performance_by_id is None
+    counted_approval = invoice.approved_by_id is None
+    if counted_performance:
         _set_performance(invoice, actor)
-    if invoice.approved_by_id is None:
+    if counted_approval:
         _set_approval(invoice, found, actor)
     await _complete(session, invoice, actor)
     await session.flush()
@@ -582,7 +571,12 @@ async def overrule(
         "afkeuring_overruled",
         invoice,
         actor,
-        {**_proof(found), "overruled_by_id": actor.id},
+        {
+            **_proof(found),
+            "overruled_by_id": actor.id,
+            "performance": counted_performance,
+            "approval": counted_approval,
+        },
     )
     _audit(session, invoice, actor, action=UPDATE, old=before)
     await events.emit(

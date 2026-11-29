@@ -251,7 +251,7 @@ async def test_overrule_approves_and_writes_line(db_session, org):
 
 
 async def test_overrule_only_on_rejection_by_colleague_without_mandate(db_session, org):
-    director, lead, clerk, admin = org
+    _, lead, clerk, admin = org
     invoice = await _invoice(db_session, clerk, admin, 800_000)
     await purchase_invoices.reject(
         db_session,
@@ -263,21 +263,61 @@ async def test_overrule_only_on_rejection_by_colleague_without_mandate(db_sessio
     )
     with pytest.raises(DomainValidationError):
         await purchase_invoices.overrule(
-            db_session, invoice, argument="Toch", actor=director
+            db_session, invoice, argument="Toch", actor=lead
         )
-    covered = await _invoice(db_session, lead, admin, 800_000)
+    with pytest.raises(DomainValidationError):
+        await purchase_invoices.overrule(
+            db_session, invoice, argument="Toch", actor=clerk
+        )
+
+
+async def test_approver_rejection_overruled_by_higher_in_line(db_session, org):
+    director, lead, clerk, admin = org
+    invoice = await _invoice(db_session, clerk, admin, 800_000)
     await purchase_invoices.reject(
         db_session,
-        covered,
+        invoice,
         reason="Nee",
         follow_up="self",
         follow_up_person_id=None,
         actor=lead,
     )
-    with pytest.raises(DomainValidationError):
-        await purchase_invoices.overrule(
-            db_session, covered, argument="Toch", actor=director
+    await purchase_invoices.overrule(
+        db_session, invoice, argument="Toch", actor=director
+    )
+    assert invoice.status == "approved"
+    (fact,) = await _facts(db_session, "afkeuring_overruled")
+    assert fact.new_value["fields"]["performance"] is True
+    assert fact.new_value["fields"]["approval"] is True
+
+
+async def test_recorder_with_mandate_cannot_reject_or_overrule(db_session, org):
+    director, lead, clerk, admin = org
+    invoice = await _invoice(db_session, clerk, admin, 800_000, actor=lead)
+    with pytest.raises(DomainValidationError, match="opgevoerd of betaald"):
+        await purchase_invoices.reject(
+            db_session,
+            invoice,
+            reason="Nee",
+            follow_up="self",
+            follow_up_person_id=None,
+            actor=lead,
         )
+    await purchase_invoices.reject(
+        db_session,
+        invoice,
+        reason="Nee",
+        follow_up="self",
+        follow_up_person_id=None,
+        actor=clerk,
+    )
+    with pytest.raises(DomainValidationError, match="opgevoerd of betaald"):
+        await purchase_invoices.overrule(
+            db_session, invoice, argument="Toch", actor=lead
+        )
+    await purchase_invoices.overrule(
+        db_session, invoice, argument="Toch", actor=director
+    )
 
 
 async def test_retract_restores(db_session, org):

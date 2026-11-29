@@ -41,6 +41,19 @@ class Link:
     since: date
 
 
+def named_link(link: Link) -> dict[str, Any]:
+    """A link of the chain as a statement or fact names it: no person, no typed text."""
+    named: dict[str, Any] = {
+        "positie": link.position,
+        "functie": link.function_title,
+        "organisatieonderdeel": normalised(link.organisation_part),
+        "sinds": link.since.isoformat(),
+    }
+    if link.sub_mandate_id is not None:
+        named["ondermandaat"] = str(link.sub_mandate_id)
+    return named
+
+
 def engine_rows(chain: tuple[Link, ...]) -> list[dict[str, Any]]:
     """The parameter `keten`: every column for every link."""
     return [
