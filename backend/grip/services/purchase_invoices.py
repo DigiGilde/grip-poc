@@ -319,10 +319,13 @@ async def authority(
     session: AsyncSession, invoice: PurchaseInvoice, person_id: UUID, day: date
 ) -> Authority | None:
     """Whether this person may approve the invoice, and on what ground."""
+    colleague_id = await responsible_id(session, invoice)
+    if colleague_id is None:
+        return None
     outcome = await approval.may_approve_in_line(
         session,
         person_id,
-        await _responsible_id(session, invoice),
+        colleague_id,
         invoice.amount_cents,
         invoice.obligation_kind,
         day,
@@ -330,8 +333,12 @@ async def authority(
     return Authority(outcome) if outcome is not None else None
 
 
-async def responsible_id(session: AsyncSession, invoice: PurchaseInvoice) -> UUID:
-    return await _responsible_id(session, invoice)
+async def responsible_id(
+    session: AsyncSession, invoice: PurchaseInvoice
+) -> UUID | None:
+    """The responsible colleague of the cost item, or None when it has none."""
+    item = await costs.get_cost_item(session, invoice.cost_item_id)
+    return item.responsible_id
 
 
 async def derived_approver(

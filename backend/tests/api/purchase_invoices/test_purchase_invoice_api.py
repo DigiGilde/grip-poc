@@ -5,7 +5,16 @@ from __future__ import annotations
 import pytest
 
 PDF = b"%PDF-1.4 voorbeeld"
-SECRETS = ("Leverancier Ünïcode & Zonen", "2026/ä-001", "Niet geleverd", "Argument")
+SECRETS = (
+    "Leverancier Ünïcode & Zonen",
+    "2026/ä-001",
+    "Niet geleverd",
+    "Argument voor akkoord",
+    "factuur ä.pdf",
+    "Dora Directeur",
+    "Cor Medewerker",
+    "approver_name",
+)
 
 
 def _base(item_id) -> str:
@@ -180,6 +189,16 @@ async def test_stale_version_conflicts(client, org, as_person):
 @pytest.mark.parametrize("who", ["lezer", "outsider"])
 async def test_lezer_without_b_sees_nothing(client, org, as_person, who):
     invoice = await _record(client, org, as_person)
+    as_person(org.clerk)
+    await client.post(
+        _url(org, invoice, "/rejection"),
+        json={"reason": "Niet geleverd", "follow_up": "administratie"},
+    )
+    as_person(org.director)
+    response = await client.post(
+        _url(org, invoice, "/overrule"), json={"argument": "Argument voor akkoord"}
+    )
+    assert response.status_code == 200, response.text
     as_person(getattr(org, who))
     listed = await client.get(_base(org.item_id))
     assert listed.status_code == 200
@@ -261,7 +280,33 @@ async def test_recording_needs_a_valid_file_and_fields(client, org, as_person):
         files={"file": ("f.pdf", PDF, "application/pdf")},
     )
     assert response.status_code == 422
+    for name, value in (("supplier", "x" * 201), ("invoice_number", "y" * 101)):
+        response = await client.post(
+            _base(org.item_id),
+            data=_fields(**{name: value}),
+            files={"file": ("f.pdf", PDF, "application/pdf")},
+        )
+        assert response.status_code == 422, name
     assert (await client.get(_base(org.item_id))).json()["items"] == []
+
+
+async def test_invoice_stays_readable_without_a_responsible_colleague(
+    client, org, as_person
+):
+    invoice = await _record(client, org, as_person)
+    as_person(org.beheerder)
+    cleared = await client.patch(
+        f"/api/costs/{org.item_id}", json={"responsible_id": None}
+    )
+    assert cleared.status_code == 200, cleared.text
+    as_person(org.admin)
+    shown = await client.get(_url(org, invoice))
+    assert shown.status_code == 200, shown.text
+    assert shown.json()["approver_name"] is None
+    assert "geen verantwoordelijke" in shown.json()["approver_reason"]
+    assert (await client.get(_base(org.item_id))).status_code == 200
+    as_person(org.outsider)
+    assert (await client.get(_url(org, invoice))).status_code == 404
 
 
 async def test_recorder_cannot_declare_performance_and_says_why(
