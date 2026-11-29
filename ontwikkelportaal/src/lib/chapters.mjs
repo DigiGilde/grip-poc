@@ -82,6 +82,8 @@ export const CHAPTERS = [
           'superpowers/plans/2026-11-28-mandaat-uit-functie',
           'superpowers/specs/2026-11-29-scherm-mandaatregeling-design',
           'superpowers/plans/2026-11-29-scherm-mandaatregeling',
+          'superpowers/specs/2026-11-29-moeder-leest-mee-design',
+          'superpowers/plans/2026-11-29-moeder-leest-mee',
         ],
       },
     ],
