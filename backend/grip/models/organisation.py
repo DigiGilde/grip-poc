@@ -1,4 +1,4 @@
-import re
+import string
 import uuid
 from datetime import date, datetime
 from typing import Any
@@ -30,7 +30,7 @@ def normal_instance_uri(value: str | None) -> str | None:
     Without it ``https://x/`` and ``https://x`` would be two instances to the
     unique constraint, and one to everything that reads them.
     """
-    return re.sub(r"[\s/]+$", "", (value or "").strip()) or None
+    return (value or "").strip().rstrip(string.whitespace + "/") or None
 
 
 class Organisation(EditCounted, Base):
