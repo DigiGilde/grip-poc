@@ -16,7 +16,7 @@ Het Ministerie van EZK voorbeeld is de moeder van NLDD voorbeeld. Onder het mini
 **[NLDD voorbeeld](nldd.md): dochter (`child`)**
 
 - Als moeder mag het ministerie de klassen A, B en C van de opdrachten van NLDD lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen van wie aan een opdracht werkt komen alleen mee als de beheerder van NLDD dat aanzet.
-- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van NLDD met status, periode, begroot en uitgeput. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van NLDD met status, periode, begroot en uitgeput. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Gebouwd en getest, nog niet tussen echte instanties gezien ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wie werkt er
 

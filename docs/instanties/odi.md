@@ -27,7 +27,7 @@ ODI voorbeeld is een agentschap en de contractpartij van het programma MOZa. Het
 **[DigiGilde voorbeeld](digigilde.md): dochter (`child`)**
 
 - Als moeder mag ODI de klassen A, B en C van de opdrachten van DigiGilde lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)). Namen komen alleen mee als de beheerder van DigiGilde dat aanzet.
-- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van DigiGilde met status, periode, begroot en uitgeput. ODI haalt ze op als iemand de pagina opent en bewaart niets ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van DigiGilde met status, periode, begroot en uitgeput. ODI haalt ze op als iemand de pagina opent en bewaart niets. Gebouwd en getest, nog niet tussen echte instanties gezien ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wie werkt er
 

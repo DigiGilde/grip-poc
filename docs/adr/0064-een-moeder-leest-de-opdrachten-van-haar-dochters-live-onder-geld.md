@@ -22,7 +22,7 @@ De eigenaar gaf vooraf akkoord dat de ontwerper de keuzes maakt en bouwt. Ze sta
 - Potentieel: aangevraagd en offerte gemaakt.
 - Afgerond: afgerond en verantwoord.
 
-Een opdracht in voorbereiding, afgewezen of geannuleerd laat de moeder weg. Per opdracht staan de naam, de opdrachtgever en de periode, de status als label, en "uitgeput € x van € y". Begroot en uitgeput worden opgeteld over de lopende opdrachten; potentieel en afgerond staan erbij zonder totaal. Er is geen link naar de opdracht bij de dochter: de moeder heeft daar geen account.
+Een opdracht in voorbereiding, afgewezen of geannuleerd laat de moeder weg. Per opdracht staan de naam, de status als label, en in de stille regel eronder de opdrachtgever, de periode en de bedragen: "uitgeput € x van € y" bij lopend en afgerond, "offerte € x" bij potentieel. Begroot en uitgeput worden opgeteld over de lopende opdrachten en staan in de groep Lopend, alleen als er iets loopt; potentieel en afgerond staan erbij zonder totaal. Er is geen link naar de opdracht bij de dochter: de moeder heeft daar geen account.
 
 **Wat niet.** Alleen de klassen A en B komen mee: opdrachtnaam, status, periode en organisaties, en de bedragen. Geen namen van mensen, geen bezetting of capaciteit, geen factuurgegevens, geen kosten van de dochter.
 
@@ -38,7 +38,7 @@ Een dochter met een probleem heeft geen cijfers, ook niet uit een eerdere keer.
 
 ## Gevolgen
 
-- Een moeder ziet wat haar dochters doen zonder dat iemand bij de dochter een overzicht maakt. De stand is die van het moment van ophalen en de pagina zegt dat, onder "Stand van".
+- Een moeder ziet wat haar dochters doen zonder dat iemand bij de dochter een overzicht maakt. De stand is die van het moment van ophalen en de pagina zegt dat, onder "Stand van". Gezien tussen lokale FSC-instanties (`just local-up fsc`): het Ministerie van BZK voorbeeld leest MOZa voorbeeld, en toont "Niet op te halen" als de inway van MOZa uit staat. ODI en EZK lezen met dezelfde code; dat is nog niet tussen echte instanties gezien.
 - Een dochter die langzaam of niet antwoordt, houdt de pagina hooguit 8 seconden op.
 - De moeder kan niet zien wat de dochter wegliet. Een opdracht die de dochter niet kan prijzen, slaat ze over zonder melding (`getHandoverAssignments`). Een totaal kan dus te laag zijn. Dit te veranderen vraagt een wijziging van het contract, en dat staat niet in deze stap.
 - Een dochter die de moeder niet in haar register heeft, geeft `refused`. De beheerder van de dochter lost dat op met de koppeling, zoals bij elke andere koppeling.

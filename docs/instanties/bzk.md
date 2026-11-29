@@ -26,7 +26,7 @@ Het Ministerie van BZK voorbeeld is gedelegeerd opdrachtgever namens GDI voorbee
 **[MOZa voorbeeld](moza.md): dochter (`child`)**
 
 - Als moeder mag het ministerie de klassen A, B en C van de opdrachten van MOZa lezen ([ADR 0016](../adr/0016-symmetrische-instanties.md)).
-- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van MOZa met status, periode, begroot en uitgeput, en de totalen over de lopende opdrachten. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Alleen wie alle cijfers leest (beheerder en lezer) ziet het ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+- Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van MOZa met status, periode, begroot en uitgeput, en de totalen over de lopende opdrachten. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Alleen wie alle cijfers leest (beheerder en lezer) ziet het. Gezien tussen lokale FSC-instanties ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent.
 
 **[ODI voorbeeld](odi.md): opdrachtgever of opdrachtnemer (`counterpart`)**
