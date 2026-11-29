@@ -101,7 +101,7 @@ async def test_version_detail_gives_articles_and_the_mandate_per_function(
     assert body["valid_from"] == "2026-01-01"
     assert body["sha256"] == regulations.version(REGULATION, VALID_FROM).sha256
     assert body["source"] == (
-        regulations.REGULATIONS_DIR / REGULATION / "2026-01-01.yaml"
+        regulations.directory_of(REGULATION) / "2026-01-01.yaml"
     ).read_text(encoding="utf-8")
     [article] = body["articles"]
     assert article["number"] == "1"
@@ -140,7 +140,7 @@ async def test_trial_answers_from_the_engine(
     assert body["article"] == "1"
     assert body["regulation_id"] == REGULATION
     assert body["valid_from"] == "2026-01-01"
-    path = regulations.REGULATIONS_DIR / REGULATION / "2026-01-01.yaml"
+    path = regulations.directory_of(REGULATION) / "2026-01-01.yaml"
     assert body["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     assert body["engine_version"]
     assert body["receipt"]["provenance"]["regulation_id"] == REGULATION
@@ -282,7 +282,7 @@ async def test_in_force_is_none_when_the_file_differs_from_its_adoption(
     copy = tmp_path / "regels"
     shutil.copytree(regulations.REGULATIONS_DIR, copy)
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
-    path = copy / REGULATION / "2026-01-01.yaml"
+    path = copy / "nl" / "beleidsregel" / REGULATION / "2026-01-01.yaml"
     path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     as_person(beheerder)
     resp = await client.get(URL)

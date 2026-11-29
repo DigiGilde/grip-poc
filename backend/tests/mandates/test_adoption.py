@@ -269,7 +269,7 @@ async def test_missing_or_broken_regulation_file_fails_closed(
     copy = tmp_path / "regels"
     shutil.copytree(regulations.REGULATIONS_DIR, copy)
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
-    folder = copy / REGULATION
+    folder = copy / "nl" / "beleidsregel" / REGULATION
     (folder / "2026-01-01.yaml").rename(folder / "niet-een-datum.yaml")
     assert not await service.may_adopt(db_session, director.id)
     as_person(director)

@@ -123,7 +123,7 @@ async def test_after_a_switch_without_adoption_the_right_no_longer_decides(
     await adopt_mandate(db_session, cast, [(cast.requester, "directeur")])
     copy = tmp_path / "regels"
     shutil.copytree(regulations.REGULATIONS_DIR, copy)
-    shutil.copytree(copy / "mandaatregeling_voorbeeld", copy / "mandaatregeling_b")
+    shutil.copytree(copy / "nl" / "beleidsregel" / "mandaatregeling_voorbeeld", copy / "nl" / "beleidsregel" / "mandaatregeling_b")
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
     # The choices of the setting are fixed when grip starts: write the switch.
     row = await db_session.get(InstanceSetting, service.MANDATE_REGULATION.key)

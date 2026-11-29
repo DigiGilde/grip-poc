@@ -139,7 +139,7 @@ async def test_changed_file_after_adoption_is_unavailable(
     person = await _adopted(db_session, create_person)
     copy = tmp_path / "regels"
     shutil.copytree(regulations.REGULATIONS_DIR, copy)
-    path = copy / REGULATION / f"{VALID_FROM.isoformat()}.yaml"
+    path = copy / "nl" / "beleidsregel" / REGULATION / f"{VALID_FROM.isoformat()}.yaml"
     path.write_text(path.read_text() + "\n# edited\n")
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", copy)
     out = await service.covers(db_session, person.id, ACT, 1, clock.today())
