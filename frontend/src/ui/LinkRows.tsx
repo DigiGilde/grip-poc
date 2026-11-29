@@ -41,6 +41,7 @@ export function LinkRows({ label, rows }: LinkRowsProps) {
                 <nldd-badge size="sm" color={row.tag.color} text={row.tag.text} />
               </nldd-cell>
             )}
+            {row.tag && row.end && <nldd-spacer-cell size="8" />}
             {row.end && (
               <nldd-cell horizontal-alignment="right">
                 <Quiet>{row.end}</Quiet>
