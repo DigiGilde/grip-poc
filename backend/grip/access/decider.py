@@ -437,6 +437,9 @@ class LocalDecider:
             for chain in await self._relations.mandate_chains(res.person_id)
         ):
             return allow("mandate:in_chain")
+        # Before any chain reaches the person, so he can give the first.
+        if await self._relations.is_line_manager(person_id, res.person_id):
+            return allow("relation:line_manager")
         if await self._relations.is_organisation_owner(person_id):
             return allow("organisation:owner")
         if BEHEERDER in functions:
