@@ -64,7 +64,11 @@ def _without(peer: Peer, problem: str, cause: object) -> ChildReading:
     return ChildReading(peer.peer_id, peer.name, None, (), problem)
 
 
-async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReading:
+async def _read(
+    peer: Peer,
+    client: OutwayClient,
+    timeout: float,  # noqa: ASYNC109 - a deadline per child
+) -> ChildReading:
     try:
         response = await asyncio.wait_for(
             client.request(
@@ -77,7 +81,7 @@ async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReadin
         )
     except TimeoutError:
         return _without(peer, UNREACHABLE, f"no answer within {timeout}s")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - one child failing must not stop the others
         return _without(peer, UNREACHABLE, repr(exc))
     if response.status_code == 403:
         return _without(peer, REFUSED, "HTTP 403")
@@ -101,7 +105,10 @@ async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReadin
 
 
 async def read_children(
-    children: list[Peer], client: OutwayClient, *, timeout: float = 8.0
+    children: list[Peer],
+    client: OutwayClient,
+    *,
+    timeout: float = 8.0,  # noqa: ASYNC109 - a deadline per child
 ) -> list[ChildReading]:
     """The hand-over of each of these children, in their order."""
     return list(

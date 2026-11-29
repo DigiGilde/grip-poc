@@ -1,5 +1,6 @@
 """Who at the parent reads a child: the client side up to the director (ADR 0064)."""
 
+import itertools
 from datetime import date
 from uuid import UUID, uuid4
 
@@ -22,7 +23,7 @@ OTHER_CHILD = "peer-other-child"
 
 def _line(*people: UUID) -> set[tuple[UUID, UUID]]:
     """(manager, person) pairs for a chain given from the bottom up."""
-    return {(above, below) for below, above in zip(people, people[1:], strict=False)}
+    return {(above, below) for below, above in itertools.pairwise(people)}
 
 
 def _source(
@@ -175,7 +176,9 @@ async def test_the_decision_reads_one_child_through_the_line():
     lezer = Subject.for_person(uuid4(), frozenset({"lezer"}))
     beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
     planner = Subject.for_person(uuid4(), frozenset({"planner"}))
-    assert owner.person_id and director.person_id and dg.person_id
+    assert owner.person_id
+    assert director.person_id
+    assert dg.person_id
     decider = LocalDecider(
         _source(
             _line(owner.person_id, director.person_id, dg.person_id),
@@ -188,7 +191,8 @@ async def test_the_decision_reads_one_child_through_the_line():
     for subject in (owner, director):
         for data_class in (a, b):
             got = await _decide(decider, subject, CHILD, data_class)
-            assert got.allowed and got.reason == "relation:client_line"
+            assert got.allowed
+            assert got.reason == "relation:client_line"
         assert not (await _decide(decider, subject, OTHER_CHILD, a)).allowed
     for subject in (dg, planner):
         assert not (await _decide(decider, subject, CHILD, a)).allowed
@@ -198,7 +202,8 @@ async def test_the_decision_reads_one_child_through_the_line():
     ):
         for peer in (CHILD, OTHER_CHILD):
             got = await _decide(decider, subject, peer, b)
-            assert got.allowed and got.reason == reason
+            assert got.allowed
+            assert got.reason == reason
     for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
         assert not (await _decide(decider, owner, CHILD, data_class)).allowed
         assert not (await _decide(decider, lezer, CHILD, data_class)).allowed
