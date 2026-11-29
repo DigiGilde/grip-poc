@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0012 Factuurgegevens, geen facturen](0012-factuurgegevens-geen-facturen.md)
+Vult aan: [0012 factuurgegevens, geen facturen](0012-factuurgegevens-geen-facturen.md)
 
 ## Context
 

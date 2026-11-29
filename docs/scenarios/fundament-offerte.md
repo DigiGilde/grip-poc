@@ -63,6 +63,6 @@ Deels.
 ## Zie ook
 
 - [ADR 0021](../adr/0021-kanaal-per-aanbieding-van-een-offerte.md), [ADR 0025](../adr/0025-interne-goedkeuring-van-een-offerte.md), [ADR 0029](../adr/0029-bewijs-van-een-akkoord.md), [ADR 0058](../adr/0058-factuurinformatie-bij-het-akkoord.md), [ADR 0060](../adr/0060-het-contract-staat-in-grip.md), [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md)
-- [Werkstromen](../werkstromen.md): "Een opdracht winnen" en de takentabellen
-- [Taken](../taken.md) en [organisaties](../organisaties.md)
+- [een opdracht winnen](../werkstromen.md#een-opdracht-winnen) en de takentabellen in werkstromen
+- [taken](../taken.md) en [organisaties](../organisaties.md)
 - Personas: [NLDD-TRJ](../personas/NLDD-TRJ.md), [NLDD-DIR](../personas/NLDD-DIR.md), [GLD-EIG](../personas/GLD-EIG.md), [GLD-GOED](../personas/GLD-GOED.md), [GLD-ACC](../personas/GLD-ACC.md), [GLD-BEH](../personas/GLD-BEH.md)

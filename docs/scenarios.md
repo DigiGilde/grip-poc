@@ -23,5 +23,5 @@ Een scenario beschrijft wat grip doet, niet hoe het gebouwd is. Een besluit staa
 |---|---|---|---|
 | [NLDD geeft DigiGilde de opdracht Fundament](scenarios/fundament-offerte.md) | [NLDD-TRJ](personas/NLDD-TRJ.md), [NLDD-DIR](personas/NLDD-DIR.md), [GLD-EIG](personas/GLD-EIG.md), [GLD-GOED](personas/GLD-GOED.md), [GLD-ACC](personas/GLD-ACC.md), [GLD-BEH](personas/GLD-BEH.md) | NLDD voorbeeld, DigiGilde voorbeeld | deels |
 | [MOZa vraagt DigiGilde om een kostenpost](scenarios/moza-kostenpost.md) | [PRG-CTRL](personas/PRG-CTRL.md), [GLD-EIG](personas/GLD-EIG.md), [PRG-BEH](personas/PRG-BEH.md), [GLD-BEH](personas/GLD-BEH.md) | MOZa voorbeeld, DigiGilde voorbeeld | deels |
-| [Twee instanties raken gekoppeld](scenarios/koppeling.md) | [GLD-BEH](personas/GLD-BEH.md), [PRG-BEH](personas/PRG-BEH.md) | DigiGilde voorbeeld, MOZa voorbeeld | deels |
+| [twee instanties raken gekoppeld](scenarios/koppeling.md) | [GLD-BEH](personas/GLD-BEH.md), [PRG-BEH](personas/PRG-BEH.md) | DigiGilde voorbeeld, MOZa voorbeeld | deels |
 | [DigiGilde rondt Fundament af en levert het eindrapport](scenarios/fundament-afronden.md) | [GLD-EIG](personas/GLD-EIG.md), [NLDD-TRJ](personas/NLDD-TRJ.md), [NLDD-DIR](personas/NLDD-DIR.md) | DigiGilde voorbeeld, NLDD voorbeeld | deels |

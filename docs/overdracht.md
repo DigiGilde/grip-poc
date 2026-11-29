@@ -21,9 +21,9 @@ Deze dingen staan niet op GitHub. Neem de map `~/grip-overdracht` mee (ongeveer 
 | `wies-feat-grip-koppeling.bundle` | De branch `feat/grip-koppeling` van Wies, zeven commits, alleen lokaal | In een checkout van Wies: `git fetch ~/grip-overdracht/wies-feat-grip-koppeling.bundle feat/grip-koppeling:feat/grip-koppeling` |
 | `bouwmeester-corpus-context.bundle` | De branches `feat/corpus-context` en `feat/opdrachten-bij-node` van Bouwmeester, alleen lokaal | In een checkout van Bouwmeester: `git fetch ~/grip-overdracht/bouwmeester-corpus-context.bundle 'refs/heads/*:refs/heads/*'` |
 | `voorbeelden.tar.gz` | De echte voorbeelddocumenten (formulier, offertes, vacatureteksten). Bevat namen en bedragen; staat bewust buiten de repo | Uitpakken in de map van grip: `tar xzf ~/grip-overdracht/voorbeelden.tar.gz` |
-| `grip_preview.sql.gz` | De voorbeelddatabase met wat er met de hand aan is toegevoegd | Zie "De voorbeeldomgeving" hieronder |
+| `grip_preview.sql.gz` | De voorbeelddatabase met wat er met de hand aan is toegevoegd | Zie [de voorbeeldomgeving](#de-voorbeeldomgeving) hieronder |
 | `plan.md` | Het oorspronkelijke, goedgekeurde plan | Naslag |
-| `claude-memory/` | Wat de assistent over dit project heeft onthouden | Zie "De assistent" hieronder |
+| `claude-memory/` | Wat de assistent over dit project heeft onthouden | Zie [de assistent](#de-assistent) hieronder |
 
 Voor de eerste uitrol en voor gewoon doorwerken aan grip is alleen de repo nodig. De rest is voor wie aan Wies, Bouwmeester of de voorbeelddocumenten verder wil.
 
@@ -61,11 +61,11 @@ De lokale sleutels en certificaten onder `deploy/local/state` zijn gegenereerd e
 
 Een nieuwe sessie op de andere machine kent dit gesprek niet. Wat de stand draagt staat in de repo:
 
-- [Wat op iemand wacht](openstaand.md): alles wat op een mens wacht
-- [Rondgang door de interface](rondgang.md): wat er getest is, wat werkt en wat niet
-- [Plan](plan.md): de stand per stap van het plan
-- [Uitrollen op ZAD](uitrol-zad.md): de stappen voor de eerste uitrol
-- [Ontwerp van de schermen](ontwerp.md): de ontwerpregels
+- [wat op iemand wacht](openstaand.md): alles wat op een mens wacht
+- [rondgang door de interface](rondgang.md): wat er getest is, wat werkt en wat niet
+- [plan](plan.md): de stand per stap van het plan
+- [uitrollen op ZAD](uitrol-zad.md): de stappen voor de eerste uitrol
+- [ontwerp van de schermen](ontwerp.md): de ontwerpregels
 - de besluiten in `adr/`
 
 Het geheugen van de assistent hoort bij de map waarin de repo staat. Zet de inhoud van `claude-memory/` in de geheugenmap van het project op de nieuwe machine; de assistent zegt in een nieuwe sessie waar die staat. De persoonlijke werkafspraken komen uit de eigen dotfiles en gaan daarmee al mee.

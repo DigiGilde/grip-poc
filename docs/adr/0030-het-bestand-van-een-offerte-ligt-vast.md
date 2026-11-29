@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Herziet op een punt: [0026 Een offerte heeft een kenmerk en is een pdf](0026-kenmerk-en-pdf-van-een-offerte.md)
+Herziet op een punt: [0026 een offerte heeft een kenmerk en is een pdf](0026-kenmerk-en-pdf-van-een-offerte.md)
 
 ## Context
 

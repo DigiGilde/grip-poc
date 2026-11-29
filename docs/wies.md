@@ -10,7 +10,7 @@ Wies laat zien wie waar werkt. Grip legt vast wie op welke opdracht is ingezet. 
 | Opdrachten, rollen, plaatsingen, open rollen | grip | Wies haalt op uit grip |
 | Een nieuwe collega, vanaf de aanname tot Wies die kent | grip | grip stelt voor, staf van Wies bevestigt |
 
-De derde regel is de uitzondering op de eerste, en staat verderop uitgewerkt onder "Een nieuwe collega". Het besluit staat in [ADR 0022](adr/0022-een-nieuwe-collega-is-eerst-in-grip-bekend.md).
+De derde regel is de uitzondering op de eerste, en staat verderop uitgewerkt onder [een nieuwe collega](#een-nieuwe-collega). Het besluit staat in [ADR 0022](adr/0022-een-nieuwe-collega-is-eerst-in-grip-bekend.md).
 
 Beide systemen horen bij dezelfde organisatie. Daarom loopt dit via een koppelvlak met een sleutel en niet via FSC.
 

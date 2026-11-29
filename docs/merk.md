@@ -143,6 +143,6 @@ Wat hier regel is en wat oordeel, staat erbij.
 
 ## Een organisatie buiten de Rijksoverheid
 
-Een instantie van een organisatie die de huisstijl niet mag voeren, zet het lint en het lettertype niet aan (zie [De offerte als document](offerte-document.md)). Het productmerk blijft hetzelfde: het is een eigen tekening en geen onderdeel van de huisstijl. De afbeelding boven aan dit document is zo gemaakt: het beeldmerk met de naam in Verdana, het lettertype dat de huisstijl zelf als vervanger noemt.
+Een instantie van een organisatie die de huisstijl niet mag voeren, zet het lint en het lettertype niet aan (zie [de offerte als document](offerte-document.md)). Het productmerk blijft hetzelfde: het is een eigen tekening en geen onderdeel van de huisstijl. De afbeelding boven aan dit document is zo gemaakt: het beeldmerk met de naam in Verdana, het lettertype dat de huisstijl zelf als vervanger noemt.
 
 Open punt: de schermen laden het lettertype en de kleuren van het designsysteem voor elke instantie. Een instantie buiten de Rijksoverheid heeft daarvoor een eigen thema nodig. Dat bestaat nog niet.

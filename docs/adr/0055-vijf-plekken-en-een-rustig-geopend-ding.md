@@ -2,9 +2,9 @@
 
 Status: aanvaard (2026-11-04)
 
-Vervangt: [0033 De hoofdnavigatie volgt het werk en de lezer](0033-hoofdnavigatie-volgt-het-werk-en-de-lezer.md), [0042 Zeven plekken in de hoofdbalk, en een tweede balk voor pagina's die bij elkaar horen](0042-zeven-plekken-en-een-tweede-balk.md)
+Vervangt: [0033 de hoofdnavigatie volgt het werk en de lezer](0033-hoofdnavigatie-volgt-het-werk-en-de-lezer.md), [0042 zeven plekken in de hoofdbalk, en een tweede balk voor pagina's die bij elkaar horen](0042-zeven-plekken-en-een-tweede-balk.md)
 
-Stelt bij: [0039 Afsluiten per maand, aanleveren per factuurperiode](0039-afsluiten-per-maand-aanleveren-per-periode.md), [0044 Een verloop per zaak, uit dezelfde feiten als de taken](0044-een-verloop-per-zaak-uit-dezelfde-feiten-als-de-taken.md)
+Stelt bij: [0039 afsluiten per maand, aanleveren per factuurperiode](0039-afsluiten-per-maand-aanleveren-per-periode.md), [0044 een verloop per zaak, uit dezelfde feiten als de taken](0044-een-verloop-per-zaak-uit-dezelfde-feiten-als-de-taken.md)
 
 ## Context
 

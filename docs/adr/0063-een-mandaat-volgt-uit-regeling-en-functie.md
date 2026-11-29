@@ -2,7 +2,7 @@
 
 Status: voorgesteld (2026-11-28)
 
-Herziet op een punt: [0009 Relaties en gegevensklassen in plaats van vaste rollen](0009-relaties-en-gegevensklassen.md), [0010 Tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0029 Bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
+Herziet op een punt: [0009 relaties en gegevensklassen in plaats van vaste rollen](0009-relaties-en-gegevensklassen.md), [0010 tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0029 bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
 
 ## Context
 

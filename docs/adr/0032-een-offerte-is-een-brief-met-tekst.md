@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Bouwt voort op: [0018 Vacatureformulier en vacaturetekst](0018-vacatureformulier-en-vacaturetekst.md), [0020 Een canonieke vorm](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0026 Kenmerk en pdf van een offerte](0026-kenmerk-en-pdf-van-een-offerte.md), [0030 Het bestand van een offerte ligt vast](0030-het-bestand-van-een-offerte-ligt-vast.md)
+Bouwt voort op: [0018 vacatureformulier en vacaturetekst](0018-vacatureformulier-en-vacaturetekst.md), [0020 een canonieke vorm](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0026 kenmerk en pdf van een offerte](0026-kenmerk-en-pdf-van-een-offerte.md), [0030 het bestand van een offerte ligt vast](0030-het-bestand-van-een-offerte-ligt-vast.md)
 
 ## Context
 

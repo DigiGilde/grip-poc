@@ -217,7 +217,7 @@ Nieuw onder aan Start en de pagina Wat is er gebeurd komen uit het nieuws (ADR 0
 
 `GET /api/updates/filters` geeft de keuzes uit dezelfde berichten: de opdrachten waar een bericht over gaat en die de lezer mag openen, en de mensen die een zin noemt, met de naam uit de zin. Een keuze die elk bericht heeft, staat er niet. Alle velden zijn klasse A, zoals bij een taak: elk bericht is per gebeurtenis beslist. De lektests staan in `backend/tests/events/test_news_filters.py`; de veegtest loopt ook de keuzes na.
 
-Het filter op persoon toont alles wat één collega deed, voor ieder die die berichten mag zien. Dat maakt het geschikt voor controle op gedrag of prestaties; voordat grip voor echt werk wordt gebruikt, is instemming van de ondernemingsraad nodig (artikel 27 lid 1 onder l van de Wet op de ondernemingsraden) en moet het onder de AVG noodzakelijk en in verhouding zijn. Zie [wat op iemand wacht](openstaand.md), "De ondernemingsraad".
+Het filter op persoon toont alles wat één collega deed, voor ieder die die berichten mag zien. Dat maakt het geschikt voor controle op gedrag of prestaties; voordat grip voor echt werk wordt gebruikt, is instemming van de ondernemingsraad nodig (artikel 27 lid 1 onder l van de Wet op de ondernemingsraden) en moet het onder de AVG noodzakelijk en in verhouding zijn. Zie [de ondernemingsraad](openstaand.md#de-ondernemingsraad) in wat op iemand wacht.
 
 ### Zoeken
 

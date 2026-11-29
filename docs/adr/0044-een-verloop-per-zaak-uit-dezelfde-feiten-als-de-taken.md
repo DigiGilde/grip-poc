@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-09)
 
-Vult aan: [0024 Taken, feiten en het plan](0024-taken-feiten-en-het-plan.md), [0038 Een taak vertelt wat de lezer moet doen](0038-een-taak-vertelt-wat-de-lezer-moet-doen.md)
+Vult aan: [0024 taken, feiten en het plan](0024-taken-feiten-en-het-plan.md), [0038 een taak vertelt wat de lezer moet doen](0038-een-taak-vertelt-wat-de-lezer-moet-doen.md)
 
 ## Context
 

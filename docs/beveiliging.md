@@ -2,7 +2,7 @@
 
 Grip is op 9 oktober 2026 nagelopen zoals een aanvaller dat zou doen, vlak voor de eerste uitrol van een voorbeeldinstantie. Dit document zegt wat er is bekeken, wat er is gevonden en hersteld, wat er nog open staat en wat de organisatie en het platform zelf moeten regelen.
 
-Dit is geen pentest. Het is een doorlichting door de bouwer, met kennis van de code. Een onafhankelijke test blijft nodig voordat er echte gegevens in grip komen; zie [Wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen).
+Dit is geen pentest. Het is een doorlichting door de bouwer, met kennis van de code. Een onafhankelijke test blijft nodig voordat er echte gegevens in grip komen; zie [wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen).
 
 ## Hoe er is gekeken
 
@@ -39,7 +39,7 @@ Hersteld: een voorbeeldinstantie kent geen passkeys, elke login daar is een bezo
 | Geen grens op de grootte van een verzoek | Een JSON-verzoek van honderden megabytes werd helemaal ingelezen voordat er een veld werd bekeken. | Een plafond voor alles: 1 MiB voor gewone verzoeken, 12 MiB voor een upload, 13 MiB voor een bewijsbundel. Het antwoord is 413, ook als de afzender geen lengte opgeeft. |
 | Geen grens op het taalmodel | Een ingelogde persoon kon het model onbeperkt aanroepen; een aanroep kon tien minuten open blijven staan. | 40 aanroepen per persoon per uur en 400 per instantie per uur; een aanroep wacht hooguit twee minuten. Een bezoeker telt op de eigen aanmelding. |
 | Geen grens op het voorbeeld van een offerte | Er wordt één pdf tegelijk gemaakt. Een maximale offerte kost anderhalve seconde; acht gelijktijdige aanvragen hielden de maker twaalf seconden bezet voor iedereen. | 20 voorbeelden per persoon per minuut. |
-| Geen Content-Security-Policy | Frontend en backend stuurden er geen. Een fout in een component had daardoor vrij spel gehad. | De pagina's laden alleen van het eigen adres, zonder script in de paginatekst en zonder inlijsten door een andere site. De API antwoordt met een gesloten beleid. Zie [De koppen](#de-koppen). |
+| Geen Content-Security-Policy | Frontend en backend stuurden er geen. Een fout in een component had daardoor vrij spel gehad. | De pagina's laden alleen van het eigen adres, zonder script in de paginatekst en zonder inlijsten door een andere site. De API antwoordt met een gesloten beleid. Zie [de koppen](#de-koppen). |
 | De koppen ontbraken op weigeringen | Een 401, een geweigerd CSRF-token en een te groot verzoek kwamen zonder beveiligingskoppen terug. | De koppen staan nu om alles heen. |
 | Antwoorden van de API zonder regel voor bewaren | Een antwoord met gegevens over personen kon in een tussenliggende cache blijven. | `Cache-Control: private, no-store`, tenzij een route zelf anders kiest. |
 | De pdf-maker mocht alles ophalen | Tekst van een persoon wordt volledig ontsnapt, dus er was geen weg naartoe. Maar één vergeten plek had de server een intern adres laten opvragen of een bestand laten lezen. | De maker laadt alleen nog het ingesloten lint en het lettertype. Een test rendert een pagina met een extern plaatje en een lokaal bestand en ziet dat er niets wordt opgevraagd. |
@@ -152,4 +152,4 @@ Niets van wat open staat hoeft de eerste uitrol van een voorbeeldinstantie tegen
 1. Zet `TRUSTED_PROXIES` op het bereik van de ingress en van de frontend, en controleer in het logboek dat een login het adres van de bezoeker laat zien en niet dat van de proxy.
 2. Houd `EXAMPLE_VISITORS` zo kort als kan. Wie op de lijst staat, kan alles in de voorbeeldinstantie zien en wijzigen tot de nachtelijke terugzetting.
 
-Voor een instantie met echte gegevens geldt de tabel onder [Wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen): eerst de pentest en een meldpunt.
+Voor een instantie met echte gegevens geldt de tabel onder [wat de organisatie nog moet doen](#wat-de-organisatie-nog-moet-doen): eerst de pentest en een meldpunt.

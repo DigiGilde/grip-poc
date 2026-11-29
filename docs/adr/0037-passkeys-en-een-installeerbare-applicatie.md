@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0029 Bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
+Vult aan: [0029 bewijs van een akkoord](0029-bewijs-van-een-akkoord.md)
 
 ## Context
 

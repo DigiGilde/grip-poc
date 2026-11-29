@@ -94,7 +94,7 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 
 - [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md)
 - [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md)
-- [Twee instanties raken gekoppeld](../scenarios/koppeling.md)
+- [twee instanties raken gekoppeld](../scenarios/koppeling.md)
 - [DigiGilde rondt Fundament af en levert het eindrapport](../scenarios/fundament-afronden.md)
 
 ## Wat grip hier nog niet kan

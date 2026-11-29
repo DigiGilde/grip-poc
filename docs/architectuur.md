@@ -126,13 +126,13 @@ Daarop rusten de onderdelen:
 
 | Onderdeel | Kern | Meer |
 |---|---|---|
-| Offerte | Een brief met tekst, een kenmerk, een bewaard bestand, interne goedkeuring waar ingesteld, aanbieden per kanaal, een bewijs bij het besluit | [De offerte als document](offerte-document.md), [bewijs van een besluit](bewijs.md) |
+| Offerte | Een brief met tekst, een kenmerk, een bewaard bestand, interne goedkeuring waar ingesteld, aanbieden per kanaal, een bewijs bij het besluit | [de offerte als document](offerte-document.md), [bewijs van een besluit](bewijs.md) |
 | Afsluiten en factureren | Vaststellen per maand; aanleveren per factuurperiode van de afspraak als factuurverzoek; de factuur op de aanlevering; een prijswijziging achteraf als opgeslagen naverrekening | ADR 0039, ADR 0047 |
-| Vacatures | Aanvraag met het formulier van de organisatie, advies en akkoord, teksten uit een bibliotheek en als werk met een beoordeling | [Vacatureteksten](vacatureteksten.md), ADR 0018, ADR 0034 |
-| Aanmelden | Via de identiteitsprovider van het platform; alleen op een bevestigd adres; een weigering heeft een reden; daarna kan een passkey | [Inloggen met SSO Rijk](sso-rijk.md), [passkeys en grip installeren](passkeys-en-installeren.md) |
+| Vacatures | Aanvraag met het formulier van de organisatie, advies en akkoord, teksten uit een bibliotheek en als werk met een beoordeling | [vacatureteksten](vacatureteksten.md), ADR 0018, ADR 0034 |
+| Aanmelden | Via de identiteitsprovider van het platform; alleen op een bevestigd adres; een weigering heeft een reden; daarna kan een passkey | [inloggen met SSO Rijk](sso-rijk.md), [passkeys en grip installeren](passkeys-en-installeren.md) |
 | Berichten naar mensen | Mail via een wachtrij; meldingen op het eigen apparaat voor wat op de lezer wacht, zonder namen of bedragen | ADR 0031, [meldingen](meldingen.md) |
 | Taalmodel | Een servicelaag met een instelling. In productie VLAM; alleen in de lokale ontwikkelmodus kan een eigen model die plaats innemen. Er gaan geen namen en geen gegevens van de klassen D, E en F naar een model | ADR 0018, ADR 0035 |
-| Schermen | Gedeelde bouwstenen, een hoofdbalk met zes plekken, vaste woorden, en metingen die de regels bewaken | [Ontwerp van de schermen](ontwerp.md), ADR 0055 en 0059 |
+| Schermen | Gedeelde bouwstenen, een hoofdbalk met zes plekken, vaste woorden, en metingen die de regels bewaken | [ontwerp van de schermen](ontwerp.md), ADR 0055 en 0059 |
 
 ## Wies
 

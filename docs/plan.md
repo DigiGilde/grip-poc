@@ -24,7 +24,7 @@ De mijlpaal is niet gehaald. Grip is gebouwd en draait lokaal met fictieve voorb
 
 ## Twee sporen
 
-De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wat ze van elkaar mogen weten staat in [architectuur](architectuur.md) onder "De naad tussen de twee sporen".
+De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wat ze van elkaar mogen weten staat in [de naad tussen de twee sporen](architectuur.md#de-naad-tussen-de-twee-sporen) in architectuur.
 
 ### Spoor A: Grist vervangen
 
@@ -34,7 +34,7 @@ De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wa
 | 2. Kern | Klaar | Schema met migraties; de rekenmodule met tests voor R1 t/m R14. Tarieven gelden sindsdien per periode en de prijs volgt de dag (ADR 0027) |
 | 3. Import | Deels | Gebouwd en getest op een nagemaakt document. Het echte document is niet gelezen; de koppeling van kolommen en de formules zijn daardoor onbevestigd ([import uit Grist](import-grist.md)) |
 | 4. Toegang | Deels | De beslisfunctie, antwoorden per gegevensklasse, lektests en een meting die elke pagina als elke soort lezer opent. SSO Rijk zelf is niet beproefd |
-| 5. Schermen | Klaar | Alle genoemde schermen, en meer: zie "Wat het plan niet voorzag" |
+| 5. Schermen | Klaar | Alle genoemde schermen, en meer: zie [wat het plan niet voorzag](#wat-het-plan-niet-voorzag) |
 | 6. Offerte | Klaar | Uit de begroting, als brief met tekst, met kenmerk, bewaard pdf-bestand, interne goedkeuring, aanbieden per kanaal en een bewijs bij het akkoord |
 | 7. Maandafsluiting en factuurgegevens | Klaar | Vaststellen per maand, aanleveren per factuurperiode als factuurverzoek, de factuur vastleggen, naverrekeningen; inhuur met kostprijs en marge. Het formaat dat de financiële administratie wil is onbekend |
 | 8. Vacatures en rapportage | Deels | Open rol, de stappen van de procedure, het aanvraagformulier van de organisatie gevuld en bewaard, standaardteksten en teksten als werk; sturing en jaarverantwoording. VLAM is nooit aangeroepen; lokaal staat een ontwikkelmodel in zijn plaats |
@@ -59,18 +59,18 @@ Tijdens het bouwen is meer ontstaan dan het plan noemde, meestal omdat het gebru
 
 | Onderdeel | Wat het is | Meer |
 |---|---|---|
-| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [Taken](taken.md), [werkstromen](werkstromen.md) |
-| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [Gebeurtenissen](gebeurtenissen.md) |
-| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [Bewijs van een besluit](bewijs.md) |
-| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [De offerte als document](offerte-document.md) |
+| Taken en werkstromen | Feiten sluiten taken; elke opdracht en vacature toont waar ze staat, wie aan zet is en de ene volgende stap | [taken](taken.md), [werkstromen](werkstromen.md) |
+| Stroom van gebeurtenissen | Elke wijziging is een gebeurtenis; geschiedenis, activiteit en "wat is er gebeurd" lezen eruit | [gebeurtenissen](gebeurtenissen.md) |
+| Bewijs van een akkoord | Opnieuw aanmelden bij het besluit, gebonden aan het document, buiten grip te controleren | [bewijs van een besluit](bewijs.md) |
+| De offerte als brief | Tekst per onderdeel, standaardteksten en afzender per organisatie | [de offerte als document](offerte-document.md) |
 | Potentiële opdracht | Een opdracht bestaat voor het akkoord; een afgewezen offerte sluit haar niet | ADR 0045 |
 | Aanleveren per factuurperiode | Een factuurverzoek per periode, en naverrekeningen als opgeslagen feit | ADR 0039, ADR 0047 |
 | Tarieven per periode | Een kaart geldt van datum tot datum; een promotie midden in een maand prijst goed | ADR 0027 |
-| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [Rollen](rollen.md), [organisaties](organisaties.md) |
-| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [Vacatureteksten](vacatureteksten.md) |
+| Rollen, organisaties, functiegebouw | Lijsten uit Wies, uit het openbare register en uit het Functiegebouw Rijk | [rollen](rollen.md), [organisaties](organisaties.md) |
+| Vacatureteksten | Standaardteksten per rol, de tekst als werk met een beoordeling | [vacatureteksten](vacatureteksten.md) |
 | Mail, meldingen, passkeys, installeerbaar | De tekenlink per mail; meldingen voor taken; passkeys; grip als applicatie | ADR 0031, ADR 0037, ADR 0040 |
 | Scheiding van taken en een klok | Wie het werk maakte beslist er niet over; een datum is de dag van de instantie | ADR 0048, ADR 0046 |
-| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [Ontwerp van de schermen](ontwerp.md), [het merk van grip](merk.md), ADR 0055 en 0059 |
+| Ontwerp | Bouwstenen, zes plekken in de balk, vaste woorden, een merk, en metingen voor tussenruimte en toegang | [ontwerp van de schermen](ontwerp.md), [het merk van grip](merk.md), ADR 0055 en 0059 |
 | Lokaal ontwikkelmodel | Teksten laten opstellen zonder VLAM, alleen in de ontwikkelmodus | ADR 0035 |
 
 ## Rapportages

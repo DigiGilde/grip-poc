@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0024 Taken](0024-taken-feiten-en-het-plan.md), [0028 Een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0031 De tekenlink gaat per mail](0031-tekenlink-per-mail.md), [0037 Passkeys, en grip als installeerbare applicatie](0037-passkeys-en-een-installeerbare-applicatie.md)
+Vult aan: [0024 taken](0024-taken-feiten-en-het-plan.md), [0028 een stroom van gebeurtenissen als bron](0028-een-stroom-van-gebeurtenissen-als-bron.md), [0031 de tekenlink gaat per mail](0031-tekenlink-per-mail.md), [0037 passkeys, en grip als installeerbare applicatie](0037-passkeys-en-een-installeerbare-applicatie.md)
 
 ## Context
 

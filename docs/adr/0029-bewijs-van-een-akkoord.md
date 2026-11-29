@@ -2,7 +2,7 @@
 
 Status: aanvaard (2026-10-08)
 
-Vult aan: [0010 Tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0020 Een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0025 Interne goedkeuring van een offerte](0025-interne-goedkeuring-van-een-offerte.md)
+Vult aan: [0010 tekenen in drie vormen](0010-tekenen-in-drie-vormen.md), [0020 een offerte heeft een canonieke vorm en een hash](0020-een-canonieke-vorm-en-een-hash-per-offerte.md), [0025 interne goedkeuring van een offerte](0025-interne-goedkeuring-van-een-offerte.md)
 
 ## Context
 

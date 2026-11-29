@@ -77,7 +77,7 @@ Wat Bouwmeester in gebruik leerde en grip al had of nu heeft:
 
 ## De eerste echte aanmelding
 
-Er is een recept dat grip tegen de echte ontwikkelclient start en na een aanmelding toont wat er binnenkwam. Namen, adressen en kenmerken zijn gemaskeerd en tokens staan er niet in, dus het verslag kan gedeeld worden. Zie [lokale omgeving](lokaal.md), "Inloggen met SSO Rijk".
+Er is een recept dat grip tegen de echte ontwikkelclient start en na een aanmelding toont wat er binnenkwam. Namen, adressen en kenmerken zijn gemaskeerd en tokens staan er niet in, dus het verslag kan gedeeld worden. Zie [inloggen met SSO Rijk](lokaal.md#inloggen-met-sso-rijk) in lokale omgeving.
 
 Het verslag beantwoordt vier vragen:
 

@@ -2,7 +2,7 @@
 
 Status: vervangen (2026-11-04). Aanvaard op 2026-10-08, vervangen door [ADR 0055](0055-vijf-plekken-en-een-rustig-geopend-ding.md).
 
-Vult aan: [0033 De hoofdnavigatie volgt het werk en de lezer](0033-hoofdnavigatie-volgt-het-werk-en-de-lezer.md)
+Vult aan: [0033 de hoofdnavigatie volgt het werk en de lezer](0033-hoofdnavigatie-volgt-het-werk-en-de-lezer.md)
 
 ## Context
 

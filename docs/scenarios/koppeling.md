@@ -75,6 +75,6 @@ Deels.
 
 - [ADR 0061](../adr/0061-een-bericht-dat-niet-aankomt-blijft-proberen-en-valt-op.md): proberen, opvallen, opnieuw of niet meer versturen.
 - [ADR 0062](../adr/0062-de-bootstrap-zet-de-koppelingen-van-de-voorbeeldgroep.md): de bootstrap en het register.
-- [Architectuur](../architectuur.md): het koppelvlak `grip-opdrachtverkeer` en de outbox.
-- [Uitrollen op ZAD](../uitrol-zad.md): certificaten, directory en bootstrap op de voorbeeldomgeving; de relaties tussen de zeven instanties.
+- [architectuur](../architectuur.md): het koppelvlak `grip-opdrachtverkeer` en de outbox.
+- [uitrollen op ZAD](../uitrol-zad.md): certificaten, directory en bootstrap op de voorbeeldomgeving; de relaties tussen de zeven instanties.
 - [PRG-BEH](../personas/PRG-BEH.md), [GLD-BEH](../personas/GLD-BEH.md).

@@ -75,4 +75,4 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 
 - [Rijksorganisatie ODI](https://www.rijksorganisatieodi.nl)
 - [Functiegebouw Rijk, Coördinerend / Specialistisch Adviseur](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/advisering/coordinerend---specialistisch-adviseur)
-- [Architectuur](../architectuur.md), hoe een opdracht ontstaat
+- [architectuur](../architectuur.md), hoe een opdracht ontstaat

@@ -110,7 +110,7 @@ Grip verstuurt geen facturen. Het kent drie feiten met elk een eigen woord: aang
 
 ## Datamodel
 
-De tabellen en hun verwijzingen staan als diagram in [Datamodel](datamodel.md).
+De tabellen en hun verwijzingen staan als diagram in [datamodel](datamodel.md).
 
 Afspraken:
 

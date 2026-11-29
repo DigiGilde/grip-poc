@@ -54,7 +54,7 @@ Geen financieel mandaat [aanname]. Een beheerder wijzigt geen begroting, inzet o
 
 **DigiGilde voorbeeld** (account, beheerder). Zij landt op Start en ziet alle plekken behalve Aanvragen, met Beheer apart aan het eind, en leest alle gegevensklassen. "De dag van de beheerder" uit de rondgang is haar reis. In "Een opdracht uitvoeren en factureren" is zij de enige die een maand heropent. In "Iemand werven" kan zij een vacature maken en een advies vastleggen. Onder Beheer, Koppelingen zet zij per koppeling aan of de tegenpartij als opdrachtgever uitputting en factuurgegevens mag opvragen. Voor NLDD voorbeeld staat dat aan. Komen berichten aan een koppeling niet aan, dan krijgt zij de taak "Kijk waarom berichten aan {koppeling} niet aankomen"; bij de koppeling zet zij ze opnieuw in de wachtrij of zet ze opzij (ADR 0061).
 
-Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [Twee instanties raken gekoppeld](../scenarios/koppeling.md).
+Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-offerte.md), [MOZa vraagt DigiGilde om een kostenpost](../scenarios/moza-kostenpost.md), [twee instanties raken gekoppeld](../scenarios/koppeling.md).
 
 ## Wat Grip nog niet kan
 
@@ -66,5 +66,5 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 ## Bronnen
 
 - [Functiegebouw Rijk, Senior Adviseur Bedrijfsvoering](https://www.functiegebouwrijksoverheid.nl/functiegebouw/functiefamilies/bedrijfsvoering/senior-adviseur-bedrijfsvoering)
-- [Toegang](../toegang.md)
+- [toegang](../toegang.md)
 - ADR 0039 en ADR 0047
