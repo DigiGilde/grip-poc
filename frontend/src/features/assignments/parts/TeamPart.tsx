@@ -351,7 +351,7 @@ function Team() {
                 title={`${selected.row.label}, ${formatMonth(selectedMonth)}`}
                 summary={
                   selected.row.cells[selected.column]?.description ??
-                  cellDescription(selected.row as TimelineRow, selected.column)
+                  cellDescription(selected.row, selected.column)
                 }
                 items={barsInColumn(selected.row, selected.column).map((bar) => {
                   const editable = bar.data.gap

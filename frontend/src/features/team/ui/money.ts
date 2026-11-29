@@ -15,7 +15,7 @@ export function eurosToCents(input: string): number | null {
   let fraction = '';
   // The last comma or point is the decimal separator when at most two
   // digits follow it; anything else is a thousands separator.
-  const match = text.match(/^(.*)[.,](\d{1,2})$/);
+  const match = /^(.*)[.,](\d{1,2})$/.exec(text);
   if (match) {
     whole = match[1] ?? '';
     fraction = match[2] ?? '';

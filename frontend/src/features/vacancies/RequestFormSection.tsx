@@ -73,7 +73,7 @@ export function RequestFormSection({ vacancyId }: { vacancyId: string }) {
 
   if (forms.isError) return <LoadError error={forms.error} retry={() => void forms.refetch()} />;
   const data = forms.data;
-  if (!data || !data.available) return null;
+  if (!data?.available) return null;
   const { current, earlier, signed, changed } = data;
   const outOfDate = current !== null && changed.length > 0;
   // The form prints these; without them it would go out with empty boxes.

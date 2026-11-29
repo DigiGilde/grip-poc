@@ -425,7 +425,7 @@ describe('QuotePage', () => {
       (row) => row.querySelector('nldd-text-cell')?.getAttribute('text') === 'Als document',
     ) as Element;
     document_.dispatchEvent(new CustomEvent('change', { detail: { checked: true } }));
-    await waitFor(() => expect(document_.hasAttribute('checked')).toBe(true));
+    await waitFor(() => expect(document_).toHaveAttribute('checked'));
     expect(document_.querySelector('nldd-radio-button')?.hasAttribute('checked')).toBe(true);
     expect(sheet.querySelector('nldd-button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
   });
@@ -492,7 +492,7 @@ describe('QuotePage', () => {
       });
       await waitFor(() => expect(primaries(container)).toEqual(['Leg getekende pdf vast']));
       clickButton(container, 'Leg getekende pdf vast');
-      await waitFor(() => expect(sheet().hasAttribute('open')).toBe(true));
+      await waitFor(() => expect(sheet()).toHaveAttribute('open'));
       return container;
     };
     const choosePdf = () =>
@@ -659,7 +659,7 @@ describe('QuotePage', () => {
       container
         .querySelector('nldd-menu-item[text="Corrigeer de datum van tekenen"]')
         ?.dispatchEvent(new CustomEvent('select'));
-      await waitFor(() => expect(sheet().hasAttribute('open')).toBe(true));
+      await waitFor(() => expect(sheet()).toHaveAttribute('open'));
       const type = (selector: string, value: string) => {
         sheet()
           .querySelector(selector)
@@ -705,7 +705,7 @@ describe('QuotePage', () => {
           CONFLICT.body.detail,
         ),
       );
-      expect(sheet().hasAttribute('open')).toBe(true);
+      expect(sheet()).toHaveAttribute('open');
       expect(sheet().querySelector('nldd-date-field')?.getAttribute('value')).toBe('2026-02-11');
       await waitFor(() => expect(lists()).toBeGreaterThan(before));
     });

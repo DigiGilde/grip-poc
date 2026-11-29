@@ -135,7 +135,7 @@ function choose(root: ParentNode, text: string) {
     fireEvent.click(alone as Element);
     return;
   }
-  fireEvent(item as Element, new CustomEvent('select'));
+  fireEvent(item, new CustomEvent('select'));
 }
 const identity = (container: HTMLElement) =>
   [...container.querySelectorAll('nldd-container[slot="header"] nldd-container > *')].map(
@@ -380,10 +380,10 @@ describe('the way around the page', () => {
     const heading = () => container.querySelector<HTMLElement>('h1 span');
     expect(heading()).toHaveTextContent('Persoon');
     heading()?.focus();
-    expect(document.activeElement).toBe(heading());
+    expect(heading()).toHaveFocus();
     release();
     await waitFor(() => expect(heading()).toHaveTextContent('Rik Medewerker'));
-    await waitFor(() => expect(document.activeElement).toBe(heading()));
+    await waitFor(() => expect(heading()).toHaveFocus());
   });
 });
 
@@ -697,7 +697,7 @@ describe('what the beheerder can do', () => {
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
       el.getAttribute('text')?.includes('intrekken'),
     ) as HTMLElement;
-    expect(dialog.getAttribute('text')).toBe('Je eigen recht Planner intrekken?');
+    expect(dialog).toHaveAttribute('text', 'Je eigen recht Planner intrekken?');
     expect(button(dialog, 'Trek mijn recht in')).toBeDefined();
   });
 
@@ -707,7 +707,7 @@ describe('what the beheerder can do', () => {
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
       el.getAttribute('text')?.includes('intrekken'),
     ) as HTMLElement;
-    expect(dialog.getAttribute('text')).toBe('Het recht Planner van Rik Medewerker intrekken?');
+    expect(dialog).toHaveAttribute('text', 'Het recht Planner van Rik Medewerker intrekken?');
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
 
     fireEvent.click(button(dialog, 'Trek in') as Element);
@@ -765,8 +765,14 @@ describe('what the beheerder can do', () => {
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
       el.getAttribute('text')?.includes('Tekenbevoegde geven'),
     ) as HTMLElement;
-    expect(dialog.getAttribute('supporting-text')).toContain('Zonder mandaatregeling');
-    expect(dialog.getAttribute('supporting-text')).toContain('beslist het mandaat');
+    expect(dialog).toHaveAttribute(
+      'supporting-text',
+      expect.stringContaining('Zonder mandaatregeling'),
+    );
+    expect(dialog).toHaveAttribute(
+      'supporting-text',
+      expect.stringContaining('beslist het mandaat'),
+    );
     fireEvent.click(button(dialog, 'Ken toe') as Element);
     await waitFor(() =>
       expect(calls).toContainEqual({
@@ -883,7 +889,7 @@ describe('what the owner of the organisation can do', () => {
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog')].find((el) =>
       el.getAttribute('text')?.includes('HR geven'),
     ) as HTMLElement;
-    expect(dialog.getAttribute('supporting-text')).toContain('welke functie');
+    expect(dialog).toHaveAttribute('supporting-text', expect.stringContaining('welke functie'));
     fireEvent.click(button(dialog, 'Ken toe') as Element);
     await waitFor(() =>
       expect(calls).toContainEqual({ method: 'PUT', url: '/api/people/p-1/functions/hr' }),

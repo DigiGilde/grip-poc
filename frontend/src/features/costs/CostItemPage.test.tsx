@@ -317,13 +317,16 @@ describe('CostItemPage', () => {
     const item = [...page.querySelectorAll('nldd-icon-button')].find((el) =>
       el.getAttribute('accessible-label')?.startsWith('Verwijder factuur'),
     ) as HTMLElement;
-    expect(item.getAttribute('appearance')).toBe('critical-transparent');
+    expect(item).toHaveAttribute('appearance', 'critical-transparent');
     fireEvent.click(item);
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
     const dialog = [...document.body.querySelectorAll('nldd-modal-dialog[open]')].find((el) =>
       el.getAttribute('text')?.includes("Factuur 'HOST-26-01'"),
     ) as HTMLElement;
-    expect(dialog.getAttribute('supporting-text')).toContain('1 bijlage wordt mee verwijderd');
+    expect(dialog).toHaveAttribute(
+      'supporting-text',
+      expect.stringContaining('1 bijlage wordt mee verwijderd'),
+    );
     fireEvent.click(button(dialog, 'Verwijder factuur') as Element);
     await waitFor(() =>
       expect(calls).toContainEqual(
@@ -405,7 +408,7 @@ describe('CostItemPage', () => {
     const primary = [...page.querySelectorAll('nldd-button[appearance="primary"]')];
     expect(primary.map((el) => el.getAttribute('text'))).toEqual(['Wijzig gegevens']);
     const invoices = page.querySelectorAll('nldd-table')[0] as HTMLElement;
-    expect(invoices.getAttribute('accessible-label')).toBe('Facturen van Zaalhuur');
+    expect(invoices).toHaveAttribute('accessible-label', 'Facturen van Zaalhuur');
     const names = [...invoices.querySelectorAll('nldd-table-row:not([slot]) nldd-text:not([size])')];
     expect(names.map((el) => el.textContent)).toEqual(['ZAAL-26-04', 'Catering']);
     expect(invoices.querySelector('nldd-link')).toBeNull();

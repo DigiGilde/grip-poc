@@ -86,7 +86,7 @@ function SearchField({
   // The element keeps its own value and text once the user has typed or
   // picked. Writing them here puts it back in step with what is chosen.
   const show = (value: string, text: string) => {
-    const el = ref.current as (HTMLElement & { value?: string; text?: string }) | null;
+    const el: (HTMLElement & { value?: string; text?: string }) | null = ref.current;
     if (!el) return;
     el.value = value;
     el.text = text;

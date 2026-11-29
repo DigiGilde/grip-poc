@@ -40,13 +40,13 @@ describe('MonthColumns', () => {
     expect(two.getByRole('list', { name: 'Legenda' })).toHaveTextContent('GerealiseerdPrognose');
     two.unmount();
     const one = renderChart([SERIES[0]!]);
-    expect(one.queryByRole('list', { name: 'Legenda' })).toBeNull();
+    expect(one.queryByRole('list', { name: 'Legenda' })).not.toBeInTheDocument();
   });
 
   it('shows and announces the values of the month the arrow keys reach', () => {
     renderChart();
     const chart = screen.getByRole('group', { name: 'Omzet per maand' });
-    expect(screen.queryByTestId('chart-tooltip')).toBeNull();
+    expect(screen.queryByTestId('chart-tooltip')).not.toBeInTheDocument();
 
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     expect(screen.getByTestId('chart-tooltip')).toHaveTextContent('januari 2026');
@@ -63,7 +63,7 @@ describe('MonthColumns', () => {
     expect(screen.getByTestId('chart-tooltip')).toHaveTextContent('maart 2026');
 
     fireEvent.keyDown(chart, { key: 'Escape' });
-    expect(screen.queryByTestId('chart-tooltip')).toBeNull();
+    expect(screen.queryByTestId('chart-tooltip')).not.toBeInTheDocument();
   });
 
   it('labels the axis with clean values and the reference line', () => {

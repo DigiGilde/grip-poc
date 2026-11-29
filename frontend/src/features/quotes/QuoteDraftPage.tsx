@@ -357,7 +357,7 @@ export function QuoteDraftPage() {
   const problems = [
     ...(preview.data?.problem ? [{ key: null, problem: preview.data.problem }] : []),
     ...(draft?.problems ?? []).map((item) => ({
-      key: item.key as string | null,
+      key: item.key,
       problem: item.problem,
     })),
   ];

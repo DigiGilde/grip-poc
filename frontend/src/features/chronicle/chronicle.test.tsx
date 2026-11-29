@@ -647,7 +647,7 @@ describe('how things stood at a moment', () => {
     });
     const title = (text: string) => container.querySelector(`nldd-title[text="${text}"]`);
     await waitFor(() => expect(title(HEADING)).not.toBeNull());
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
 
     act(() => navigateTo('/opdrachten/a1/geschiedenis?moment=9'));
     expect(title(HEADING)).not.toBeNull();
@@ -674,7 +674,7 @@ describe('how things stood at a moment', () => {
       act(() => navigateTo('/opdrachten/a1/geschiedenis?moment=7'));
       const title = () => container.querySelector(`nldd-title[text="${HEADING}"]`);
       await waitFor(() => expect(title()).not.toBeNull());
-      expect(document.activeElement).toBe(document.body);
+      expect(document.body).toHaveFocus();
       nextFrame();
       expect(focused('nldd-title')).toBe(title());
       // Not a tab stop, and no ring around the whole width of the page.
@@ -717,7 +717,7 @@ describe('how things stood at a moment', () => {
       const { container } = renderTab('/opdrachten/a1/geschiedenis');
       await waitFor(() => expect(container.querySelector('nldd-list-item')).not.toBeNull());
       nextFrame();
-      expect(document.activeElement).toBe(document.body);
+      expect(document.body).toHaveFocus();
     });
   });
 

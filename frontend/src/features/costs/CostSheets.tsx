@@ -97,7 +97,9 @@ function useRefreshCosts() {
 }
 
 /** A new cost item, or the name and budget of an existing one. */
-export type ItemTarget = { item: CostItem | null };
+export interface ItemTarget {
+  item: CostItem | null;
+}
 
 interface ItemSheetProps {
   target: ItemTarget | null;
@@ -267,7 +269,9 @@ export function ItemSheet({ target, onClose, onCreated }: ItemSheetProps) {
 }
 
 /** A new invoice (`lineId` null) or an existing one. */
-export type InvoiceTarget = { lineId: string | null };
+export interface InvoiceTarget {
+  lineId: string | null;
+}
 
 interface InvoiceFields {
   kind: InvoiceLine['kind'];
@@ -531,7 +535,10 @@ export function InvoiceSheet({ item, target, onClose }: InvoiceSheetProps) {
  * A share on a budget line. Without `coverage` a new one, starting from the
  * share nobody covers yet; with it the share of that line.
  */
-export type CoverageTarget = { coverage: Coverage | null; pct: string };
+export interface CoverageTarget {
+  coverage: Coverage | null;
+  pct: string;
+}
 
 interface PercentFieldProps {
   label: string;

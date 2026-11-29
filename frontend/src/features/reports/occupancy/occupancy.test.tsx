@@ -328,7 +328,7 @@ describe('Heatmap', () => {
   it('shows the average as a bar with its number, and the totals in the foot', () => {
     const { container } = renderHeatmap();
     const row = container.querySelector('tr[data-person="p1"]')!;
-    expect(row.querySelector<HTMLElement>('.grip-occ__bar')!.style.width).toBe('65%');
+    expect(row.querySelector<HTMLElement>('.grip-occ__bar')!).toHaveStyle({ width: '65%' });
     expect(row.querySelector('.grip-occ__average-number')).toHaveTextContent('65%');
     expect(container.querySelector('tfoot')).toHaveTextContent('Samen');
     expect(container.querySelectorAll('tfoot td')).toHaveLength(13);
@@ -572,12 +572,12 @@ describe('OccupancyBlock', () => {
 
   it('has no left-out line when nobody is left out', () => {
     renderBlock({ ...OCCUPANCY, not_deployable: [] });
-    expect(screen.queryByTestId('occupancy-left-out')).toBeNull();
+    expect(screen.queryByTestId('occupancy-left-out')).not.toBeInTheDocument();
   });
 
   it('opens a cell as one sentence, announced', () => {
     const { container } = renderBlock();
-    expect(screen.queryByTestId('occupancy-detail')).toBeNull();
+    expect(screen.queryByTestId('occupancy-detail')).not.toBeInTheDocument();
     const target = cellOf(container, 'p1', '2026-09');
     fireEvent.keyDown(target, { key: 'Enter' });
 
@@ -593,7 +593,7 @@ describe('OccupancyBlock', () => {
     expect(target).toHaveAttribute('aria-selected', 'true');
 
     fireEvent.keyDown(target, { key: 'Escape' });
-    expect(screen.queryByTestId('occupancy-detail')).toBeNull();
+    expect(screen.queryByTestId('occupancy-detail')).not.toBeInTheDocument();
   });
 
   it('states the full-time assumption quietly, not in the introduction', () => {

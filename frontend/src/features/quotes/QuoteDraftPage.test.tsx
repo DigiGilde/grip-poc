@@ -461,7 +461,7 @@ describe('QuoteDraftPage', () => {
     );
     expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ head_version: 2 });
     // Still open, with what was typed; the page behind it shows the latest.
-    expect(sheet.hasAttribute('open')).toBe(true);
+    expect(sheet).toHaveAttribute('open');
     expect(sheet.querySelector('nldd-text-field')?.getAttribute('value')).toBe('Mijn betreft');
     expect(texts(container, 'nldd-list nldd-text-cell')).toContain('Offerte van de collega');
   });

@@ -216,7 +216,7 @@ export function OccupancyBlock({
   const fromAddress = useMemo<CellRef | null>(() => {
     if (!view.month) return null;
     const person = persons.find((row) => row.over_months?.includes(view.month ?? '')) ?? persons[0];
-    return person && person.cells.some((cell) => cell.month === view.month)
+    return person?.cells.some((cell) => cell.month === view.month)
       ? { personId: person.person_id, month: view.month }
       : null;
   }, [persons, view.month]);

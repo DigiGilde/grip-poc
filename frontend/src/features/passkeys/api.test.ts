@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { navigation, leaveForDecision, type DecisionIntent } from '@/features/quotes/proof';
+import { confirmWithPasskey } from './api';
+
 const startAuthentication = vi.fn();
 vi.mock('@simplewebauthn/browser', () => ({
   startAuthentication: (...args: unknown[]) => startAuthentication(...args),
@@ -11,9 +14,6 @@ vi.mock('@/api/client', () => ({
   apiGet: vi.fn(),
   apiDelete: vi.fn(),
 }));
-
-import { navigation, leaveForDecision, type DecisionIntent } from '@/features/quotes/proof';
-import { confirmWithPasskey } from './api';
 
 const STEP = {
   options_url: '/api/proof/intents/1/passkey/options',

@@ -29,7 +29,7 @@ export interface InstanceNames {
 export function instanceNames(name: string | null | undefined): InstanceNames {
   let rest = (name ?? '').trim();
   let environment: string | undefined;
-  const note = rest.match(/\s*\(([^()]+)\)$/);
+  const note = /\s*\(([^()]+)\)$/.exec(rest);
   if (note?.[1]) {
     environment = note[1].trim();
     rest = rest.slice(0, note.index).trim();
