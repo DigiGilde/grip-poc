@@ -57,7 +57,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 (bijlage 1) gaat een directeu
 
 ## In Grip
 
-**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Hij ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
+**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Hij ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Zijn functie in grip is manager organisatie-eenheid, met ondermandaat van Arjan Agentschap tot een eigen maximum van € 50.000; hij gaf Aafke Afdeling, afdelingshoofd, verder ondermandaat ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)). Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
 
 **DigiGilde voorbeeld** (via federatie). Hij leest de kosten met overhead en dekking en de factuurgegevens die het gilde doorgeeft, naast de omzet.
 

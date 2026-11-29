@@ -100,6 +100,10 @@ class Authority:
     regulation_version: str | None = None
     regulation_sha256: str | None = None
     engine_version: str | None = None
+    # Only for a mandate: the chain from the decree down to the signer, per
+    # link its position, function, part, since when and, for a sub-mandate,
+    # its id.
+    chain: tuple[dict[str, Any], ...] | None = None
 
 
 def _iso(moment: datetime | None) -> str | None:
@@ -171,6 +175,8 @@ def build_statement(
         grounds["regeling_versie"] = authority.regulation_version
         grounds["regeling_sha256"] = authority.regulation_sha256
         grounds["engine"] = authority.engine_version
+    if authority.chain is not None:
+        grounds["keten"] = [dict(link) for link in authority.chain]
     instance: dict[str, Any] = {"naam": instance_name, "basis_uri": instance_base_uri}
     if example:
         # Made in an example instance: the statement itself says so, signed

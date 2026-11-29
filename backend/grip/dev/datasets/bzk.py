@@ -18,10 +18,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.core.config import Settings
 from grip.dev.datasets import chain
-from grip.dev.seed import RATES, SCALES, ExamplePerson, SeedResult, _people
+from grip.dev.seed import (
+    BZK_CORE_PART,
+    BZK_REGULATIONS,
+    RATES,
+    SCALES,
+    ExamplePerson,
+    ExampleSubMandate,
+    MandateSetup,
+    SeedResult,
+    _people,
+)
 from grip.models.role import AANVRAGER, BEHEERDER, HR, LEZER, TEKENBEVOEGDE
 
 OWN = "ministerie"
+
+VERA_TITLE = "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk"
 
 PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("berend.beheer", "Berend Beheer", None, functions=(BEHEERDER,)),
@@ -29,9 +41,36 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
     ),
     ExamplePerson(
+        "sanne.secretaris",
+        "Sanne Secretaris",
+        None,
+        functions=(LEZER,),
+        note="secretaris-generaal; eigenaar van de organisatie",
+        function_title="secretaris-generaal",
+    ),
+    ExamplePerson(
+        "pieter.plaatsvervanger",
+        "Pieter Plaatsvervanger",
+        None,
+        manager="sanne.secretaris",
+        functions=(LEZER,),
+        note="plaatsvervangend secretaris-generaal",
+        function_title="plaatsvervangend secretaris-generaal",
+    ),
+    ExamplePerson(
+        "vera.vastgoed",
+        "Vera Vastgoed",
+        None,
+        manager="sanne.secretaris",
+        functions=(LEZER,),
+        note="plaatsvervangend directeur-generaal; geen eigen financieel mandaat",
+        function_title=VERA_TITLE,
+    ),
+    ExamplePerson(
         "dorien.digitalisering",
         "Dorien Digitalisering",
         None,
+        manager="sanne.secretaris",
         functions=(LEZER,),
         note="directeur-generaal; aanvaardt het opdrachtgeverschap van GDI",
         function_title="directeur-generaal",
@@ -51,7 +90,8 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         None,
         manager="tess.teken",
         functions=(AANVRAGER,),
-        note="opdrachtgever namens de directie",
+        note="afdelingshoofd; opdrachtgever namens de directie",
+        function_title="afdelingshoofd",
     ),
     ExamplePerson("coen.controle", "Coen Controle", None, functions=(LEZER,)),
     ExamplePerson(
@@ -60,10 +100,19 @@ PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("ivo.informatie", "Ivo Informatie", None, functions=(LEZER,)),
 )
 
+# Up to EUR 50.000, the limit of an afdelingshoofd in the annex, so without
+# consent of the directeur-generaal.
+MANDATE = MandateSetup(
+    BZK_REGULATIONS,
+    BZK_CORE_PART,
+    "secretaris-generaal",
+    sub_mandates=(ExampleSubMandate("tess.teken", "anouk.aanvraag", "BZK-OM-2025-01"),),
+)
+
 
 async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
     result = SeedResult(examples=PEOPLE)
-    beheerder = await _people(db, result, PEOPLE)
+    beheerder = await _people(db, result, PEOPLE, MANDATE)
     rows = await chain.organisations(
         db, settings, (OWN, "programma", "gdi", "odi"), own=OWN
     )

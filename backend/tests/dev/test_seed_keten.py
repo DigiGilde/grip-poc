@@ -75,82 +75,132 @@ async def test_the_people_and_their_rights(db_session: AsyncSession, name: str):
         assert str(result.people[example.key].id) in listing
 
 
-# Who is the first owner and adopts the example regulation.
-ADOPTERS = {
-    "bzk": "dorien.digitalisering",
-    "odi": "arjan.agentschap",
-    "ezk": "sabine.samenleving",
-    "programma": "dora.directie",
-    "gdi": "gijs.generaal",
-    "nldd": "nina.directie",
-    "voorbeeld": "gwen.generaal",
+BZK = ("mandaatbesluit_bzk_2025",)
+EZK = (
+    "besluit_mandaat_volmacht_machtiging_ezk",
+    "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
+    "tijdelijk_besluit_digitale_zaken_ezk_2026",
+    "mandaatbesluit_bzk_2025",
+)
+KERN = "BZK Kerndepartement en ABD"
+DSO = "DG Digitale Samenleving en Overheid"
+# Per example: the regulations, the organisation part as the platform spells it,
+# the head's function and the first owner, who holds it.
+MANDATES = {
+    "voorbeeld": (BZK, "ODI", "directeur", "arjan.agentschap"),
+    "odi": (BZK, "ODI", "directeur", "arjan.agentschap"),
+    "programma": (BZK, KERN, "secretaris-generaal", "dora.directie"),
+    "gdi": (BZK, KERN, "secretaris-generaal", "gijs.generaal"),
+    "ezk": (EZK, DSO, "directeur-generaal", "sabine.samenleving"),
+    "nldd": (EZK, DSO, "directeur-generaal", "nina.directie"),
+    "bzk": (BZK, KERN, "secretaris-generaal", "sanne.secretaris"),
 }
 
 
-@pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
-async def test_every_example_has_a_first_owner_who_adopted_the_regulation(
+@pytest.mark.parametrize("name", list(MANDATES))
+async def test_every_example_has_a_first_owner_and_the_platform_adopted(
     db_session: AsyncSession, name: str
 ):
-    from grip.dev.seed import MANDATE_ADOPTERS
+    from grip.mandates import regulations
     from grip.mandates import service as mandates
 
+    chosen, part, head, owner_key = MANDATES[name]
     result = await seed(db_session, dataset=name)
-    assert await mandates.chosen(db_session) == "mandaatregeling_voorbeeld"
+    assert await mandates.regulation_ids(db_session) == list(chosen)
+    assert await mandates.organisation_part(db_session) == part
+    assert await mandates.head_function(db_session) == head
     adoptions = await mandates.adoptions(db_session)
-    (adoption,) = adoptions
-    assert adoption.adopted_by_id == result.people[ADOPTERS[name]].id
-    held = await function_titles.held_on(
-        db_session, adoption.adopted_by_id, date(2026, 10, 1)
+    # Every version of every regulation, from its own date, by the platform.
+    assert sorted((a.regulation_id, a.version) for a in adoptions) == sorted(
+        (regulation_id, version.valid_from)
+        for regulation_id in chosen
+        for version in regulations.versions(regulation_id)
     )
+    assert all(a.adopted_by_id is None for a in adoptions)
+    assert all(a.effective_from == a.version for a in adoptions)
+    owner = result.people[owner_key]
+    held = await function_titles.held_on(db_session, owner.id, date(2026, 10, 1))
     assert held is not None and held.recorded_by_id is None
-    assert adoption.function_title in MANDATE_ADOPTERS
-    assert adoption.version == adoption.effective_from == date(2026, 1, 1)
-    assert await mandates.in_force(db_session, date(2026, 10, 1)) is not None
+    assert held.title == head
+    assert await mandates.is_owner(db_session, owner.id)
+    assert await mandates.laws_in_force(db_session, date(2026, 10, 1)) is not None
 
 
-# The functions the example regulation gives a mandate for accepting a quote.
-MANDATED = {
-    "directeur-generaal",
-    "directeur agentschap",
-    "directeur",
-    "manager organisatie-eenheid",
-    "productmanager",
-    "programmadirecteur",
-    "afdelingshoofd",
-    "teamleider",
-}
-
-
-@pytest.mark.parametrize("name", [*MODULES, "programma", "voorbeeld"])
-async def test_every_signer_holds_a_mandated_function_and_the_owner_gave_hr(
-    db_session: AsyncSession, name: str
-):
+@pytest.mark.parametrize("name", list(MANDATES))
+async def test_the_owner_gave_hr(db_session: AsyncSession, name: str):
     result = await seed(db_session, dataset=name)
     grants = (await db_session.execute(select(PersonRole))).scalars().all()
-    owner = result.people[ADOPTERS[name]]
-    signers = [g.person_id for g in grants if g.role_id == "tekenbevoegde"]
-    for person_id in signers:
-        held = await function_titles.held_on(db_session, person_id, date(2026, 10, 1))
-        assert held is not None and held.title in MANDATED, (name, person_id)
+    owner = result.people[MANDATES[name][3]]
     hr = [g for g in grants if g.role_id == "hr"]
     assert hr and all(g.granted_by_id == owner.id for g in hr), name
 
 
-@pytest.mark.needs_regelrecht
-async def test_the_adopters_of_the_seed_are_the_ones_the_regulation_names():
-    from grip.dev.seed import MANDATE_ADOPTERS, MANDATE_REGULATION, MANDATE_VERSION
-    from grip.integrations.regelrecht import evaluate
-    from grip.mandates import regulations
+# At the gilde the tekenbevoegde is a guest of the client: she signs on the
+# invitation, on the mandate of her own organisation.
+GUEST_SIGNERS = {"voorbeeld": {"tess.teken"}}
 
-    law = regulations.version(MANDATE_REGULATION, MANDATE_VERSION)
-    for title in (*MANDATE_ADOPTERS, "directeur", "programmadirecteur"):
-        outputs = evaluate(
-            law.yaml,
-            ["mag_vaststellen"],
-            {"functie": title, "handeling": "offerte_aanvaarden", "bedrag": 0},
-            MANDATE_VERSION,
-        ).outputs
-        assert outputs["mag_vaststellen"] is (title in MANDATE_ADOPTERS), title
+
+@pytest.mark.needs_regelrecht
+@pytest.mark.parametrize("name", list(MANDATES))
+async def test_every_signer_has_a_chain(db_session: AsyncSession, name: str):
+    from grip.mandates import chain as mandate_chain
+
+    result = await seed(db_session, dataset=name)
+    guests = {result.people[key].id for key in GUEST_SIGNERS.get(name, ())}
+    grants = (await db_session.execute(select(PersonRole))).scalars().all()
+    signers = {g.person_id for g in grants if g.role_id == "tekenbevoegde"}
+    for person_id in signers - guests:
+        chains = await mandate_chain.chains_of(db_session, person_id, date(2026, 10, 1))
+        assert chains, (name, person_id)
+
+
+# Who has a chain of two links or more in each example, with the most it
+# reaches in cents: the lowest of the annex row and the sub-mandate.
+CHAINED = {
+    "voorbeeld": {"dana.directie": 50_000_000},
+    "odi": {
+        "dilara.digitaal": 50_000_000,
+        "bas.bedrijfsvoering": 5_000_000,
+        "aafke.afdeling": 3_000_000,
+        "teun.team": 1_500_000,
+    },
+    "programma": {"merel.mijlpaal": 5_000_000},
+    "gdi": {"stef.stelsel": 5_000_000},
+    "ezk": {"ruud.richting": 200_000_000},
+    "nldd": {"daphne.dienst": 200_000_000, "hanna.hoofd": 5_000_000},
+    "bzk": {"anouk.aanvraag": 5_000_000},
+}
+
+
+@pytest.mark.needs_regelrecht
+@pytest.mark.parametrize("name", list(CHAINED))
+async def test_each_example_has_an_owner_and_a_chain(
+    db_session: AsyncSession, name: str
+):
+    from grip.mandates import chain as mandate_chain
+    from grip.mandates import service as mandates
+
+    result = await seed(db_session, dataset=name)
+    assert await mandates.is_owner(db_session, result.people[MANDATES[name][3]].id)
+    day = date(2026, 10, 1)
+    reached = {}
+    for key, person in result.people.items():
+        chains = await mandate_chain.chains_of(db_session, person.id, day)
+        if any(len(links) >= 2 for links in chains):
+            outcome = await mandates.reach(db_session, person.id, day)
+            assert outcome is not None
+            reached[key] = outcome.maximum_cents
+    assert reached == CHAINED[name]
+    for key, maximum in reached.items():
+        person_id = result.people[key].id
+        at = await mandates.covers(
+            db_session, person_id, mandates.ACCEPT_QUOTE, maximum, day
+        )
+        assert at is not None and at.covered and len(at.chain) >= 2, key
+        above = await mandates.covers(
+            db_session, person_id, mandates.ACCEPT_QUOTE, maximum + 1, day
+        )
+        assert above is not None and not above.covered, key
 
 
 @pytest.mark.parametrize("name", list(MODULES))

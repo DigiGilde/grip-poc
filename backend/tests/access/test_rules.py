@@ -1179,21 +1179,90 @@ async def test_grant_hr_and_choose_regulation_rules():
 
     boss = Subject.for_person(uuid4(), frozenset())
     beheerder = Subject.for_person(uuid4(), frozenset({"beheerder"}))
-    relations = InMemoryRelationSource(
-        mandate_adopters={boss.person_id}, mandate_adopted=True
-    )
+    relations = InMemoryRelationSource(organisation_owners={boss.person_id})
     decider = LocalDecider(relations)
     target = Resource.person(uuid4())
     for resource in (target, Resource.person(boss.person_id)):
         got = await decide(decider, boss, Action.GRANT_HR, resource)
         assert got.allowed and got.reason == "organisation:owner"
     assert not (await decide(decider, beheerder, Action.GRANT_HR, target)).allowed
+    # The platform sets the mandate: nobody in the instance chooses.
     choose = Action.CHOOSE_MANDATE_REGULATION
-    assert (await decide(decider, boss, choose, Resource.instance())).allowed
-    assert not (await decide(decider, beheerder, choose, Resource.instance())).allowed
-    first = LocalDecider(InMemoryRelationSource())
-    assert (await decide(first, beheerder, choose, Resource.instance())).allowed
-    assert not (await decide(first, boss, choose, Resource.instance())).allowed
+    for subject in (boss, beheerder):
+        assert not (await decide(decider, subject, choose, Resource.instance())).allowed
+
+
+async def test_sub_mandate_rules():
+    from dataclasses import replace
+
+    from grip.access import InMemoryRelationSource, LocalDecider
+    from grip.access.decider import PROPERTY_BACKDATED
+
+    def person(*functions):
+        return Subject.for_person(uuid4(), frozenset(functions))
+
+    boss, director, manager, lead = person(), person(), person(), person()
+    stranger, beheerder = person("lezer", "hr"), person("beheerder")
+    chain = (director.person_id, manager.person_id)
+    relations = InMemoryRelationSource(
+        organisation_owners={boss.person_id},
+        chains={
+            manager.person_id: (chain,),
+            lead.person_id: ((*chain, lead.person_id),),
+        },
+        passing_on={director.person_id},
+    )
+    decider = LocalDecider(relations)
+
+    async def reason(subject, action, resource, data_class=None):
+        got = await decide(decider, subject, action, resource, data_class)
+        return got.reason if got.allowed else None
+
+    grant = Action.GRANT_SUB_MANDATE
+    from_director = Resource.sub_mandate(None, director.person_id)
+    assert await reason(director, grant, from_director) == "mandate:giver"
+    assert await reason(boss, grant, from_director) == "organisation:owner"
+    for subject in (manager, stranger, beheerder):
+        assert await reason(subject, grant, from_director) is None
+    # Whoever may not pass his mandate on gives nothing, not even for himself.
+    from_manager = Resource.sub_mandate(None, manager.person_id)
+    assert await reason(manager, grant, from_manager) is None
+    assert await reason(director, grant, Resource.person(director.person_id)) is None
+    # A decision that went in earlier is the owner's to record.
+    earlier = replace(from_director, properties=((PROPERTY_BACKDATED, "true"),))
+    got = await decide(decider, director, grant, earlier)
+    assert not got.allowed and got.reason == "backdated"
+    assert await reason(boss, grant, earlier) == "organisation:owner"
+    later = replace(from_manager, properties=((PROPERTY_BACKDATED, "true"),))
+    assert (await decide(decider, manager, grant, later)).reason == "no_grant"
+    # While the regulation cannot say, the giver is told so, the owner not.
+    unsure = LocalDecider(replace(relations, passing_on_unknown={director.person_id}))
+    got = await decide(unsure, director, grant, from_director)
+    assert not got.allowed and got.reason == "mandate_unavailable"
+    assert (await decide(unsure, boss, grant, from_director)).allowed
+    got = await decide(unsure, stranger, grant, from_director)
+    assert got.reason == "no_grant"
+
+    withdraw = Action.WITHDRAW_SUB_MANDATE
+    given = Resource.sub_mandate(uuid4(), manager.person_id)
+    assert await reason(manager, withdraw, given) == "mandate:giver"
+    assert await reason(director, withdraw, given) == "mandate:above_giver"
+    assert await reason(boss, withdraw, given) == "organisation:owner"
+    for subject in (lead, stranger, beheerder):
+        assert await reason(subject, withdraw, given) is None
+    assert await reason(manager, withdraw, from_manager) is None
+
+    read = Action.READ_PERSON_MANDATE
+    about = Resource.person(lead.person_id)
+    roster = DataClass.STAFFING_ROSTER
+    assert await reason(lead, read, about, roster) == "relation:self"
+    assert await reason(manager, read, about, roster) == "mandate:in_chain"
+    assert await reason(director, read, about) == "mandate:in_chain"
+    assert await reason(boss, read, about, roster) == "organisation:owner"
+    assert await reason(beheerder, read, about, roster) == "function:beheerder"
+    assert await reason(stranger, read, about, roster) is None
+    assert await reason(lead, read, about, DataClass.PERSON_RATE) is None
+    assert await reason(lead, read, Resource.person(None), roster) is None
 
 
 async def test_record_function_title_rule_for_an_adopting_title():
@@ -1205,7 +1274,9 @@ async def test_record_function_title_rule_for_an_adopting_title():
     boss = Subject.for_person(uuid4(), frozenset())
     hr = Subject.for_person(uuid4(), frozenset({"hr"}))
     relations = InMemoryRelationSource(
-        mandate_adopters={boss.person_id}, adopting_titles={"directeur-generaal"}
+        organisation_owners={boss.person_id},
+        owner_titles={"directeur-generaal"},
+        mandate_is_configured=True,
     )
     decider = LocalDecider(relations)
     about = uuid4()
@@ -1227,6 +1298,13 @@ async def test_record_function_title_rule_for_an_adopting_title():
     ).allowed
     assert (await decide(decider, hr, record, titled(about, "jurist"))).allowed
     assert not (await decide(decider, boss, record, titled(about, "jurist"))).allowed
+
+    # Before the platform set up the mandate nobody records a title.
+    bare = LocalDecider(replace(relations, mandate_is_configured=False))
+    for subject in (boss, hr):
+        for title in ("jurist", "directeur-generaal"):
+            got = await decide(bare, subject, record, titled(about, title))
+            assert not got.allowed and got.reason == "mandate_not_configured"
 
 
 async def test_who_decides_on_received_quotes_at_all() -> None:
@@ -1268,7 +1346,7 @@ async def test_the_owner_reads_the_roster_view_of_a_person() -> None:
 
     boss = Subject.for_person(uuid4(), frozenset())
     other = Subject.for_person(uuid4(), frozenset())
-    decider = LocalDecider(InMemoryRelationSource(mandate_adopters={boss.person_id}))
+    decider = LocalDecider(InMemoryRelationSource(organisation_owners={boss.person_id}))
     about = Resource.person(uuid4())
     got = await decide(decider, boss, Action.READ, about, DataClass.STAFFING_ROSTER)
     assert got.allowed and got.reason == "organisation:owner"

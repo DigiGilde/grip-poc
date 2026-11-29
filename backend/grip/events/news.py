@@ -448,6 +448,7 @@ OFF_KINDS: frozenset[str] = frozenset(
         "mail_outbox",
         "instance_setting",
         "mandate_adoption",
+        "sub_mandate",
         "task",
         "quote_draft",
         "quote_invitation",

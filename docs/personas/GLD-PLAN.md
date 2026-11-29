@@ -51,7 +51,7 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een teamleider bij ODI v
 
 ## In Grip
 
-**DigiGilde voorbeeld** (account, planner, manager van opdrachten, leidinggevende). Hij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld; Mensen opent voor hem op het bord. Zijn functie in grip is teamleider, met een mandaat tot € 15.000 uit de voorbeeldregeling; daarom staat Aanvragen in zijn balk (ADR 0063).
+**DigiGilde voorbeeld** (account, planner, manager van opdrachten, leidinggevende). Hij landt op Start en ziet Start, Taken, Opdrachten, Vacatures, Mensen en Geld; Mensen opent voor hem op het bord. Zijn functie in grip is teamleider. Hij heeft geen ondermandaat en dus geen mandaat om een ontvangen offerte te aanvaarden ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)).
 
 - Als planner bewerkt hij inzet en open rollen over alle opdrachten, zonder bedragen; een afwijkende tariefcategorie ziet hij als signaal "categorie wijkt af".
 - Als manager ziet hij op zijn eigen opdrachten wel bedragen en doet hij de stappen van "Een opdracht uitvoeren en factureren".

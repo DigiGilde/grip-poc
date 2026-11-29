@@ -49,7 +49,10 @@ Dataset `programma`, geschreven voor oktober 2026: januari tot en met september 
 - Pieter Product, productowner.
 - Dirk Dienstverlening, adviseur dienstverlening.
 - Chantal Communicatie, communicatieadviseur. Zij heeft geen persona.
+- Dora Directie, lezer, secretaris-generaal. Merel Mijlpaal, lezer, programmamanager. Zij hebben geen persona.
 - Mark Manager en Sanne Secretariaat staan niet in de dataset.
+
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel BZK Kerndepartement en ABD, met de secretaris-generaal als hoofd. Dora Directie is eigenaar van de organisatie. Mila Programma heeft de functie directeur, met mandaat uit het besluit, en gaf Merel Mijlpaal ondermandaat tot € 50.000. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Het programmabudget**
 

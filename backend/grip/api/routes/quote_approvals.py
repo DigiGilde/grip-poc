@@ -482,16 +482,24 @@ async def set_instance_settings(
 ) -> InstanceSettingsOut:
     """Change settings. For the beheerder; every change leaves an audit row.
 
-    Choosing another mandate regulation is the owner's once a version was
-    adopted.
+    Nobody changes the mandate regulations, the organisation part or the
+    head's function here: the platform sets them (``just mandaat-inrichten``).
     """
-    key = mandates.MANDATE_REGULATION.key
-    switching = key in body.values and body.values[key] != await mandates.chosen(db)
+    keys = {
+        mandates.MANDATE_REGULATIONS.key,
+        mandates.ORGANISATION_PART.key,
+        mandates.HEAD_FUNCTION.key,
+    }
+    switching = {
+        key
+        for key in keys & set(body.values)
+        if body.values[key] != await instance_settings.get(db, key)
+    }
     if switching:
         await require(
             decider, subject, Action.CHOOSE_MANDATE_REGULATION, Resource.instance()
         )
-    if not switching or set(body.values) - {key}:
+    if not switching or set(body.values) - keys:
         await require(decider, subject, Action.MANAGE_USERS, Resource.instance())
     values = await instance_settings.set_values(db, body.values, actor=person)
     return _settings_out(

@@ -85,9 +85,18 @@ kroniek-stap ID *ARGS:
     cd backend && uv run python -m grip.dev.chronicle_walk next {{ ID }} {{ ARGS }}
 
 # Zet de eerste eigenaar van de organisatie: `just eigenaar <e-mailadres> <functie>`.
-# De functie moet de gekozen mandaatregeling laten vaststellen; weigert als er al een eigenaar is.
+# De functie moet die van het hoofd zijn (instelling mandate.head_function); weigert als er al een eigenaar is.
 eigenaar EMAIL FUNCTIE:
     cd backend && uv run python -m grip.mandates.owner "{{ EMAIL }}" "{{ FUNCTIE }}"
+
+# The platform adopts a version of a mandate regulation: `just vaststellen <regeling> <geldig-vanaf> <ingangsdatum>`
+vaststellen REGELING GELDIG_VANAF INGANGSDATUM:
+    cd backend && uv run python -m grip.mandates.adopt_cli "{{ REGELING }}" "{{ GELDIG_VANAF }}" "{{ INGANGSDATUM }}"
+
+# The platform sets the mandate of the organisation; the first regulation is the decree:
+# `just mandaat-inrichten "<onderdeel>" "<functie-hoofd>" <regeling> [<regeling> ...]`
+mandaat-inrichten ONDERDEEL HOOFD +REGELINGEN:
+    cd backend && uv run python -m grip.mandates.setup_cli "{{ ONDERDEEL }}" "{{ HOOFD }}" {{ REGELINGEN }}
 
 # Compare the tables of every assignment with its chronicle
 kroniek-check:
@@ -147,7 +156,7 @@ regelrecht:
         echo "cargo is missing. Install the Rust toolchain with rustup: https://rustup.rs" >&2
         exit 1
     fi
-    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regels/engine.toml", "rb"))["commit"])')
+    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regelrecht.toml", "rb"))["commit"])')
     out="$PWD/backend/.regelrecht/$commit"
     if [ ! -x "$out/evaluate" ]; then
         src="$out/src"
@@ -161,6 +170,25 @@ regelrecht:
         cp "$src/packages/target/release/evaluate" "$out/evaluate"
     fi
     echo "Built. Set: export REGELRECHT_EVALUATE=$out/evaluate"
+
+# The source comes from `just regelrecht`; REGELRECHT_SRC points at another
+# checkout of the pinned commit (CI). The first run compiles the runner.
+# Run the scenarios under regels/ with the BDD runner of RegelRecht
+regels-scenarios:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regelrecht.toml", "rb"))["commit"])')
+    src="${REGELRECHT_SRC:-$PWD/backend/.regelrecht/$commit/src}"
+    if [ ! -d "$src/packages/engine" ]; then
+        echo "No RegelRecht source at $src. Run: just regelrecht" >&2
+        exit 1
+    fi
+    if [ "$(git -C "$src" rev-parse HEAD)" != "$commit" ]; then
+        echo "$src is not at the pinned commit $commit" >&2
+        exit 1
+    fi
+    cd "$src/packages/engine"
+    REGULATION_PATH="{{ justfile_directory() }}/regels" BDD_BUCKET=corpus cargo test --locked --test bdd
 
 # Every pytest-xdist worker copies a database of its own from a migrated
 # template (backend/tests/databases.py). Against another server:

@@ -16,8 +16,10 @@ from grip.mandates import regulations, service
 from grip.models.mandate_adoption import MandateAdoption
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import function_titles, instance_settings
+from tests.mandates.stub_engine import contract_engine
 from tests.tasks.conftest import INSTANCE
 
+pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
 MAXIMA = {"directeur": 200_000_000, "teamleider": 1_500}
 TITLE = "Beoordeel en teken de ontvangen offerte"
@@ -25,19 +27,14 @@ TITLE = "Beoordeel en teken de ontvangen offerte"
 
 @pytest.fixture
 def engine_calls(monkeypatch):
+    """The functions the engine was asked about a chain for."""
     seen: list[str] = []
+    stub = contract_engine(MAXIMA)
 
-    def evaluate(law_yaml, outputs, params, on, **_):
-        seen.append(params["functie"])
-        maximum = MAXIMA.get(params["functie"], 0)
-        return regelrecht.Evaluation(
-            outputs={"maximum": maximum, "mandaat_dekt": params["bedrag"] <= maximum},
-            law_id=REGULATION,
-            article=None,
-            engine_version="test",
-            regulation_hash=None,
-            receipt={},
-        )
+    def evaluate(law_yaml, outputs, params, on, **kwargs):
+        if "keten" in params:
+            seen.append(params["functie"])
+        return stub(law_yaml, outputs, params, on, **kwargs)
 
     monkeypatch.setattr(regelrecht, "evaluate", evaluate)
     return seen
@@ -45,7 +42,12 @@ def engine_calls(monkeypatch):
 
 async def _adopt(db) -> None:
     await instance_settings.set_values(
-        db, {service.MANDATE_REGULATION.key: REGULATION}, actor=None
+        db,
+        {
+            service.MANDATE_REGULATIONS.key: [REGULATION],
+            service.ORGANISATION_PART.key: "odi",
+        },
+        actor=None,
     )
     found = regulations.versions(REGULATION)[0]
     await MandateAdoptionRepository(db).add(
@@ -54,7 +56,7 @@ async def _adopt(db) -> None:
             version=found.valid_from,
             regulation_sha256=found.sha256,
             effective_from=found.valid_from,
-            function_title="directeur-generaal",
+            function_title="",
             adopted_by_id=None,
         )
     )

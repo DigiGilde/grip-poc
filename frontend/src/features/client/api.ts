@@ -105,7 +105,7 @@ export interface ReceivedQuoteDetail {
   assignment_name: string;
   contractor_name?: string | null;
   may_decide?: boolean;
-  accept_denied?: 'mandate_insufficient' | 'mandate_unavailable' | null;
+  accept_denied?: 'mandate_insufficient' | 'mandate_unavailable' | 'mandate_joint_required' | null;
   mandate_maximum_cents?: number | null;
   quote: QuoteSummary & { content?: QuoteContent | null };
   deliveries?: Delivery[];

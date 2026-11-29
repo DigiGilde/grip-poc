@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 from sqlalchemy import select
 
@@ -287,7 +289,13 @@ async def test_the_real_engine_decides_at_the_boundary(db_session, cast, receive
     from grip.mandates import service
 
     service.clear_covers_cache()
-    await adopt_mandate(db_session, cast, [(cast.requester, "afdelingshoofd")])
+    await adopt_mandate(
+        db_session,
+        cast,
+        [(cast.requester, "directeur")],
+        regulation="mandaatbesluit_bzk_2025",
+        version=date(2026, 2, 23),
+    )
     decider = LocalDecider(
         SqlRelationSource(
             db_session, instance_base_uri=get_settings().INSTANCE_BASE_URI
@@ -296,13 +304,13 @@ async def test_the_real_engine_decides_at_the_boundary(db_session, cast, receive
     subject = Subject.for_person(cast.requester.id, frozenset({"aanvrager"}))
     resource = Resource.quote(received.quote.id, received.assignment.id)
 
-    received.quote.total_cents = 3_000_000
+    received.quote.total_cents = 500_000_000
     await db_session.flush()
     decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
     assert decision.allowed
-    assert decision.reason == "mandate:mandaatregeling_voorbeeld@2026-01-01"
+    assert decision.reason == "mandate:mandaatbesluit_bzk_2025@2026-02-23"
 
-    received.quote.total_cents = 3_000_001
+    received.quote.total_cents = 500_000_001
     await db_session.flush()
     decision = await decide(decider, subject, Action.ACCEPT_QUOTE, resource)
     assert not decision.allowed and decision.reason == "mandate_insufficient"

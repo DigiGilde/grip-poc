@@ -101,8 +101,9 @@ function isProblem(contentType: string, body: unknown): body is ProblemDetails {
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (response.ok) {
-    if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    // A success may come without a body, also as 200 or 201.
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   }
 
   const contentType = response.headers.get('Content-Type') ?? '';

@@ -49,7 +49,7 @@ Mila leidt MOZa voorbeeld: drie diensten, een klein vast team en een groot deel 
 
 ## Mandaat en handtekening
 
-Het Functiegebouw Rijk zegt dat een programmadirecteur werkt "binnen geldende afspraken en mandaat"; het mandaat zelf staat in een mandaatbesluit. Naar het voorbeeld van het Mandaatbesluit BZK 2025 is dat voor een programmamanager in het kerndepartement € 50.000 per verplichting, en voor een directeur € 2 miljoen ([bron](https://wetten.overheid.nl/BWBR0051453/)). Welke grens voor haar geldt, is een aanname. In de dataset tekende zij offertes van ruim boven € 50.000, voordat de voorbeeldregeling was vastgesteld. Met haar functie programmadirecteur houdt grip haar nu boven € 50.000 tegen.
+Het Functiegebouw Rijk zegt dat een programmadirecteur werkt "binnen geldende afspraken en mandaat"; het mandaat zelf staat in een mandaatbesluit. Naar het voorbeeld van het Mandaatbesluit BZK 2025 is dat voor een programmamanager in het kerndepartement € 50.000 per verplichting, en voor een directeur € 2 miljoen ([bron](https://wetten.overheid.nl/BWBR0051453/)). Welke grens voor haar geldt, is een aanname. In de dataset heeft zij de functie directeur, met mandaat uit het besluit zelf tot € 2 miljoen, en gaf zij Merel Mijlpaal, programmamanager, ondermandaat tot € 50.000.
 
 ## Wat die nodig heeft
 
@@ -69,7 +69,7 @@ Het Functiegebouw Rijk zegt dat een programmadirecteur werkt "binnen geldende af
 
 - Als eigenaar loopt ze "Een opdracht winnen" voor het jaarbudget: begroting, offerte, aanbieden aan het ministerie, akkoord, starten.
 - In "Een opdracht uitvoeren en factureren" kan zij maanden afsluiten en aanleveren; in de dataset doet de controller dat.
-- Als aanvrager stuurt ze een aanvraag naar het gilde onder Aanvragen; op het mandaat van haar functie programmadirecteur, tot € 50.000, beoordeelt ze de ontvangen offerte ("Ontvangen offerte bij de opdrachtgever") en geeft ze bij het akkoord de factuurinformatie op (ADR 0058). De voorbeeldregeling is vastgesteld, dus het mandaat beslist en niet het recht tekenbevoegde (ADR 0063).
+- Als aanvrager stuurt ze een aanvraag naar het gilde onder Aanvragen; op het mandaat van haar functie directeur, tot € 2 miljoen, beoordeelt ze de ontvangen offerte ("Ontvangen offerte bij de opdrachtgever") en geeft ze bij het akkoord de factuurinformatie op (ADR 0058). Het besluit is vastgesteld, dus het mandaat beslist en niet het recht tekenbevoegde ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)).
 - Als eigenaar van een opdracht kan ze een vacature openen ("Iemand werven").
 
 **DigiGilde voorbeeld** (via federatie). De aanvraag gaat naar het gilde, de offerte komt terug, haar akkoord gaat ondertekend terug. De uitputting vraagt ze op als het gilde dat toestaat.
@@ -80,7 +80,7 @@ Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 ## Wat Grip nog niet kan
 
-- **Mandaatgrenzen.** Grip kent haar mandaat uit de voorbeeldregeling. Of zij als directeur is aangewezen, met een hogere grens, legt HR vast in haar functie; samen tekenen boven haar grens kan nog niet.
+- **Mandaatgrenzen.** Grip kent haar mandaat uit het Mandaatbesluit BZK 2025. Welke functie zij heeft, legt de eigenaar van de organisatie vast; samen tekenen boven haar grens kan nog niet.
 - **Budget van een programma.** Geen budget boven de opdrachten; het jaarbudget is een opdracht met een offerte aan het eigen ministerie.
 - **Diensten.** Gepland: kosten per dienst, naar rato verdeeld.
 - **Overleg.** Gepland: reeksen, besluiten en acties als taken, verslag vaststellen, volgen door de opdrachtgever.

@@ -16,7 +16,7 @@ Het Ministerie van BZK voorbeeld is gedelegeerd opdrachtgever namens GDI voorbee
 Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo volgt er een deel van.
 
 - **De lijn.** Een directeur valt onder een directeur-generaal (DG). De secretaris-generaal (SG) geeft hiërarchisch leiding aan alle onderdelen, ook aan de DG's ([Organisatiebesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29668.pdf), art. 2 lid 3). De SG heeft de ambtelijke leiding van het hele ministerie en geeft leiding aan de plaatsvervangend SG, de DG's en de directeur FEZ (art. 4). Boven de SG staan de bewindspersonen: de minister en de staatssecretaris.
-- **Mandaat.** Een DG gaat verplichtingen aan tot € 10 miljoen, een directeur tot € 2 miljoen en een directeur bij ODI tot € 5 miljoen ([Mandaatbesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.pdf), bijlage 1, [gewijzigd in 2026](https://zoek.officielebekendmakingen.nl/stcrt-2026-8144.pdf)). Een DG blijft binnen het budget van een budgettaire uitwerking die de SG en de directeur FEZ goedkeurden (art. 5.6). Een ICT-verplichting boven € 10 miljoen gaat de SG aan, samen met de plaatsvervangend SG of de DG (art. 3.2). Ondermandaat gaat schriftelijk langs de lijn, binnen de bedragen van bijlage 1.
+- **Mandaat.** Een DG gaat verplichtingen aan tot € 10 miljoen, een directeur tot € 2 miljoen en een directeur bij ODI tot € 5 miljoen ([Mandaatbesluit BZK 2025](https://zoek.officielebekendmakingen.nl/stcrt-2025-29696.pdf), bijlage 1, [gewijzigd in 2026](https://zoek.officielebekendmakingen.nl/stcrt-2026-8144.pdf)). Een DG blijft binnen het budget van een budgettaire uitwerking die de SG en de directeur FEZ goedkeurden (art. 5.6). Een ICT-verplichting boven € 10 miljoen gaat de SG aan, samen met de plaatsvervangend SG of de DG (art. 3.3 lid 2). Ondermandaat gaat schriftelijk langs de lijn, binnen de bedragen van bijlage 1.
 - **Wat bij de bewindspersoon blijft.** Onder meer regels die voor iedereen gelden, het instellen van een agentschap en de organisatie van het ministerie. Ook stukken aan de ministerraad, de Staten-Generaal of een andere minister tekent een ambtenaar niet (Mandaatbesluit, art. 2.1 en 2.2).
 - **De ministerraad.** Die beraadslaagt en besluit over het algemene regeringsbeleid. Daaronder valt beleid met belangrijke financiële gevolgen, en beleid dat dat van andere ministers raakt als zij het niet eens zijn ([Reglement van orde voor de ministerraad](https://zoek.officielebekendmakingen.nl/stb-1994-203.pdf), art. 4; de tekst van 1994, art. 4 is in 2011 gewijzigd). Een ICT-project staat daar niet apart in.
 - **De begroting.** Elke minister is verantwoordelijk voor het beleid achter zijn begroting. De minister die een ministerie leidt, is verantwoordelijk voor het begrotings- en financieel beheer ([Comptabiliteitswet 2016](https://wetten.overheid.nl/BWBR0039429/), art. 4.1). De directie FEZ stelt de begroting op en houdt toezicht ([Besluit FEZ van het Rijk](https://zoek.officielebekendmakingen.nl/stb-2019-54.pdf), art. 4).
@@ -26,8 +26,8 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 
 **Wat de demo daarvan volgt**
 
-- De lijn in de voorbeelddata loopt van Anouk Aanvraag via Tess Teken (directeur) naar Dorien Digitalisering (DG). Een SG en de bewindspersonen staan er niet in.
-- De voorbeeldregeling volgt de bedragen van bijlage 1 voor de directeur en de DG ([ADR 0063](../adr/0063-een-mandaat-volgt-uit-regeling-en-functie.md)).
+- De lijn in de voorbeelddata loopt van Anouk Aanvraag (afdelingshoofd) via Tess Teken (directeur) en Dorien Digitalisering (DG) naar Sanne Secretaris (SG). De bewindspersonen staan er niet in.
+- Grip voert het Mandaatbesluit BZK 2025 zelf uit, met Bijlage 1 en het ondermandaat ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md), [mandaten en RegelRecht](../mandaten.md)).
 - Het ministerie vraagt ODI om werk met de opdracht Uitvoering MOZa voorbeeld 2026; dat is de rol van beleidsverantwoordelijke. De rol van eigenaar staat niet in grip: BZK leest de begroting en de cijfers van ODI niet mee.
 
 ## Hoort bij
@@ -76,6 +76,9 @@ Dataset `bzk`.
 - Tess Teken, tekenbevoegde, budgethouder.
 - Anouk Aanvraag, aanvrager, opdrachtgever namens de directie.
 - Coen Controle, Astrid Administratie en Ivo Informatie, lezer.
+- Sanne Secretaris, secretaris-generaal; Pieter Plaatsvervanger, plaatsvervangend secretaris-generaal; Vera Vastgoed, plaatsvervangend directeur-generaal. Lezer.
+
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel BZK Kerndepartement en ABD, met de secretaris-generaal als hoofd. Sanne Secretaris is eigenaar van de organisatie. Dorien Digitalisering heeft als DG en Tess Teken als directeur mandaat uit het besluit; Tess gaf Anouk, afdelingshoofd, ondermandaat tot € 50.000. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Opdracht die het ministerie ontving**
 

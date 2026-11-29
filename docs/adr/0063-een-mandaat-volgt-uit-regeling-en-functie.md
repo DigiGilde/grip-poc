@@ -33,3 +33,7 @@ Mandaten zijn beslisregels. RegelRecht voert regels uit die een machine kan leze
 - Een vaststelling mag ingaan op een datum in het verleden, niet vóór de datum waarop de versie geldt. Zo legt een instantie vast dat een regeling al gold voordat zij in grip werd vastgesteld; de vaststelling zelf draagt de dag waarop het gebeurde.
 - Het besluit over de ontvangen offerte is de enige weg naar akkoord bij een opdrachtnemer in een andere grip-instantie: de eigenaar van de opdracht zet akkoord niet met de hand, en maakt haar ook niet intern om de korte weg te nemen (zie `docs/toegang.md`, "Geen akkoord zonder offerte bij de opdrachtgever").
 - Gezamenlijk tekenen, het mandaat meesturen in het akkoord en de keten die een andere partij kan narekenen, zijn latere stappen.
+
+## Later gewijzigd (2026-11-29)
+
+[ADR 0065](0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md) vervangt de verzonnen regeling door het echte mandaatbesluit en de keten van ondermandaat. De eigenaar van de organisatie is niet meer wie een functie heeft die de regeling laat vaststellen, maar wie de functie van het hoofd van het organisatieonderdeel heeft. Het platform kiest de regelingen en stelt elke versie vast, niet de beheerder of de eigenaar.

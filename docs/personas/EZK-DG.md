@@ -51,13 +51,13 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 gaat een DG verplichtingen aa
 
 ## In Grip
 
-**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is directeur-generaal: zij is de eigenaar van de organisatie en heeft een mandaat tot € 10 miljoen uit de voorbeeldregeling, daarom staat Aanvragen in haar balk (ADR 0063). Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
+**Ministerie van EZK voorbeeld** (account, lezer; voorbeeldpersoon Sabine Samenleving in de dataset `ezk`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is directeur-generaal van het DG Digitale Samenleving en Overheid, het hoofd van het onderdeel: zij is de eigenaar van de organisatie. Via het tijdelijke besluit voor digitale zaken heeft zij het mandaat van de DG Digitalisering en Overheidsorganisatie van BZK, tot € 10 miljoen, en zij gaf Ruud Richting, directeur, ondermandaat; daarom staat Aanvragen in haar balk ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)). Als lezer leest zij de basis en de bedragen van de opdrachten in de grip van het ministerie. In de dataset heeft EZK voorbeeld geen eigen opdrachten; NLDD voorbeeld is de dochter in het peerregister. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (NLDD voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 
 ## Wat Grip nog niet kan
 
 - **Meer van NLDD voorbeeld.** Onderdelen toont de opdrachten; bezetting, capaciteit, factuurgegevens en kosten van NLDD haalt grip niet op.
 - **Verantwoording aan EZK.** NLDD legt in grip geen verantwoording af aan het ministerie.
-- **Mandaatgrenzen.** Grip kent haar grens niet.
+- **Mandaatgrenzen.** Het DG heeft nog geen eigen mandaatbesluit; grip rekent met het tijdelijke besluit en de bedragen van BZK ([mandaten en RegelRecht](../mandaten.md)).
 - **Verrekenen tussen onderdelen.** Factuur, doorbelasting of overboeking tussen ministeries staat open.
 
 ## Bronnen

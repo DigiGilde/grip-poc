@@ -57,7 +57,7 @@ Zij gaat verplichtingen aan voor de dienst; het bedrag in het mandaatbesluit van
 
 ## In Grip
 
-**NLDD voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Daphne Dienst in de dataset `nldd`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Onder Aanvragen staan de opdrachten van NLDD bij DigiGilde: Fundament 2026-2027 en RegelRecht 2026-2027, beide in uitvoering, als ontvangen offerte met het akkoord erbij. Haar functie in grip is directeur. De voorbeeldregeling is vastgesteld, dus het mandaat van de functie beslist over een ontvangen offerte, niet het recht tekenbevoegde (ADR 0063). Zij tekent een nieuwe offerte tot € 2 miljoen in de eigen grip en vraagt de uitputting op, als DigiGilde dat in de koppeling toestaat. Wie aan een opdracht werkt, ziet NLDD niet.
+**NLDD voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Daphne Dienst in de dataset `nldd`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Onder Aanvragen staan de opdrachten van NLDD bij DigiGilde: Fundament 2026-2027 en RegelRecht 2026-2027, beide in uitvoering, als ontvangen offerte met het akkoord erbij. Haar functie in grip is directeur, met ondermandaat van de directeur-generaal Digitale Samenleving en Overheid, Nina Directie, en ze gaf Hanna Hoofd ondermandaat tot € 50.000. Het besluit is vastgesteld, dus haar keten beslist over een ontvangen offerte, niet het recht tekenbevoegde ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)). Zij tekent een nieuwe offerte tot € 2 miljoen in de eigen grip en vraagt de uitputting op, als DigiGilde dat in de koppeling toestaat. Wie aan een opdracht werkt, ziet NLDD niet.
 
 **DigiGilde voorbeeld** (via federatie). Zij komt daar nooit binnen. De stand en de uitputting komen via de koppeling.
 
@@ -72,7 +72,7 @@ Scenario's: [NLDD geeft DigiGilde de opdracht Fundament](../scenarios/fundament-
 - **Namen naar een opdrachtgever.** Wie aan de opdracht werkt, gaat alleen mee als DigiGilde dat voor de koppeling aanzet; nu ziet NLDD de stand en de uitputting.
 - **Verantwoording aan EZK.** NLDD legt geen verantwoording af aan het ministerie in grip.
 - **Een budget van de dienst.** Geen budget boven de opdrachten.
-- **Mandaatgrenzen.** Het bedrag in het mandaatbesluit van EZK is niet nagezocht; de voorbeeldregeling geeft een directeur € 2 miljoen.
+- **Mandaatgrenzen.** Het DG Digitale Samenleving en Overheid heeft nog geen eigen mandaatbesluit; grip rekent met het tijdelijke besluit voor digitale zaken en de bedragen van BZK, voor een directeur € 2 miljoen ([mandaten en RegelRecht](../mandaten.md)).
 - **Verrekenen tussen onderdelen.** Factuur, doorbelasting of overboeking tussen ministeries staat open.
 
 ## Bronnen

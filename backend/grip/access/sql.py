@@ -319,33 +319,34 @@ class SqlRelationSource:
             kept[key] = value
         return value
 
-    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
-        from grip.mandates import service
-
-        return bool(
-            await self._once(
-                ("may_adopt", person_id),
-                lambda: service.may_adopt(self._db, person_id),
-            )
-        )
-
     async def is_organisation_owner(self, person_id: UUID) -> bool:
-        return await self.may_adopt_mandate_regulation(person_id)
-
-    async def is_adopting_title(self, title: str) -> bool:
         from grip.mandates import service
 
         return bool(
             await self._once(
-                ("adopting_title", title),
-                lambda: service.is_adopting_title(self._db, title),
+                ("owner", person_id),
+                lambda: service.is_owner(self._db, person_id),
             )
         )
 
-    async def has_mandate_adoption(self) -> bool:
+    async def title_needs_owner(self, title: str) -> bool:
         from grip.mandates import service
 
-        return await service.has_adoption(self._db)
+        return bool(
+            await self._once(
+                ("owner_title", title),
+                lambda: service.title_needs_owner(self._db, title),
+            )
+        )
+
+    async def mandate_configured(self) -> bool:
+        from grip.mandates import service
+
+        return bool(
+            await self._once(
+                ("mandate_configured",), lambda: service.is_configured(self._db)
+            )
+        )
 
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID
@@ -375,6 +376,24 @@ class SqlRelationSource:
             lambda: service.reach(self._db, person_id, clock.today()),
         )
         return outcome
+
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        from grip.mandates import grants
+
+        found: tuple[tuple[UUID, ...], ...] = await self._once(
+            ("mandate_chains", person_id),
+            lambda: grants.chain_members(self._db, person_id, clock.today()),
+        )
+        return found
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool | None:
+        from grip.mandates import grants
+
+        found: bool | None = await self._once(
+            ("passes_mandate_on", person_id),
+            lambda: grants.passes_on(self._db, person_id, clock.today()),
+        )
+        return found
 
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(

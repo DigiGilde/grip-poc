@@ -80,6 +80,23 @@ describe('api client', () => {
     expect(lastCall(fetchMock).headers['X-CSRF-Token']).toBe('token-123');
   });
 
+  it.each([201, 200])('returns undefined for a %i with an empty body', async (status) => {
+    fetchMock.mockResolvedValue(new Response(null, { status }));
+    await expect(apiPost('/api/things', { a: 1 })).resolves.toBeUndefined();
+  });
+
+  it('returns undefined for a 204', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(apiPost('/api/things', { a: 1 })).resolves.toBeUndefined();
+  });
+
+  it('still fails on a success whose body is not JSON', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"items": [', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+    await expect(apiGet('/api/things')).rejects.toBeInstanceOf(SyntaxError);
+  });
+
   it('turns a problem+json response into an ApiError with the problem details', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(

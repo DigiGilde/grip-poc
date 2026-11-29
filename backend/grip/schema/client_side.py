@@ -167,7 +167,9 @@ class ReceivedQuoteDetailOut(BaseModel):
     # Why the person's mandate does not let them accept, and the most it
     # reaches. Class B: with the maximum they tell how large the quote is.
     accept_denied: Annotated[
-        Literal["mandate_insufficient", "mandate_unavailable"] | None, B
+        Literal["mandate_insufficient", "mandate_unavailable", "mandate_joint_required"]
+        | None,
+        B,
     ] = None
     mandate_maximum_cents: Annotated[int | None, B] = None
     # The quote as the contractor issued it: the frozen snapshot and its hash.

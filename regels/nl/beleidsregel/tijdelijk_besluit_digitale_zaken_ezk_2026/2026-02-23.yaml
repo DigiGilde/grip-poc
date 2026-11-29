@@ -1,0 +1,340 @@
+$schema: https://raw.githubusercontent.com/NederlandseDigitaleDienst/regelrecht/refs/tags/schema-v0.8.24/schema/v0.8.24/schema.json
+$id: tijdelijk_besluit_digitale_zaken_ezk_2026
+regulatory_layer: BELEIDSREGEL
+stcrt_id: stcrt-2026-24099
+name: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026
+publication_date: '2026-07-07'
+valid_from: '2026-02-23'
+url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24099.html
+competent_authority:
+  name: Minister van Economische Zaken en Klimaat
+  type: INSTANCE
+legal_basis:
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:3'
+    description: Een bestuursorgaan kan mandaat verlenen, tenzij bij of krachtens wettelijk voorschrift anders is bepaald of de aard van de bevoegdheid zich daartegen verzet.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:9'
+    description: De mandaatgever kan toestaan dat ondermandaat wordt verleend.
+  - law_id: algemene_wet_bestuursrecht
+    article: '10:12'
+    description: Volmacht en machtiging worden gelijkgesteld met mandaat.
+preamble:
+  text: >-
+    De Minister van Economische Zaken en Klimaat, Gelet op afdeling 10.1.1. van de Algemene
+    wet bestuursrecht; Besluit:
+  url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24099.html
+
+# Decision of 29 June 2026 (Stcrt. 2026, 24099, published 7 July 2026), retroactive to
+# 23 February 2026 (artikel 2). It has no BWB id, so the layer is BELEIDSREGEL.
+#
+# The mandates of BZK for coördinatie en beleid van digitale zaken that held on 22 February
+# 2026 count as mandates of the Minister van EZK (artikel 1). Grip reads it for the part
+# `dg digitale samenleving en overheid` of EZK: its directeur-generaal holds the mandate of
+# the directeur-generaal Digitalisering en Overheidsorganisatie (artikel 1, onder c), with
+# the rows of `bzk kerndepartement en abd` in Bijlage 1 of the Mandaatbesluit BZK 2025 and
+# the chain rules of that decree. The engine reads the version of the BZK decree in force
+# on the calculation date, not the one of 22 February 2026; for the kerndepartement the
+# rows and the chain rules of both versions are the same.
+#
+# Grip passes function and organisational part in lower case, without surrounding spaces.
+# Amounts are eurocents.
+
+# The RFC-042 reading of this decision, plus what grip adds. The engine does not read this
+# block; a test lays it beside the articles.
+grip_mandaat:
+  rfc: RFC-042
+  mandans: minister van economische zaken en klimaat
+  handeling: het aangaan van financiële verplichtingen en het doen van uitgaven
+  mandatarissen:
+    - mandataris: {function: directeur-generaal, organisation_part: dg digitale samenleving en overheid}
+      artikel: '1'
+      maximum_uit: {regeling: mandaatbesluit_bzk_2025, organisation_part: bzk kerndepartement en abd}
+      submandate_allowed: true
+  ondermandaat:
+    volgens: mandaatbesluit_bzk_2025
+  samen_met: []
+
+articles:
+  - number: '1'
+    text: |-
+      Mandaten, ondermandaten, volmachten en machtigingen die op 22 februari 2026 van kracht waren ten behoeve van functionarissen van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties of andere personen en organisaties ten aanzien van de aangelegenheden op het terrein van coördinatie en beleid van digitale zaken worden aangemerkt als mandaten, volmachten en machtigingen verleend door de Minister van Economische Zaken en Klimaat aan:
+
+      a. de secretaris-generaal van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties;
+      b. de plaatsvervangend secretaris-generaal van het Ministerie van Binnenlandse Zaken en Koninkrijksrelaties;
+      c. de directeur-generaal Digitalisering en Overheidsorganisatie;
+      d. de directeur Constitutionele Zaken en Wetgeving;
+      e. de CIO Rijk;
+      f. de functionarissen aan wie door of namens bovengenoemden mandaat, ondermandaat, volmacht of machtiging is verleend;
+      g. andere personen en organisaties aan wie door of namens bovengenoemden mandaat, ondermandaat, volmacht of machtiging is verleend;
+
+      ten aanzien van aangelegenheden die bovengenoemd terrein betreffen.
+    url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24099.html
+    machine_readable:
+      definitions:
+        # The part of EZK that carries digitale zaken in grip, and the part of BZK whose
+        # rows and rules it takes over.
+        onderdeel_digitale_zaken: dg digitale samenleving en overheid
+        organisatieonderdeel_bij_bzk: bzk kerndepartement en abd
+        # Onder c: the directeur-generaal Digitalisering en Overheidsorganisatie. Grip
+        # reads the directeur-generaal of the part above as holding that mandate.
+        directeur_generaal: directeur-generaal
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            description: De functie, in kleine letters.
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel, in kleine letters.
+          - name: handeling
+            type: string
+            description: De handeling in grip; het Mandaatbesluit BZK 2025 legt uit waarom de uitkomst er niet van afhangt.
+          - name: keten
+            type: array
+            description: >-
+              De schakels van mandaat naar handelende functionaris, zoals het Mandaatbesluit
+              BZK 2025 ze vraagt, met het organisatieonderdeel van EZK.
+            columns:
+              - {name: positie, type: number}
+              - {name: functie, type: string}
+              - {name: organisatieonderdeel, type: string}
+              - {name: maximum_in_besluit, type: amount}
+              - {name: mag_verder_ondermandateren, type: boolean}
+              - {name: rechtstreeks_ondergeschikt, type: boolean}
+              - {name: instemming_vastgelegd, type: boolean}
+          - name: bedrag
+            type: amount
+            type_spec:
+              unit: eurocent
+        input:
+          - name: bzk_bijlage
+            type: array
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: maximumbedragen_bijlage
+          - name: bzk_mandaat_uit_besluit
+            type: boolean
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: mandaat_uit_besluit
+              parameters:
+                functie: $functie
+                organisatieonderdeel: $organisatieonderdeel_bij_bzk
+          - name: bzk_maximum_uit_besluit
+            type: amount
+            nullable: true
+            type_spec:
+              unit: eurocent
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: maximum_uit_besluit
+              parameters:
+                functie: $functie
+                organisatieonderdeel: $organisatieonderdeel_bij_bzk
+          # A parameter of a call to another regulation reads parameters, definitions and
+          # inputs, not an output of the article itself; this input reads that output.
+          - name: bzk_keten
+            type: array
+            source:
+              output: keten_bij_bzk
+          - name: bzk_keten_toegestaan
+            type: boolean
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: keten_toegestaan
+              parameters:
+                handeling: $handeling
+                keten: $bzk_keten
+                bedrag: $bedrag
+          - name: bzk_maximum_via_keten
+            type: amount
+            nullable: true
+            type_spec:
+              unit: eurocent
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: maximum_via_keten
+              parameters:
+                handeling: $handeling
+                keten: $bzk_keten
+                bedrag: $bedrag
+          - name: bzk_bedrag_binnen_mandaat
+            type: boolean
+            source:
+              regulation: mandaatbesluit_bzk_2025
+              output: bedrag_binnen_mandaat
+              parameters:
+                handeling: $handeling
+                keten: $bzk_keten
+                bedrag: $bedrag
+        output:
+          - name: keten_bij_bzk
+            type: array
+            description: De keten met het organisatieonderdeel van BZK in plaats van dat van EZK.
+          - name: maximumbedragen_bijlage
+            type: array
+            description: De rijen van BZK Kerndepartement en ABD uit Bijlage 1 van het Mandaatbesluit BZK 2025, voor het organisatieonderdeel van EZK.
+            columns:
+              - {name: organisatieonderdeel, type: string}
+              - {name: functie, type: string}
+              - {name: maximum, type: amount}
+          - name: mandaat_uit_besluit
+            type: boolean
+          - name: maximum_uit_besluit
+            type: amount
+            nullable: true
+            description: Het bedrag uit Bijlage 1 van het Mandaatbesluit BZK 2025; 0 zonder mandaat uit dit besluit.
+            type_spec:
+              unit: eurocent
+          - name: keten_toegestaan
+            type: boolean
+          - name: maximum_via_keten
+            type: amount
+            nullable: true
+            description: Het laagste maximum over de schakels volgens het Mandaatbesluit BZK 2025; 0 als de keten niet mag.
+            type_spec:
+              unit: eurocent
+          - name: bedrag_binnen_mandaat
+            type: boolean
+          - name: medeondertekening_vereist
+            type: boolean
+          - name: aantal_medeondertekenaars
+            type: number
+          - name: medeondertekenaar_functies
+            type: array
+        actions:
+          - output: keten_bij_bzk
+            value:
+              operation: FOREACH
+              collection: $keten
+              as: schakel
+              body:
+                operation: RECORD
+                fields:
+                  positie: $schakel.positie
+                  functie: $schakel.functie
+                  organisatieonderdeel:
+                    operation: IF
+                    cases:
+                      - when: {operation: EQUALS, subject: $schakel.organisatieonderdeel, value: $onderdeel_digitale_zaken}
+                        then: $organisatieonderdeel_bij_bzk
+                    default: $schakel.organisatieonderdeel
+                  maximum_in_besluit: $schakel.maximum_in_besluit
+                  mag_verder_ondermandateren: $schakel.mag_verder_ondermandateren
+                  rechtstreeks_ondergeschikt: $schakel.rechtstreeks_ondergeschikt
+                  instemming_vastgelegd: $schakel.instemming_vastgelegd
+          - output: maximumbedragen_bijlage
+            value:
+              operation: FOREACH
+              collection: $bzk_bijlage
+              as: rij
+              filter: {operation: EQUALS, subject: $rij.organisatieonderdeel, value: $organisatieonderdeel_bij_bzk}
+              body:
+                operation: RECORD
+                fields:
+                  organisatieonderdeel: $onderdeel_digitale_zaken
+                  functie: $rij.functie
+                  maximum: $rij.maximum
+            legal_basis:
+              law: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026
+              article: '1'
+              explanation: >-
+                De mandaten zoals zij op 22 februari 2026 van kracht waren, gelden als
+                mandaten van de Minister van Economische Zaken en Klimaat. Voor het
+                directoraat-generaal Digitalisering en Overheidsorganisatie waren dat de
+                maximumbedragen van BZK Kerndepartement en Algemene Bestuursdienst (ABD) in
+                Bijlage 1 van het Mandaatbesluit BZK 2025.
+          - output: mandaat_uit_besluit
+            value:
+              operation: AND
+              conditions:
+                - {operation: EQUALS, subject: $organisatieonderdeel, value: $onderdeel_digitale_zaken}
+                - {operation: EQUALS, subject: $functie, value: $directeur_generaal}
+                - $bzk_mandaat_uit_besluit
+            legal_basis:
+              law: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026
+              article: '1'
+              explanation: >-
+                Onder c: de directeur-generaal Digitalisering en Overheidsorganisatie, met het
+                mandaat dat hij op 22 februari 2026 had uit het Mandaatbesluit BZK 2025 (5.6,
+                5.7). Wie van hem ondermandaat kreeg (onder f), heeft geen mandaat uit dit
+                besluit zelf maar een schakel in de keten.
+          - output: maximum_uit_besluit
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $mandaat_uit_besluit, value: true}
+                  then: $bzk_maximum_uit_besluit
+              default: 0
+          - output: keten_toegestaan
+            value:
+              operation: AND
+              conditions:
+                # Onder c: position 0 is the directeur-generaal of this part.
+                - operation: FOREACH
+                  collection: $keten
+                  as: wortel
+                  filter: {operation: EQUALS, subject: $wortel.positie, value: 0}
+                  body:
+                    operation: AND
+                    conditions:
+                      - {operation: EQUALS, subject: $wortel.functie, value: $directeur_generaal}
+                      - {operation: EQUALS, subject: $wortel.organisatieonderdeel, value: $onderdeel_digitale_zaken}
+                  combine: OR
+                # Onder f: only what was granted on behalf of the directeur-generaal, within
+                # coördinatie en beleid van digitale zaken; grip reads that as this part.
+                - operation: FOREACH
+                  collection: $keten
+                  as: schakel
+                  body: {operation: EQUALS, subject: $schakel.organisatieonderdeel, value: $onderdeel_digitale_zaken}
+                  combine: AND
+                - $bzk_keten_toegestaan
+            legal_basis:
+              law: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026
+              article: '1'
+              explanation: >-
+                Ondermandaten die op 22 februari 2026 van kracht waren, blijven gelden (onder
+                f). Wat een ondermandaat mag, zegt het besluit waarop het rust: het
+                Mandaatbesluit BZK 2025, met de directeur-generaal op positie 0 (5.8, 5.9, 7.7,
+                7.8 en Bijlage 1).
+          - output: maximum_via_keten
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                  then: $bzk_maximum_via_keten
+              default: 0
+          - output: bedrag_binnen_mandaat
+            value:
+              operation: AND
+              conditions:
+                - {operation: EQUALS, subject: $keten_toegestaan, value: true}
+                - $bzk_bedrag_binnen_mandaat
+          # The joint volmacht of 3.3, tweede lid, of the BZK decree binds the
+          # secretaris-generaal of BZK only, never the directeur-generaal of this part.
+          - output: medeondertekening_vereist
+            value: false
+            legal_basis:
+              law: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026
+              article: '1'
+              explanation: >-
+                Artikel 3.3, tweede lid, van het Mandaatbesluit BZK 2025 laat alleen de
+                secretaris-generaal samen met een ander tekenen; onder dit besluit tekent de
+                directeur-generaal en wie van hem ondermandaat heeft alleen.
+          - output: aantal_medeondertekenaars
+            value: 0
+          - output: medeondertekenaar_functies
+            value:
+              operation: LIST
+              items: []
+
+  - number: '2'
+    text: |-
+      Dit besluit treedt in werking met ingang van de dag na de datum van uitgifte van de Staatscourant waarin het wordt geplaatst en werkt terug tot en met 23 februari 2026.
+    url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24099.html
+
+  - number: '3'
+    text: |-
+      Dit besluit wordt aangehaald als: Tijdelijk besluit mandaat, volmacht en machtiging digitale zaken EZK 2026.
+    url: https://zoek.officielebekendmakingen.nl/stcrt-2026-24099.html

@@ -30,8 +30,12 @@ from grip.calc import Month
 from grip.core.config import Settings
 from grip.dev.datasets import chain
 from grip.dev.seed import (
+    BZK_CORE_PART,
+    BZK_REGULATIONS,
     EXAMPLE_TOOI,
     ExamplePerson,
+    ExampleSubMandate,
+    MandateSetup,
     SeedResult,
     _allocate,
     _at,
@@ -65,8 +69,8 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "Dora Directie",
         None,
         functions=(LEZER,),
-        note="directeur-generaal; eigenaar van de organisatie",
-        function_title="directeur-generaal",
+        note="secretaris-generaal; eigenaar van de organisatie",
+        function_title="secretaris-generaal",
     ),
     ExamplePerson(
         "mila.programma",
@@ -74,7 +78,16 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         16,
         functions=(AANVRAGER, TEKENBEVOEGDE),
         note="programmadirecteur",
-        function_title="programmadirecteur",
+        function_title="directeur",
+    ),
+    ExamplePerson(
+        "merel.mijlpaal",
+        "Merel Mijlpaal",
+        None,
+        manager="mila.programma",
+        functions=(LEZER,),
+        note="programmamanager",
+        function_title="programmamanager",
     ),
     ExamplePerson(
         "fenna.financien",
@@ -104,6 +117,17 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         12,
         manager="mila.programma",
         note="communicatieadviseur",
+    ),
+)
+
+# Up to EUR 50.000, so without consent of the directeur-generaal (7.8, derde
+# lid).
+MANDATE = MandateSetup(
+    BZK_REGULATIONS,
+    BZK_CORE_PART,
+    "secretaris-generaal",
+    sub_mandates=(
+        ExampleSubMandate("mila.programma", "merel.mijlpaal", "MOZA-OM-2025-01"),
     ),
 )
 
@@ -246,7 +270,7 @@ async def _received(
 
 async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
     result = SeedResult(examples=PEOPLE)
-    beheerder = await _people(db, result, PEOPLE)
+    beheerder = await _people(db, result, PEOPLE, MANDATE)
     # The rates of the default dataset: the received quote of the
     # Voorbeeldgilde is priced on this card, so it matches that instance.
     for year in YEARS:

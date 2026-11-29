@@ -42,7 +42,7 @@ RUN npm pack "@nldd/design-system@${NLDD_DESIGN_SYSTEM_VERSION}" --silent \
 
 
 # The RegelRecht rule engine, built from source at the commit pinned in
-# regels/engine.toml (a test keeps the two equal). Its Cargo config asks for the
+# regelrecht.toml (a test keeps the two equal). Its Cargo config asks for the
 # mold linker on x86_64 Linux, which this image does not have.
 FROM rust:1.96.0-slim AS regelrecht
 ARG REGELRECHT_COMMIT=d170300010705b2df255ea86f19ba541461e451b
@@ -82,6 +82,9 @@ WORKDIR /app
 COPY --from=builder --chown=appuser:appuser /app /app
 COPY --from=huisstijl --chown=appuser:appuser /huisstijl /app/huisstijl
 COPY --from=regelrecht /evaluate /usr/local/bin/regelrecht-evaluate
+# The regulations are not part of the build context of the backend: pass them
+# as a second one (--build-context regels=./regels).
+COPY --from=regels --chown=appuser:appuser . /app/regels
 
 USER 1001
 
@@ -89,6 +92,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 # Unbuffered, so log lines and tracebacks reach the container log at once.
 ENV PYTHONUNBUFFERED=1
 ENV REGELRECHT_EVALUATE=/usr/local/bin/regelrecht-evaluate
+ENV REGULATIONS_DIR=/app/regels
 # Fontconfig reports an error at every start unless it can write a cache,
 # even next to a prebuilt system cache, and HOME is not writable on ZAD.
 ENV XDG_CACHE_HOME=/tmp

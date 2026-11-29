@@ -111,7 +111,11 @@ async def version(db: AsyncSession) -> int:
 
 
 async def set_values(
-    db: AsyncSession, values: dict[str, Any], *, actor: Person | None
+    db: AsyncSession,
+    values: dict[str, Any],
+    *,
+    actor: Person | None,
+    note: str | None = None,
 ) -> dict[str, Any]:
     """Change settings. An unknown key or a wrong value changes nothing."""
     unknown = sorted(set(values) - set(_declared))
@@ -159,5 +163,6 @@ async def set_values(
             entity_id="instance",
             old_value=old,
             new_value=new,
+            note=note,
         )
     return await get_all(db)

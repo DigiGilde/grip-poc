@@ -21,11 +21,11 @@ grips:
     voorbeeldpersoon: Arjan Agentschap
     dataset: odi
   - instantie: DigiGilde voorbeeld
-    toegang: via-federatie
-    rechten: []
-    relaties: []
-    voorbeeldpersoon: null
-    dataset: null
+    toegang: account
+    rechten: [lezer]
+    relaties: [leidinggevende]
+    voorbeeldpersoon: Arjan Agentschap
+    dataset: voorbeeld
 ---
 
 # ODI-AD Arjan Agentschap
@@ -56,9 +56,9 @@ Naar het voorbeeld van het Mandaatbesluit BZK 2025 (bijlage 1) gaat een directeu
 
 ## In Grip
 
-**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Hij ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
+**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Hij ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op. Zijn functie in grip is directeur, de functie die Bijlage 1 voor ODI noemt: hij is het hoofd van ODI in het Mandaatbesluit BZK 2025 en de eigenaar van de organisatie, met mandaat tot € 5 miljoen. Hij gaf de directeur digitalisering en de directeur bedrijfsvoering ondermandaat ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)).
 
-**DigiGilde voorbeeld** (via federatie). Hij ziet niets van het gilde zelf; hij leest wat de directeur digitalisering via de doorgifte ontvangt.
+**DigiGilde voorbeeld** (account, lezer). DigiGilde is een merk van ODI, dus ook daar is hij het hoofd in het besluit en de eigenaar van de organisatie; hij gaf Dana Directie ondermandaat. Als lezer leest hij de basis en de bedragen van de opdrachten van het gilde. Wat de moeder via de doorgifte ontvangt, leest de directeur digitalisering.
 
 De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, factuurgegevens, bezetting en capaciteit als aantallen per rol (namen alleen als de beheerder van het gilde dat aanzet), en kosten met overhead en dekking (ADR 0016, [architectuur](../architectuur.md)). Klasse D t/m F blijven in het gilde. Alleen de opdrachten haalt grip nu op; de andere routes bestaan met tests en worden nog niet gebruikt.
 
@@ -66,7 +66,7 @@ De moeder haalt op wat het gilde doorgeeft: opdrachten met status en bedragen, f
 
 - **Meer van DigiGilde voorbeeld.** Onderdelen toont de opdrachten; bezetting, capaciteit, factuurgegevens en kosten van het gilde haalt grip niet op.
 - **Tertaalrapportage.** Rapportage staat per jaar, niet per tertaal.
-- **Mandaatgrenzen.** Grip weet niet hoe ver zijn mandaat reikt.
+- **Mandaatgrenzen.** Grip kent zijn grens en de ondermandaten, maar alleen voor een ontvangen offerte; inkoop en facturen van ODI lopen nog buiten grip.
 
 ## Bronnen
 

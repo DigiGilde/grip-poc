@@ -75,21 +75,18 @@ class RelationSource(Protocol):
         """This instance is the client (opdrachtgever) of the assignment."""
         ...
 
-    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
-        """The regulation says the function the person holds today may adopt it."""
-        ...
-
     async def is_organisation_owner(self, person_id: UUID) -> bool:
-        """The person is the owner of the organisation: the chosen regulation lets
-        the function they hold today adopt it."""
+        """The person is the owner of the organisation: they hold the function of
+        the head of the organisation part today."""
         ...
 
-    async def is_adopting_title(self, title: str) -> bool:
-        """Some available regulation lets the function title adopt it, or cannot say."""
+    async def title_needs_owner(self, title: str) -> bool:
+        """Only the owner records the title: the head's function, or one with
+        mandate from the decree in the instance's part (or that cannot say)."""
         ...
 
-    async def has_mandate_adoption(self) -> bool:
-        """A version of a regulation has been adopted."""
+    async def mandate_configured(self) -> bool:
+        """The platform set the regulations, the part and the head's function."""
         ...
 
     async def quote_mandate(
@@ -106,6 +103,16 @@ class RelationSource(Protocol):
 
         None when no mandate regulation is in force.
         """
+        ...
+
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        """The person's chains of mandate today, as the persons in each from
+        position 0 down to the person. Empty when they cannot be read."""
+        ...
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool | None:
+        """One of the person's chains today, allowed by the regulation, lets
+        him pass his mandate on. None when the regulation cannot say."""
         ...
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
@@ -212,15 +219,20 @@ class InMemoryRelationSource:
     # (peer_id, cost_item_id)
     peer_cost_item_requesters: set[tuple[str, UUID]] = field(default_factory=set)
     corpus_references: set[tuple[str, UUID]] = field(default_factory=set)
-    mandate_adopters: set[UUID] = field(default_factory=set)
-    mandate_adopted: bool = False
-    adopting_titles: set[str] = field(default_factory=set)
+    organisation_owners: set[UUID] = field(default_factory=set)
+    mandate_is_configured: bool = False
+    owner_titles: set[str] = field(default_factory=set)
     # (person_id, quote_id) -> outcome; absent means no regulation in force.
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
     )
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
+    # person_id -> the persons in each of his chains, from position 0 down.
+    chains: dict[UUID, tuple[tuple[UUID, ...], ...]] = field(default_factory=dict)
+    passing_on: set[UUID] = field(default_factory=set)
+    # Persons for whom the regulation cannot say now.
+    passing_on_unknown: set[UUID] = field(default_factory=set)
     # (owner_id, peer_id): the person owns an assignment this instance gave
     # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
@@ -283,17 +295,14 @@ class InMemoryRelationSource:
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments
 
-    async def may_adopt_mandate_regulation(self, person_id: UUID) -> bool:
-        return person_id in self.mandate_adopters
-
     async def is_organisation_owner(self, person_id: UUID) -> bool:
-        return person_id in self.mandate_adopters
+        return person_id in self.organisation_owners
 
-    async def is_adopting_title(self, title: str) -> bool:
-        return title in self.adopting_titles
+    async def title_needs_owner(self, title: str) -> bool:
+        return title in self.owner_titles
 
-    async def has_mandate_adoption(self) -> bool:
-        return self.mandate_adopted
+    async def mandate_configured(self) -> bool:
+        return self.mandate_is_configured
 
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID
@@ -302,6 +311,14 @@ class InMemoryRelationSource:
 
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         return self.mandate_reaches.get(person_id)
+
+    async def mandate_chains(self, person_id: UUID) -> tuple[tuple[UUID, ...], ...]:
+        return self.chains.get(person_id, ())
+
+    async def passes_mandate_on(self, person_id: UUID) -> bool | None:
+        if person_id in self.passing_on_unknown:
+            return None
+        return person_id in self.passing_on
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

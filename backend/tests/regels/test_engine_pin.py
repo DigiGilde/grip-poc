@@ -2,7 +2,7 @@ import tomllib
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2]
-ENGINE = BACKEND / "regels" / "engine.toml"
+ENGINE = BACKEND / "regelrecht.toml"
 
 
 def test_engine_pin_is_one_commit():
@@ -14,4 +14,4 @@ def test_engine_pin_is_one_commit():
     assert sum(line.startswith("ARG REGELRECHT_COMMIT=") for line in dockerfile) == 1
 
     ci = (BACKEND.parent / ".github" / "workflows" / "ci.yml").read_text()
-    assert "backend/regels/engine.toml" in ci
+    assert "backend/regelrecht.toml" in ci

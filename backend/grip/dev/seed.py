@@ -70,7 +70,9 @@ from grip.dev.datasets import chain
 from grip.federation.contract_loader import SERVICE_CORPUS_CONTEXT
 from grip.federation.models import PEER_ROLE_CORPUS, Peer
 from grip.mandates import owner as mandate_owner
+from grip.mandates import regulations, sub_mandates
 from grip.mandates import service as mandates
+from grip.mandates.sub_mandates import Consent
 from grip.models.assignment import Assignment
 from grip.models.person import Person
 from grip.models.role import (
@@ -87,7 +89,6 @@ from grip.services import (
     assignments,
     costs,
     function_titles,
-    instance_settings,
     month_close,
     quotes,
     rates,
@@ -120,10 +121,19 @@ SCALES: dict[int, str] = {
 }
 DRAFT_YEAR = 2028
 DEFAULT_DATASET = "voorbeeld"
-MANDATE_REGULATION = "mandaatregeling_voorbeeld"
-MANDATE_VERSION = date(2026, 1, 1)
-# The functions `mag_vaststellen` names in that version.
-MANDATE_ADOPTERS = frozenset({"directeur-generaal", "directeur agentschap"})
+
+# The mandate decrees (regels/ at the repo root), the decree first and then the
+# regulations it refers to, as the setting mandate.regulations takes them.
+BZK_REGULATIONS = ("mandaatbesluit_bzk_2025",)
+EZK_REGULATIONS = (
+    "besluit_mandaat_volmacht_machtiging_ezk",
+    "ondermandaatbesluit_dg_economie_en_digitalisering_2026",
+    "tijdelijk_besluit_digitale_zaken_ezk_2026",
+    "mandaatbesluit_bzk_2025",
+)
+ODI_PART = "ODI"
+BZK_CORE_PART = "BZK Kerndepartement en ABD"
+DSO_PART = "DG Digitale Samenleving en Overheid"
 
 
 @dataclass(frozen=True)
@@ -137,12 +147,53 @@ class ExamplePerson:
     functions: tuple[str, ...] = ()
     target_pct: int | None = None
     note: str = ""
-    # Held from 2025-01-01, recorded by the HR person of the same instance.
+    # Held from 2025-01-01. The owner records a title with mandate from the
+    # decree, the HR person of the same instance every other one.
     function_title: str | None = None
 
     @property
     def email(self) -> str:
         return f"{self.key}@{EMAIL_DOMAIN}"
+
+
+@dataclass(frozen=True)
+class ExampleSubMandate:
+    giver: str
+    receiver: str
+    reference: str
+    # None: the receiver's row in the decree's annex is the limit.
+    maximum_cents: int | None = None
+    may_pass_on: bool = False
+    # The function that consented, where the decree asks for consent.
+    consent: str | None = None
+
+
+@dataclass(frozen=True)
+class MandateSetup:
+    """What the platform sets up for an example instance (`just
+    mandaat-inrichten`), and the sub-mandates of its people."""
+
+    regulations: tuple[str, ...]
+    organisation_part: str
+    head_function: str
+    sub_mandates: tuple[ExampleSubMandate, ...] = ()
+    sub_mandates_from: date = date(2025, 7, 1)
+
+
+# DigiGilde is a brand of ODI: the directeur of ODI heads it in the decree.
+MANDATE = MandateSetup(
+    BZK_REGULATIONS,
+    ODI_PART,
+    "directeur",
+    sub_mandates=(
+        ExampleSubMandate(
+            "arjan.agentschap",
+            "dana.directie",
+            "ODI-OM-2025-03",
+            consent="directeur-generaal",
+        ),
+    ),
+)
 
 
 PEOPLE: tuple[ExamplePerson, ...] = (
@@ -170,25 +221,27 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "dana.directie",
         "Dana Directie",
         16,
-        note="directeur; geeft akkoord op vacatures",
+        manager="arjan.agentschap",
+        note="merkmanager DigiGilde; geeft akkoord op vacatures",
         function_title="manager organisatie-eenheid",
     ),
     ExamplePerson(
-        "gwen.generaal",
-        "Gwen Generaal",
+        "arjan.agentschap",
+        "Arjan Agentschap",
         None,
         functions=(LEZER,),
-        note="directeur-generaal; eigenaar van de organisatie",
-        function_title="directeur-generaal",
+        note="directeur van ODI; eigenaar van de organisatie",
+        function_title="directeur",
     ),
     ExamplePerson("lars.lezer", "Lars Lezer", 11, functions=(LEZER,)),
     ExamplePerson("anouk.aanvraag", "Anouk Aanvraag", None, functions=(AANVRAGER,)),
+    # A guest of the client: she signs on the invitation, with a mandate of
+    # her own organisation, and holds no function at ODI.
     ExamplePerson(
         "tess.teken",
         "Tess Teken",
         None,
         functions=(TEKENBEVOEGDE,),
-        function_title="directeur",
     ),
     ExamplePerson(
         "priya.product",
@@ -314,13 +367,18 @@ async def _rate_card(db: AsyncSession, year: int, actor: Person) -> None:
 
 
 async def _people(
-    db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...] = PEOPLE
+    db: AsyncSession,
+    result: SeedResult,
+    people: tuple[ExamplePerson, ...] = PEOPLE,
+    mandate: MandateSetup = MANDATE,
 ) -> Person:
-    """Create the example persons and their functions.
+    """Create the example persons, their functions and their mandate.
 
-    There is no service for either yet, so these rows are written here, with
-    an audit row each. Returns the first beheerder, who grants the rest; the
-    right HR is the first owner's to grant (ADR 0063).
+    There is no service for persons and rights yet, so these rows are written
+    here, with an audit row each. The platform sets up the mandate first and
+    the holder of the head's function becomes the owner (ADR 0063). Returns
+    the first beheerder, who grants the rights; the right HR is the owner's
+    to grant.
     """
     for example in people:
         person = Person(name=example.name, email=example.email)
@@ -338,13 +396,13 @@ async def _people(
     beheerder = result.people[
         next(example.key for example in people if BEHEERDER in example.functions)
     ]
-    first_owner = _first_owner(people)
-    owner = result.people[first_owner.key] if first_owner else beheerder
+    for example in people:
+        if example.manager is not None:
+            result.people[example.key].manager_id = result.people[example.manager].id
+            result.relate(example.manager, f"leidinggevende van {example.name}")
+    owner = await _mandate_setup(db, result, people, mandate)
     for example in people:
         person = result.people[example.key]
-        if example.manager is not None:
-            person.manager_id = result.people[example.manager].id
-            result.relate(example.manager, f"leidinggevende van {example.name}")
         for function in example.functions:
             granter = owner if function == HR else beheerder
             grant = PersonRole(
@@ -368,81 +426,102 @@ async def _people(
                 },
             )
     await db.flush()
-    await _function_titles(db, result, people)
-    await _mandate_regulation(db, result, people, beheerder)
+    await _function_titles(db, result, people, owner)
+    await _sub_mandates(db, result, people, mandate, owner)
     return beheerder
 
 
-def _first_owner(people: tuple[ExamplePerson, ...]) -> ExamplePerson | None:
-    return next(
-        (example for example in people if example.function_title in MANDATE_ADOPTERS),
-        None,
-    )
-
-
-async def _function_titles(
-    db: AsyncSession, result: SeedResult, people: tuple[ExamplePerson, ...]
-) -> None:
-    titled = [
-        example
-        for example in people
-        if example.function_title and example.function_title not in MANDATE_ADOPTERS
-    ]
-    if not titled:
-        return
-    hr = result.people[
-        next(example.key for example in people if HR in example.functions)
-    ]
-    for example in titled:
-        await function_titles.record(
-            db,
-            result.people[example.key].id,
-            example.function_title or "",
-            date(2025, 1, 1),
-            None,
-            actor=hr,
-        )
-
-
-async def _mandate_regulation(
+async def _mandate_setup(
     db: AsyncSession,
     result: SeedResult,
     people: tuple[ExamplePerson, ...],
-    beheerder: Person,
-) -> None:
-    """Choose the example regulation, make its first adopter the owner and adopt it.
-
-    The seed does not ask the engine whether the title may adopt:
-    `MANDATE_ADOPTERS` are the titles the regulation names as adopter. The
-    first of them is the owner; the owner records the other adopters.
-    """
-    await instance_settings.set_values(
-        db, {mandates.MANDATE_REGULATION.key: MANDATE_REGULATION}, actor=beheerder
-    )
-    adopter = _first_owner(people)
-    if adopter is None:
-        return
-    first = result.people[adopter.key]
-    await mandate_owner._establish(
-        db, first, adopter.function_title or "", date(2025, 1, 1)
-    )
-    # Only the owner records another adopting title.
-    for example in people:
-        if example is not adopter and example.function_title in MANDATE_ADOPTERS:
-            await function_titles.record(
-                db,
-                result.people[example.key].id,
-                example.function_title or "",
-                date(2025, 1, 1),
-                None,
-                actor=first,
-            )
-    await mandates.adopt(
+    mandate: MandateSetup,
+) -> Person:
+    """Do what the platform does: set up the mandate, make the holder of the
+    head's function the first owner and adopt every version of each
+    regulation from its own date. Returns the owner."""
+    head = next((e for e in people if e.function_title == mandate.head_function), None)
+    if head is None:
+        raise ValueError(f"no example person is {mandate.head_function}")
+    await mandates.configure(
         db,
-        MANDATE_VERSION,
-        MANDATE_VERSION,
-        actor=result.people[adopter.key],
+        organisation_part=mandate.organisation_part,
+        head_function=mandate.head_function,
+        regulation_ids=list(mandate.regulations),
     )
+    owner = result.people[head.key]
+    await mandate_owner._establish(db, owner, mandate.head_function, date(2025, 1, 1))
+    for regulation_id in mandate.regulations:
+        for version in regulations.versions(regulation_id):
+            await mandates.adopt(
+                db, regulation_id, version.valid_from, version.valid_from
+            )
+    return owner
+
+
+async def _function_titles(
+    db: AsyncSession,
+    result: SeedResult,
+    people: tuple[ExamplePerson, ...],
+    owner: Person,
+) -> None:
+    hr = result.people[
+        next(example.key for example in people if HR in example.functions)
+    ]
+    for example in people:
+        person = result.people[example.key]
+        if not example.function_title or person is owner:
+            continue
+        # The decree decides; without the engine only the owner may.
+        needs_owner = await mandates.title_needs_owner(db, example.function_title)
+        await function_titles.record(
+            db,
+            person.id,
+            example.function_title,
+            date(2025, 1, 1),
+            None,
+            actor=owner if needs_owner else hr,
+        )
+
+
+async def _sub_mandates(
+    db: AsyncSession,
+    result: SeedResult,
+    people: tuple[ExamplePerson, ...],
+    mandate: MandateSetup,
+    owner: Person,
+) -> None:
+    """Record the sub-mandates as the owner does for one from before today.
+
+    The seed does not ask the engine; the seed tests prove that every chain
+    fits the decree.
+    """
+    titles = {example.key: example.function_title or "" for example in people}
+    names = {example.key: example.name for example in people}
+    for sub in mandate.sub_mandates:
+        await sub_mandates.record_grant(
+            db,
+            giver=result.people[sub.giver],
+            giver_function=titles[sub.giver],
+            receiver=result.people[sub.receiver],
+            receiver_function=titles[sub.receiver],
+            organisation_part=mandate.organisation_part,
+            maximum_cents=sub.maximum_cents,
+            may_pass_on=sub.may_pass_on,
+            effective_from=mandate.sub_mandates_from,
+            decision_reference=sub.reference,
+            consent=(
+                Consent(
+                    function=sub.consent,
+                    on=mandate.sub_mandates_from,
+                    reference=f"{sub.reference}-I",
+                )
+                if sub.consent
+                else None
+            ),
+            recorded_by=owner,
+        )
+        result.relate(sub.giver, f"gaf ondermandaat aan {names[sub.receiver]}")
 
 
 async def _person_details(db: AsyncSession, result: SeedResult, actor: Person) -> None:
@@ -661,7 +740,7 @@ async def seed(
 
 async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
     result = SeedResult()
-    beheerder = await _people(db, result)
+    beheerder = await _people(db, result, mandate=MANDATE)
 
     for year in RATES:
         await _rate_card(db, year, beheerder)

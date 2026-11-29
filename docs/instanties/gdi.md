@@ -35,6 +35,9 @@ Dataset `gdi`.
 - Britt Beheer, beheerder.
 - Petra Programmering, tekenbevoegde en lezer, voorzitter van de Programmeringsraad GDI voorbeeld.
 - Stef Stelsel, aanvrager, secretaris van de Programmeringsraad GDI voorbeeld.
+- Gijs Generaal, lezer, secretaris-generaal.
+
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel BZK Kerndepartement en ABD, met de secretaris-generaal als hoofd. Gijs Generaal is eigenaar van de organisatie. Petra Programmering heeft de functie directeur, met mandaat uit het besluit, en gaf Stef Stelsel, programmamanager, ondermandaat tot € 50.000. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Opdracht**
 

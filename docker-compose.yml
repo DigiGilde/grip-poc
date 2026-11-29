@@ -21,6 +21,8 @@ services:
   backend:
     build:
       context: ./backend
+      additional_contexts:
+        regels: ./regels
     ports:
       - "127.0.0.1:8010:8010"
     depends_on:
@@ -52,6 +54,7 @@ services:
       HOME: /tmp
     volumes:
       - ./backend:/app
+      - ./regels:/app/regels
     entrypoint: []
     command: >
       sh -c "uv sync --frozen &&

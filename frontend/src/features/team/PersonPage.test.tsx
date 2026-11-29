@@ -60,9 +60,10 @@ interface Mock {
   outgoing?: object[];
   board?: object;
   titles?: object;
+  mandate?: object;
 }
 
-function mock({ person, kpi, loginBound, roles, impact, outgoing, board, titles }: Mock) {
+function mock({ person, kpi, loginBound, roles, impact, outgoing, board, titles, mandate }: Mock) {
   const calls: { method: string; url: string }[] = [];
   vi.stubGlobal(
     'fetch',
@@ -73,7 +74,8 @@ function mock({ person, kpi, loginBound, roles, impact, outgoing, board, titles 
       if (init?.body) bodies.set(`${method} ${url}`, JSON.parse(String(init.body)));
       const path = url.split('?')[0] ?? url;
       let body: unknown = null;
-      if (path === '/api/people/p-1/function-titles' && titles) body = titles;
+      if (path === '/api/people/p-1/mandate' && mandate) body = mandate;
+      else if (path === '/api/people/p-1/function-titles' && titles) body = titles;
       else if (path.startsWith('/api/people/p-1/function-titles/') && titles) body = titles;
       else if (path === '/api/people/p-1') body = person;
       else if (path === '/api/kpi/p-1' && kpi) body = kpi;
@@ -552,6 +554,51 @@ describe('the function in the organisation', () => {
     expect(bodies.get('POST /api/people/p-1/function-titles/t-2/end')).toEqual({
       end_date: '2026-06-30',
     });
+  });
+});
+
+describe('the mandate of a person', () => {
+  it('shows the section Mandaat after Functie', async () => {
+    const { container } = await renderPerson({
+      person: ROSTER,
+      titles: { items: [], may_record: true },
+      mandate: {
+        chains: [
+          {
+            links: [
+              {
+                position: 0,
+                person_id: 'p-1',
+                person_name: 'Rik Medewerker',
+                function_title: 'directeur',
+                organisation_part: 'ODI',
+                maximum_cents: 200_000_000,
+                may_pass_on: true,
+                since: '2025-07-01',
+                sub_mandate_id: null,
+                may_withdraw: false,
+              },
+            ],
+            maximum_cents: 200_000_000,
+          },
+        ],
+        outside_chains: [],
+        may_grant: false,
+        may_choose_giver: false,
+      },
+    });
+    await waitFor(() => expect(sections(container)).toContain('Mandaat'));
+    const shown = sections(container);
+    expect(shown.indexOf('Mandaat')).toBe(shown.indexOf('Functie') + 1);
+  });
+
+  it('leaves the section out when the server shows no mandate', async () => {
+    const { container } = await renderPerson({
+      person: ROSTER,
+      titles: { items: [], may_record: true },
+    });
+    await waitFor(() => expect(sections(container)).toContain('Functie'));
+    expect(sections(container)).not.toContain('Mandaat');
   });
 });
 

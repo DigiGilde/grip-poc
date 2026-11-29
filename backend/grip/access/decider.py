@@ -60,7 +60,15 @@ _NO_GRANT = "no_grant"
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
 PROPERTY_EXAMPLE_DATA = "example_data"
 PROPERTY_FUNCTION_TITLE = "function_title"
+MANDATE_NOT_CONFIGURED = "mandate_not_configured"
+_MANDATE_REFUSALS = {
+    "unavailable": "mandate_unavailable",
+    "joint_required": "mandate_joint_required",
+}
 PROPERTY_PEER_ID = "peer_id"
+# A sub-mandate that goes in before today: only the owner records one.
+PROPERTY_BACKDATED = "backdated"
+BACKDATED = "backdated"
 
 
 class Decider(Protocol):
@@ -241,9 +249,14 @@ class LocalDecider:
             return deny(_NO_GRANT)
         if action is Action.DECIDE_RECEIVED_QUOTES:
             return await self._person_decides_received_quotes(req)
+        if action is Action.GRANT_SUB_MANDATE:
+            return await self._person_grants_sub_mandate(req)
+        if action is Action.WITHDRAW_SUB_MANDATE:
+            return await self._person_withdraws_sub_mandate(req)
+        if action is Action.READ_PERSON_MANDATE:
+            return await self._person_reads_mandate(req)
         if action is Action.ADOPT_MANDATE_REGULATION:
-            if await self._relations.may_adopt_mandate_regulation(person_id):
-                return allow("mandate:adopter")
+            # The platform adopts, outside the application.
             return deny(_NO_GRANT)
         if action is Action.GRANT_HR:
             if (
@@ -255,27 +268,25 @@ class LocalDecider:
                 return allow("organisation:owner")
             return deny(_NO_GRANT)
         if action is Action.CHOOSE_MANDATE_REGULATION:
-            # The beheerder picks the first regulation; once a version was
-            # adopted only the owner switches (ADR 0063).
-            if await self._relations.is_organisation_owner(person_id):
-                return allow("organisation:owner")
-            if (
-                BEHEERDER in functions
-                and not await self._relations.has_mandate_adoption()
-            ):
-                return allow("function:beheerder")
+            # The platform sets the regulations, the part and the head's
+            # function, outside the application: the head's function decides
+            # who the owner is.
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
-            # A title the regulation lets adopt it is the owner's alone: HR
-            # records every other title. Nobody records their own.
+            # The head's title, and one with mandate from the decree, is the
+            # owner's alone: HR records every other title. Nobody records
+            # their own.
             if (
                 req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
             ):
                 return deny(_NO_GRANT)
+            # Until the platform set the mandate no title is safe to record.
+            if not await self._relations.mandate_configured():
+                return deny(MANDATE_NOT_CONFIGURED)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
             # Without a title the question is the strictest one: the owner's.
-            if title is None or await self._relations.is_adopting_title(title):
+            if title is None or await self._relations.title_needs_owner(title):
                 if not await self._relations.is_organisation_owner(person_id):
                     return deny(_NO_GRANT)
                 if req.resource.person_id == person_id:
@@ -333,9 +344,7 @@ class LocalDecider:
                 return allow(outcome.grant)
             else:
                 refused = deny(
-                    "mandate_unavailable"
-                    if outcome.reason == "unavailable"
-                    else "mandate_insufficient"
+                    _MANDATE_REFUSALS.get(outcome.reason, "mandate_insufficient")
                 )
         if await self._relations.is_invited_signer(
             res.id, person_id=req.subject.person_id
@@ -359,11 +368,80 @@ class LocalDecider:
             if TEKENBEVOEGDE in req.subject.functions:
                 return allow("function:tekenbevoegde")
             return deny(_NO_GRANT)
-        if outcome.reason in ("covered", "insufficient") and outcome.maximum_cents > 0:
+        if outcome.reaches_an_amount:
             return allow(outcome.grant)
         if outcome.reason == "unavailable":
             return deny("mandate_unavailable")
         return deny("mandate_insufficient")
+
+    async def _person_grants_sub_mandate(self, req: AccessRequest) -> Decision:
+        """A new sub-mandate from the giver in ``person_id`` (spec, Ondermandaat).
+
+        The giver himself, from today, while one of his chains lets him pass
+        his mandate on; the owner of the organisation records one for any
+        giver, also a decision on paper that went in earlier
+        (``PROPERTY_BACKDATED``). Whether the new chain fits the decree is the
+        engine's, when it is written.
+        """
+        res = req.resource
+        person_id = req.subject.person_id
+        assert person_id is not None
+        if res.kind is not ResourceKind.SUB_MANDATE or res.person_id is None:
+            return deny("not_applicable")
+        if await self._relations.is_organisation_owner(person_id):
+            return allow("organisation:owner")
+        if res.person_id != person_id:
+            return deny(_NO_GRANT)
+        passes = await self._relations.passes_mandate_on(person_id)
+        if passes is None:
+            return deny("mandate_unavailable")
+        if not passes:
+            return deny(_NO_GRANT)
+        if res.property(PROPERTY_BACKDATED) == "true":
+            return deny(BACKDATED)
+        return allow("mandate:giver")
+
+    async def _person_withdraws_sub_mandate(self, req: AccessRequest) -> Decision:
+        """The giver, who stands above him in one of his chains, the owner."""
+        res = req.resource
+        person_id = req.subject.person_id
+        assert person_id is not None
+        if (
+            res.kind is not ResourceKind.SUB_MANDATE
+            or res.id is None
+            or res.person_id is None
+        ):
+            return deny("not_applicable")
+        if res.person_id == person_id:
+            return allow("mandate:giver")
+        for chain in await self._relations.mandate_chains(res.person_id):
+            if person_id in chain[:-1]:
+                return allow("mandate:above_giver")
+        if await self._relations.is_organisation_owner(person_id):
+            return allow("organisation:owner")
+        return deny(_NO_GRANT)
+
+    async def _person_reads_mandate(self, req: AccessRequest) -> Decision:
+        """A person's chains: of the class of his function, the roster view."""
+        res, functions = req.resource, req.subject.functions
+        person_id = req.subject.person_id
+        assert person_id is not None
+        if res.kind is not ResourceKind.PERSON or res.person_id is None:
+            return deny("not_applicable")
+        if req.data_class not in (None, DataClass.STAFFING_ROSTER):
+            return deny("not_applicable")
+        if res.person_id == person_id:
+            return allow("relation:self")
+        if any(
+            person_id in chain
+            for chain in await self._relations.mandate_chains(res.person_id)
+        ):
+            return allow("mandate:in_chain")
+        if await self._relations.is_organisation_owner(person_id):
+            return allow("organisation:owner")
+        if BEHEERDER in functions:
+            return allow("function:beheerder")
+        return deny(_NO_GRANT)
 
     async def _person_gives_billing_details(self, req: AccessRequest) -> Decision:
         """Where the invoice goes is the client's to say.
@@ -524,11 +602,7 @@ class LocalDecider:
                     if res.id is not None
                     else None
                 )
-                if (
-                    outcome is not None
-                    and outcome.reason in ("covered", "insufficient")
-                    and outcome.maximum_cents > 0
-                ):
+                if outcome is not None and outcome.reaches_an_amount:
                     return allow(outcome.grant)
             if res.id is not None and await self._relations.is_invited_signer(
                 res.id, person_id=person_id

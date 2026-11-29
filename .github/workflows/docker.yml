@@ -27,6 +27,7 @@ jobs:
           - image: backend
             context: ./backend
             dockerfile: ./backend/Dockerfile
+            build-contexts: regels=./regels
           - image: frontend
             context: ./frontend
             dockerfile: ./frontend/Dockerfile
@@ -81,6 +82,7 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target || '' }}
+          build-contexts: ${{ matrix.build-contexts || '' }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
