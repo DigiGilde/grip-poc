@@ -36,7 +36,9 @@ Een relatie wordt niet toegekend. Ze volgt uit de gegevens.
 | Gast-ondertekenaar | Een uitnodiging voor een offerte |
 | Tegenpartij (peer) | Het peer-id is opdrachtgever van die opdracht |
 | Moeder (peer) | Het peer-id is de moederinstantie |
+| Eigenaar van een agentschap (peer) | Het peer-id heeft de rol eigenaar en is opdrachtgever van die opdracht |
 | Opdrachtgeverslijn van een dochter | Eigenaar van een opdracht die deze instantie aan de organisatie van de dochter gaf en die is overeengekomen (aanvaard, in uitvoering, afgerond of verantwoord; de organisatie met de basis-URI van de peer, en met haar TOOI-URI als de koppeling die noemt), en wie daarboven staat via `manager_id`, tot en met de eerste boven de eigenaar met de functie directeur op de dag van lezen; is de eigenaar zelf directeur of hoger, of is er geen directeur, dan tot de top |
+| Continuïteitsverantwoordelijke van een agentschap | Wie op de dag van lezen de functie heeft die de koppeling met het agentschap (rol agentschap, actief) als `continuity_function` noemt; hoofdletters en witruimte tellen niet mee. Noemt de koppeling geen functie, dan is er niemand. De functie vult de eigenaar van de organisatie in, niet de beheerder |
 
 ### Gegevensklasse
 
@@ -71,10 +73,13 @@ b = bewerken, l = lezen, leeg = geen toegang.
 | Gast-ondertekenaar | alleen die offerte | | | | | |
 | Tegenpartij | l | op verzoek | | | | |
 | Moeder | l | l | l (aantallen) | | | |
+| Eigenaar van een agentschap, eigen opdracht | l | l | | | | |
 
 De beheerder bewerkt daarnaast de stamgegevens uit de tabel hierboven: tarievenkaarten, gebruikers en rechten in grip.
 
 Onder Geld, Onderdelen leest een moeder van haar dochters alleen de klassen A en B: opdrachten met status, periode, organisaties en bedragen. Geen namen van mensen ([ADR 0064](adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). Wie de cijfers over alle opdrachten leest, leest elke dochter. De opdrachtgeverslijn van een dochter leest alleen die dochter; de beslissing gaat over de resource `child_instance` met het peer-id als eigenschap.
+
+Een agentschap staat onder Geld, Onderdelen als eigen blok (ADR 0066). Het leest alleen de continuïteitsverantwoordelijke, met reden `relation:continuity`; de beslissing gaat over dezelfde resource `child_instance` met het peer-id van het agentschap. De lezers van alle cijfers en de opdrachtgeverslijn lezen een agentschap niet. Het blok heeft de eigen opdrachten van de eigenaar per stuk, de aantallen per soort opdrachtgever (`overheid`, `derden`) en de aantallen per merk; alleen een merk heeft bedragen (klasse B), behalve een klein of onderdrukt merk. Aan de kant van het agentschap leest de peer met rol eigenaar A en B van de opdrachten waarvan hij opdrachtgever is, ook zonder financiële inzage, en de totalen over de andere opdrachten als de resource `agency_totals` (klasse B), die alleen een eigenaar leest. De doorgifte aan een moeder (`getHandoverAssignments`) blijft alleen voor een moeder.
 
 Functies en relaties tellen op. Wie planner is en ook leidinggevende, heeft de rechten van beide.
 

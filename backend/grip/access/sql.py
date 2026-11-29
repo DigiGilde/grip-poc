@@ -534,6 +534,28 @@ class SqlRelationSource:
 
         return await in_line_up_to_director(person_id, owners, manager_of, title_on)
 
+    async def holds_continuity_function(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        # Imported here: the peer lookups pull in the web layer.
+        from grip.federation.peers import usable_peers
+
+        function = await self._db.scalar(
+            usable_peers()
+            .with_only_columns(Peer.continuity_function)
+            .where(Peer.peer_id == peer_id, Peer.role == PEER_ROLE_AGENCY)
+        )
+        key = continuity_key(function or "")
+        if key is None:
+            return False
+
+        async def held() -> str | None:
+            row = await FunctionTitleRepository(self._db).held_on(person_id, day)
+            return row.title if row is not None else None
+
+        title: str | None = await self._once(("title_on", person_id, day), held)
+        return title is not None and continuity_key(title) == key
+
     async def assignment_ids_for_person(
         self, person_id: UUID, today: date
     ) -> set[UUID]:

@@ -150,6 +150,14 @@ class RelationSource(Protocol):
         to the director (``in_line_up_to_director``)."""
         ...
 
+    async def holds_continuity_function(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        """The function title the person holds on the day is the continuity
+        function of the agency peer, case and spacing ignored. A peer that is
+        no usable agency, or names no function, has no holder."""
+        ...
+
 
 DIRECTOR_TITLE = "directeur"
 MAX_LINE_STEPS = 20
@@ -382,3 +390,19 @@ class InMemoryRelationSource:
 
         owners = [owner for owner, peer in self.child_client_owners if peer == peer_id]
         return await in_line_up_to_director(person_id, owners, manager_of, title_on)
+
+    async def holds_continuity_function(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        if PeerRole.AGENCY not in self.peers.get(peer_id, frozenset()):
+            return False
+        key = continuity_key(self.continuity_functions.get(peer_id, ""))
+        title = next(
+            (
+                title
+                for title, start, end in self.function_titles.get(person_id, [])
+                if start <= day and (end is None or end >= day)
+            ),
+            None,
+        )
+        return key is not None and title is not None and continuity_key(title) == key

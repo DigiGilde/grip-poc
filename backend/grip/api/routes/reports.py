@@ -15,6 +15,7 @@ Three rules hold for everything here:
 
 from __future__ import annotations
 
+import asyncio
 from datetime import date
 from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
@@ -32,6 +33,9 @@ from grip.federation.models import Peer
 from grip.federation.outway import OutwayClient
 from grip.federation.routes import get_outway_client
 from grip.schema.children import (
+    AgencyGroupOut,
+    AgencyOut,
+    AgencyUnitOut,
     ChildAssignmentOut,
     ChildCountOut,
     ChildOut,
@@ -96,6 +100,7 @@ _REPORT_CLASSES = schema_classes(AssignmentReportOut) - _STAFFING_CLASSES
 _KPI_CLASSES = schema_classes(KpiOut)
 _CHILD_CLASSES = schema_classes(ChildOut)
 _CHILD_COUNT_CLASSES = schema_classes(ChildCountOut)
+_AGENCY_CLASSES = schema_classes(AgencyOut)
 
 # The printable report is a page of its own: it gets a policy that allows its
 # inline stylesheet and nothing else, and it is never cached.
@@ -746,10 +751,45 @@ def _child_out(child: children.ChildOverview) -> ChildOut:
     )
 
 
+def _agency_out(agency: children.AgencyOverview) -> AgencyOut:
+    return AgencyOut(
+        **_child_out(agency.own).model_dump(),
+        by_client=[
+            AgencyGroupOut(
+                kind=group.kind,
+                running_count=group.running,
+                potential_count=group.potential,
+                done_count=group.done,
+                without_amount_count=group.without_amount,
+            )
+            for group in agency.by_client
+        ],
+        by_unit=[
+            AgencyUnitOut(
+                name=unit.name,
+                running_count=unit.running,
+                potential_count=unit.potential,
+                done_count=unit.done,
+                without_amount_count=unit.without_amount,
+                budgeted_cents=unit.budgeted_cents,
+                used_cents=unit.used_cents,
+            )
+            for unit in agency.by_unit
+        ],
+    )
+
+
 async def _readable_children(access: RequestAccess, db: DbSession) -> list[Peer]:
     """The children the reader may read, sorted by name."""
     return await children.readable_children(
         db, lambda child: access.may(Action.READ, child, A)
+    )
+
+
+async def _readable_agencies(access: RequestAccess, db: DbSession) -> list[Peer]:
+    """The agencies the reader may read, sorted by name."""
+    return await children.readable_agencies(
+        db, lambda agency: access.may(Action.READ, agency, A)
     )
 
 
@@ -759,15 +799,20 @@ async def get_children(
     db: DbSession,
     outway: Annotated[OutwayClient, Depends(get_outway_client)],
 ) -> dict[str, Any]:
-    """The assignments of the children the reader may read, read from each now.
+    """The assignments of the children and the agencies the reader may read,
+    read from each now.
 
-    Only those children are asked. A reader who may read none gets a 403,
-    unless they read the amounts of every assignment here.
+    Only those are asked. A reader who may read none gets a 403, unless they
+    read the amounts of every assignment here.
     """
     readable = await _readable_children(access, db)
-    if not readable:
+    agencies = await _readable_agencies(access, db)
+    if not readable and not agencies:
         await access.require(*_ALL_FINANCIAL)
-    overviews = await children.children_overview(readable, outway)
+    overviews, agency_overviews = await asyncio.gather(
+        children.children_overview(readable, outway),
+        children.agencies_overview(agencies, outway),
+    )
     return {
         "children": [
             build_response(
@@ -777,18 +822,29 @@ async def get_children(
                 ),
             )
             for peer, child in zip(readable, overviews, strict=True)
-        ]
+        ],
+        "agencies": [
+            build_response(
+                _agency_out(agency),
+                await access.classes(
+                    Resource.child_instance(peer.peer_id), _AGENCY_CLASSES
+                ),
+            )
+            for peer, agency in zip(agencies, agency_overviews, strict=True)
+        ],
     }
 
 
 @router.get("/children/count", response_model=None)
 async def get_children_count(access: RequestAccess, db: DbSession) -> dict[str, Any]:
-    """How many children the reader may read, without asking them.
+    """How many children and agencies the reader may read, without asking them.
 
     Geld uses it to show its row; zero for a reader who may read none.
     """
+    readable = await _readable_children(access, db)
+    agencies = await _readable_agencies(access, db)
     return build_response(
-        ChildCountOut(count=len(await _readable_children(access, db))),
+        ChildCountOut(count=len(readable) + len(agencies)),
         _CHILD_COUNT_CLASSES,
     )
 
