@@ -78,6 +78,8 @@ claude plugin install nldd-design-system@nldd --scope project
 claude plugin install nldd-a11y@nldd --scope project
 claude plugin install standaarden@overheid-plugins --scope project
 claude plugin install zad-actions@overheid-plugins --scope project
+claude plugin install developer-overheid@overheid-plugins --scope project
+claude plugin install nerds@overheid-plugins --scope project
 claude plugin install superpowers@claude-plugins-official --scope project
 claude plugin install playwright@claude-plugins-official --scope project
 ```
@@ -88,6 +90,8 @@ claude plugin install playwright@claude-plugins-official --scope project
 | `nldd-a11y` | Toegankelijkheid toetsen volgens WCAG |
 | `standaarden` | De standaarden van Logius die grip toepast: FSC, API Design Rules, Logboek Dataverwerkingen |
 | `zad-actions` | Uitrollen op ZAD |
+| `developer-overheid` | De kennisbank van developer.overheid.nl: API-ontwerp en OpenAPI, inloggen en beveiliging, front-end, open source |
+| `nerds` | De Nederlandse Richtlijn Digitale Systemen: privacy en AVG, toegankelijkheid, open source, inkoop |
 | `superpowers` | Een ontwerp en een bouwplan voor een groter stuk werk, in `docs/superpowers/` |
 | `playwright` | Een scherm in een browser bekijken en meten |
 

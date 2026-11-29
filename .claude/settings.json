@@ -13,6 +13,8 @@
     "nldd-a11y@nldd": true,
     "standaarden@overheid-plugins": true,
     "zad-actions@overheid-plugins": true,
+    "developer-overheid@overheid-plugins": true,
+    "nerds@overheid-plugins": true,
     "superpowers@claude-plugins-official": true,
     "playwright@claude-plugins-official": true
   },
