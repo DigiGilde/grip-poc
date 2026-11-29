@@ -53,6 +53,7 @@ export const PATHS = {
   admin: '/beheer',
   activity: '/beheer/activiteit',
   retention: '/beheer/bewaartermijnen',
+  mandateRegulation: '/beheer/mandaatregeling',
   peers: '/beheer/koppelingen',
   // One peer, open in its sheet on the list.
   peer: '/beheer/koppelingen/:peerId',

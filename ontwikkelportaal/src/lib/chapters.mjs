@@ -50,6 +50,7 @@ export const CHAPTERS = [
           'datamodel',
           'beveiliging',
           'bewijs',
+          'mandaten',
           'snelheid',
           'sso-rijk',
           'passkeys-en-installeren',

@@ -92,6 +92,7 @@ Dezelfde pagina's, de besluiten en het personaboek staan ook opgemaakt en doorzo
 | [werkstromen.md](werkstromen.md) | Praktijkgevallen, het verloop van een zaak, stappen en taken, wat nog niet kan |
 | [gebeurtenissen.md](gebeurtenissen.md) | De stroom van gebeurtenissen, geschiedenis, "wat is er gebeurd", logboek |
 | [bewijs.md](bewijs.md) | Het bewijs van een akkoord en hoe je het controleert |
+| [mandaten.md](mandaten.md) | Wie een ontvangen offerte mag aanvaarden: mandaatregeling, het scherm, de proef en RegelRecht |
 | [sso-rijk.md](sso-rijk.md) | Aanmelden via het platform en SSO Rijk |
 | [passkeys-en-installeren.md](passkeys-en-installeren.md) | Passkeys en grip als installeerbare applicatie |
 | [meldingen.md](meldingen.md) | Meldingen op het eigen apparaat |

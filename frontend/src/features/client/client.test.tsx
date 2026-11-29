@@ -918,6 +918,7 @@ describe('AdminPage', () => {
       PATHS.wiesProposals,
       PATHS.roles,
       PATHS.functionFramework,
+      PATHS.mandateRegulation,
       PATHS.rates,
       PATHS.quoteSender,
       PATHS.quoteSettings,

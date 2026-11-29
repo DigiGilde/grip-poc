@@ -3,6 +3,7 @@ import { useAuth } from '@/auth/context';
 import { useInstance } from '@/layout/useInstance';
 import { useRouterLinks } from '@/layout/useRouterLinks';
 import { PATHS } from '@/paths';
+import { MANDATE_REGULATION_READER } from '@/routes';
 import { IconCell } from '@/ui/Icon';
 import { Page, Section, Stack, NoAccess } from '@/ui/layout';
 
@@ -12,6 +13,12 @@ interface Entry {
   /** What it is, in a few words. */
   text: string;
 }
+
+const MANDATE_REGULATION: Entry = {
+  path: PATHS.mandateRegulation,
+  title: 'Mandaatregeling',
+  text: 'Wie een ontvangen offerte mag aanvaarden, tot welk bedrag',
+};
 
 /**
  * Grouped by what a beheerder comes to do. A new page under Beheer is one
@@ -32,6 +39,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
         title: 'Functiegebouw Rijk',
         text: 'Functiegroepen met hun schalen',
       },
+      MANDATE_REGULATION,
     ],
   },
   {
@@ -104,13 +112,21 @@ export function AdminPage() {
   const ref = useRef<HTMLDivElement>(null);
   useRouterLinks(ref);
   const isAdmin = state.status === 'authenticated' && state.functions.includes('beheerder');
+  // The owner of the organisation reads the mandate regulation without being a beheerder.
+  const readsMandates =
+    state.status === 'authenticated' && (state.relations ?? []).includes(MANDATE_REGULATION_READER);
+  const groups = isAdmin
+    ? GROUPS
+    : readsMandates
+      ? [{ title: 'Mensen en rollen', entries: [MANDATE_REGULATION] }]
+      : [];
 
   return (
     <Page kind="list" title="Beheer" instanceName={instance?.name} spacing="sections">
-      {isAdmin ? (
+      {groups.length > 0 ? (
         <div ref={ref}>
           <Stack gap="section">
-            {GROUPS.map((group) => (
+            {groups.map((group) => (
               <Section key={group.title} title={group.title}>
                 <nldd-list accessible-label={group.title} appearance="box-base">
                   {group.entries.map((entry) => (
