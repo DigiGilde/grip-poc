@@ -63,7 +63,8 @@ def _peer_trouble(final: bool, reason: str) -> PeerTrouble:
 def test_a_peer_is_a_subject_while_messages_to_it_do_not_arrive():
     case = instance_snapshot([_peer_trouble(True, "conflict")], [])
     assert (case.case_kind, case.case_id) == ("instance", INSTANCE_CASE_ID)
-    assert case.assignment_id is None and case.vacancy_id is None
+    assert case.assignment_id is None
+    assert case.vacancy_id is None
     (peer,) = case.subjects_of("peer")
     assert (peer.repeat_key, peer.subject_id) == (str(GILDE), str(GILDE))
     assert peer.facts == {
@@ -183,7 +184,8 @@ async def test_trouble_again_opens_the_task_again(db_session, evaluate):
     await _report(db_session, _trouble(since=SINCE + timedelta(days=3)))
     await evaluate()
     (task,) = await tasks(db_session, key=KEY)
-    assert task.status == "todo" and task.completed_by_fact is None
+    assert task.status == "todo"
+    assert task.completed_by_fact is None
 
 
 async def test_a_task_of_the_instance_names_no_assignment(db_session, build):
@@ -218,7 +220,8 @@ async def test_only_the_beheerder_gets_the_task(
     assert item["case_kind"] == "instance"
     assert item["case_label"] == "Koppelingen"
     assert item["needs_me"] is True
-    assert item["closes_by_fact"] is True and item["can_complete"] is False
+    assert item["closes_by_fact"] is True
+    assert item["can_complete"] is False
     counts = (await as_person(beheerder).get("/api/tasks/count")).json()
     assert counts["to_do"] >= 1
     # What the beheerder does on the task is as closed as the task.

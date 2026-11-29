@@ -130,7 +130,7 @@ async def _noticed(db: AsyncSession, person_id: UUID) -> set[tuple[UUID, str]]:
 
 
 async def _own_doing(db: AsyncSession, person_id: UUID, task: Task) -> bool:
-    if task.created_by_id == person_id or task.assigned_by_id == person_id:
+    if person_id in (task.created_by_id, task.assigned_by_id):
         return True
     case_id = task.vacancy_id or task.assignment_id
     if case_id is None or task.created_at is None:

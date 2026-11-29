@@ -85,7 +85,7 @@ async def test_new_card_halfway_is_an_indexed_draft_that_prices_nothing(
 async def test_preview_shows_what_activating_does_and_saves_nothing(
     db_session, rate_cards, beheerder, make_person, make_assignment, add_personnel_line
 ):
-    assignment, line, *_ = await _staffed(
+    assignment, _line, *_ = await _staffed(
         db_session, beheerder, make_person, make_assignment, add_personnel_line
     )
     card = await _new_card(db_session, beheerder)
@@ -106,7 +106,8 @@ async def test_preview_shows_what_activating_does_and_saves_nothing(
     assert impact.budget_difference_cents == extra
     assert impact.allocations_changed == 1
     assert impact.open_difference_cents == extra
-    assert impact.correction_cents == 0 and impact.closed_difference_cents == 0
+    assert impact.correction_cents == 0
+    assert impact.closed_difference_cents == 0
     assert not impact.reaches_into_the_past
     (touched,) = impact.assignments
     assert touched.assignment_id == assignment.id
@@ -128,7 +129,7 @@ async def test_preview_shows_what_activating_does_and_saves_nothing(
 async def test_activating_ends_the_previous_card_and_reprices_by_day(
     db_session, rate_cards, beheerder, make_person, make_assignment, add_personnel_line
 ):
-    assignment, line, allocation, _ = await _staffed(
+    assignment, _line, _allocation, _ = await _staffed(
         db_session, beheerder, make_person, make_assignment, add_personnel_line
     )
     quote = await quotes.issue_quote(db_session, assignment.id, actor=beheerder)
@@ -149,7 +150,8 @@ async def test_activating_ends_the_previous_card_and_reprices_by_day(
         ).scalars()
     )
     activation = [r for r in rows if (r.new_value or {}).get("shortened")]
-    assert len(activation) == 1 and activation[0].entity_id == str(card.id)
+    assert len(activation) == 1
+    assert activation[0].entity_id == str(card.id)
     assert activation[0].new_value["shortened"] == {
         "id": str(old.id),
         "name": "Tarieven 2026",
@@ -163,7 +165,8 @@ async def test_activating_ends_the_previous_card_and_reprices_by_day(
     assert overview.budgeted_cents == expected
     assert overview.used_cents == expected
     # The issued quote keeps the rates it was issued with.
-    assert bytes(quote.canonical) == issued and quote.total_cents == 12 * 18_000_00
+    assert bytes(quote.canonical) == issued
+    assert quote.total_cents == 12 * 18_000_00
     # A quote issued now carries the rates per period of validity.
     (new_line,) = (await quotes.build_snapshot(db_session, assignment))["lines"]
     assert new_line["monthly_rate_periods"] == [
@@ -306,7 +309,8 @@ async def test_a_card_after_a_draft_builds_on_that_draft(
     )
     assert first.status == "draft"
     base = await rates.previous_card(db_session, date(2029, 1, 1))
-    assert base is not None and base.id == first.id
+    assert base is not None
+    assert base.id == first.id
     second = await rate_indexation.create_indexed_card(
         db_session,
         valid_from=date(2029, 1, 1),

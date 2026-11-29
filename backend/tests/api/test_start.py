@@ -588,16 +588,21 @@ async def test_the_loader_reads_only_the_classes_it_is_given(world, db_session):
     basic = await facts()
     assert basic == PartsFacts(kind=gamma.kind, status=gamma.status)
     money = await facts(B)
-    assert money.budget is not None and money.months is not None
+    assert money.budget is not None
+    assert money.months is not None
     assert money.has_personnel_line is False
-    assert money.open_roles is None and money.other_scale is None
+    assert money.open_roles is None
+    assert money.other_scale is None
     team = await facts(B, roster)
     assert team.has_personnel_line is True
-    assert team.open_roles is None and team.other_scale is None
+    assert team.open_roles is None
+    assert team.other_scale is None
     staffing = await facts(B, C)
-    assert staffing.open_roles == 1 and staffing.other_scale is None
+    assert staffing.open_roles == 1
+    assert staffing.other_scale is None
     scale = await facts(B, signal)
-    assert scale.other_scale == 1 and scale.open_roles is None
+    assert scale.other_scale == 1
+    assert scale.open_roles is None
 
 
 def test_the_sentence_keeps_to_the_classes_whatever_the_facts_hold():

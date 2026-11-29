@@ -293,7 +293,7 @@ describe('Declarabiliteit', () => {
     const { container } = renderApp(<BillabilityPage />, { path: '/mensen/declarabiliteit' });
     await waitFor(() => expect(container.querySelector('nldd-table-row')).not.toBeNull());
     const table = container.querySelector('nldd-table')!;
-    expect(table.getAttribute('sm-columns')).toMatch(/48px$/);
+    expect(table).toHaveAttribute('sm-columns', expect.stringMatching(/48px$/));
     const items = container.querySelectorAll('nldd-menu-item[text="Stel target in"]');
     expect(items).toHaveLength(4);
     expect(container.querySelector('nldd-button[text="Stel target in"]')).toBeNull();

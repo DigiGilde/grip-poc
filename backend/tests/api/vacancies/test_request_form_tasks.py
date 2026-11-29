@@ -155,7 +155,8 @@ async def test_one_case_with_failing_facts_does_not_take_the_others_down(
     assert [t["id"] for t in mine["items"]] == [t["id"] for t in before["items"]]
     assert mine["failed_cases"] == 0
     # Its head falls back to no course instead of an error.
-    assert course is not None and course["course"] is None
+    assert course is not None
+    assert course["course"] is None
     assert "could not be read" in caplog.text
 
     # Who keeps the instance is told that it happened.

@@ -55,7 +55,7 @@ def _corpus(request: Request) -> data.Corpus:
 
 def _peildatum(value: str | None) -> date:
     if not value:
-        return date.today()
+        return date.today()  # noqa: DTZ011 - a stand-in outside grip's clock
     try:
         return date.fromisoformat(value)
     except ValueError as exc:
@@ -102,7 +102,7 @@ def create_app() -> FastAPI:
     async def search_nodes(
         request: Request,
         q: str | None = None,
-        type: list[str] | None = Query(default=None),
+        type: list[str] | None = Query(default=None),  # noqa: A002 - the query parameter is called type
         peildatum: str | None = None,
         page: int = Query(default=1, ge=1),
         pageSize: int = Query(default=20, ge=1, le=100),  # noqa: N803

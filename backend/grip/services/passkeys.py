@@ -78,20 +78,20 @@ def _parse(credential: str | dict[str, Any]) -> dict[str, Any]:
     try:
         value = json.loads(credential) if isinstance(credential, str) else credential
     except ValueError as exc:
-        raise PasskeyRefusedError() from exc
+        raise PasskeyRefusedError from exc
     if not isinstance(value, dict):
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     return value
 
 
 def _credential_id_of(assertion: dict[str, Any]) -> bytes:
     raw = assertion.get("rawId") or assertion.get("id")
     if not isinstance(raw, str) or not raw:
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     try:
         return b64url_decode(raw)
     except ValueError as exc:
-        raise PasskeyRefusedError() from exc
+        raise PasskeyRefusedError from exc
 
 
 # -- registering -------------------------------------------------------------
@@ -314,9 +314,9 @@ async def _assert(
     """
     passkey = await PasskeyRepository(db).by_credential_id(_credential_id_of(assertion))
     if passkey is None or passkey.revoked_at is not None:
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     if owner_id is not None and passkey.person_id != owner_id:
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     try:
         facts = check_assertion(
             assertion,
@@ -327,7 +327,7 @@ async def _assert(
             current_sign_count=passkey.sign_count,
         )
     except PasskeyError as exc:
-        raise PasskeyRefusedError() from exc
+        raise PasskeyRefusedError from exc
     passkey.sign_count = facts.sign_count
     passkey.last_used_at = moment
     return passkey
@@ -348,14 +348,14 @@ async def login(
     still belongs, and a key must not outlive that for long.
     """
     if not login_enabled(settings):
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     moment = now or datetime.now(UTC)
     passkey = await _assert(
         db, settings, _parse(credential), bytes.fromhex(challenge_hex), moment=moment
     )
     person = await PersonRepository(db).get(passkey.person_id)
     if person is None or not person.is_active:
-        raise PasskeyRefusedError()
+        raise PasskeyRefusedError
     limit = timedelta(days=settings.PASSKEY_LOGIN_MAX_AGE_DAYS)
     if passkey.oidc_seen_at is None or moment - passkey.oidc_seen_at > limit:
         raise PasskeyRefusedError(

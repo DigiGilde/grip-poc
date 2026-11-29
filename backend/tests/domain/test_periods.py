@@ -36,13 +36,13 @@ YEAR = (date(2026, 1, 1), date(2026, 12, 31))
 
 
 async def _line(db_session, assignment, actor, **kwargs):
-    values = dict(
-        description="Productmanager",
-        kind="personnel",
-        role="Productmanager",
-        fte=Decimal("0.8"),
-        rate_category="D",
-    )
+    values = {
+        "description": "Productmanager",
+        "kind": "personnel",
+        "role": "Productmanager",
+        "fte": Decimal("0.8"),
+        "rate_category": "D",
+    }
     values.update(kwargs)
     return await assignments.add_budget_line(
         db_session, assignment.id, actor=actor, **values
@@ -266,7 +266,8 @@ async def test_assignment_period_moves_followers_and_is_audited_once(
         ).scalars()
     )
     moves = [r for r in rows if (r.new_value or {}).get("moved_budget_lines")]
-    assert len(moves) == 1 and moves[0].entity == "assignment"
+    assert len(moves) == 1
+    assert moves[0].entity == "assignment"
     assert moves[0].new_value["moved_budget_lines"] == [str(following.id)]
     assert moves[0].new_value["moved_allocations"] == [str(with_line.id)]
     assert moves[0].old_value["start_date"] == "2026-01-01"
@@ -439,7 +440,8 @@ async def test_period_cannot_be_emptied_under_following_inzet(
         await assignments.update_assignment(
             db_session, assignment.id, actor=beheerder, end_date=None
         )
-    assert assignment.end_date == YEAR[1] and line.end_date == YEAR[1]
+    assert assignment.end_date == YEAR[1]
+    assert line.end_date == YEAR[1]
 
 
 async def test_derive_respects_a_following_line(
@@ -500,6 +502,7 @@ async def test_migration_sorts_existing_rows_into_following_and_deviating():
             env=env,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
 

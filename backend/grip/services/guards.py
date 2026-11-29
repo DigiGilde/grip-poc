@@ -31,7 +31,8 @@ def years_between(start: date | None, end: date | None) -> set[Any]:
         return set()
     first = start or end
     last = end or start
-    assert first is not None and last is not None
+    assert first is not None
+    assert last is not None
     return {(first, last)}
 
 
@@ -125,7 +126,7 @@ async def ensure_dossier_open(session: AsyncSession, assignment_id: UUID) -> Non
     """
     await stream.hold_head(session)
     if await dossier_closed(session, assignment_id):
-        raise DossierClosedError()
+        raise DossierClosedError
 
 
 def audit_value(value: Any) -> Any:

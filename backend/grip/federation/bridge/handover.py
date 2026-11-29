@@ -84,7 +84,7 @@ class _Answer:
 async def _ask(
     peer: Peer,
     client: OutwayClient,
-    timeout: float,
+    timeout: float,  # noqa: ASYNC109 - a deadline per peer
     operation_id: str,
     schema: str,
     what: str,
@@ -105,7 +105,7 @@ async def _ask(
         )
     except TimeoutError:
         return without(UNREACHABLE, f"no answer within {timeout}s")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - one peer failing must not stop the others
         return without(UNREACHABLE, repr(exc))
     if response.status_code == 403:
         return without(REFUSED, "HTTP 403")
@@ -126,7 +126,11 @@ async def _ask(
     return _Answer(translated, as_of, None)
 
 
-async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReading:
+async def _read(
+    peer: Peer,
+    client: OutwayClient,
+    timeout: float,  # noqa: ASYNC109 - a deadline per child
+) -> ChildReading:
     answer = await _ask(
         peer,
         client,
@@ -145,7 +149,10 @@ async def _read(peer: Peer, client: OutwayClient, timeout: float) -> ChildReadin
 
 
 async def read_children(
-    children: list[Peer], client: OutwayClient, *, timeout: float = 8.0
+    children: list[Peer],
+    client: OutwayClient,
+    *,
+    timeout: float = 8.0,  # noqa: ASYNC109 - a deadline per child
 ) -> list[ChildReading]:
     """The hand-over of each of these children, in their order."""
     return list(
@@ -154,7 +161,9 @@ async def read_children(
 
 
 async def _read_agency(
-    peer: Peer, client: OutwayClient, timeout: float
+    peer: Peer,
+    client: OutwayClient,
+    timeout: float,  # noqa: ASYNC109 - a deadline per agency
 ) -> AgencyReading:
     answer = await _ask(
         peer,
@@ -176,7 +185,10 @@ async def _read_agency(
 
 
 async def read_agencies(
-    agencies: list[Peer], client: OutwayClient, *, timeout: float = 8.0
+    agencies: list[Peer],
+    client: OutwayClient,
+    *,
+    timeout: float = 8.0,  # noqa: ASYNC109 - a deadline per agency
 ) -> list[AgencyReading]:
     """The overview each of these agencies gives its owner, in their order."""
     return list(

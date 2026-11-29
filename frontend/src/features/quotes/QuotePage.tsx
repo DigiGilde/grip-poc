@@ -185,9 +185,9 @@ function ContractorQuote() {
     } else if (action.kind === 'reject') open('reject');
     else if (action.kind === 'request-approval') open('approval');
     else if (action.kind === 'new-quote')
-      navigate(quoteDraftPath(assignmentId, undefined, { fresh: true }));
-    else if (action.kind === 'review') navigate(approvalPath(current.id));
-    else if (action.kind === 'grant-right') navigate(PATHS.people);
+      void navigate(quoteDraftPath(assignmentId, undefined, { fresh: true }));
+    else if (action.kind === 'review') void navigate(approvalPath(current.id));
+    else if (action.kind === 'grant-right') void navigate(PATHS.people);
     else if (action.kind === 'correct-signed-date') {
       setCorrectedDay(dayOf(current.acceptance?.signed_at ?? ''));
       setCorrectionReason('');
@@ -250,7 +250,7 @@ function ContractorQuote() {
                   <Button
                     text={draft.data?.saved ? 'Ga verder met de offerte' : 'Maak offerte'}
                     appearance="primary"
-                    onClick={() => navigate(quoteDraftPath(assignmentId))}
+                    onClick={() => void navigate(quoteDraftPath(assignmentId))}
                   />
                 </nldd-button-group>
               </Stack>

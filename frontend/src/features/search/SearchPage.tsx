@@ -21,6 +21,7 @@ function useBarFieldShown(): boolean {
       const field = document.querySelector('nldd-toolbar nldd-search-field');
       setShown(!!field && field.getBoundingClientRect().width > 0);
     };
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- reads the layout once it is there
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);

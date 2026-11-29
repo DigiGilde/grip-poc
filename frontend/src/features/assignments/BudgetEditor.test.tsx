@@ -139,7 +139,8 @@ describe('budget line sheet', () => {
     const sheet = await openNewLine(container);
     const person = field(sheet, 'Beoogde persoon');
     expect(person).toHaveAttribute('optional');
-    expect(person.getAttribute('supporting-label')).toBe(
+    expect(person).toHaveAttribute(
+      'supporting-label',
       'De naam komt niet in de offerte; daar staat alleen de rol.',
     );
     await waitFor(() => expect(person.querySelectorAll('option').length).toBe(3));
@@ -165,7 +166,10 @@ describe('budget line sheet', () => {
       expect(field(sheet, 'Schaal en tarief').querySelector('select')).toHaveValue('B'),
     );
     const moved = field(sheet, 'Schaal en tarief');
-    expect(moved.getAttribute('supporting-label')).toContain('Volgt uit de beoogde persoon');
+    expect(moved).toHaveAttribute(
+      'supporting-label',
+      expect.stringContaining('Volgt uit de beoogde persoon'),
+    );
     // The result sits directly under the person, and the field it changed right after it.
     const order = [...sheet.querySelectorAll('nldd-form-field, nldd-banner')].map(
       (el) => el.getAttribute('label') ?? el.getAttribute('text'),
@@ -184,7 +188,7 @@ describe('budget line sheet', () => {
     // The size is filled in as a proposal, with where it comes from.
     const size = field(sheet, 'Omvang in FTE');
     expect(size.querySelector('nldd-text-field')?.getAttribute('value')).toBe('0,6');
-    expect(size.getAttribute('supporting-label')).toBe('Voorstel: 60% vrij in deze periode');
+    expect(size).toHaveAttribute('supporting-label', 'Voorstel: 60% vrij in deze periode');
     // The assignment has a period, so the line keeps following it.
     expect(sheet.querySelector('nldd-form-field[label="Begindatum"]')).toBeNull();
     const calls = (fetchMock.mock.calls as unknown[][]).map((call) => String(call[0]));
@@ -272,7 +276,8 @@ describe('budget line sheet', () => {
     ).toBeNull();
     expect(allText(sheet)).toContain('vul haar hier in');
     // No rate card is named while the period is unknown.
-    expect(field(sheet, 'Schaal en tarief').getAttribute('supporting-label')).toBe(
+    expect(field(sheet, 'Schaal en tarief')).toHaveAttribute(
+      'supporting-label',
       'Het tarief volgt zodra de periode bekend is.',
     );
   });
@@ -287,8 +292,9 @@ describe('budget line sheet', () => {
     });
     const sheet = await openNewLine(container);
     await waitFor(() =>
-      expect(field(sheet, 'Schaal en tarief').getAttribute('supporting-label')).toContain(
-        'volgens Tarieven 2026',
+      expect(field(sheet, 'Schaal en tarief')).toHaveAttribute(
+        'supporting-label',
+        expect.stringContaining('volgens Tarieven 2026'),
       ),
     );
     expect(

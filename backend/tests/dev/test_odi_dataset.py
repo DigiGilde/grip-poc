@@ -74,10 +74,13 @@ async def test_one_brand_is_small_and_one_large_and_the_second_suppression_shows
         "Intercoach voorbeeld",
     }
     small = brands["Intercoach voorbeeld"]
-    assert 0 < small.priced < 3 and small.budgeted_cents is None
+    assert 0 < small.priced < 3
+    assert small.budgeted_cents is None
     large = brands["Rijksconsultants voorbeeld"]
-    assert large.priced >= 3 and large.budgeted_cents is not None
+    assert large.priced >= 3
+    assert large.budgeted_cents is not None
     # The smallest other brand goes along, though it is not small itself.
     second = brands["ODI voorbeeld"]
-    assert second.priced >= 3 and second.budgeted_cents is None
+    assert second.priced >= 3
+    assert second.budgeted_cents is None
     assert any(group.potential for group in brands.values())

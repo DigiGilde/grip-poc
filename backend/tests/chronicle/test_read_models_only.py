@@ -152,12 +152,18 @@ def test_it_sees_a_constructor_through_every_kind_of_import():
 
 def test_it_sees_a_core_write():
     for source in (
-        "from sqlalchemy import update\nfrom grip.models.quote import Quote\n"
-        "update(Quote).values(status='x')",
-        "import sqlalchemy as sa\nfrom grip.models.assignment import Assignment\n"
-        "sa.delete(Assignment)",
-        "from sqlalchemy.dialects.postgresql import insert\n"
-        "from grip.models.assignment import BudgetLine\ninsert(BudgetLine)",
+        (
+            "from sqlalchemy import update\nfrom grip.models.quote import Quote\n"
+            "update(Quote).values(status='x')"
+        ),
+        (
+            "import sqlalchemy as sa\nfrom grip.models.assignment import Assignment\n"
+            "sa.delete(Assignment)"
+        ),
+        (
+            "from sqlalchemy.dialects.postgresql import insert\n"
+            "from grip.models.assignment import BudgetLine\ninsert(BudgetLine)"
+        ),
     ):
         assert findings(source, module="grip.services.voorbeeld"), source
 
@@ -168,10 +174,14 @@ def test_it_is_not_fooled_by_a_name():
         "from grip.calc import BudgetLine\nBudgetLine(id='1')",
         "from grip.access.types import ResourceKind\nResourceKind.QUOTE",
         "from grip.access import sql\nsql.Quote",
-        "from sqlalchemy import select\nfrom grip.models.quote import Quote\n"
-        "select(Quote)",
-        "from sqlalchemy import update\nfrom grip.models.vacancy import Vacancy\n"
-        "update(Vacancy)",
+        (
+            "from sqlalchemy import select\nfrom grip.models.quote import Quote\n"
+            "select(Quote)"
+        ),
+        (
+            "from sqlalchemy import update\nfrom grip.models.vacancy import Vacancy\n"
+            "update(Vacancy)"
+        ),
         "class Quote:\n    pass\nQuote()",
     ):
         assert findings(source, module="grip.services.voorbeeld") == [], source

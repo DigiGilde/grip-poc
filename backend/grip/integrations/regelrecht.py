@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 from grip.core.config import get_settings
@@ -38,7 +39,7 @@ def _resolve(binary: str | None) -> str:
 
 def engine_available(binary: str | None = None) -> bool:
     path = _resolve(binary)
-    return bool(path) and os.path.isfile(path) and os.access(path, os.X_OK)
+    return bool(path) and Path(path).is_file() and os.access(path, os.X_OK)
 
 
 def evaluate(
@@ -64,11 +65,12 @@ def evaluate(
         }
     )
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603 - the configured engine, no shell
             [path, "--receipt"],
             input=request.encode(),
             capture_output=True,
             timeout=timeout,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RuleEngineUnavailable(f"the rule engine could not run: {exc}") from exc

@@ -67,7 +67,10 @@ def test_an_instant_is_dated_on_the_local_calendar() -> None:
 
 
 def test_the_clock_takes_no_naive_moment() -> None:
-    with pytest.raises(ValueError), clock.at(datetime(2026, 1, 1, 0, 0)):
+    with (
+        pytest.raises(ValueError, match="time zone"),
+        clock.at(datetime(2026, 1, 1, 0, 0)),  # noqa: DTZ001 - a naive moment is the input under test
+    ):
         pass
 
 

@@ -165,7 +165,9 @@ async def next_step(db: AsyncSession, assignment_id: UUID) -> str | None:
 
 
 async def _do_budget(
-    db: AsyncSession, assignment: Assignment, moment: datetime | None
+    db: AsyncSession,
+    assignment: Assignment,
+    moment: datetime | None,  # noqa: ARG001 - the shape of a step
 ) -> None:
     await budget_intent.add_line(
         db,
@@ -194,7 +196,9 @@ async def _do_quote(
 
 
 async def _do_ask(
-    db: AsyncSession, assignment: Assignment, moment: datetime | None
+    db: AsyncSession,
+    assignment: Assignment,
+    moment: datetime | None,  # noqa: ARG001 - the shape of a step
 ) -> None:
     quote = await _quote_in_force(db, assignment.id)
     await quote_approval.request_approval(
@@ -220,7 +224,9 @@ async def _do_approve(
 
 
 async def _do_offer(
-    db: AsyncSession, assignment: Assignment, moment: datetime | None
+    db: AsyncSession,
+    assignment: Assignment,
+    moment: datetime | None,  # noqa: ARG001 - the shape of a step
 ) -> None:
     quote = await _quote_in_force(db, assignment.id)
     signer = await _person(db, _SIGNER)
@@ -254,7 +260,9 @@ async def _do_sign(
 
 
 async def _do_start(
-    db: AsyncSession, assignment: Assignment, moment: datetime | None
+    db: AsyncSession,
+    assignment: Assignment,
+    moment: datetime | None,  # noqa: ARG001 - the shape of a step
 ) -> None:
     await assignments.transition(
         db, assignment.id, "in_progress", actor=await _owner(db, assignment.id)
@@ -413,10 +421,11 @@ async def _main(args: argparse.Namespace) -> int:
             await _run(args.id, args.to, args.days)
         else:
             await _rebuild(args.id)
-        return 0
     except (RefusedError, WalkError, DomainError) as exc:
         print(f"Geweigerd: {exc}")
         return 1
+    else:
+        return 0
     finally:
         await close_db()
 

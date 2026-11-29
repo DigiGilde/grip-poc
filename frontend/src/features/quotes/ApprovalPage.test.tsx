@@ -403,7 +403,7 @@ describe('the switch for mailing the signing link', () => {
     const { container } = renderApp(<QuoteSettingsPage />);
     await waitFor(() => expect(container.querySelector('nldd-checkbox-field')).not.toBeNull());
     const box = container.querySelector('nldd-checkbox-field') as Element;
-    expect(box.hasAttribute('checked')).toBe(true);
+    expect(box).toHaveAttribute('checked');
     box.dispatchEvent(new CustomEvent('change', { detail: { checked: false } }));
     await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true));
     expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({

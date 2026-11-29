@@ -74,7 +74,7 @@ function isAppleMobile(): boolean {
 
 function isStandalone(): boolean {
   return (
-    window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    window.matchMedia?.('(display-mode: standalone)').matches ||
     (navigator as { standalone?: boolean }).standalone === true
   );
 }

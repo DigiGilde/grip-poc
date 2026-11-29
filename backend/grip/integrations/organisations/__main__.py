@@ -30,7 +30,7 @@ _LABELS = {
 
 
 async def _run(url: str, file: Path | None) -> int:
-    content = file.read_bytes() if file else None
+    content = file.read_bytes() if file else None  # noqa: ASYNC240 - a command-line run
     try:
         async with async_session() as db:
             run = await run_registry_sync(db, actor=None, url=url, content=content)

@@ -65,6 +65,7 @@ function RoleForm({ role, onDone }: RoleSheetProps) {
   const save = useStaleForm({
     recordKey: role?.id,
     version: role?.version,
+    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- a save without input, so mutate() takes no argument
     save: (_: void, headers) => {
       const body = { name: name.trim(), description: description.trim() || null };
       if (!role) return createRole(body);

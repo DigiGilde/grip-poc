@@ -69,7 +69,8 @@ def test_reference_file_is_complete_and_sound() -> None:
     ids = [group["source_id"] for f in data["families"] for group in f["groups"]]
     assert len(ids) == len(set(ids))
     for family in data["families"]:
-        assert family["name"] and family["key"]
+        assert family["name"]
+        assert family["key"]
         for group in family["groups"]:
             assert group["name"].strip()
             assert group["scales"] == sorted(set(group["scales"]))
@@ -116,7 +117,8 @@ async def test_everyone_reads_the_list_loaded_by_the_migration(
     adviser = groups["(Senior) Adviseur"]
     assert adviser["scales"] == [11, 12, 13]
     assert adviser["scales_text"] == "schaal 11 t/m 13"
-    assert adviser["source"] == "reference" and adviser["edited"] is False
+    assert adviser["source"] == "reference"
+    assert adviser["edited"] is False
 
 
 async def test_only_the_beheerder_changes_the_list(
@@ -255,7 +257,8 @@ async def test_creating_asks_for_nothing_but_the_role(
     vacancy = await _vacancy(client, budget_line)
     assert vacancy["function_title"] == "Backend-ontwikkelaar"
     assert vacancy["vacancy_type"] == "regulier"
-    assert vacancy["fgr_function_name"] is None and vacancy["scale"] is None
+    assert vacancy["fgr_function_name"] is None
+    assert vacancy["scale"] is None
     assert vacancy["function_group_id"] is None
     assert vacancy["addressee_has_account"] is False
 
@@ -319,7 +322,8 @@ async def test_group_prints_its_name_and_guards_the_scale(
         await client.patch(url, json={"fgr_function_name": "Eigen naam", "scale": 16})
     ).json()
     assert free["function_group_id"] is None
-    assert free["fgr_function_name"] == "Eigen naam" and free["scale"] == 16
+    assert free["fgr_function_name"] == "Eigen naam"
+    assert free["scale"] == 16
 
     # An ended group cannot be chosen.
     yesterday = (clock.today() - timedelta(days=1)).isoformat()
@@ -343,7 +347,8 @@ async def test_budget_line_category_suggests_groups_and_warns(
     assert suggested
     assert all(set(group["scales"]) & {12, 13} for group in suggested)
     names = {group["name"] for group in suggested}
-    assert "(Senior) Adviseur" in names and "Projectleider" not in names
+    assert "(Senior) Adviseur" in names
+    assert "Projectleider" not in names
     assert vacancy["scale_fits_budget_line"] is None
 
     adviser = groups["(Senior) Adviseur"]
@@ -386,7 +391,8 @@ async def test_addressee_with_and_without_an_account(
     # A lezer sees the group and the scale, not who it is addressed to.
     act_as(lezer)
     seen = (await client.get(url)).json()
-    assert "addressee_name" not in seen and "addressee_has_account" not in seen
+    assert "addressee_name" not in seen
+    assert "addressee_has_account" not in seen
     assert "function_group_id" in seen
 
 

@@ -61,7 +61,7 @@ function switchTo(id: string | null): void {
 }
 
 function viewingAsId(): string | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${DEV_PERSON_COOKIE}=([^;]+)`));
+  const match = new RegExp(`(?:^|; )${DEV_PERSON_COOKIE}=([^;]+)`).exec(document.cookie);
   return match ? decodeURIComponent(match[1] ?? '') : null;
 }
 

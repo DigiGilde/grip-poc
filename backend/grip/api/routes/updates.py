@@ -52,7 +52,7 @@ def _item(item: news.Item) -> UpdateItemOut:
 
 @router.get("", response_model=None)
 async def list_updates(
-    person: CurrentPerson,
+    person: CurrentPerson,  # noqa: ARG001 - authorization dependency
     subject: CurrentSubject,
     decider: AccessDecider,
     relations: RelationSource = Depends(get_relation_source),
@@ -94,7 +94,7 @@ async def list_updates(
 
 @router.get("/filters", response_model=None)
 async def list_update_filters(
-    person: CurrentPerson,
+    person: CurrentPerson,  # noqa: ARG001 - authorization dependency
     subject: CurrentSubject,
     decider: AccessDecider,
     relations: RelationSource = Depends(get_relation_source),

@@ -42,7 +42,7 @@ export function TaskBar() {
     refetchInterval: (latest) => (latest.state.data?.status === 'done' ? false : LOOK_AGAIN_MS),
   });
   useNlddEvent(ref, 'dismiss', () =>
-    navigate(`${pathname}${withoutTask(search)}`, { replace: true }),
+    void navigate(`${pathname}${withoutTask(search)}`, { replace: true }),
   );
   const task = query.data;
   if (!taskId || !task) return null;

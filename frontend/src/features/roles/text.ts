@@ -9,7 +9,7 @@ export function foldName(value: string): string {
   let folded = '';
   for (const char of lowered) {
     const at = ACCENTED.indexOf(char);
-    folded += at === -1 ? char : PLAIN[at];
+    folded += at === -1 ? char : (PLAIN[at] ?? char);
   }
   return folded;
 }

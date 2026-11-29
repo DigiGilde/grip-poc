@@ -232,7 +232,7 @@ def test_bzk_decree_validates_and_answers():
         )
         assert over["bedrag_binnen_mandaat"] is False
 
-        sg = dict(functie="secretaris-generaal", keten=SG, soort="ict")
+        sg = {"functie": "secretaris-generaal", "keten": SG, "soort": "ict"}
         part = "bzk kerndepartement en abd"
         above = ask(version, organisatieonderdeel=part, bedrag=1_000_000_001, **sg)
         assert above["medeondertekening_vereist"] is True
@@ -271,7 +271,7 @@ def test_the_annex_comes_out_as_the_table():
     ("keten", "allowed", "maximum"),
     [
         # A fourth link: 7.7 lid 3 allows one further link only.
-        (ODI_TEAMLEIDER + [link(3, "teamleider")], False, 0),
+        ([*ODI_TEAMLEIDER, link(3, "teamleider")], False, 0),
         # The first sub-mandate did not allow passing it on.
         (
             [

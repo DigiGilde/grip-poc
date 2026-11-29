@@ -13,7 +13,8 @@ read models the lists already use.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence, Set
+from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -166,7 +167,7 @@ def more_text(case: CaseTasks, months_to_close: int | None) -> str | None:
 
 
 async def months_to_close(
-    db: AsyncSession, assignment_ids: Set[UUID], today: date
+    db: AsyncSession, assignment_ids: AbstractSet[UUID], today: date
 ) -> dict[UUID, int]:
     """Per assignment how many months with inzet wait to be closed."""
     if not assignment_ids:
@@ -296,7 +297,7 @@ class MyAssignment:
         return attention, self.name.lower()
 
 
-def notice_of(facts: PartsFacts, classes: Set[DataClass]) -> str | None:
+def notice_of(facts: PartsFacts, classes: AbstractSet[DataClass]) -> str | None:
     """The first row that asks something. The stand of the assignment already
     says how far the quote is, and a number of lines is no request."""
     for part in parts_of(facts, classes):
@@ -347,7 +348,7 @@ async def _reports_issued(db: AsyncSession, assignment_ids: Iterable[UUID]) -> s
 
 def _facts_of(
     assignment: Assignment,
-    classes: Set[DataClass],
+    classes: AbstractSet[DataClass],
     data: assignment_finance.AssignmentFinance | None,
     overview: billing_deliveries.Overview | None,
     *,
@@ -423,7 +424,7 @@ class AssignmentRead:
 
 async def facts_of_many(
     db: AsyncSession,
-    classes_of: Mapping[UUID, Set[DataClass]],
+    classes_of: Mapping[UUID, AbstractSet[DataClass]],
     today: date,
 ) -> list[AssignmentRead]:
     """``load_facts`` for many assignments together: of each only the facts
@@ -465,7 +466,7 @@ async def facts_of_many(
 
 async def my_assignments(
     db: AsyncSession,
-    classes_of: Mapping[UUID, Set[DataClass]],
+    classes_of: Mapping[UUID, AbstractSet[DataClass]],
     today: date,
 ) -> list[MyAssignment]:
     """Every assignment that is running or still has to become work, and what
@@ -698,7 +699,7 @@ def requests_in_order(
 async def my_requests(
     db: AsyncSession,
     rows: Sequence[client_side.ClientAssignment],
-    classes_of: Mapping[UUID, Set[DataClass]],
+    classes_of: Mapping[UUID, AbstractSet[DataClass]],
     today: date,
 ) -> list[MyRequest]:
     """Where each request stands: a message that did not arrive, else the quote,

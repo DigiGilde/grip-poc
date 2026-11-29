@@ -33,13 +33,13 @@ repos:
 
       - id: eslint
         name: eslint
-        entry: bash -c 'cd frontend && exec npx --no-install eslint "${@#frontend/}"' --
+        entry: bash -c 'cd frontend && exec npx --no-install eslint --max-warnings 0 --no-warn-ignored "${@#frontend/}"' --
         language: system
         files: ^frontend/.*\.(ts|tsx|js|mjs)$
 
       - id: nldd-lint-frontend
         name: nldd lint (frontend)
-        entry: bash -c 'cd frontend && exec npx --no-install nldd lint "${@#frontend/}"' --
+        entry: bash -c 'cd frontend && exec npx --no-install nldd lint --max-warnings 0 "${@#frontend/}"' --
         language: system
         files: ^frontend/.*\.(tsx|jsx|html|css)$
       - id: nldd-lint-ontwikkelportaal

@@ -321,7 +321,8 @@ async def test_a_change_after_the_invoice_is_a_naverrekening_not_a_ready_period(
     await db_session.flush()
     body = await _overview(client, world)
     quarter = _period(body, "2026-Q1")
-    assert quarter["state"] == "ready" and quarter["correction"] is True
+    assert quarter["state"] == "ready"
+    assert quarter["correction"] is True
     assert quarter["invoice_numbers"] == ["F-2026-014"]
     # The work of the periods themselves comes first, as in the head of the
     # assignment: April is past and not closed. The naverrekening stays on
@@ -701,7 +702,8 @@ async def test_the_invoice_signal_when_a_month_was_delivered_again(
     january = _period(body, "2026-01")
     # The new request waits for its invoice; the one that was sent stays named
     # and what it billed still counts.
-    assert january["state"] == "delivered" and january["awaits_invoice"] is True
+    assert january["state"] == "delivered"
+    assert january["awaits_invoice"] is True
     assert january["delivered_cents"] == cheaper
     assert january["invoiced_cents"] == MONTH_CENTS
     assert january["invoice_numbers"] == ["F-2026-020"]
@@ -735,7 +737,8 @@ async def test_invoicing_a_replaced_month_in_full_again_is_signalled(
         assert (await _deliver(client, world, "2026-01")).status_code == 201
     except DocumentEngineError:
         pytest.skip("the PDF engine's system libraries are not installed here")
-    for number, amount in (("F-2026-020", MONTH_CENTS), ("F-2026-031", None)):
+    for number, planned in (("F-2026-020", MONTH_CENTS), ("F-2026-031", None)):
+        amount = planned
         if amount is None:
             await _reopen_and_close_cheaper(act_as, world, db_session, "2026-01")
             assert (await _deliver(client, world, "2026-01")).status_code == 201

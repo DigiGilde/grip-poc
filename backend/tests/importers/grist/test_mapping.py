@@ -57,7 +57,7 @@ def test_everything_wrong_is_reported_at_once(tmp_path: Path, mapping: Mapping) 
 
     assert not check.ok
     messages = {(f.severity, f.table): f.message for f in check.findings}
-    errors = [f for f in check.errors]
+    errors = list(check.errors)
     assert any(f.table == "cost_items" and "Kosten" in f.message for f in errors)
     assert any(f.table == "allocations" and "Inzet.FTE" in f.message for f in errors)
     # An optional column that is gone is a warning, not an error.

@@ -129,7 +129,7 @@ class VacancyRepository:
         result = await self.db.execute(
             select(Person.id, Person.name).where(Person.id.in_(ids))
         )
-        return {pid: name for pid, name in result.all()}
+        return dict(result.all())
 
     async def active_person(self, person_id: UUID) -> Person | None:
         result = await self.db.execute(

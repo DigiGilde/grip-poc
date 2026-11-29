@@ -73,7 +73,7 @@ async def test_promoted_from_1_july_and_the_invoices_follow(
     db_session, work, beheerder, seen
 ):
     """At scale 11 all year, promoted to 12 from 1 July."""
-    assignment, line, allocation, person = work
+    assignment, line, _allocation, person = work
     await rates.set_person_scale(
         db_session, person.id, date(2026, 7, 1), 12, actor=beheerder
     )
@@ -84,10 +84,12 @@ async def test_promoted_from_1_july_and_the_invoices_follow(
     # The line keeps the category it was budgeted with, and runs over.
     assert line.rate_category == "B"
     assert overview.budgeted_cents == 12 * B
-    assert overview.available_cents == -6 * (C - B) and overview.overrun
+    assert overview.available_cents == -6 * (C - B)
+    assert overview.overrun
     # The signal says what it is.
     (difference,) = await pricing.rate_differences(db_session, assignment.id)
-    assert difference.cause == "promotion" and difference.since == date(2026, 7, 1)
+    assert difference.cause == "promotion"
+    assert difference.since == date(2026, 7, 1)
     assert difference.text == (
         "gepromoveerd per 1 juli 2026: vanaf dan categorie C, de regel is begroot op B"
     )
@@ -115,7 +117,8 @@ async def test_promoted_from_1_july_and_the_invoices_follow(
     )
     july = (await _position(db_session, assignment))["2026-07"]
     assert (july.delivered_cents, july.invoiced_cents) == (C, C)
-    assert july.to_deliver_cents == 0 and july.to_invoice_cents == 0
+    assert july.to_deliver_cents == 0
+    assert july.to_invoice_cents == 0
     # Recorded ahead of time: nothing in the past changed, nothing to correct.
     assert [kind for kind, _ in seen] == [events.PERSON_SCALE_CHANGED]
     assert seen[0][1]["previous_billing_scale"] == 11
@@ -125,7 +128,7 @@ async def test_promotion_recorded_afterwards_is_billed_as_a_correction(
     db_session, work, beheerder, seen
 ):
     """The decision arrives in September, with effect from 1 July."""
-    assignment, line, allocation, person = work
+    assignment, _line, _allocation, person = work
     for month in (JULY, AUGUST):
         await month_close.close_month(db_session, assignment.id, month, actor=beheerder)
     original = await month_close.create_billing_export(
@@ -172,7 +175,8 @@ async def test_promotion_recorded_afterwards_is_billed_as_a_correction(
 
     # The delivery of July is a record and stays as it was.
     await db_session.refresh(original, ["lines"])
-    assert original.total_cents == B and original.kind == "original"
+    assert original.total_cents == B
+    assert original.kind == "original"
     assert [line.amount_cents for line in original.lines] == [B]
     # The difference is still to deliver, and the task layer hears of it.
     position = await _position(db_session, assignment)
@@ -206,7 +210,8 @@ async def test_promotion_recorded_afterwards_is_billed_as_a_correction(
     assert correction_line.category == "C"
     # Delivered now, and to invoice until an invoice is recorded on it.
     july = (await _position(db_session, assignment))["2026-07"]
-    assert july.delivered_cents == C and july.to_deliver_cents == 0
+    assert july.delivered_cents == C
+    assert july.to_deliver_cents == 0
     assert (july.invoiced_cents, july.to_invoice_cents) == (B, C - B)
     with pytest.raises(DomainValidationError, match="niets na te verrekenen"):
         await month_close.create_correction_export(
@@ -225,7 +230,8 @@ async def test_promotion_recorded_afterwards_is_billed_as_a_correction(
     july = (await _position(db_session, assignment))["2026-07"]
     assert (july.invoiced_cents, july.to_invoice_cents) == (C, 0)
     whole = await outgoing_invoices.billing_position(db_session, assignment.id)
-    assert whole.delivered_cents == C and whole.invoiced_cents == C
+    assert whole.delivered_cents == C
+    assert whole.invoiced_cents == C
 
 
 async def test_a_scale_recorded_too_high_is_corrected_down(
@@ -323,7 +329,8 @@ async def test_rate_card_with_effect_in_the_past_follows_the_same_rule(
     assert impact.correction_cents == more  # July was delivered
     assert impact.closed_difference_cents == more  # August was only closed
     assert impact.open_difference_cents == 4 * more
-    assert impact.reaches_into_the_past and seen == []
+    assert impact.reaches_into_the_past
+    assert seen == []
 
     await rates.set_rate_card_status(db_session, card_id, "active", actor=beheerder)
 

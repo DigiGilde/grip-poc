@@ -76,7 +76,7 @@ export function lazyPage<M, K extends keyof M>(
 
 type Loader = () => Promise<unknown>;
 
-const CHUNKS: Array<{ pattern: string; load: Loader }> = [];
+const CHUNKS: { pattern: string; load: Loader }[] = [];
 
 export function page<M, K extends keyof M>(
   load: () => Promise<M>,

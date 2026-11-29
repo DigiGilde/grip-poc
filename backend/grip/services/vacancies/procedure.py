@@ -167,13 +167,16 @@ def validate_step(
         raise ProcedureError("De einddatum ligt voor de begindatum.")
 
     minimum = MINIMUM_DURATION.get(kind)
-    if minimum and ended_on is not None:
-        if working_days_between(started_on, ended_on) < minimum:
-            raise ProcedureError(
-                f"De stap '{STEP_LABELS[kind]}' duurt minimaal {minimum} werkdagen; "
-                f"op zijn vroegst tot en met "
-                f"{earliest_end(started_on, minimum).isoformat()}."
-            )
+    if (
+        minimum
+        and ended_on is not None
+        and working_days_between(started_on, ended_on) < minimum
+    ):
+        raise ProcedureError(
+            f"De stap '{STEP_LABELS[kind]}' duurt minimaal {minimum} werkdagen; "
+            f"op zijn vroegst tot en met "
+            f"{earliest_end(started_on, minimum).isoformat()}."
+        )
 
     if kind is StepKind.request:
         return

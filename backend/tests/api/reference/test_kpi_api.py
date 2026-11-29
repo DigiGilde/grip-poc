@@ -79,7 +79,8 @@ async def test_person_sees_own_kpi(client, world, as_person):
     body = await _kpi(client)
     assert [i["person_id"] for i in body["items"]] == [str(world.report.id)]
     own = await client.get(f"/api/kpi/{world.report.id}", params={"year": 2026})
-    assert own.status_code == 200 and own.json()["forecast_cents"] == 21600000
+    assert own.status_code == 200
+    assert own.json()["forecast_cents"] == 21600000
 
 
 async def test_planner_lezer_and_owner_see_no_kpi_of_others(client, world, as_person):
@@ -161,7 +162,8 @@ async def test_gap_orders_those_below_target_first_with_a_total(
     assert items.index(below) < items.index(above)
     # Those without a target come after everyone with one.
     no_target = [i for i in items if i["gap_cents"] is None]
-    assert no_target and items[-len(no_target) :] == no_target
+    assert no_target
+    assert items[-len(no_target) :] == no_target
     assert body["scope"] == "all"
     assert body["totals"]["target_cents"] == sum(i["target_cents"] or 0 for i in items)
     assert body["totals"]["realisation_cents"] == sum(

@@ -120,7 +120,8 @@ async def test_every_example_has_a_first_owner_and_the_platform_adopted(
     assert all(a.effective_from == a.version for a in adoptions)
     owner = result.people[owner_key]
     held = await function_titles.held_on(db_session, owner.id, date(2026, 10, 1))
-    assert held is not None and held.recorded_by_id is None
+    assert held is not None
+    assert held.recorded_by_id is None
     assert held.title == head
     assert await mandates.is_owner(db_session, owner.id)
     assert await mandates.laws_in_force(db_session, date(2026, 10, 1)) is not None
@@ -132,7 +133,8 @@ async def test_the_owner_gave_hr(db_session: AsyncSession, name: str):
     grants = (await db_session.execute(select(PersonRole))).scalars().all()
     owner = result.people[MANDATES[name][3]]
     hr = [g for g in grants if g.role_id == "hr"]
-    assert hr and all(g.granted_by_id == owner.id for g in hr), name
+    assert hr, name
+    assert all(g.granted_by_id == owner.id for g in hr), name
 
 
 # At the gilde the tekenbevoegde is a guest of the client: she signs on the
@@ -196,11 +198,14 @@ async def test_each_example_has_an_owner_and_a_chain(
         at = await mandates.covers(
             db_session, person_id, mandates.ACCEPT_QUOTE, maximum, day
         )
-        assert at is not None and at.covered and len(at.chain) >= 2, key
+        assert at is not None, key
+        assert at.covered, key
+        assert len(at.chain) >= 2, key
         above = await mandates.covers(
             db_session, person_id, mandates.ACCEPT_QUOTE, maximum + 1, day
         )
-        assert above is not None and not above.covered, key
+        assert above is not None, key
+        assert not above.covered, key
 
 
 @pytest.mark.parametrize("name", list(MODULES))

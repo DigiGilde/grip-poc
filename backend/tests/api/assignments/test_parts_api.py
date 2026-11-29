@@ -158,15 +158,19 @@ async def test_the_loader_reads_only_the_classes_it_is_given(running, db_session
         db_session, running.assignment.id, {basic, roster_class, signal_class}
     )
     assert signal.other_scale == 1
-    assert signal.open_roles is None and signal.budget is None
+    assert signal.open_roles is None
+    assert signal.budget is None
 
     money = await load(db_session, running.assignment.id, {basic, money_class})
-    assert money.budget is not None and money.months is not None
-    assert money.open_roles is None and money.other_scale is None
+    assert money.budget is not None
+    assert money.months is not None
+    assert money.open_roles is None
+    assert money.other_scale is None
 
     staffing = await load(db_session, running.assignment.id, {basic, staffing_class})
     assert staffing.open_roles is not None
-    assert staffing.budget is None and staffing.other_scale is None
+    assert staffing.budget is None
+    assert staffing.other_scale is None
 
 
 async def test_a_member_is_not_told_about_a_colleague_who_stops(

@@ -13,7 +13,7 @@ let navigateTo: (path: string) => void = () => {};
 function NavigateProbe() {
   const navigate = useNavigate();
   useEffect(() => {
-    navigateTo = navigate;
+    navigateTo = (path) => void navigate(path);
   }, [navigate]);
   return null;
 }

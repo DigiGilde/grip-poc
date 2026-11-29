@@ -28,7 +28,7 @@ from grip.services import function_titles, instance_settings
 from grip.services.errors import DomainValidationError
 
 
-async def _stays_chosen(session: AsyncSession, before: object, value: object) -> None:
+async def _stays_chosen(session: AsyncSession, before: object, value: object) -> None:  # noqa: ARG001 - the shape of a setting check
     """After an adoption the regulations can be switched, never cleared."""
     if not value and await has_adoption(session):
         raise DomainValidationError(
@@ -108,7 +108,7 @@ JUDGE_OUTPUTS = [
 
 
 def reset_engine_breaker() -> None:
-    global _engine_broken_until
+    global _engine_broken_until  # noqa: PLW0603 - the engine back-off
     _engine_broken_until = 0.0
 
 
@@ -120,7 +120,7 @@ async def _evaluate(
     extra_laws: tuple[str, ...] = (),
 ) -> regelrecht.Evaluation:
     """Ask the engine; raises `RuleEngineUnavailable` at once while it is broken."""
-    global _engine_broken_until
+    global _engine_broken_until  # noqa: PLW0603 - the engine back-off
     if time.monotonic() < _engine_broken_until:
         raise regelrecht.RuleEngineUnavailable(
             "the engine was unavailable a moment ago"
@@ -303,13 +303,13 @@ async def _ask(
 def _boolean(outputs: Mapping[str, Any], name: str) -> bool:
     value = outputs[name]
     if not isinstance(value, bool):
-        raise ValueError(f"{name} is not a boolean")
+        raise ValueError(f"{name} is not a boolean")  # noqa: TRY004 - bad content, caught as ValueError
     return value
 
 
 def _whole_cents(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, int | Decimal):
-        raise ValueError("the maximum is not a number")
+        raise ValueError("the maximum is not a number")  # noqa: TRY004 - bad content, caught as ValueError
     number = Decimal(value)
     if number != number.to_integral_value():
         raise ValueError("the maximum is not a whole number of cents")
@@ -625,7 +625,7 @@ async def covers(
 
     try:
         if isinstance(amount_cents, bool) or not isinstance(amount_cents, int):
-            raise ValueError("the amount is not a whole number of cents")
+            raise ValueError("the amount is not a whole number of cents")  # noqa: TRY004 - bad content, caught as ValueError
         if amount_cents <= 0:
             raise ValueError("the amount is not positive")
         laws = await laws_in_force(session, day)

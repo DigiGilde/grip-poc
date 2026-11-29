@@ -45,6 +45,7 @@ async def test_migrations_apply_on_an_empty_database_without_drift():
                 env=env,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             assert result.returncode == 0, result.stderr
         assert "0002_domain" in result.stdout
@@ -92,6 +93,7 @@ async def test_migrations_apply_on_an_empty_database_without_drift():
             env=env,
             capture_output=True,
             text=True,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
     finally:

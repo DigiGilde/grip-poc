@@ -151,7 +151,8 @@ async def test_client_reads_its_assignment_without_money_or_names(fed_client, wo
     )
     assert response.status_code == 200, response.text
     body = terms.from_contract(response.json())
-    assert body["uri"] == ASSIGNMENT_URI and body["status"] == status
+    assert body["uri"] == ASSIGNMENT_URI
+    assert body["status"] == status
     assert body["client"]["instance_uri"] == CLIENT_BASE
     assert "spending" not in body
     assert "Medewerker" not in response.text
@@ -221,8 +222,10 @@ async def test_handover_staffing_is_head_counts_by_default(fed_client, world):
     )
     assert response.status_code == 200, response.text
     (row,) = terms.from_contract(response.json())["results"]
-    assert row["headcount"] == 1 and row["role"] == "Productmanager"
-    assert row["fte_pct"] == "80" and "person" not in row
+    assert row["headcount"] == 1
+    assert row["role"] == "Productmanager"
+    assert row["fte_pct"] == "80"
+    assert "person" not in row
     assert "Medewerker" not in response.text
 
 
@@ -247,7 +250,8 @@ async def test_handover_capacity_costs_and_billing(fed_client, world):
     capacity = terms.from_contract(
         (await _get(fed_client, "/v1/doorgifte/capaciteit", PARENT_PEER_ID)).json()
     )
-    assert capacity["open_roles"] == 0 and capacity["sought_fte"] == "0"
+    assert capacity["open_roles"] == 0
+    assert capacity["sought_fte"] == "0"
 
     costs_response = await _get(
         fed_client, "/v1/doorgifte/kosten", PARENT_PEER_ID, jaar=2026
@@ -285,7 +289,8 @@ async def test_corpus_sees_phase_and_spending_at_its_node(fed_client, world):
     assert response.status_code == 200, response.text
     page = terms.from_contract(response.json())
     (entry,) = page["results"]
-    assert page["total"] == 1 and entry["status"] == world["assignment"].status
+    assert page["total"] == 1
+    assert entry["status"] == world["assignment"].status
     assert entry["spending"]["budgeted"]["amount_cents"] == 12 * 1440000
     assert set(entry["spending"]) == {"budgeted", "used", "as_of"}
     assert "Medewerker" not in response.text

@@ -101,7 +101,8 @@ async def test_a_new_draft_starts_from_the_texts_of_the_organisation(
     )
     assert response.status_code == 200, response.text
     draft = response.json()
-    assert draft["saved"] is False and draft["may_edit"] is True
+    assert draft["saved"] is False
+    assert draft["may_edit"] is True
     assert [s["key"] for s in draft["sections"]] == [
         "inleiding",
         "kosten",
@@ -193,7 +194,8 @@ async def test_a_drafted_section_counts_only_after_a_person_saved_it(
         db_session, world.assignment, "inleiding", actor=world.manager, client=model
     )
     section = content["sections"][0]
-    assert section["origin"] == "generated" and section["settled"] is False
+    assert section["origin"] == "generated"
+    assert section["settled"] is False
     assert section["generated"]["model"] == "voorbeeldmodel-1"
 
     refused = await _issue(act_as, world, expect=422)
@@ -241,7 +243,8 @@ async def test_what_reaches_the_model_has_no_names_rates_or_amounts(
     )
     system, user = model.requests[0]
     sent = system + user
-    assert "Productmanager" in user and "0,8 fte" in user
+    assert "Productmanager" in user
+    assert "0,8 fte" in user
     assert "Opdracht Alfa" in user
     # Category D bills 18,000 a month here: no rate, no amount, no category.
     for forbidden in (
@@ -358,7 +361,8 @@ async def test_a_quote_without_a_draft_is_the_table_as_before(
     text = document_text(
         await act_as(world.manager).get(f"/api/quotes/{issued['id']}/document")
     )
-    assert "Akkoord" in text and "Omschrijving" in text
+    assert "Akkoord" in text
+    assert "Omschrijving" in text
 
 
 async def test_the_document_is_the_letter_in_order(act_as, configured, db_session):
@@ -405,9 +409,12 @@ async def test_the_document_is_the_letter_in_order(act_as, configured, db_sessio
         "Factuurinformatie",
     ]
     positions = [text.find(part) for part in order]
-    assert all(position >= 0 for position in positions), list(zip(order, positions))
-    assert positions == sorted(positions), list(zip(order, positions))
-    assert "Voorbeeldlaan 1" in text and "Postbus 99" in text
+    assert all(position >= 0 for position in positions), list(
+        zip(order, positions, strict=False)
+    )
+    assert positions == sorted(positions), list(zip(order, positions, strict=False))
+    assert "Voorbeeldlaan 1" in text
+    assert "Postbus 99" in text
     assert "Dhr. V. Voorbeeld" in text
     # Marks are lay-out, not characters on paper.
     assert "**" not in text
@@ -419,7 +426,8 @@ async def test_who_may_read_and_change_the_draft(act_as, configured):
     assert (await act_as(world.planner).get(url)).status_code == 403
     assert (await act_as(world.outsider).get(url)).status_code == 404
     lezer = await act_as(world.lezer).get(url)
-    assert lezer.status_code == 200 and lezer.json()["may_edit"] is False
+    assert lezer.status_code == 200
+    assert lezer.json()["may_edit"] is False
     refused = await act_as(world.lezer).put(
         f"{url}/sections/inleiding", json={"body": "x"}
     )
@@ -466,7 +474,8 @@ def test_the_prompt_for_a_rewrite_carries_only_the_passage():
     system, user = build_prompt(
         SectionInput(heading="Inleiding", passage="Een zin.", instruction="Korter.")
     )
-    assert "Een zin." in user and "Korter." in user
+    assert "Een zin." in user
+    assert "Korter." in user
     assert "herschrijft een passage" in system
 
 
@@ -518,7 +527,8 @@ async def test_a_stale_save_is_refused_with_what_is_there_now(act_as, configured
     url = f"/api/assignments/{world.assignment.id}/quote-draft"
     first = await _write(act_as, world, "inleiding", "Eerste tekst.")
     version = first["sections"][0]["version"]
-    assert version == 1 and first["sections"][0]["changed_by"] == world.manager.name
+    assert version == 1
+    assert first["sections"][0]["changed_by"] == world.manager.name
 
     # Someone saves in between; the writer still holds the old version.
     await _write(act_as, world, "inleiding", "Tekst van een ander.")
@@ -527,7 +537,8 @@ async def test_a_stale_save_is_refused_with_what_is_there_now(act_as, configured
     )
     assert stale.status_code == 409, stale.text
     problem = stale.json()
-    assert problem["changed_by"] == world.manager.name and problem["changed_at"]
+    assert problem["changed_by"] == world.manager.name
+    assert problem["changed_at"]
     assert problem["current"]["sections"][0]["body"] == "Tekst van een ander."
     assert problem["current"]["sections"][0]["version"] == 2
 
@@ -535,7 +546,8 @@ async def test_a_stale_save_is_refused_with_what_is_there_now(act_as, configured
     ok = await act_as(world.manager).put(
         f"{url}/sections/inleiding", json={"body": "Mijn tekst.", "version": 2}
     )
-    assert ok.status_code == 200 and ok.json()["sections"][0]["version"] == 3
+    assert ok.status_code == 200
+    assert ok.json()["sections"][0]["version"] == 3
     # Another section is not touched by this: its version stands.
     assert ok.json()["sections"][2]["version"] == 0
 
@@ -545,7 +557,8 @@ async def test_the_head_and_the_outline_have_their_own_version(act_as, configure
     url = f"/api/assignments/{world.assignment.id}/quote-draft"
     client = act_as(world.manager)
     head = await client.patch(url, json={"subject": "Offerte A", "head_version": 0})
-    assert head.status_code == 200 and head.json()["head_version"] == 1
+    assert head.status_code == 200
+    assert head.json()["head_version"] == 1
     stale = await client.patch(url, json={"subject": "Offerte B", "head_version": 0})
     assert stale.status_code == 409
     assert stale.json()["current"]["subject"] == "Offerte A"
@@ -554,7 +567,8 @@ async def test_the_head_and_the_outline_have_their_own_version(act_as, configure
     moved = await client.put(
         f"{url}/outline", json={"keys": keys, "outline_version": 0}
     )
-    assert moved.status_code == 200 and moved.json()["outline_version"] == 1
+    assert moved.status_code == 200
+    assert moved.json()["outline_version"] == 1
     again = await client.put(
         f"{url}/outline", json={"keys": keys, "outline_version": 0}
     )
@@ -586,11 +600,13 @@ async def test_the_outline_of_the_organisation_says_what_a_writer_may_do(
 
     # The server holds the same lines.
     left_out = await client.put(f"{url}/sections/voorwaarden", json={"included": False})
-    assert left_out.status_code == 422 and "elke offerte" in left_out.json()["detail"]
+    assert left_out.status_code == 422
+    assert "elke offerte" in left_out.json()["detail"]
     removed = await client.put(
         f"{url}/outline", json={"keys": ["kosten", "voorwaarden"]}
     )
-    assert removed.status_code == 422 and "Laat het weg" in removed.json()["detail"]
+    assert removed.status_code == 422
+    assert "Laat het weg" in removed.json()["detail"]
     assert (
         await client.put(f"{url}/sections/inleiding", json={"included": False})
     ).status_code == 200
@@ -629,9 +645,8 @@ async def test_required_sections_keep_their_order(act_as, world, db_session):
     url = f"/api/assignments/{world.assignment.id}/quote-draft/outline"
     client = act_as(world.manager)
     swapped = await client.put(url, json={"keys": ["b", "tussen", "a"]})
-    assert (
-        swapped.status_code == 422 and "onderlinge volgorde" in swapped.json()["detail"]
-    )
+    assert swapped.status_code == 422
+    assert "onderlinge volgorde" in swapped.json()["detail"]
     moved = await client.put(url, json={"keys": ["tussen", "a", "b"]})
     assert moved.status_code == 200
 
@@ -807,7 +822,8 @@ async def test_a_quote_made_under_the_old_term_keeps_its_bytes_after_the_switch(
     quote = await db_session.get(Quote, issued["id"])
     canonical = bytes(quote.canonical)
     fingerprint = quote.snapshot_hash
-    assert b'"onderdeel_van"' in canonical and b'"valt_onder"' not in canonical
+    assert b'"onderdeel_van"' in canonical
+    assert b'"valt_onder"' not in canonical
     client = act_as(world.manager)
     document = await client.get(f"/api/quotes/{issued['id']}/document")
     file_hash = document.headers["x-document-sha256"]
@@ -862,7 +878,8 @@ async def test_a_quote_made_under_the_old_term_keeps_its_bytes_after_the_switch(
     # A quote made now uses the term of the contract.
     await _write(act_as, world, "inleiding", "Een nieuwe tekst.")
     new = await db_session.get(Quote, (await _issue(act_as, world))["id"])
-    assert b'"valt_onder"' in new.canonical and b'"onderdeel_van"' not in new.canonical
+    assert b'"valt_onder"' in new.canonical
+    assert b'"onderdeel_van"' not in new.canonical
 
 
 async def _set_blocks(db_session, world, body: str) -> None:
@@ -911,7 +928,8 @@ async def test_a_written_section_keeps_its_text_and_says_the_standard_changed(
         for s in (await client.get(url)).json()["sections"]
         if s["key"] == "voorwaarden"
     )
-    assert before["origin"] == "written" and before["standard_changed"] is False
+    assert before["origin"] == "written"
+    assert before["standard_changed"] is False
 
     await _set_blocks(db_session, world, "1. Facturatie per maand.")
     after = next(

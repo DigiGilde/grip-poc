@@ -174,7 +174,7 @@ class Settings(BaseSettings):
 
     FRONTEND_URL: str = ""
     BACKEND_URL: str = ""
-    SESSION_SECRET_KEY: str = "change-me-in-production"
+    SESSION_SECRET_KEY: str = "change-me-in-production"  # noqa: S105 - a placeholder, refused when deployed
     SESSION_COOKIE_DOMAIN: str = ""
     SESSION_COOKIE_SECURE: bool = False
     SESSION_TTL_SECONDS: int = 60 * 60 * 24 * 7

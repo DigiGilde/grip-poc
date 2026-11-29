@@ -67,7 +67,8 @@ async def test_first_receipt_is_201_with_a_receipt(fed_client, db_session, make_
     assert row.payload == example("quote")
     assert row.payload_hash == signing.payload_hash(example("quote"))
     # No handler registered: stored, not yet processed.
-    assert row.processed_at is None and row.result is None
+    assert row.processed_at is None
+    assert row.result is None
 
 
 async def test_missing_peer_header_is_refused(fed_client, db_session, make_peer):
@@ -214,7 +215,7 @@ async def test_same_id_from_another_peer_is_a_new_message(
 
 
 @pytest.mark.parametrize(
-    "path,name",
+    ("path", "name"),
     [
         ("/v1/offertes", "quote.ongeldige-hash"),
         ("/v1/offertes", "quote.zonder-regels"),
@@ -314,7 +315,7 @@ async def test_unknown_path_is_a_problem_too(fed_client):
 
 
 @pytest.mark.parametrize(
-    "method,path,name,operation",
+    ("method", "path", "name", "operation"),
     [
         (
             "POST",
@@ -429,7 +430,8 @@ async def test_keys_are_fetched_through_the_outway_when_unknown(
     assert (
         request.headers["Fsc-Grant-Hash"] == peer.grant_hashes["grip-opdrachtverkeer"]
     )
-    assert peer.jwks == example("jwks") and peer.jwks_fetched_at is not None
+    assert peer.jwks == example("jwks")
+    assert peer.jwks_fetched_at is not None
 
 
 async def test_rotated_key_triggers_a_refetch(fed_client, fake_outway, make_peer):
@@ -511,7 +513,8 @@ async def test_handler_runs_and_its_result_is_stored(fed_client, db_session, mak
         "id": uuid.UUID(QUOTE_ID),
     }
     row = (await db_session.execute(select(FederationInbox))).scalar_one()
-    assert row.processed_at is not None and row.result == {"quote_id": "lokaal-1"}
+    assert row.processed_at is not None
+    assert row.result == {"quote_id": "lokaal-1"}
 
 
 async def test_handler_gets_the_path_parameters(fed_client, make_peer):
@@ -577,5 +580,6 @@ async def test_handler_that_crashes_is_a_500_problem_and_stores_nothing(
         "/v1/offertes", json=example("quote"), headers=as_peer(CONTRACTOR_PEER_ID)
     )
     body = _assert_problem(response, 500)
-    assert "kapot" not in response.text and body["title"] == "Interne fout"
+    assert "kapot" not in response.text
+    assert body["title"] == "Interne fout"
     assert await _inbox_count(db_session) == 0

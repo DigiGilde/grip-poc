@@ -8,7 +8,8 @@ course. Two parts can be at the move at once. Nothing here is stored.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Set
+from collections.abc import Collection, Mapping
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
@@ -241,7 +242,7 @@ async def part_keys_of(
     access: TaskAccess,
     snapshots: list[CaseSnapshot],
     can_edit: Mapping[UUID, bool],
-) -> dict[UUID, Set[str]]:
+) -> dict[UUID, AbstractSet[str]]:
     """Which parts of the course each vacancy in ``can_edit`` has for this
     reader, without what each one says. The same decision as ``parts_of``,
     in a fixed number of statements however many vacancies there are."""

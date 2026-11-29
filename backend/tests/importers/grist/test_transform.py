@@ -93,7 +93,8 @@ def test_confirmed_plan(document: GristDocument, mapping: Mapping) -> None:
     )
     assert alfa.quoted_amount_cents == 40_000_000
     assert (alfa.start_date, alfa.end_date) == (date(2026, 1, 1), date(2026, 12, 31))
-    assert alfa.notes is not None and "2025-11-03" in alfa.notes
+    assert alfa.notes is not None
+    assert "2025-11-03" in alfa.notes
     assert beta.status == "quoted"
     assert (internal.kind, internal.status) == ("internal", "in_progress")
 
@@ -219,7 +220,8 @@ def test_a_line_confirmed_as_fixed_takes_no_allocations(
     check = check_mapping(document, mapping)
     confirmations = confirm_all(build_plan(document, mapping, check).confirmations)
     item = confirmations.get(f"{KIND_LINE}:4")
-    assert item is not None and item.status == CONFIRMED
+    assert item is not None
+    assert item.status == CONFIRMED
     item.values = {"kind": "fixed", "amount_cents": 14_400_000, "year": 2026}
     plan = build_plan(document, mapping, check, confirmations=confirmations)
     assert {a.row_id for a in plan.allocations} == {1, 2}

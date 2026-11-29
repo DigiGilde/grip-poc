@@ -31,9 +31,11 @@ def _request(cast, **overrides):
 async def test_options_tell_who_may_ask_and_whom(client, cast, act_as):
     act_as(cast.requester)
     options = (await client.get("/api/client/options")).json()
-    assert options["may_request"] is True and options["problem"] is None
+    assert options["may_request"] is True
+    assert options["problem"] is None
     (contractor,) = options["contractors"]
-    assert contractor["name"] == "Voorbeeldgilde" and contractor["reachable"] is True
+    assert contractor["name"] == "Voorbeeldgilde"
+    assert contractor["reachable"] is True
     assert contractor["peer_id"] == str(cast.contractor_peer.id)
 
     act_as(cast.beheerder)
@@ -43,7 +45,8 @@ async def test_options_tell_who_may_ask_and_whom(client, cast, act_as):
     for person in (cast.planner, cast.lezer, cast.signer, cast.outsider):
         act_as(person)
         options = (await client.get("/api/client/options")).json()
-        assert options["may_request"] is False and options["problem"] is None
+        assert options["may_request"] is False
+        assert options["problem"] is None
         assert options.get("contractors", []) == []
 
 
@@ -66,7 +69,8 @@ async def test_requester_asks_for_a_quote_and_it_is_queued(
     response = await client.post("/api/client/requests", json=_request(cast))
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["status"] == "requested" and body["name"] == "Opdracht Alfa"
+    assert body["status"] == "requested"
+    assert body["name"] == "Opdracht Alfa"
     assert body["contractor_name"] == "Voorbeeldgilde"
     # Nodes of several corpora on one request, kept as bare URIs.
     assert body["context_refs"] == [NODE_URI, OTHER_NODE_URI]
@@ -75,13 +79,15 @@ async def test_requester_asks_for_a_quote_and_it_is_queued(
 
     assignment = await db_session.get(Assignment, body["id"])
     # Asking a contractor is an exchange: shared with its instance from then on.
-    assert assignment is not None and assignment.shared_with_instance_uri
+    assert assignment is not None
+    assert assignment.shared_with_instance_uri
     assert assignment.start_date == date(2026, 7, 1)
     # This instance is the client, and the requester owns the assignment here.
     role = await db_session.scalar(
         select(AssignmentRole).where(AssignmentRole.assignment_id == assignment.id)
     )
-    assert role.person_id == cast.requester.id and role.role == "owner"
+    assert role.person_id == cast.requester.id
+    assert role.role == "owner"
     (queued,) = (await db_session.execute(select(FederationOutbox))).scalars().all()
     assert queued.operation == "sendAssignmentRequest"
     assert queued.payload["opdracht_uri"] == assignment.uri
@@ -134,7 +140,8 @@ async def test_a_request_needs_a_connected_contractor(client, db_session, cast, 
     peer.organisation_tooi_uri = ""
     await db_session.flush()
     unnamed = await client.post("/api/client/requests", json=_request(cast))
-    assert unnamed.status_code == 422 and "TOOI-URI" in unnamed.text
+    assert unnamed.status_code == 422
+    assert "TOOI-URI" in unnamed.text
 
 
 async def test_client_assignments_are_listed_for_who_may_read_them(
@@ -144,7 +151,8 @@ async def test_client_assignments_are_listed_for_who_may_read_them(
     listed = (await client.get("/api/client/assignments")).json()
     assert listed["may_request"] is True
     (row,) = listed["items"]
-    assert row["id"] == str(received.assignment.id) and row["status"] == "quoted"
+    assert row["id"] == str(received.assignment.id)
+    assert row["status"] == "quoted"
     assert row["latest_quote"]["total_cents"] == received.quote.total_cents
     assert row["context_count"] == 1
 
@@ -198,9 +206,11 @@ async def test_received_requests_show_what_clients_asked(
     act_as(cast.planner)
     (row,) = (await client.get("/api/received-requests")).json()["items"]
     # Only what came in: the assignment this instance asked for itself is not here.
-    assert row["id"] == str(incoming.id) and row["status"] == "requested"
+    assert row["id"] == str(incoming.id)
+    assert row["status"] == "requested"
     assert row["client_name"] == "Andere Voorbeelddirectie"
-    assert row["context_count"] == 1 and row["quote_count"] == 0
+    assert row["context_count"] == 1
+    assert row["quote_count"] == 0
 
     act_as(cast.outsider)
     assert (await client.get("/api/received-requests")).json()["items"] == []

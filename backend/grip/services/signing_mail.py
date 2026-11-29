@@ -116,10 +116,14 @@ def compose(facts: SigningLinkFacts) -> outbox.Content:
     if facts.valid_until is not None:
         conditions += f" De uitnodiging is geldig tot en met {_day(facts.valid_until)}."
     checks = [
-        f"Het adres van de link begint met {facts.origin}. U kunt dat adres "
-        "ook zelf in uw browser typen.",
-        "U logt in bij uw eigen organisatie. Dit bericht vraagt u nooit om "
-        "een wachtwoord.",
+        (
+            f"Het adres van de link begint met {facts.origin}. U kunt dat adres "
+            "ook zelf in uw browser typen."
+        ),
+        (
+            "U logt in bij uw eigen organisatie. Dit bericht vraagt u nooit om "
+            "een wachtwoord."
+        ),
     ]
     if facts.reference:
         checks.insert(

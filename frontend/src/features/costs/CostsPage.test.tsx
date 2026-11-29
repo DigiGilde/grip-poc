@@ -111,7 +111,7 @@ describe('CostsPage', () => {
     await waitFor(() =>
       expect(container.textContent).toContain('Alle kostenposten, over de hele looptijd.'),
     );
-    expect(screen.queryByLabelText('Kosten in het kort')).toBeNull();
+    expect(screen.queryByLabelText('Kosten in het kort')).not.toBeInTheDocument();
   });
 
   it('says under the figures that they miss what another organisation keeps', async () => {
@@ -142,7 +142,7 @@ describe('CostsPage', () => {
       { year: 2026 },
     );
     expect(names(container)).toEqual(['Hostingcontract']);
-    expect(screen.queryByLabelText('Kosten in het kort')).toBeNull();
+    expect(screen.queryByLabelText('Kosten in het kort')).not.toBeInTheDocument();
   });
 
   it('says the covered amount of an item, not only its share', async () => {

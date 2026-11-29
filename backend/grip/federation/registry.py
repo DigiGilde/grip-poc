@@ -206,7 +206,7 @@ def get_resend_hook(operation: str) -> ResendHook | None:
 
 def register_delivery_reporter(reporter: DeliveryReporter | None) -> None:
     """Register who hears what does not arrive."""
-    global _delivery_reporter
+    global _delivery_reporter  # noqa: PLW0603 - a registered hook
     _delivery_reporter = reporter
 
 

@@ -51,7 +51,7 @@ def plain(value: Any) -> Any:
 def _canonical(value: Any) -> bytes:
     try:
         return rfc8785.dumps(value)
-    except Exception:
+    except Exception:  # noqa: BLE001 - any refusal falls back to sorted JSON
         # A number outside the range RFC 8785 allows: sorted JSON still
         # gives one form for one value.
         return json.dumps(

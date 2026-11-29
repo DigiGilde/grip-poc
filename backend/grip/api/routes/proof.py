@@ -818,7 +818,7 @@ async def decision_page(
 @router.get("/quotes/{quote_id}/evidence", response_model=None)
 async def quote_evidence(
     quote_id: UUID,
-    person: CurrentPerson,
+    person: CurrentPerson,  # noqa: ARG001 - authorization dependency
     subject: CurrentSubject,
     decider: AccessDecider,
     db: AsyncSession = Depends(get_db),

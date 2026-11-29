@@ -79,8 +79,10 @@ async def test_by_default_nothing_changes(act_as, world, db_session):
     quote = await _make(act_as, world)
     manager = act_as(world.manager)
     state = await _state(manager, quote["id"])
-    assert state["approval_required"] is False and state["approval_reason"] is None
-    assert state["status"] == "none" and state["may_offer"] is True
+    assert state["approval_required"] is False
+    assert state["approval_reason"] is None
+    assert state["status"] == "none"
+    assert state["may_offer"] is True
     assert state["blocked_message"] is None
     assert (await _offer(manager, quote["id"])).status_code == 201
     assert (await db_session.execute(select(QuoteApproval))).scalars().all() == []
@@ -93,8 +95,10 @@ async def test_required_blocks_every_channel_until_approved(
     quote = await _make(act_as, world)
     manager = act_as(world.manager)
     state = await _state(manager, quote["id"])
-    assert state["approval_required"] is True and state["may_offer"] is False
-    assert state["may_request_approval"] is True and state["approver_available"] is True
+    assert state["approval_required"] is True
+    assert state["may_offer"] is False
+    assert state["may_request_approval"] is True
+    assert state["approver_available"] is True
 
     for body in (
         {"channel": "document"},
@@ -131,7 +135,8 @@ async def test_required_blocks_every_channel_until_approved(
 
     manager = act_as(world.manager)
     state = await _state(manager, quote["id"])
-    assert state["may_offer"] is True and state["blocked_message"] is None
+    assert state["may_offer"] is True
+    assert state["blocked_message"] is None
     assert (await _offer(manager, quote["id"])).status_code == 201
     # The quote and the assignment read to others as before.
     detail = (await manager.get(f"/api/quotes/{quote['id']}")).json()
@@ -139,7 +144,8 @@ async def test_required_blocks_every_channel_until_approved(
 
 
 @pytest.mark.parametrize(
-    "threshold,required", [(TOTAL_CENTS + 1, False), (TOTAL_CENTS, True), (100, True)]
+    ("threshold", "required"),
+    [(TOTAL_CENTS + 1, False), (TOTAL_CENTS, True), (100, True)],
 )
 async def test_from_an_amount_upward(act_as, world, configure, threshold, required):
     await configure(mode="from_amount", threshold_cents=threshold)
@@ -279,7 +285,8 @@ async def test_send_back_then_a_new_quote(
     assert "teruggestuurd" in blocked.json()["detail"]
     # Sending back changed nothing about the quote itself.
     stored = await db_session.get(Quote, uuid.UUID(first["id"]))
-    assert stored.snapshot_hash == first["snapshot_hash"] and stored.status == "issued"
+    assert stored.snapshot_hash == first["snapshot_hash"]
+    assert stored.status == "issued"
 
     second = await _make(act_as, world)
     manager = act_as(world.manager)
@@ -291,7 +298,8 @@ async def test_send_back_then_a_new_quote(
     )
     assert old["may_request_approval"] is False, "a superseded quote is closed"
     new = await _state(manager, second["id"])
-    assert new["status"] == "none" and new["may_offer"] is False
+    assert new["status"] == "none"
+    assert new["may_offer"] is False
     assert new["may_request_approval"] is True
 
 
@@ -318,7 +326,8 @@ async def test_an_approval_is_about_exactly_those_bytes(
     await db_session.flush()
     manager = act_as(world.manager)
     state = await _state(manager, quote["id"])
-    assert state["status"] != "approved" and state["may_offer"] is False
+    assert state["status"] != "approved"
+    assert state["may_offer"] is False
     assert state["history"][0]["for_this_version"] is False
     assert (await _offer(manager, quote["id"])).status_code in (400, 409, 422)
 
@@ -350,7 +359,8 @@ async def test_withdraw_a_request_and_an_approval_until_offered(
         404,
     )
     undone = await act_as(approver).post(f"{path}/withdrawal")
-    assert undone.status_code == 200 and undone.json()["status"] == "withdrawn"
+    assert undone.status_code == 200
+    assert undone.json()["status"] == "withdrawn"
     assert (await _offer(act_as(world.manager), quote["id"])).status_code != 201
 
     await act_as(world.manager).post(f"{path}/request", json={})
@@ -381,9 +391,12 @@ async def test_approver_reads_the_quote_in_full_and_nothing_else(
     )
     stranger = act_as(approver)
     (row,) = (await stranger.get("/api/quote-approvals/waiting")).json()["items"]
-    assert row["quote_id"] == quote["id"] and row["assignment_name"] == "Opdracht Alfa"
-    assert row["total_cents"] == TOTAL_CENTS and row["request_note"] == "Spoed."
-    assert row["requested_by_name"] == world.manager.name and row["may_decide"] is True
+    assert row["quote_id"] == quote["id"]
+    assert row["assignment_name"] == "Opdracht Alfa"
+    assert row["total_cents"] == TOTAL_CENTS
+    assert row["request_note"] == "Spoed."
+    assert row["requested_by_name"] == world.manager.name
+    assert row["may_decide"] is True
 
     full = await stranger.get(f"/api/quote-approvals/quotes/{quote['id']}")
     assert full.status_code == 200, full.text
@@ -418,7 +431,8 @@ async def test_list_of_states_for_the_quote_list(act_as, world, configure):
     items = (
         await manager.get(f"/api/assignments/{world.assignment.id}/quote-approvals")
     ).json()["items"]
-    assert len(items) == 2 and items[0]["quote_id"] == second["id"]
+    assert len(items) == 2
+    assert items[0]["quote_id"] == second["id"]
     assert all(item["approval_required"] for item in items)
     assert (
         await act_as(world.outsider).get(
@@ -480,7 +494,8 @@ async def test_events_carry_ids_and_the_reference_and_no_amounts(
         assert payload["quote_reference"] == stored.reference
         assert payload["requested_by_id"] == str(world.manager.id)
         text = json.dumps(payload)
-        assert str(TOTAL_CENTS) not in text and "Zie bijlage" not in text
+        assert str(TOTAL_CENTS) not in text
+        assert "Zie bijlage" not in text
     assert seen[1][1]["decided_by_id"] == str(approver.id)
 
 
@@ -509,13 +524,13 @@ async def test_nothing_about_approval_reaches_another_instance(
         assert word not in canonical, word
     with pytest.raises(Exception, match="approval"):
         check_content({**stored.snapshot, "approval": {"status": "approved"}})
-    assert (
-        "approval" not in terms.PROPERTIES and "approved" not in terms.VALUES["status"]
-    )
+    assert "approval" not in terms.PROPERTIES
+    assert "approved" not in terms.VALUES["status"]
 
     # The status others see did not move.
     assignment = await db_session.get(Assignment, world.assignment.id)
-    assert assignment.status == "quoted" and stored.status == "issued"
+    assert assignment.status == "quoted"
+    assert stored.status == "issued"
     # What goes out when the quote is offered and decided cites the quote
     # only; the document the client gets does not mention the approval.
     document = await act_as(world.manager).get(f"/api/quotes/{quote['id']}/document")

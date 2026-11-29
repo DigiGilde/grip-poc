@@ -91,7 +91,8 @@ async def test_details_go_with_the_acceptance_outside_its_signature(
     assert back.status_code == 302
 
     kept = await db_session.get(ClientBillingDetails, received.assignment.id)
-    assert kept is not None and kept.details == DETAILS
+    assert kept is not None
+    assert kept.details == DETAILS
     (queued,) = await _queued(db_session, "sendAcceptance")
     message = queued.payload
     assert validation_errors("akkoord", message) == []
@@ -259,5 +260,6 @@ async def test_a_contractor_in_this_same_instance_takes_them_right_away(
     await billing_details.change(db_session, assignment.id, DETAILS, actor=cast.signer)
     await db_session.flush()
     terms = await db_session.get(BillingTerms, assignment.id)
-    assert terms is not None and terms.details == DETAILS
+    assert terms is not None
+    assert terms.details == DETAILS
     assert await _queued(db_session, "sendBillingDetails") == []

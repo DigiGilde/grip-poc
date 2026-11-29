@@ -50,7 +50,8 @@ async def test_worked_example_thirty_percent_of_fifteen_thousand(
     body = resp.json()
     assert body["budgeted_cents"] == 1600000
     assert body["forecast_cents"] == 1500000
-    assert body["actual_cents"] == 1000000 and body["estimate_cents"] == 500000
+    assert body["actual_cents"] == 1000000
+    assert body["estimate_cents"] == 500000
     assert body["variance_cents"] == 100000
     assert body["covered_cents"] == 450000
     assert body["uncovered_cents"] == 1050000
@@ -67,7 +68,8 @@ async def test_year_filter_counts_only_that_year(client, world, as_person, db_se
     item = await _hosting(db_session, world)
     as_person(world.beheerder)
     body = (await client.get(f"/api/costs/{item.id}", params={"year": 2027})).json()
-    assert body["forecast_cents"] == 0 and body["invoice_lines"] == []
+    assert body["forecast_cents"] == 0
+    assert body["invoice_lines"] == []
     body = (await client.get("/api/costs", params={"year": 2026})).json()
     assert body["items"][0]["forecast_cents"] == 1500000
 
@@ -83,7 +85,8 @@ async def test_who_sees_cost_items(client, world, as_person, db_session):
     for person in (world.planner, world.lead, world.hired, world.outsider):
         as_person(person)
         body = (await client.get("/api/costs")).json()
-        assert body["items"] == [] and body["may_create"] is False
+        assert body["items"] == []
+        assert body["may_create"] is False
         assert (await client.get(f"/api/costs/{item.id}")).status_code == 404
         assert (
             await client.patch(f"/api/costs/{item.id}", json={"description": "x"})
@@ -139,7 +142,8 @@ async def test_owner_manages_a_cost_item_end_to_end(client, world, as_person):
     )
     assert resp.status_code == 201
     item = resp.json()
-    assert item["may_edit"] is True and item["coverages"] == []
+    assert item["may_edit"] is True
+    assert item["coverages"] == []
 
     resp = await client.post(
         f"/api/costs/{item['id']}/invoice-lines",
@@ -166,10 +170,12 @@ async def test_owner_manages_a_cost_item_end_to_end(client, world, as_person):
     resp = await client.patch(
         f"/api/costs/{item['id']}", json={"description": "Licenties 2026"}
     )
-    assert resp.status_code == 200 and resp.json()["description"] == "Licenties 2026"
+    assert resp.status_code == 200
+    assert resp.json()["description"] == "Licenties 2026"
 
     resp = await client.delete(f"/api/costs/{item['id']}/invoice-lines/{line_id}")
-    assert resp.status_code == 200 and resp.json()["invoice_lines"] == []
+    assert resp.status_code == 200
+    assert resp.json()["invoice_lines"] == []
 
     resp = await client.delete(f"/api/costs/{item['id']}/coverage/{world.alfa_line.id}")
     assert resp.status_code == 204
@@ -289,7 +295,8 @@ async def test_an_uncovered_cost_item_is_managed_by_its_creator(
         await client.patch(f"/api/costs/{other}", json={"description": "x"})
     ).status_code == 403
     listed = [i["id"] for i in (await client.get("/api/costs")).json()["items"]]
-    assert own in listed and other in listed
+    assert own in listed
+    assert other in listed
     covered = await client.put(
         f"/api/costs/{other}/coverage/{world.alfa_line.id}", json={"pct": "60"}
     )

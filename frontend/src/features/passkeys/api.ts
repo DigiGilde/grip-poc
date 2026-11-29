@@ -4,7 +4,12 @@
  * @simplewebauthn/browser, which turns the server's options into what
  * navigator.credentials wants and its answer back into JSON.
  */
-import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
+import {
+  startAuthentication,
+  startRegistration,
+  type PublicKeyCredentialCreationOptionsJSON,
+  type PublicKeyCredentialRequestOptionsJSON,
+} from '@simplewebauthn/browser';
 import { apiDelete, apiGet, apiPost } from '@/api/client';
 
 export interface Passkey {
@@ -55,7 +60,9 @@ export function isCancellation(error: unknown): boolean {
 
 export async function registerPasskey(label: string): Promise<Passkey> {
   const { options_json } = await apiPost<Options>('/api/passkeys/register/options');
-  const credential = await startRegistration({ optionsJSON: JSON.parse(options_json) });
+  const credential = await startRegistration({
+    optionsJSON: JSON.parse(options_json) as PublicKeyCredentialCreationOptionsJSON,
+  });
   const passkey = await apiPost<Passkey>('/api/passkeys/register/verify', {
     credential: JSON.stringify(credential),
     label,
@@ -66,7 +73,9 @@ export async function registerPasskey(label: string): Promise<Passkey> {
 
 export async function loginWithPasskey(): Promise<void> {
   const { options_json } = await apiPost<Options>('/api/auth/passkey/options');
-  const credential = await startAuthentication({ optionsJSON: JSON.parse(options_json) });
+  const credential = await startAuthentication({
+    optionsJSON: JSON.parse(options_json) as PublicKeyCredentialRequestOptionsJSON,
+  });
   await apiPost('/api/auth/passkey/verify', { credential: JSON.stringify(credential) });
 }
 
@@ -109,7 +118,9 @@ export async function confirmWithPasskey(step: PasskeyStep | null | undefined): 
   if (!step || !passkeysSupported()) return false;
   try {
     const { options_json } = await apiPost<Options>(step.options_url);
-    const credential = await startAuthentication({ optionsJSON: JSON.parse(options_json) });
+    const credential = await startAuthentication({
+    optionsJSON: JSON.parse(options_json) as PublicKeyCredentialRequestOptionsJSON,
+  });
     await apiPost(step.verify_url, { credential: JSON.stringify(credential) });
     return true;
   } catch {

@@ -24,14 +24,14 @@ def test_month_basics():
     assert str(Month(2026, 7)) == "2026-07"
     assert Month(2026, 12) < Month(2027, 1)
     assert len(months_of_year(2026)) == 12
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"month must be 1\.\.12"):
         Month(2026, 13)
 
 
 def test_months_between_is_inclusive_and_crosses_years():
     months = months_between(date(2026, 11, 30), date(2027, 2, 1))
     assert months == (Month(2026, 11), Month(2026, 12), Month(2027, 1), Month(2027, 2))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="before it starts"):
         months_between(date(2026, 2, 1), date(2026, 1, 1))
 
 

@@ -1,7 +1,7 @@
 import type { RequestHeaders } from '@/api/client';
 import { ConflictPanel } from '@/ui/ConflictPanel';
 import { useStaleChoice } from '@/ui/stale';
-import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { formatDate, formatEuro } from '@/lib/format';
@@ -188,9 +188,11 @@ export function RatesPage() {
     lastSave.current = run;
     save.mutate(() => run(onTop ? stale.latestHeaders : stale.headers), {
       onSuccess: () => stale.saved(),
-      onError: async (error) => {
-        if (await stale.caught(error)) setFormError(null);
-        else setFormError(errorMessage(error));
+      onError: (error) => {
+        void stale.caught(error).then((handled) => {
+          if (handled) setFormError(null);
+          else setFormError(errorMessage(error));
+        });
       },
     });
   };
@@ -591,7 +593,7 @@ function NewCardSheet({ open, ...props }: NewCardSheetProps) {
 }
 
 /** What the form inside a sheet does on submit; the sheet itself stays mounted. */
-type SubmitHandle = MutableRefObject<() => void>;
+type SubmitHandle = RefObject<() => void>;
 
 function useSubmitHandle(): SubmitHandle {
   return useRef<() => void>(() => {});
@@ -625,7 +627,7 @@ function NewCardForm({
   const [endTyped, setEndTyped] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [copy, setCopy] = useState(hasCards);
-  const [increase, setIncrease] = useState(percentText(defaultIncreasePct));
+  const [increase, setIncrease] = useState(() => percentText(defaultIncreasePct));
   const [rounding, setRounding] = useState<Rounding>('euro');
 
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(validFrom);
@@ -778,9 +780,10 @@ interface ActivateSheetProps {
 
 /** The step before activating: in plain sentences what activating does. */
 function ActivateSheet({ card, busy, error, onClose, onActivate }: ActivateSheetProps) {
+  const cardId = card?.id ?? '';
   const preview = useQuery({
-    queryKey: activationKey(card?.id ?? ''),
-    queryFn: () => fetchActivationPreview((card as RateCard).id),
+    queryKey: activationKey(cardId),
+    queryFn: () => fetchActivationPreview(cardId),
     // Only a draft can be activated: once it is, there is nothing to preview.
     enabled: card !== null && card.status === 'draft',
     retry: false,
@@ -852,7 +855,7 @@ function BandForm({
   editing: { category: string; cents: number | null };
   submit: SubmitHandle;
 }) {
-  const [amount, setAmount] = useState(centsToEuroInput(editing.cents));
+  const [amount, setAmount] = useState(() => centsToEuroInput(editing.cents));
   useSubmitting(submit, () => {
     const cents = eurosToCents(amount);
     if (cents === null || cents < 0) {

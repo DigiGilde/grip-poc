@@ -218,7 +218,8 @@ async def test_search_goes_to_the_named_corpus(
     url = fake_outway.requests[0].url
     assert url.path == "/v1/nodes"
     assert url.params.get_list("type") == ["doel", "instrument"]
-    assert url.params["q"] == "digitale" and url.params["pageSize"] == "5"
+    assert url.params["q"] == "digitale"
+    assert url.params["pageSize"] == "5"
 
 
 def test_node_id_from_uri():

@@ -415,7 +415,8 @@ async def test_a_rewritten_draft_still_shows_the_model_was_involved(
     assert released.id == rewritten.id
     assert released.source == TextSource.human.value
     origin = await service.model_assisted(db_session, released)
-    assert origin is not None and origin.id == draft.id
+    assert origin is not None
+    assert origin.id == draft.id
     assert origin.model_id == "testmodel-1"
 
     own = await service.add_text(
@@ -615,7 +616,8 @@ async def test_a_filled_form_is_refused_as_template_unless_cleared(
         mapping=test_mapping,
     )
     await db_session.refresh(first)
-    assert second.is_active and not first.is_active
+    assert second.is_active
+    assert not first.is_active
 
     with pytest.raises(DomainValidationError, match="onbekend gegeven"):
         await service.upload_form_template(

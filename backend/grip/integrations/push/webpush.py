@@ -45,7 +45,7 @@ TOKEN_LIFETIME_SECONDS = 12 * 60 * 60
 class PushError(Exception):
     """The message was not accepted."""
 
-    def __init__(self, message: str, *, gone: bool = False, retry: bool = True):
+    def __init__(self, message: str, *, gone: bool = False, retry: bool = True) -> None:
         super().__init__(message)
         # The subscription no longer exists at the push service.
         self.gone = gone

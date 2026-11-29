@@ -16,6 +16,7 @@ export function useNarrow(query: string = NARROW): boolean {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const media = window.matchMedia(query);
     const onChange = () => setNarrow(media.matches);
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- the query may have changed since the first render
     onChange();
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
