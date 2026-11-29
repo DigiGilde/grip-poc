@@ -23,7 +23,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -52,9 +52,6 @@ from grip.proof.statement import (
 )
 from grip.services import instance_settings, quote_files
 from grip.services.errors import DomainValidationError, NotFoundError
-
-if TYPE_CHECKING:
-    from grip.mandates.chain import Link
 
 logger = logging.getLogger(__name__)
 
@@ -283,6 +280,8 @@ async def _mandate(
         if outcome.title_recorded_by_id
         else None
     )
+    from grip.mandates.chain import named_link
+
     return Authority(
         basis=BASIS_MANDATE,
         right=outcome.function_title,
@@ -292,23 +291,8 @@ async def _mandate(
         regulation_version=outcome.version.isoformat() if outcome.version else None,
         regulation_sha256=outcome.regulation_sha256,
         engine_version=outcome.engine_version or None,
-        chain=tuple(_link(link) for link in outcome.chain),
+        chain=tuple(named_link(link) for link in outcome.chain),
     )
-
-
-def _link(link: Link) -> dict[str, Any]:
-    """A link of the chain as the statement names it: no person, no typed text."""
-    from grip.mandates.chain import normalised
-
-    named: dict[str, Any] = {
-        "positie": link.position,
-        "functie": link.function_title,
-        "organisatieonderdeel": normalised(link.organisation_part),
-        "sinds": link.since.isoformat(),
-    }
-    if link.sub_mandate_id is not None:
-        named["ondermandaat"] = str(link.sub_mandate_id)
-    return named
 
 
 async def _authority(
