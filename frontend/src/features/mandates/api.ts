@@ -50,6 +50,8 @@ export interface MandateFunction {
 export interface MandateVersionDetail {
   valid_from: string;
   sha256: string;
+  /** The regulation file as the server reads it. */
+  source: string;
   articles: MandateArticle[];
   functions: MandateFunction[];
 }

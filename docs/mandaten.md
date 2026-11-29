@@ -21,6 +21,7 @@ Beheer, Mandaatregeling (`/beheer/mandaatregeling`), voor de eigenaar van de org
 - de gekozen regeling en welke versie vandaag geldt;
 - de versies, met het bestandskenmerk (de SHA-256) en vanaf wanneer ze zijn vastgesteld;
 - wat de regeling zegt, per artikel;
+- de machineleesbare regeling van die versie, uitklapbaar, zoals de server het bestand leest;
 - het mandaat per functie, ook voor een functie die mensen nu hebben maar de regeling niet noemt.
 
 De eigenaar stelt een versie vast (`Stel vast`); de beheerder kiest de eerste regeling. Een versie waarvan het bestand afwijkt van wat is vastgesteld, krijgt een waarschuwing. De routes staan in [toegang.md](toegang.md).
@@ -30,6 +31,31 @@ De eigenaar stelt een versie vast (`Stel vast`); de beheerder kiest de eerste re
 Onderaan het scherm kies je een functie, een bedrag en een versie, en de engine antwoordt of het mandaat dat bedrag dekt, tot welk bedrag, of de functie mag vaststellen en volgens welk artikel. De proef beslist niets en laat niets achter: er wordt niets vastgesteld of vastgelegd. Daarom mag dit veld openstaan (zie [ontwerp.md](ontwerp.md)).
 
 Onder Technische details staat de receipt: wat de engine teruggaf, met de invoer, de regeling met haar versie en de uitkomst.
+
+## Het voorbeeld
+
+De voorbeeldregeling is [`backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml`](https://github.com/DigiGilde/grip-poc/blob/main/backend/regels/mandaatregeling_voorbeeld/2026-01-01.yaml). Voor de handeling `offerte_aanvaarden` geeft ze per functie een maximum; een functie die ze niet noemt krijgt 0.
+
+| Functie | Maximum |
+|---|---|
+| directeur-generaal | € 10.000.000 |
+| directeur agentschap | € 5.000.000 |
+| directeur | € 2.000.000 |
+| manager organisatie-eenheid | € 500.000 |
+| productmanager | € 145.000 |
+| programmadirecteur | € 50.000 |
+| afdelingshoofd | € 30.000 |
+| teamleider | € 15.000 |
+
+Alleen de directeur-generaal en de directeur agentschap mogen de regeling vaststellen.
+
+Kijk op DigiGilde voorbeeld: kies in het accountmenu de voorbeeldpersoon Gwen Generaal (directeur-generaal, eigenaar van de organisatie) en ga naar Beheer, Mandaatregeling. Drie proeven:
+
+| Functie | Bedrag | Uitkomst |
+|---|---|---|
+| teamleider | € 15.000 | gedekt: het bedrag is gelijk aan het maximum (`LESS_THAN_OR_EQUAL`) |
+| teamleider | € 15.000,01 | niet gedekt: boven het maximum |
+| beleidsmedewerker | elk bedrag | niet gedekt: de regeling noemt de functie niet, het maximum is 0 en het scherm toont Geen mandaat |
 
 ## RegelRecht in de keten
 

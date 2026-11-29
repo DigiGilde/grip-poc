@@ -94,6 +94,13 @@ function WhatItSays({ detail, inForce }: { detail: MandateVersionDetail; inForce
             </nldd-text>
           </Stack>
         ))}
+        <nldd-accordion>
+          <nldd-accordion-item text="Machineleesbare regeling">
+            <nldd-code-viewer language="yaml" wrap>
+              {detail.source}
+            </nldd-code-viewer>
+          </nldd-accordion-item>
+        </nldd-accordion>
       </Stack>
     </Section>
   );

@@ -124,6 +124,7 @@ class FunctionMandate:
 class VersionDetail:
     valid_from: date
     sha256: str
+    source: str
     articles: list[Article]
     functions: list[FunctionMandate]
 
@@ -217,6 +218,7 @@ async def version_detail(session: AsyncSession, valid_from: date) -> VersionDeta
         return VersionDetail(
             valid_from=law.valid_from,
             sha256=law.sha256,
+            source=law.yaml,
             articles=articles(law),
             functions=functions,
         )

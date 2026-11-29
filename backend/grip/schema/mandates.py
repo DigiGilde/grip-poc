@@ -65,6 +65,7 @@ class MandateFunctionOut(BaseModel):
 class MandateVersionDetailOut(BaseModel):
     valid_from: Annotated[date, M]
     sha256: Annotated[str, M]
+    source: Annotated[str, M]
     articles: Annotated[list[MandateArticleOut], nested()]
     functions: Annotated[list[MandateFunctionOut], nested()]
 

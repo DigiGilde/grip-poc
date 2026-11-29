@@ -36,6 +36,7 @@ const REGULATION: MandateRegulation = {
 const DETAIL: MandateVersionDetail = {
   valid_from: '2026-01-01',
   sha256: SHA,
+  source: "$id: mandaatregeling_voorbeeld\nname: Mandaatregeling (voorbeeld)\n",
   articles: [
     {
       number: '1',
@@ -154,6 +155,10 @@ describe('MandateRegulationPage', () => {
       expect(container.querySelector('nldd-title[text="Wat de regeling zegt"]')).not.toBeNull(),
     );
     expect(container.textContent).toContain('Fictieve voorbeeldregeling');
+    const item = container.querySelector('nldd-accordion-item[text="Machineleesbare regeling"]');
+    expect(item).not.toBeNull();
+    expect(item?.hasAttribute('open')).toBe(false);
+    expect(item?.querySelector('nldd-code-viewer')?.textContent).toBe(DETAIL.source);
     const functions = cellsOf(container, 'Mandaat per functie');
     expect(functions).toEqual(expect.arrayContaining(['Teamleider', '€ 15.000', 'Geen mandaat']));
     expect(functions).toContain('Directeur-generaal');

@@ -100,6 +100,9 @@ async def test_version_detail_gives_articles_and_the_mandate_per_function(
     body = resp.json()
     assert body["valid_from"] == "2026-01-01"
     assert body["sha256"] == regulations.version(REGULATION, VALID_FROM).sha256
+    assert body["source"] == (
+        regulations.REGULATIONS_DIR / REGULATION / "2026-01-01.yaml"
+    ).read_text(encoding="utf-8")
     [article] = body["articles"]
     assert article["number"] == "1"
     assert article["text"].startswith("Fictieve voorbeeldregeling")
@@ -199,6 +202,7 @@ async def test_without_the_engine_detail_and_trial_are_503_and_the_regulation_20
     assert resp.status_code == 503
     assert resp.json()["detail"] == UNAVAILABLE
     assert "functions" not in resp.json()
+    assert "source" not in resp.json()
     resp = await client.post(TRIALS, json=_trial("teamleider", 1_400_000))
     assert resp.status_code == 503
     assert resp.json()["detail"] == UNAVAILABLE
@@ -236,6 +240,7 @@ async def test_a_lezer_gets_403_and_none_of_the_new_fields(
     resp = await client.get(DETAIL)
     assert resp.status_code == 403
     assert "functions" not in resp.json()
+    assert "source" not in resp.json()
     resp = await client.post(TRIALS, json=_trial("teamleider", 100))
     assert resp.status_code == 403
     assert "covers" not in resp.json()

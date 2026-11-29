@@ -150,6 +150,7 @@ async def get_mandate_version(
     value = MandateVersionDetailOut(
         valid_from=detail.valid_from,
         sha256=detail.sha256,
+        source=detail.source,
         articles=[
             MandateArticleOut(number=a.number, text=a.text) for a in detail.articles
         ],
