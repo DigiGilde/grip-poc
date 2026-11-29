@@ -52,6 +52,7 @@ def test_function_ids_match_the_seeded_roles() -> None:
         TEKENBEVOEGDE,
         HR,
         OFFERTEGOEDKEURDER,
+        role_model.ADMINISTRATIE,
     } == set(role_model.FUNCTIONS)
 
 
