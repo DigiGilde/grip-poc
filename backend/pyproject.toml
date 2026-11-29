@@ -58,7 +58,7 @@ ignore = [
     "ISC001",
     # Asserts narrow types after a check; the app never runs with -O.
     "S101",
-    # Any marks JSON payloads and framework hooks; mypy strict guards the rest.
+    # Any marks JSON payloads and framework hooks.
     "ANN401",
     # Dependencies are declared as defaults throughout; B008 is configured below.
     "FAST002",
