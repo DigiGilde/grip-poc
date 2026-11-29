@@ -16,7 +16,6 @@ import {
 } from '@/ui/layout';
 import {
   agencyGroupRows,
-  agencyUnitFigures,
   agencyUnitRows,
   assignmentRow,
   childProblemText,
@@ -137,17 +136,7 @@ function AgencySection({ agency }: { agency: Agency }) {
         )}
         {units.length > 0 && (
           <Section title="Per merk" level={3}>
-            {units.map(({ row, unit }) => {
-              const figures = agencyUnitFigures(unit);
-              return (
-                <Stack key={row.key}>
-                  <LinkRows label={`${row.text}, ${agency.name}`} rows={[row]} />
-                  {figures && (
-                    <KeyFigures label={`Lopende opdrachten van ${row.text}`} figures={figures} />
-                  )}
-                </Stack>
-              );
-            })}
+            <LinkRows label={`Per merk, ${agency.name}`} rows={units} />
           </Section>
         )}
       </Stack>

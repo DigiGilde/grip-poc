@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   agencyGroupRows,
-  agencyUnitFigures,
   agencyUnitRows,
   assignmentRow,
   childProblemText,
@@ -217,17 +216,16 @@ describe('agencyUnitRows', () => {
 
   it('keys a unit by its key, and tells two of one name apart', () => {
     const rows = agencyUnitRows([unit({}), unit({ unit_key: null }), unit({ unit_key: null })]);
-    expect(rows[0]?.row.key).toBe('voorbeeldmerk');
-    expect(new Set(rows.map(({ row }) => row.key)).size).toBe(3);
-    expect(rows[0]?.row.notice).toBe('3 lopend, 1 afgerond');
-    expect(rows[0]?.unit.name).toBe('Voorbeeldmerk');
+    expect(rows[0]?.key).toBe('voorbeeldmerk');
+    expect(new Set(rows.map((row) => row.key)).size).toBe(3);
+    expect(rows[0]?.notice).toBe('3 lopend, 1 afgerond');
   });
 
-  it('gives figures only with both amounts', () => {
-    expect(agencyUnitFigures(unit({}))).toBeNull();
-    expect(agencyUnitFigures(unit({ budgeted_cents: 300_000_000 }))).toBeNull();
-    const figures = agencyUnitFigures(unit({ budgeted_cents: 300_000_000, used_cents: 0 }));
-    expect(figures?.map((figure) => figure.label)).toEqual(['Begroot', 'Uitgeput']);
-    expect(plain(figures?.[0]?.value)).toBe('€ 3.000.000');
+  it('puts the amounts in the row only when both are there', () => {
+    expect(agencyUnitRows([unit({ budgeted_cents: 300_000_000 })])[0]?.notice).toBe(
+      '3 lopend, 1 afgerond',
+    );
+    const [row] = agencyUnitRows([unit({ budgeted_cents: 300_000_000, used_cents: 0 })]);
+    expect(plain(row?.notice)).toBe('3 lopend, 1 afgerond, uitgeput € 0 van € 3.000.000');
   });
 });
