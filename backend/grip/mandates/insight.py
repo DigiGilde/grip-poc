@@ -266,7 +266,7 @@ async def _evaluation_day(
             (found.effective_from, min(nexts) - timedelta(days=1) if nexts else None)
         )
     if not spans:
-        return law.valid_from if law.valid_from > today else today
+        return max(today, law.valid_from)
     for start, end in spans:
         if start <= today and (end is None or today <= end):
             return today
