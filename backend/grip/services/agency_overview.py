@@ -133,7 +133,8 @@ def suppress(
     assignment between two unpriced ones is still one. A brand with 1 up to
     ``minimum - 1`` of them loses its amounts. As long as the hidden brands
     together hold 1 up to ``minimum - 1``, the smallest visible brand with an
-    amount is hidden too, or the hidden ones follow from the visible ones.
+    amount is hidden too, or the hidden ones follow from the visible ones and
+    a total known from elsewhere.
     Among equally small brands the first key goes.
     """
     hidden = {group.key for group in groups if 0 < group.priced < minimum}

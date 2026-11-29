@@ -45,7 +45,7 @@ def test_a_group_below_three_shows_no_amounts():
     assert groups["a"].running == 1
     assert groups["a"].budgeted_cents is None and groups["a"].used_cents is None
     # The only other group loses its amounts too, or the small one follows
-    # from the total of the other grouping.
+    # from a total known from elsewhere.
     assert groups["b"].running == 4
     assert groups["b"].budgeted_cents is None and groups["b"].used_cents is None
 

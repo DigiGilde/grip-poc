@@ -478,7 +478,7 @@ paths:
       operationId: getOwnerOverview
       tags: [Doorgifte]
       summary: Overzicht voor de eigenaar van een agentschap
-      description: De eigen opdrachten van het agentschap en tellingen per opdrachtgever en per merk. Een kleine groep heeft geen bedragen.
+      description: De opdrachten waarvan de eigenaar de opdrachtgever is, per stuk, en van de andere opdrachten tellingen per soort opdrachtgever en per merk. Alleen een merk heeft bedragen; een klein merk niet.
       x-grip-caller: owner
       x-grip-data-class: [A, B]
       responses:
