@@ -729,6 +729,7 @@ def _child_assignment_out(item: children.ChildAssignment) -> ChildAssignmentOut:
         budgeted_cents=item.budgeted_cents,
         used_cents=item.used_cents,
         quoted_cents=item.quoted_cents,
+        budget_missing=item.budget_missing,
     )
 
 

@@ -22,7 +22,7 @@ De eigenaar gaf vooraf akkoord dat de ontwerper de keuzes maakt en bouwt. Ze sta
 - Potentieel: aangevraagd en offerte gemaakt.
 - Afgerond: afgerond en verantwoord.
 
-Een opdracht in voorbereiding, afgewezen of geannuleerd laat de moeder weg. Per opdracht staan de naam, de status als label, en in de stille regel eronder de opdrachtgever, de periode en de bedragen: "uitgeput € x van € y" bij lopend en afgerond, "offerte € x" bij potentieel. Begroot en uitgeput worden opgeteld over de lopende opdrachten en staan in de groep Lopend, alleen als er iets loopt; potentieel en afgerond staan erbij zonder totaal. Er is geen link naar de opdracht bij de dochter: de moeder heeft daar geen account.
+Een opdracht in voorbereiding, afgewezen of geannuleerd laat de moeder weg. Per opdracht staan de naam, de status als label, en in de stille regel eronder de opdrachtgever, de periode en de bedragen: "uitgeput € x van € y" bij lopend en afgerond, "offerte € x" bij potentieel. Een lopende opdracht met een begroting van nul heeft geen begroting: dan staat er "uitgeput € x van offerte € y", of "uitgeput € x van € 0" zonder offerte, met het label "Geen begroting" in plaats van de status. Het offertebedrag telt dan mee als begroot. Begroot en uitgeput worden opgeteld over de lopende opdrachten en staan in de groep Lopend, alleen als er iets loopt; potentieel en afgerond staan erbij zonder totaal. Er is geen link naar de opdracht bij de dochter: de moeder heeft daar geen account.
 
 **Wat niet.** Alleen de klassen A en B komen mee: opdrachtnaam, status, periode en organisaties, en de bedragen. Geen namen van mensen, geen bezetting of capaciteit, geen factuurgegevens, geen kosten van de dochter.
 

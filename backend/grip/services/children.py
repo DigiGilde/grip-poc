@@ -3,11 +3,14 @@
 What a child hands over is read live and kept nowhere (ADR 0053). Per child
 the assignments fall in three groups by status; draft, rejected and
 cancelled ones are left out. Only the running ones are added up.
+
+A running assignment with a budget of zero has no budget: its quote amount,
+if any, stands in for it, also in the totals, and it is marked.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 
@@ -37,6 +40,9 @@ class ChildAssignment:
     budgeted_cents: int
     used_cents: int
     quoted_cents: int | None
+    # A running assignment whose budget is zero; ``budgeted_cents`` is then
+    # its quote amount, or zero without a quote.
+    budget_missing: bool = False
 
 
 @dataclass(frozen=True)
@@ -80,6 +86,16 @@ def _assignment(entry: dict[str, Any]) -> ChildAssignment:
     )
 
 
+def _running(assignment: ChildAssignment) -> ChildAssignment:
+    if assignment.budgeted_cents != 0:
+        return assignment
+    return replace(
+        assignment,
+        budgeted_cents=assignment.quoted_cents or 0,
+        budget_missing=True,
+    )
+
+
 def overview_of(reading: ChildReading) -> ChildOverview:
     """Group what one child handed over. Pure."""
     if reading.problem is not None:
@@ -87,7 +103,7 @@ def overview_of(reading: ChildReading) -> ChildOverview:
             reading.name, None, reading.problem, (), (), (), None, None
         )
     items = [_assignment(entry) for entry in reading.assignments]
-    running = tuple(a for a in items if a.status in RUNNING)
+    running = tuple(_running(a) for a in items if a.status in RUNNING)
     return ChildOverview(
         name=reading.name,
         as_of=reading.as_of,

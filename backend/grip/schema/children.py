@@ -26,6 +26,8 @@ class ChildAssignmentOut(BaseModel):
     budgeted_cents: Annotated[int, B]
     used_cents: Annotated[int, B]
     quoted_cents: Annotated[int | None, B]
+    # Running with a budget of zero; budgeted_cents is then the quote amount.
+    budget_missing: Annotated[bool, B]
 
 
 class ChildOut(BaseModel):

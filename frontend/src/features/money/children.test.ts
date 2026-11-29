@@ -125,6 +125,40 @@ describe('assignmentRow by group', () => {
   });
 });
 
+describe('assignmentRow without a budget', () => {
+  const missing: ChildAssignment = {
+    ...ASSIGNMENT,
+    budgeted_cents: 900_000,
+    used_cents: 30_000,
+    quoted_cents: 900_000,
+    budget_missing: true,
+  };
+
+  it('holds what is used against the quote and says there is no budget', () => {
+    const row = assignmentRow(missing, 0, 'running');
+    expect(plain(row.notice)).toMatch(/, uitgeput € 300 van offerte € 9\.000$/);
+    expect(row.tag).toEqual({ text: 'Geen begroting', color: 'warning' });
+  });
+
+  it('keeps the budget of zero without a quote', () => {
+    const row = assignmentRow({ ...missing, budgeted_cents: 0, quoted_cents: null }, 0, 'running');
+    expect(plain(row.notice)).toMatch(/, uitgeput € 300 van € 0$/);
+    expect(row.tag).toEqual({ text: 'Geen begroting', color: 'warning' });
+  });
+
+  it('marks only a running assignment', () => {
+    const row = assignmentRow(missing, 0, 'done');
+    expect(plain(row.notice)).toMatch(/, uitgeput € 300 van € 9\.000$/);
+    expect(row.tag).toEqual({ text: 'In uitvoering', color: 'success' });
+  });
+});
+
+describe('usedText of a quote', () => {
+  it('names the quote', () => {
+    expect(plain(usedText(30_000, 900_000, true))).toBe('uitgeput € 300 van offerte € 9.000');
+  });
+});
+
 describe('countsChildren', () => {
   const steering = (scope: 'all' | 'own') => ({ year: 2026, turnover: { scope } }) as Steering;
 

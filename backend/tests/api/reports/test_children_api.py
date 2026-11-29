@@ -38,7 +38,9 @@ def _amount(cents: int) -> dict[str, Any]:
     return {"bedrag_centen": cents, "valuta": "EUR"}
 
 
-def _result(name: str, status: str, budgeted: int, used: int) -> dict[str, Any]:
+def _result(
+    name: str, status: str, budgeted: int, used: int, quoted: int | None = None
+) -> dict[str, Any]:
     return {
         "opdracht": {
             "uri": f"https://grip.dochter.example/id/opdracht/{len(name)}",
@@ -56,7 +58,7 @@ def _result(name: str, status: str, budgeted: int, used: int) -> dict[str, Any]:
             "periode": {"begindatum": "2026-01-01", "einddatum": "2026-12-31"},
             "context_uris": [],
         },
-        "offertebedrag": None,
+        "offertebedrag": None if quoted is None else _amount(quoted),
         "begroot": _amount(budgeted),
         "uitputting": _amount(used),
         "beschikbaar": _amount(budgeted - used),
@@ -69,6 +71,7 @@ HANDOVER = {
         _result("Opdracht Alfa", "in_uitvoering", 1_000_000, 120_000),
         _result("Opdracht Beta", "offerte_uitgegeven", 250_050, 0),
         _result("Opdracht Gamma", "concept", 900_000, 0),
+        _result("Opdracht Delta", "in_uitvoering", 0, 30_000, quoted=500_000),
     ],
 }
 
@@ -149,11 +152,23 @@ async def test_a_reader_with_all_figures_sees_the_children(
             "budgeted_cents": 1_000_000,
             "used_cents": 120_000,
             "quoted_cents": None,
-        }
+            "budget_missing": False,
+        },
+        {
+            "name": "Opdracht Delta",
+            "status": "in_progress",
+            "start_date": "2026-01-01",
+            "end_date": "2026-12-31",
+            "client_name": "Voorbeeldministerie",
+            "budgeted_cents": 500_000,
+            "used_cents": 30_000,
+            "quoted_cents": 500_000,
+            "budget_missing": True,
+        },
     ]
     assert [a["status"] for a in child["potential"]] == ["quoted"]
     assert child["done"] == []
-    assert (child["budgeted_cents"], child["used_cents"]) == (1_000_000, 120_000)
+    assert (child["budgeted_cents"], child["used_cents"]) == (1_500_000, 150_000)
     assert sorted(outway) == ["$dochter", "$weigert"]
 
 
@@ -257,6 +272,7 @@ async def test_without_class_b_there_are_no_amounts():
         budgeted_cents=1_000_000,
         used_cents=120_000,
         quoted_cents=900_000,
+        budget_missing=True,
     )
     value = ChildrenOut(
         children=[
@@ -293,4 +309,5 @@ async def test_without_class_b_there_are_no_amounts():
         "quoted_cents",
         "used_cents",
     ]
+    assert with_b["children"][0]["running"][0]["budget_missing"] is True
     assert build_response(value, set()) == {}

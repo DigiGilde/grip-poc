@@ -94,6 +94,30 @@ def test_grouping_by_status_and_totals_over_running_only():
     assert overview.running[0].quoted_cents == 1_000_000
 
 
+def test_a_running_assignment_without_a_budget_holds_its_quote_amount():
+    reading = _reading(
+        _entry("Met offerte", "in_progress", used=30_000, quoted=500_000),
+        _entry("Zonder offerte", "accepted", used=10_000),
+        _entry("Begroot", "in_progress", budgeted=1_000_000, quoted=900_000),
+        _entry("Potentieel", "quoted", quoted=200_000),
+        _entry("Afgerond", "completed", used=5_000, quoted=100_000),
+    )
+
+    overview = overview_of(reading)
+
+    quoted, bare, budgeted = overview.running
+    assert (quoted.budgeted_cents, quoted.budget_missing) == (500_000, True)
+    assert (bare.budgeted_cents, bare.budget_missing) == (0, True)
+    assert (budgeted.budgeted_cents, budgeted.budget_missing) == (1_000_000, False)
+    assert overview.budgeted_cents == 500_000 + 1_000_000
+    assert overview.used_cents == 40_000
+    # Only a running assignment counts as having no budget.
+    assert not overview.potential[0].budget_missing
+    assert overview.potential[0].budgeted_cents == 0
+    assert not overview.done[0].budget_missing
+    assert overview.done[0].budgeted_cents == 0
+
+
 def test_an_open_period_has_no_end_date():
     overview = overview_of(_reading(_entry("Open", "in_progress", end=None)))
     (running,) = overview.running

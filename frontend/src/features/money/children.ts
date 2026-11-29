@@ -16,6 +16,8 @@ export interface ChildAssignment {
   budgeted_cents?: number;
   used_cents?: number;
   quoted_cents?: number | null;
+  /** Running with a budget of zero; budgeted_cents is then the quote amount, or zero. */
+  budget_missing?: boolean;
 }
 
 export type ChildProblem = 'unreachable' | 'refused' | 'bad_answer';
@@ -47,10 +49,13 @@ export const fetchChildCount = () => apiGet<{ count: number }>('/api/reports/chi
 export function usedText(
   used: number | null | undefined,
   budgeted: number | null | undefined,
+  ofQuote = false,
 ): string {
   if (used == null || budgeted == null) return '';
-  return `uitgeput ${formatEuro(used)} van ${formatEuro(budgeted)}`;
+  return `uitgeput ${formatEuro(used)} van ${ofQuote ? 'offerte ' : ''}${formatEuro(budgeted)}`;
 }
+
+const NO_BUDGET: LinkRow['tag'] = { text: 'Geen begroting', color: 'warning' };
 
 export function quotedText(quoted: number | null | undefined): string {
   if (quoted == null) return '';
@@ -74,10 +79,15 @@ export function assignmentRow(
   index: number,
   group: ChildGroup,
 ): LinkRow {
+  const missing = group === 'running' && assignment.budget_missing === true;
   const amounts =
     group === 'potential'
       ? quotedText(assignment.quoted_cents)
-      : usedText(assignment.used_cents, assignment.budgeted_cents);
+      : usedText(
+          assignment.used_cents,
+          assignment.budgeted_cents,
+          missing && assignment.quoted_cents != null,
+        );
   const notice = [
     assignment.client_name,
     formatPeriod(assignment.start_date, assignment.end_date),
@@ -89,10 +99,12 @@ export function assignmentRow(
     key: `${index}-${assignment.name}`,
     text: assignment.name,
     ...(notice ? { notice } : {}),
-    tag: {
-      text: statusLabel(assignment.status),
-      color: STATUS_COLORS[assignment.status] ?? 'neutral',
-    },
+    tag: missing
+      ? NO_BUDGET
+      : {
+          text: statusLabel(assignment.status),
+          color: STATUS_COLORS[assignment.status] ?? 'neutral',
+        },
   };
 }
 
