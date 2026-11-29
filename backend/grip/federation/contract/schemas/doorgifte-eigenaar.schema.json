@@ -11,7 +11,7 @@
     },
     "eigen": {
       "type": "array",
-      "description": "Opdrachten van het agentschap zelf, zoals in doorgifte-opdrachten.",
+      "description": "Opdrachten waarvan de eigenaar (de aanroeper) de opdrachtgever is, per stuk, zoals in doorgifte-opdrachten; ze tellen niet mee in de groepen.",
       "items": {
         "type": "object",
         "properties": {

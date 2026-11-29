@@ -223,10 +223,8 @@ Veld `plek` (code: `place`):
 
 | Contract | Code |
 |---|---|
-| `derden` | `third_party` |
 | `extern` | `external` |
 | `intern` | `internal` |
-| `overheid` | `government` |
 | `rijksbreed` | `government_wide` |
 
 ## Schema's
