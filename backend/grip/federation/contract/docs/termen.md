@@ -228,6 +228,7 @@ Veld `plek` (code: `place`):
 | `bedrag` | `money` |
 | `doorgifte-bemensing` | `handover-staffing` |
 | `doorgifte-capaciteit` | `handover-capacity` |
+| `doorgifte-eigenaar` | `owner-overview` |
 | `doorgifte-factuurgegevens` | `handover-billing-data` |
 | `doorgifte-kosten` | `handover-costs` |
 | `doorgifte-opdrachten` | `handover-assignments` |
