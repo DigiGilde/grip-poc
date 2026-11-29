@@ -246,6 +246,50 @@ Grip leest omschrijving, bedrag en factuurregels bij de uitvoerder, met één ve
 | `mail_outbox`, `push_outbox` | De wachtrijen voor mail en meldingen |
 | `instance_setting` | Een regel van de organisatie die de beheerder wijzigt |
 
+## Een begroting in de keten
+
+Een opdrachtgever heeft ook een begroting. In de keten van de GDI gaat het zo, in de woorden van de praktijk (de eigenaar van grip, 29 november 2026):
+
+1. **Een voorstel met een begroting.** BZK dient een voorstel in, en daar hoort een begroting bij.
+2. **Toegekend.** Het bedrag wordt toegekend. Dat is de begroting van BZK als opdrachtgever.
+3. **Een stuk invullen met een offerte.** Een opdrachtnemer krijgt de vraag om met een offerte een stuk daarvan in te vullen. De offerteregels zijn eigenlijk een subbegroting: een deel van de begroting van de opdrachtgever, uitgewerkt door de opdrachtnemer. Zo wordt het vaak niet gezien.
+4. **Twee keer zichtbaar, één keer geteld.** Wat de opdrachtnemer uitgeeft, is uitputting van zijn begroting, de offerteregels. Het is ook een deel van de uitputting van de begroting van BZK. Elke administratie telt het één keer, zoals bij een kostenpost: de opdrachtnemer tegen de eigen regels, BZK tegen de regel waar de opdracht onder valt.
+
+De praktijk zegt "uitnutting"; grip zegt uitputting (R9) en beschikbaar (R10).
+
+**In de voorbeelddata**
+
+- GDI geeft BZK de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026, met twee regels: Programmabudget MOZa voorbeeld 2026 (€ 1.580.000) en Uitvoering via ODI voorbeeld 2026 (€ 300.000). Dat is de begroting van BZK.
+- BZK geeft MOZa de opdracht MOZa voorbeeld 2026. De offerte van MOZa, € 1.580.000 in zeven regels, is de subbegroting van de regel Programmabudget.
+- BZK geeft ODI de opdracht Uitvoering MOZa voorbeeld 2026. De offerte, € 300.000, is de subbegroting van de regel Uitvoering via ODI.
+
+**Wat grip al kan**
+
+- De opdrachtnemer maakt een begroting, en de offerte komt daaruit. Uitputting en beschikbaar rekent hij op zijn eigen opdracht (R9, R10).
+- De opdrachtgever haalt de uitputting op als iemand erom vraagt en de financiële inzage aanstaat (`getBudgetUsage`). Een moeder leest de opdrachten van haar dochters mee onder Geld, Onderdelen (ADR 0064).
+- Een opdracht verwijst naar de opdracht erboven (`parent_assignment_uri`, ADR 0016). Zo hangt MOZa voorbeeld 2026 onder het opdrachtgeverschap van GDI.
+- Een lopende opdracht zonder begroting krijgt een taak bij de opdrachtnemer, en de moeder houdt dan het offertebedrag aan. Dat is de subbegroting uit stap 3.
+
+**Wat grip nog niet kan**
+
+- **Een opdracht onder een begrotingsregel.** Een opdracht verwijst naar een opdracht, niet naar een regel. Grip weet dus niet dat de offerte van MOZa de regel Programmabudget invult.
+- **Optellen naar boven.** De uitputting van een opdracht eronder telt niet mee in de regel van de opdrachtgever. Grip toont ze naast elkaar, niet tegen elkaar.
+- **Een signaal als de delen te groot worden.** Samen meer offertes dan de regel waaronder ze vallen, ziet niemand.
+- **Een begroting aan de kant van de opdrachtgever** op een opdracht die hij geeft. Grip kent alleen de begroting van de opdrachtnemer. Een jaarbudget van een programma bestaat ook nog niet (ADR 0052).
+- **GDI via BZK.** GDI ziet niet hoe de delen bij MOZa en ODI ervoor staan (ADR 0064).
+
+**Kan het in de praktijk zo?**
+
+De top van de keten staat zo in de openbare stukken:
+- De Programmeringsraad GDI stelt elk jaar het GDI-programmeringsplan op "met bijbehorende begroting". De staatssecretaris van BZK besluit, na advies van het OBDO, in het gewone begrotingsproces ([Besluit sturing digitale overheid 2022](https://zoek.officielebekendmakingen.nl/stcrt-2022-18861.pdf), artikel 8).
+- Het geld komt uit de Centrale Financiering GDI op de begroting van BZK. Het plan verantwoordt de besteding, en de opdrachtnemers verantwoorden via hun rapportages aan de opdrachtgever ([GDI-programmeringsplan 2026](https://zoek.officielebekendmakingen.nl/blg-1229236.pdf)).
+
+Niet in de stukken gevonden:
+- De offerte als stap en het woord subbegroting staan er niet in. De stukken noemen het opdrachtverlening: de afspraken vertaald naar opdrachten aan de opdrachtnemer. Dat het met een offerte gaat, is praktijk.
+- Een voorstel komt in het echt van onderop, uit de programmeringstafels, en BZK besluit. De demo laat BZK het voorstel doen.
+
+Het model past dus op wat de stukken zeggen over verdelen en verantwoorden. De optelling naar boven is wat grip mist om het te laten zien.
+
 ## Rekenregels
 
 Een maand is een kalendermaand. Het tarief volgt de dag: `card(day)` is de tarievenkaart die op die dag geldt, `scale(person, day)` de inzetschaal van die dag. De voorbeelden gebruiken fictieve bedragen; bij de import worden ze vervangen door gevallen uit de echte Grist-export, en die worden de unittests.
