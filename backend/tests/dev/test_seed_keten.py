@@ -93,7 +93,7 @@ MANDATES = {
     "gdi": (BZK, KERN, "secretaris-generaal", "gijs.generaal"),
     "ezk": (EZK, DSO, "directeur-generaal", "sabine.samenleving"),
     "nldd": (EZK, DSO, "directeur-generaal", "nina.directie"),
-    "bzk": (BZK, KERN, "directeur-generaal", "dorien.digitalisering"),
+    "bzk": (BZK, KERN, "secretaris-generaal", "sanne.secretaris"),
 }
 
 
@@ -168,6 +168,7 @@ CHAINED = {
     "gdi": {"stef.stelsel": 5_000_000},
     "ezk": {"ruud.richting": 200_000_000},
     "nldd": {"daphne.dienst": 200_000_000, "hanna.hoofd": 5_000_000},
+    "bzk": {"anouk.aanvraag": 5_000_000},
 }
 
 

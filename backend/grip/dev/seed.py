@@ -180,9 +180,6 @@ class MandateSetup:
     sub_mandates_from: date = date(2025, 7, 1)
 
 
-# For a dataset that names no setup of its own.
-BZK_CORE = MandateSetup(BZK_REGULATIONS, BZK_CORE_PART, "directeur-generaal")
-
 # DigiGilde is a brand of ODI: the directeur of ODI heads it in the decree.
 MANDATE = MandateSetup(
     BZK_REGULATIONS,
@@ -373,7 +370,7 @@ async def _people(
     db: AsyncSession,
     result: SeedResult,
     people: tuple[ExamplePerson, ...] = PEOPLE,
-    mandate: MandateSetup = BZK_CORE,
+    mandate: MandateSetup = MANDATE,
 ) -> Person:
     """Create the example persons, their functions and their mandate.
 
