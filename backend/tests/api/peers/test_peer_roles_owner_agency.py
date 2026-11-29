@@ -34,6 +34,8 @@ PEER = {
     "grant_hashes": {"grip-opdrachtverkeer": "$1$4$grant"},
 }
 FUNCTION = "plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk"
+# How it is kept: as the key of a function title.
+KEY = FUNCTION.lower()
 
 
 @pytest.fixture
@@ -132,15 +134,28 @@ async def test_the_bootstrap_registers_an_owner_or_agency(
     )
     assert created.status_code == 201, created.text
     assert created.json()["role"] == "agency"
-    assert created.json()["continuity_function"] == FUNCTION
+    assert created.json()["continuity_function"] == KEY
 
     # Without the field the bootstrap leaves the function as it is.
-    again = await client.put(
-        "/api/peers/registry", json={**PEER, "role": "owner"}, headers=AUTH
-    )
+    again = await client.put("/api/peers/registry", json=PEER, headers=AUTH)
     assert again.status_code == 200, again.text
-    assert again.json()["role"] == "owner"
-    assert again.json()["continuity_function"] == FUNCTION
+    assert again.json()["continuity_function"] == KEY
+
+    # Only an agency has one: on an owner the field is ignored.
+    owner = await client.put(
+        "/api/peers/registry",
+        json={
+            **PEER,
+            "peer_id": "00000000000000000032",
+            "base_uri": "https://grip-eigenaar.voorbeeld.example",
+            "role": "owner",
+            "continuity_function": FUNCTION,
+        },
+        headers=AUTH,
+    )
+    assert owner.status_code == 201, owner.text
+    assert owner.json()["role"] == "owner"
+    assert owner.json()["continuity_function"] == ""
 
 
 async def test_the_bootstrap_keeps_a_continuity_function_that_is_set(
@@ -162,10 +177,10 @@ async def test_the_bootstrap_keeps_a_continuity_function_that_is_set(
         headers=AUTH,
     )
     assert again.status_code == 200, again.text
-    assert again.json()["continuity_function"] == FUNCTION
+    assert again.json()["continuity_function"] == KEY
     row = await db_session.scalar(select(Peer).where(Peer.peer_id == PEER["peer_id"]))
     await db_session.refresh(row)
-    assert row.continuity_function == FUNCTION
+    assert row.continuity_function == KEY
 
 
 async def test_the_bootstrap_fills_an_empty_continuity_function(
@@ -184,7 +199,7 @@ async def test_the_bootstrap_fills_an_empty_continuity_function(
         headers=AUTH,
     )
     assert filled.status_code == 200, filled.text
-    assert filled.json()["continuity_function"] == FUNCTION
+    assert filled.json()["continuity_function"] == KEY
     audits = (
         (
             await db_session.execute(
@@ -195,7 +210,7 @@ async def test_the_bootstrap_fills_an_empty_continuity_function(
         .all()
     )
     assert audits[-1].old_value == {"continuity_function": ""}
-    assert audits[-1].new_value["continuity_function"] == FUNCTION
+    assert audits[-1].new_value["continuity_function"] == KEY
     assert audits[-1].new_value["source"] == "fsc-bootstrap"
 
 

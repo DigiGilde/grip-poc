@@ -249,6 +249,7 @@ async def update_peer(
     await _require_beheerder(access)
     peer = await _get(db, peer_row_id)
     await stale.check(db, peer, "deze koppeling")
+    continuity_function.refuse_leaving_agency(peer, body.role)
     stale.touch(peer)
     old = _audit_values(peer)
     for name, value in body.model_dump(exclude_unset=True).items():

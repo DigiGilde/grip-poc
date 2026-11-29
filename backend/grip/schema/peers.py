@@ -106,8 +106,8 @@ class PeerRegistration(BaseModel):
 
 
 class ContinuityFunctionIn(BaseModel):
-    # Empty clears it.
-    continuity_function: str = Field(max_length=300)
+    # Empty clears it. As long as a function title may be.
+    continuity_function: str = Field(max_length=100)
 
     @field_validator("continuity_function")
     @classmethod

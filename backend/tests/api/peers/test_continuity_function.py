@@ -22,12 +22,18 @@ from grip.core.auth import DEV_PERSON_COOKIE
 from grip.federation.models import Peer
 from grip.mandates import owner, service
 from grip.models.audit_log import AuditLog
-from grip.services import instance_settings
+from grip.services import function_titles, instance_settings
 
 from .test_registry import AUTH, configure  # noqa: F401
 
 FUNCTION = "plaatsvervangend directeur-generaal vastgoed en bedrijfsvoering rijk"
 TYPED = "Plaatsvervangend  directeur-generaal Vastgoed en Bedrijfsvoering Rijk"
+REGISTERED = {
+    "peer_id": "00000000000000000058",
+    "name": "Voorbeeldagentschap",
+    "base_uri": "https://grip-agentschap.voorbeeld.example",
+    "role": "agency",
+}
 
 
 @pytest.fixture
@@ -145,6 +151,99 @@ async def test_only_an_agency_peer_has_one(client, db_session, boss, act_as):
     assert unknown.status_code == 404, unknown.text
 
 
+async def test_a_function_longer_than_a_title_is_refused(
+    client, db_session, boss, act_as
+):
+    peer = await _peer(db_session)
+    act_as(boss)
+    response = await client.put(_url(peer), json={"continuity_function": "x" * 101})
+    assert response.status_code == 422, response.text
+
+
+async def test_the_same_function_as_the_bootstrap_gave_writes_nothing(
+    client,
+    db_session,
+    boss,
+    act_as,
+    configure,  # noqa: F811
+):
+    configure(INSTANCE_MODE="voorbeeld")
+    created = await client.put(
+        "/api/peers/registry",
+        json={**REGISTERED, "continuity_function": TYPED},
+        headers=AUTH,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["continuity_function"] == FUNCTION
+
+    async def audits() -> int:
+        rows = await db_session.execute(
+            select(AuditLog).where(AuditLog.entity_id == created.json()["id"])
+        )
+        return len(rows.scalars().all())
+
+    before = await audits()
+    act_as(boss)
+    peer = await db_session.scalar(
+        select(Peer).where(Peer.peer_id == REGISTERED["peer_id"])
+    )
+    same = await client.put(_url(peer), json={"continuity_function": TYPED})
+    assert same.status_code == 200, same.text
+    assert await audits() == before
+
+
+async def test_a_peer_naming_a_function_stays_an_agency(
+    client, db_session, create_person, boss, act_as
+):
+    """Otherwise a beheerder switches the binding off, lets HR record the
+    title, and switches it back on."""
+    peer = await _peer(db_session, continuity_function=FUNCTION)
+    beheerder = await create_person("b@example.org", functions=["beheerder"])
+    act_as(beheerder)
+    url = f"/api/peers/{peer.id}"
+    refused = await client.patch(url, json={"role": "counterpart"})
+    assert refused.status_code == 422, refused.text
+    assert "eigenaar van de organisatie" in refused.json()["detail"]
+    await db_session.refresh(peer)
+    assert (peer.role, peer.continuity_function) == ("agency", FUNCTION)
+    # Other changes still go through.
+    renamed = await client.patch(url, json={"role": "agency", "name": "Ander"})
+    assert renamed.status_code == 200, renamed.text
+
+    act_as(boss)
+    cleared = await client.put(_url(peer), json={"continuity_function": ""})
+    assert cleared.status_code == 200, cleared.text
+    act_as(beheerder)
+    allowed = await client.patch(url, json={"role": "counterpart"})
+    assert allowed.status_code == 200, allowed.text
+    assert allowed.json()["role"] == "counterpart"
+
+
+async def test_the_bootstrap_does_not_move_a_peer_naming_a_function(
+    client,
+    db_session,
+    configure,  # noqa: F811
+):
+    configure(INSTANCE_MODE="voorbeeld")
+    created = await client.put(
+        "/api/peers/registry",
+        json={**REGISTERED, "continuity_function": TYPED},
+        headers=AUTH,
+    )
+    assert created.status_code == 201, created.text
+    moved = await client.put(
+        "/api/peers/registry",
+        json={**REGISTERED, "role": "counterpart"},
+        headers=AUTH,
+    )
+    assert moved.status_code == 422, moved.text
+    peer = await db_session.scalar(
+        select(Peer).where(Peer.peer_id == REGISTERED["peer_id"])
+    )
+    await db_session.refresh(peer)
+    assert (peer.role, peer.continuity_function) == ("agency", FUNCTION)
+
+
 async def test_hr_may_not_record_the_continuity_title(
     client, db_session, create_person, boss, act_as
 ):
@@ -159,6 +258,14 @@ async def test_hr_may_not_record_the_continuity_title(
     assert (await client.post(url, json=title)).status_code == 201
     own = f"/api/people/{boss.id}/function-titles"
     assert (await client.post(own, json=title)).status_code == 403
+
+    # Nor end it.
+    [row] = await function_titles.history(db_session, target.id)
+    end = f"{url}/{row.id}/end"
+    act_as(hr)
+    assert (await client.post(end, json={"end_date": "2026-06-30"})).status_code == 403
+    act_as(boss)
+    assert (await client.post(end, json={"end_date": "2026-06-30"})).status_code == 200
 
 
 async def test_a_function_left_on_another_role_does_not_bind(
@@ -212,7 +319,7 @@ async def test_a_blank_function_from_the_bootstrap_counts_as_empty(
         json={**body, "continuity_function": f"  {TYPED}  "},
         headers=AUTH,
     )
-    assert filled.json()["continuity_function"] == TYPED
+    assert filled.json()["continuity_function"] == FUNCTION
 
 
 # --- the rule, without a database -------------------------------------------

@@ -15,8 +15,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.core.audit import CREATE, UPDATE, record_audit
-from grip.federation.models import Peer
+from grip.federation.models import PEER_ROLE_AGENCY, Peer
 from grip.services import stale
+from grip.services.continuity_function import function_key, refuse_leaving_agency
 
 SOURCE = "fsc-bootstrap"
 # What the bootstrap may set on a row that exists. Whether the peer is
@@ -66,6 +67,12 @@ async def register(
 
     Idempotent: a call that changes nothing writes nothing.
     """
+    # Only an agency names one; for another role the value is ignored.
+    function = (
+        function_key(continuity_function)
+        if continuity_function and role == PEER_ROLE_AGENCY
+        else ""
+    )
     peer = await by_peer_id(db, peer_id)
     if peer is None:
         peer = Peer(
@@ -78,7 +85,7 @@ async def register(
             financial_inspection=financial_inspection,
             is_example=is_example,
             is_active=True,
-            continuity_function=continuity_function or "",
+            continuity_function=function,
         )
         db.add(peer)
         await db.flush()
@@ -93,6 +100,7 @@ async def register(
         )
         return Registered(peer, True)
 
+    refuse_leaving_agency(peer, role)
     old = _values(peer)
     wanted = {
         "name": name,
@@ -108,8 +116,8 @@ async def register(
     if peer.is_example != is_example:
         peer.is_example = is_example
     # Only fills an empty one: the organisation owner may have set it since.
-    if continuity_function and not peer.continuity_function:
-        peer.continuity_function = continuity_function
+    if function and not peer.continuity_function:
+        peer.continuity_function = function
     new = _values(peer)
     changed = {key for key in new if new[key] != old[key]}
     if changed:

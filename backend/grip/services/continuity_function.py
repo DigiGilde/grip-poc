@@ -16,6 +16,28 @@ from grip.models.person import Person
 from grip.services import function_titles, stale
 from grip.services.errors import DomainValidationError, NotFoundError
 
+LEAVING_AGENCY = (
+    "Deze koppeling noemt een functie voor de continuïteit. De eigenaar van "
+    "de organisatie maakt die eerst leeg; daarna kan de rol veranderen."
+)
+
+
+def function_key(value: str) -> str:
+    """The function as it is kept: the key of a function title, or empty."""
+    return function_titles.normalise(value) if value.strip() else ""
+
+
+def refuse_leaving_agency(peer: Peer, role: str | None) -> None:
+    """An agency peer that names a function keeps its role: otherwise the
+    function binds nothing for a while, and HR could record it."""
+    if (
+        peer.role == PEER_ROLE_AGENCY
+        and peer.continuity_function
+        and role is not None
+        and role != PEER_ROLE_AGENCY
+    ):
+        raise DomainValidationError(LEAVING_AGENCY)
+
 
 async def set_continuity_function(
     db: AsyncSession, peer_row_id: UUID, value: str, *, actor: Person
@@ -28,7 +50,7 @@ async def set_continuity_function(
         raise DomainValidationError(
             "Alleen een agentschap heeft een functie voor de continuïteit."
         )
-    new = function_titles.normalise(value) if value.strip() else ""
+    new = function_key(value)
     await stale.check(db, peer, "deze koppeling")
     old = peer.continuity_function or ""
     if new == old:
