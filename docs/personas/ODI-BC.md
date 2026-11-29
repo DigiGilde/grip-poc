@@ -57,7 +57,7 @@ Geen mandaat [aanname]. Zij adviseert en toetst; de directeur bedrijfsvoering st
 
 ## In Grip
 
-**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, opdrachtnemer van het Ministerie van BZK voorbeeld). Ze ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
+**ODI voorbeeld** (account, lezer; de moederinstantie van DigiGilde, agentschap van het Ministerie van BZK voorbeeld, dat er eigenaar en opdrachtgever van is). Ze ziet de opdracht Uitvoering MOZa voorbeeld 2026 die ODI van het ministerie ontving. Onder Geld staat de rij Onderdelen met het aantal. De pagina toont per onderdeel (DigiGilde voorbeeld) de opdrachten met status, periode, begroot en uitgeput, live opgehaald en niet bewaard ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)). De rest van wat hieronder staat, haalt grip nog niet op.
 
 **DigiGilde voorbeeld** (via federatie). Ze leest factuurgegevens en kosten met overhead en dekking van de opdrachten. Ze legt zelf niets vast.
 

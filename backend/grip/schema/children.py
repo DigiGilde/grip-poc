@@ -1,12 +1,13 @@
-"""The assignments of the children under Geld.
+"""The assignments of the children and the agencies under Geld.
 
-Names, status, period and organisations are class A; the amounts class B.
+Names, status, period, organisations and counts are class A; the amounts
+class B.
 """
 
 from __future__ import annotations
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel
 
@@ -43,8 +44,43 @@ class ChildOut(BaseModel):
     used_cents: Annotated[int | None, B]
 
 
+class AgencyGroupOut(BaseModel):
+    """One kind of client of an agency: counts only, by contract."""
+
+    kind: Annotated[Literal["government", "third_party"], A]
+    running_count: Annotated[int, A]
+    potential_count: Annotated[int, A]
+    done_count: Annotated[int, A]
+    # Running but not priced: counted in running_count only.
+    without_amount_count: Annotated[int, A]
+
+
+class AgencyUnitOut(BaseModel):
+    """The agency itself or a unit under it without its own instance."""
+
+    name: Annotated[str, A]
+    # Tells two units of the same name apart; null for the agency itself.
+    unit_key: Annotated[str | None, A]
+    running_count: Annotated[int, A]
+    potential_count: Annotated[int, A]
+    done_count: Annotated[int, A]
+    without_amount_count: Annotated[int, A]
+    # Over the running assignments; null where the agency left them out.
+    budgeted_cents: Annotated[int | None, B]
+    used_cents: Annotated[int | None, B]
+
+
+class AgencyOut(ChildOut):
+    """An agency: its own assignments as a child's, and its other ones in
+    groups. Empty groups with a problem."""
+
+    by_client: Annotated[list[AgencyGroupOut], nested()]
+    by_unit: Annotated[list[AgencyUnitOut], nested()]
+
+
 class ChildrenOut(BaseModel):
     children: Annotated[list[ChildOut], nested()]
+    agencies: Annotated[list[AgencyOut], nested()]
 
 
 class ChildCountOut(BaseModel):

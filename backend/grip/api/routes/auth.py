@@ -545,6 +545,12 @@ async def auth_status(
     functions = await people.active_function_ids(person.id)
     subject = Subject.for_person(person.id, frozenset(functions))
     decider = get_decider(get_relation_source(db, settings))
+
+    async def reads_peer(peer: Resource) -> bool:
+        return await may(
+            decider, subject, Action.READ, peer, DataClass.ASSIGNMENT_BASIC
+        )
+
     return AuthStatus(
         authenticated=True,
         oidc_configured=oidc_configured,
@@ -555,12 +561,8 @@ async def auth_status(
             decider, subject, Action.DECIDE_RECEIVED_QUOTES, Resource.instance()
         ),
         reads_children=bool(
-            await children.readable_children(
-                db,
-                lambda child: may(
-                    decider, subject, Action.READ, child, DataClass.ASSIGNMENT_BASIC
-                ),
-            )
+            await children.readable_children(db, reads_peer)
+            or await children.readable_agencies(db, reads_peer)
         ),
         reads_mandate_regulation=await may(
             decider, subject, Action.READ_MANDATE_REGULATION, Resource.instance()

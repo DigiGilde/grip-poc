@@ -30,7 +30,7 @@ text[font-family^="Helvetica"] { font-family: Helvetica, Arial, "Liberation Sans
 <text xml:space="preserve" text-anchor="start" x="176.22" y="-100.3" font-family="Courier,monospace" font-weight="bold" font-size="11.00" fill="#1d2530">peer</text>
 <text xml:space="preserve" text-anchor="start" x="173.22" y="-78.1" font-family="Courier,monospace" font-size="11.00" fill="#5c6674">PK </text>
 <text xml:space="preserve" text-anchor="start" x="199.62" y="-78.1" font-family="Courier,monospace" font-size="11.00" fill="#1d2530">id</text>
-<text xml:space="preserve" text-anchor="start" x="173.22" y="-56.8" font-family="Courier,monospace" font-size="11.00" fill="#5c6674">+ 14 kolommen</text>
+<text xml:space="preserve" text-anchor="start" x="173.22" y="-56.8" font-family="Courier,monospace" font-size="11.00" fill="#5c6674">+ 15 kolommen</text>
 </g>
 <!-- federation_outbox -->
 <g id="node2" class="node">

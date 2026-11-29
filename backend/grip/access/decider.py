@@ -55,6 +55,15 @@ _PERSON_CLASSES = {
 }
 
 _NO_GRANT = "no_grant"
+# The peer roles that carry assignment traffic as a counterparty: an owner
+# and its agency deal with each other as any client and contractor do.
+_COUNTERPARTY_ROLES = frozenset({PeerRole.COUNTERPART, PeerRole.OWNER, PeerRole.AGENCY})
+
+
+def _counterparty(roles: frozenset[PeerRole]) -> bool:
+    return not roles.isdisjoint(_COUNTERPARTY_ROLES)
+
+
 # The FSC bootstrap of an example instance, and the property of the instance
 # that says example data may live there.
 MACHINE_FSC_BOOTSTRAP = "fsc-bootstrap"
@@ -247,6 +256,12 @@ class LocalDecider:
             if await self._relations.is_organisation_owner(person_id):
                 return allow("organisation:owner")
             return deny(_NO_GRANT)
+        if action is Action.SET_CONTINUITY_FUNCTION:
+            if req.resource.kind is not ResourceKind.INSTANCE:
+                return deny("not_applicable")
+            if await self._relations.is_organisation_owner(person_id):
+                return allow("organisation:owner")
+            return deny(_NO_GRANT)
         if action is Action.DECIDE_RECEIVED_QUOTES:
             return await self._person_decides_received_quotes(req)
         if action is Action.GRANT_SUB_MANDATE:
@@ -273,9 +288,9 @@ class LocalDecider:
             # who the owner is.
             return deny(_NO_GRANT)
         if action is Action.RECORD_FUNCTION_TITLE:
-            # The head's title, and one with mandate from the decree, is the
-            # owner's alone: HR records every other title. Nobody records
-            # their own.
+            # The head's title, one with mandate from the decree, and the
+            # one that reads an agency are the owner's alone: HR records
+            # every other title. Nobody records their own.
             if (
                 req.resource.kind is not ResourceKind.PERSON
                 or req.resource.person_id is None
@@ -286,7 +301,11 @@ class LocalDecider:
                 return deny(MANDATE_NOT_CONFIGURED)
             title = req.resource.property(PROPERTY_FUNCTION_TITLE)
             # Without a title the question is the strictest one: the owner's.
-            if title is None or await self._relations.title_needs_owner(title):
+            if (
+                title is None
+                or await self._relations.title_needs_owner(title)
+                or await self._relations.is_continuity_title(title)
+            ):
                 if not await self._relations.is_organisation_owner(person_id):
                     return deny(_NO_GRANT)
                 if req.resource.person_id == person_id:
@@ -620,7 +639,23 @@ class LocalDecider:
         Otherwise the client side of the child: the owner of an assignment
         this instance gave it and agreed, and the line above that owner up to
         the director.
+
+        An agency is read only by whoever holds its continuity function on
+        the day (ADR 0066); neither of the above reads it. An inactive or
+        unknown peer is read by nobody.
         """
+        person_id = req.subject.person_id
+        peer_id = req.resource.property(PROPERTY_PEER_ID)
+        assert person_id is not None
+        roles = await self._relations.peer_roles(peer_id) if peer_id else frozenset()
+        if peer_id and not roles:
+            return deny(_NO_GRANT)
+        if peer_id and PeerRole.AGENCY in roles:
+            if await self._relations.holds_continuity_function(
+                person_id, peer_id, req.context.effective_today()
+            ):
+                return allow("relation:continuity")
+            return deny(_NO_GRANT)
         everything = await self._person_reads_assignment(
             replace(
                 req,
@@ -631,9 +666,6 @@ class LocalDecider:
         )
         if everything.allowed:
             return everything
-        person_id = req.subject.person_id
-        peer_id = req.resource.property(PROPERTY_PEER_ID)
-        assert person_id is not None
         if peer_id and await self._relations.is_client_line_of_child(
             person_id, peer_id, req.context.effective_today()
         ):
@@ -847,12 +879,12 @@ class LocalDecider:
         if action is Action.REQUEST_ASSIGNMENT:
             return (
                 allow("relation:counterparty")
-                if PeerRole.COUNTERPART in roles
+                if _counterparty(roles)
                 else deny(_NO_GRANT)
             )
 
         if action in (Action.ISSUE_QUOTE, Action.DELIVER_REPORT):
-            if PeerRole.COUNTERPART not in roles:
+            if not _counterparty(roles):
                 return deny(_NO_GRANT)
             if assignment_id is None:
                 # A quote on the contractor's own initiative has no assignment
@@ -873,7 +905,7 @@ class LocalDecider:
             if (
                 res.kind is ResourceKind.QUOTE
                 and assignment_id is not None
-                and PeerRole.COUNTERPART in roles
+                and _counterparty(roles)
                 and await self._relations.peer_is_client_of(peer_id, assignment_id)
             ):
                 return allow("relation:counterparty")
@@ -885,7 +917,7 @@ class LocalDecider:
             if (
                 res.kind in (ResourceKind.QUOTE, ResourceKind.ASSIGNMENT)
                 and assignment_id is not None
-                and PeerRole.COUNTERPART in roles
+                and _counterparty(roles)
                 and await self._relations.peer_is_client_of(peer_id, assignment_id)
             ):
                 return allow("relation:counterparty")
@@ -906,13 +938,35 @@ class LocalDecider:
             requester = await self._peer_cost_item(req, roles)
             return requester if requester.allowed else decision
 
+        if res.kind is ResourceKind.AGENCY_TOTALS:
+            if PeerRole.OWNER not in roles:
+                return decision
+            if data_class is not DataClass.ASSIGNMENT_FINANCIAL:
+                return deny("class_never_shared")
+            if not req.context.on_request:
+                return deny("not_on_request")
+            return allow("relation:owner")
+
         if (
             res.kind not in (ResourceKind.ASSIGNMENT, ResourceKind.QUOTE)
             or assignment_id is None
         ):
             return decision
 
-        if PeerRole.COUNTERPART in roles and await self._relations.peer_is_client_of(
+        if PeerRole.OWNER in roles and await self._relations.peer_is_client_of(
+            peer_id, assignment_id
+        ):
+            # The owner of an agency reads its own assignments by right, so
+            # the contract switch for financial inspection does not apply.
+            if data_class is DataClass.ASSIGNMENT_BASIC:
+                return allow("relation:owner")
+            if data_class is DataClass.ASSIGNMENT_FINANCIAL:
+                if not req.context.on_request:
+                    return deny("not_on_request")
+                return allow("relation:owner")
+            return deny("class_never_shared")
+
+        if _counterparty(roles) and await self._relations.peer_is_client_of(
             peer_id, assignment_id
         ):
             if data_class is DataClass.ASSIGNMENT_BASIC:
@@ -947,7 +1001,7 @@ class LocalDecider:
         """
         peer_id, res = req.subject.peer_id, req.resource
         assert peer_id is not None
-        if PeerRole.COUNTERPART not in roles:
+        if not _counterparty(roles):
             return deny(_NO_GRANT)
         if res.kind is not ResourceKind.COST_ITEM:
             return deny(_NO_GRANT)

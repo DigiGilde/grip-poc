@@ -49,6 +49,9 @@ PROTECTED = {
     "PATCH /api/organisations/{organisation_id}": ("organisations.update_organisation"),
     "PUT /api/people/{person_id}/roles": "person_roles.set_person_roles",
     "PATCH /api/peers/{peer_row_id}": "routes.peers.update_peer",
+    "PUT /api/peers/{peer_row_id}/continuity-function": (
+        "continuity_function.set_continuity_function"
+    ),
     "PUT /api/people/{person_id}/start-date": "standing.set_start_date",
     "PATCH /api/people/{person_id}": "team.update_person",
     "PATCH /api/instance-settings": "instance_settings.set_values",

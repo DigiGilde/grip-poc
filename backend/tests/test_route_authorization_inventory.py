@@ -146,6 +146,18 @@ def test_public_list_matches_middleware(_test_app):
     )
 
 
+def test_continuity_function_route_needs_a_person(_test_app):
+    """Only the owner of the organisation sets it; ``decide`` says who that is."""
+    [route] = [
+        r
+        for r in _api_routes(_test_app)
+        if r.path == "/api/peers/{peer_row_id}/continuity-function"
+    ]
+    assert route.methods == {"PUT"}
+    assert route.path not in _PUBLIC_ROUTES
+    assert _has_authz_dep(route)
+
+
 def test_guard_detects_an_unprotected_route(_test_app):
     """The guard itself must work: an unprotected route is an offender."""
     from fastapi import APIRouter, Depends, FastAPI

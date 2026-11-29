@@ -1,0 +1,18 @@
+{
+  "peilmoment": "2026-09-30",
+  "eigen": [],
+  "per_opdrachtgever": [
+    {
+      "soort": "overheid",
+      "lopend": 8,
+      "potentieel": 2,
+      "afgerond": 3,
+      "zonder_bedrag": 0,
+      "begroot": {
+        "bedrag_centen": 300000000,
+        "valuta": "EUR"
+      }
+    }
+  ],
+  "per_merk": []
+}

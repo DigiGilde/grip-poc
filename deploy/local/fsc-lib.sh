@@ -125,15 +125,17 @@ for c in json.load(sys.stdin).get("pending_contracts", []):
 # Writes the peer registry of an instance through its route, with the local
 # key of compose.yml. On an example instance the route marks the peer as
 # example itself, and it merges the grant hash into an existing row.
-registry() { # instance key, other peer key, grant hash, role, financial_inspection (true or false)
+registry() { # instance key, other peer key, grant hash, role, financial_inspection (true or false), continuity function (optional)
     body="$(NAME="$(peer_name "$2")" TOOI="$(peer_tooi "$2")" PID="$(peer_id_of "$2")" \
-        URI="http://localhost:$(peer_port "$2")" GRANT="$3" ROLE="$4" FI="${5:-false}" SVC="$service" python3 -c '
+        URI="http://localhost:$(peer_port "$2")" GRANT="$3" ROLE="$4" FI="${5:-false}" CF="${6:-}" SVC="$service" python3 -c '
 import json, os
 e = os.environ
 body = {"peer_id": e["PID"], "name": e["NAME"], "organisation_tooi_uri": e["TOOI"], "base_uri": e["URI"],
         "role": e["ROLE"], "grant_hashes": {e["SVC"]: e["GRANT"]}}
 if e["FI"] == "true":
     body["financial_inspection"] = True
+if e["CF"]:
+    body["continuity_function"] = e["CF"]
 print(json.dumps(body))')"
     code="$(printf %s "$body" | curl -s -o /dev/null -w '%{http_code}' -X PUT \
         -H "Authorization: Bearer lokale-sleutel-koppelingen-$1" -H 'Content-Type: application/json' \

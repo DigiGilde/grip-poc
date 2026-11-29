@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Doorgifte: eigenaar",
+  "description": "Overzicht van een agentschap voor zijn eigenaar (gegevensklassen A en B): de eigen opdrachten, tellingen per soort opdrachtgever en tellingen met bedragen per merk. Alleen een merk heeft bedragen. Een merk met 1 of 2 lopende opdrachten met een bedrag heeft geen bedragen; zolang de merken zonder bedragen samen 1 of 2 lopende opdrachten met een bedrag hebben, verliest ook het kleinste andere merk met een bedrag de zijne.",
+  "type": "object",
+  "properties": {
+    "peilmoment": {
+      "type": "string",
+      "format": "date",
+      "description": "Datum waarop deze stand geldt."
+    },
+    "eigen": {
+      "type": "array",
+      "description": "Opdrachten waarvan de eigenaar (de aanroeper) de opdrachtgever is, per stuk, zoals in doorgifte-opdrachten; ze tellen niet mee in de groepen.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opdracht": {
+            "$ref": "opdracht.schema.json"
+          },
+          "offertebedrag": {
+            "anyOf": [
+              {
+                "$ref": "bedrag.schema.json"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "begroot": {
+            "$ref": "bedrag.schema.json"
+          },
+          "uitputting": {
+            "$ref": "bedrag.schema.json"
+          },
+          "beschikbaar": {
+            "$ref": "bedrag.schema.json"
+          }
+        },
+        "required": [
+          "opdracht",
+          "begroot",
+          "uitputting",
+          "beschikbaar"
+        ]
+      }
+    },
+    "per_opdrachtgever": {
+      "type": "array",
+      "description": "Tellingen per soort opdrachtgever, zonder bedragen.",
+      "items": {
+        "$ref": "#/$defs/groep_opdrachtgever"
+      }
+    },
+    "per_merk": {
+      "type": "array",
+      "description": "Tellingen per merk: het agentschap zelf of een eenheid eronder zonder eigen instantie.",
+      "items": {
+        "$ref": "#/$defs/groep_merk"
+      }
+    }
+  },
+  "required": [
+    "peilmoment",
+    "eigen",
+    "per_opdrachtgever",
+    "per_merk"
+  ],
+  "$defs": {
+    "groep_opdrachtgever": {
+      "type": "object",
+      "description": "Een soort opdrachtgever met alleen aantallen. Bedragen staan alleen per merk: twee indelingen met bedragen over dezelfde opdrachten laten een kleine groep terugrekenen uit het verschil.",
+      "properties": {
+        "soort": {
+          "type": "string",
+          "enum": [
+            "overheid",
+            "derden"
+          ],
+          "description": "overheid: de opdrachtgever heeft een TOOI-URI; derden: de overige."
+        },
+        "lopend": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Aanvaarde opdrachten en opdrachten in uitvoering."
+        },
+        "potentieel": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Aangevraagde opdrachten en opdrachten met een offerte."
+        },
+        "afgerond": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Opdrachten die zijn afgerond of verantwoord."
+        },
+        "zonder_bedrag": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lopende opdrachten die niet te prijzen zijn: ze tellen mee in lopend, niet in de bedragen."
+        }
+      },
+      "required": [
+        "soort",
+        "lopend",
+        "potentieel",
+        "afgerond",
+        "zonder_bedrag"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "begroot"
+            ]
+          },
+          {
+            "required": [
+              "uitputting"
+            ]
+          }
+        ]
+      }
+    },
+    "groep_merk": {
+      "type": "object",
+      "properties": {
+        "merk": {
+          "$ref": "organisatie-ref.schema.json",
+          "description": "Het merk: het agentschap of een eenheid eronder."
+        },
+        "lopend": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Aanvaarde opdrachten en opdrachten in uitvoering."
+        },
+        "potentieel": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Aangevraagde opdrachten en opdrachten met een offerte."
+        },
+        "afgerond": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Opdrachten die zijn afgerond of verantwoord."
+        },
+        "zonder_bedrag": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lopende opdrachten die niet te prijzen zijn: ze tellen mee in lopend, niet in de bedragen."
+        },
+        "begroot": {
+          "$ref": "bedrag.schema.json",
+          "description": "Begroot bedrag van de lopende opdrachten. Ontbreekt bij een klein of onderdrukt merk, en bij een merk zonder lopende opdracht met een bedrag."
+        },
+        "uitputting": {
+          "$ref": "bedrag.schema.json",
+          "description": "Uitputting van de lopende opdrachten. Ontbreekt bij een klein of onderdrukt merk, en bij een merk zonder lopende opdracht met een bedrag."
+        }
+      },
+      "required": [
+        "merk",
+        "lopend",
+        "potentieel",
+        "afgerond",
+        "zonder_bedrag"
+      ]
+    }
+  }
+}

@@ -1,4 +1,5 @@
-"""The assignments of this instance's children, grouped per child.
+"""The assignments of this instance's children, grouped per child, and the
+overview of each agency it owns.
 
 What a child hands over is read live and kept nowhere (ADR 0053). Per child
 the assignments fall in three groups by status; draft, rejected and
@@ -6,6 +7,11 @@ cancelled ones are left out. Only the running ones are added up.
 
 A running assignment with a budget of zero has no budget: its quote amount,
 if any, stands in for it, also in the totals, and it is marked.
+
+An agency's own assignments, those this instance is the client of, are
+grouped as a child's are. Its other assignments come as counts per kind of
+client and per unit; only a unit carries amounts, and the agency leaves them
+out where a group is small.
 """
 
 from __future__ import annotations
@@ -19,8 +25,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.access import Resource
 from grip.federation.bridge.handover import (
+    AgencyReading,
     ChildReading,
+    agency_peers,
     child_peers,
+    read_agencies,
     read_children,
 )
 from grip.federation.models import Peer
@@ -63,6 +72,39 @@ class ChildOverview:
     done: tuple[ChildAssignment, ...]
     budgeted_cents: int | None
     used_cents: int | None
+
+
+@dataclass(frozen=True)
+class ClientGroup:
+    """Counts for one kind of client; never amounts."""
+
+    kind: str
+    running: int
+    potential: int
+    done: int
+    without_amount: int
+
+
+@dataclass(frozen=True)
+class UnitGroup:
+    """Counts for one unit, with amounts over its running assignments unless
+    the agency left them out."""
+
+    name: str
+    unit_key: str | None
+    running: int
+    potential: int
+    done: int
+    without_amount: int
+    budgeted_cents: int | None
+    used_cents: int | None
+
+
+@dataclass(frozen=True)
+class AgencyOverview:
+    own: ChildOverview
+    by_client: tuple[ClientGroup, ...]
+    by_unit: tuple[UnitGroup, ...]
 
 
 def _date(value: str | None) -> date | None:
@@ -119,6 +161,45 @@ def overview_of(reading: ChildReading) -> ChildOverview:
     )
 
 
+def _client_group(group: dict[str, Any]) -> ClientGroup:
+    return ClientGroup(
+        kind=group["kind"],
+        running=group["running_count"],
+        potential=group["potential_count"],
+        done=group["completed_count"],
+        without_amount=group["without_amount_count"],
+    )
+
+
+def _unit_group(group: dict[str, Any]) -> UnitGroup:
+    return UnitGroup(
+        name=group["brand"]["name"],
+        unit_key=group["brand"].get("unit_key"),
+        running=group["running_count"],
+        potential=group["potential_count"],
+        done=group["completed_count"],
+        without_amount=group["without_amount_count"],
+        budgeted_cents=_cents(group.get("budgeted")),
+        used_cents=_cents(group.get("used")),
+    )
+
+
+def agency_overview_of(reading: AgencyReading) -> AgencyOverview:
+    """Group what one agency gave its owner. Pure."""
+    own = overview_of(
+        ChildReading(
+            reading.peer_id, reading.name, reading.as_of, reading.own, reading.problem
+        )
+    )
+    if reading.problem is not None:
+        return AgencyOverview(own, (), ())
+    return AgencyOverview(
+        own=own,
+        by_client=tuple(_client_group(group) for group in reading.per_client),
+        by_unit=tuple(_unit_group(group) for group in reading.per_brand),
+    )
+
+
 async def readable_children(
     db: AsyncSession, may_read: Callable[[Resource], Awaitable[bool]]
 ) -> list[Peer]:
@@ -138,3 +219,26 @@ async def children_overview(
 ) -> list[ChildOverview]:
     """These children, in their order, read now."""
     return [overview_of(reading) for reading in await read_children(peers, client)]
+
+
+async def readable_agencies(
+    db: AsyncSession, may_read: Callable[[Resource], Awaitable[bool]]
+) -> list[Peer]:
+    """The agencies ``may_read`` allows, sorted by name; nothing is read from them.
+
+    An agency is decided on as a child is, by its peer id.
+    """
+    return [
+        peer
+        for peer in await agency_peers(db)
+        if await may_read(Resource.child_instance(peer.peer_id))
+    ]
+
+
+async def agencies_overview(
+    peers: list[Peer], client: OutwayClient
+) -> list[AgencyOverview]:
+    """These agencies, in their order, read now."""
+    return [
+        agency_overview_of(reading) for reading in await read_agencies(peers, client)
+    ]

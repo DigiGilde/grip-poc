@@ -24,18 +24,27 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from grip.core.database import Base
 
-# What another instance or corpus system is to this instance. A parent or a
-# child is also a counterpart: an assignment can run between them.
+# What another instance or corpus system is to this instance. A parent, a
+# child, an owner or an agency is also a counterpart: an assignment can run
+# between them.
 PEER_ROLE_COUNTERPART = "counterpart"
 PEER_ROLE_PARENT = "parent"
 PEER_ROLE_CHILD = "child"
 PEER_ROLE_CORPUS = "corpus"
+# At an agency, the instance of the ministry that owns it; at that ministry,
+# the instance of the agency.
+PEER_ROLE_OWNER = "owner"
+PEER_ROLE_AGENCY = "agency"
 PEER_ROLES = (
     PEER_ROLE_COUNTERPART,
     PEER_ROLE_PARENT,
     PEER_ROLE_CHILD,
     PEER_ROLE_CORPUS,
+    PEER_ROLE_OWNER,
+    PEER_ROLE_AGENCY,
 )
+# The roles a cost item can be asked of or by: not a parent, child or corpus.
+PEER_COUNTERPARTY_ROLES = (PEER_ROLE_COUNTERPART, PEER_ROLE_OWNER, PEER_ROLE_AGENCY)
 
 OUTBOX_PENDING = "pending"
 OUTBOX_SENT = "sent"
@@ -133,6 +142,13 @@ class Peer(Base):
     # talks to peers marked so, an instance for real work never does.
     is_example: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=text("false")
+    )
+    # On an agency peer: the function that is responsible for the agency's
+    # continuity, as the organisation decree names it. Set by whoever leads
+    # the organisation, never by the beheerder; the bootstrap fills it while
+    # it is empty.
+    continuity_function: Mapped[str] = mapped_column(
+        String(300), default="", server_default=""
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

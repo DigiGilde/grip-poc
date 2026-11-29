@@ -1,7 +1,7 @@
 import { apiGet, apiPatch, apiPost } from '@/api/client';
 import type { RequestHeaders } from '@/api/client';
 
-export type PeerRole = 'counterpart' | 'parent' | 'child' | 'corpus';
+export type PeerRole = 'counterpart' | 'parent' | 'child' | 'owner' | 'agency' | 'corpus';
 
 export interface Peer {
   id: string;
@@ -75,6 +75,8 @@ export const ROLE_LABELS: Record<PeerRole, string> = {
   counterpart: 'Opdrachtgever of opdrachtnemer',
   parent: 'Moederinstantie',
   child: 'Dochterinstantie',
+  owner: 'Eigenaar',
+  agency: 'Agentschap',
   corpus: 'Corpus-systeem',
 };
 

@@ -18,6 +18,7 @@ De vertaling is omkeerbaar: elke term heeft precies een codenaam en andersom. Bi
 | `aantal` | `headcount` |
 | `aanvraag_id` | `request_id` |
 | `adres` | `address` |
+| `afgerond` | `completed_count` |
 | `afgesloten_op` | `closed_at` |
 | `afgesproken` | `agreed` |
 | `afgewezen_op` | `rejected_at` |
@@ -74,11 +75,13 @@ De vertaling is omkeerbaar: elke term heeft precies een codenaam en andersom. Bi
 | `kop` | `heading` |
 | `kostendekking` | `coverage` |
 | `kostenposten` | `cost_items` |
+| `lopend` | `running_count` |
 | `maand` | `month` |
 | `maandtarief` | `monthly_rate` |
 | `maandtarieven_per_jaar` | `monthly_rates_per_year` |
 | `maandtarieven_per_periode` | `monthly_rate_periods` |
 | `mediatype` | `media_type` |
+| `merk` | `brand` |
 | `met_kosten` | `with_costs` |
 | `mijlpalen` | `milestones` |
 | `momentopname` | `snapshot` |
@@ -106,12 +109,15 @@ De vertaling is omkeerbaar: elke term heeft precies een codenaam en andersom. Bi
 | `opgegeven_op` | `given_at` |
 | `organisatie` | `organisation` |
 | `peilmoment` | `as_of` |
+| `per_merk` | `per_brand` |
+| `per_opdrachtgever` | `per_client` |
 | `periode` | `period` |
 | `persoon` | `person` |
 | `plek` | `place` |
 | `positie` | `position` |
 | `postadres` | `postal_address` |
 | `postcode_plaats` | `postcode_city` |
+| `potentieel` | `potential_count` |
 | `profiel` | `profile` |
 | `prognose` | `forecast` |
 | `publicaties` | `publications` |
@@ -148,6 +154,7 @@ De vertaling is omkeerbaar: elke term heeft precies een codenaam en andersom. Bi
 | `volledig` | `complete` |
 | `voorwaarden` | `conditions` |
 | `vorm` | `form` |
+| `zonder_bedrag` | `without_amount_count` |
 
 ## Waarden van codelijsten
 
@@ -163,9 +170,11 @@ Veld `soort` (code: `kind`):
 
 | Contract | Code |
 |---|---|
+| `derden` | `third_party` |
 | `extern` | `external` |
 | `intern` | `internal` |
 | `ontvangen` | `actual` |
+| `overheid` | `government` |
 | `personeel` | `personnel` |
 | `vast` | `fixed` |
 | `verwacht` | `estimate` |
@@ -228,6 +237,7 @@ Veld `plek` (code: `place`):
 | `bedrag` | `money` |
 | `doorgifte-bemensing` | `handover-staffing` |
 | `doorgifte-capaciteit` | `handover-capacity` |
+| `doorgifte-eigenaar` | `owner-overview` |
 | `doorgifte-factuurgegevens` | `handover-billing-data` |
 | `doorgifte-kosten` | `handover-costs` |
 | `doorgifte-opdrachten` | `handover-assignments` |

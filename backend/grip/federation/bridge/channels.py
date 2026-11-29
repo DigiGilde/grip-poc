@@ -19,7 +19,7 @@ from grip.federation.contract_loader import SERVICE_OPDRACHTVERKEER
 from grip.federation.models import (
     OUTBOX_PENDING,
     OUTBOX_SENT,
-    PEER_ROLE_COUNTERPART,
+    PEER_COUNTERPARTY_ROLES,
     FederationOutbox,
     Peer,
 )
@@ -97,7 +97,7 @@ async def possible_executors(db: AsyncSession) -> set[UUID]:
     if not get_settings().INSTANCE_TOOI_URI:
         return set()
     peers = (
-        await db.execute(usable_peers().where(Peer.role == PEER_ROLE_COUNTERPART))
+        await db.execute(usable_peers().where(Peer.role.in_(PEER_COUNTERPARTY_ROLES)))
     ).scalars()
     bases = {
         normalize_uri(peer.base_uri)

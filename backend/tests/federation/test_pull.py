@@ -12,7 +12,7 @@ from grip.federation.contract_loader import (
     operations,
     validation_errors,
 )
-from grip.federation.models import PEER_ROLE_CORPUS, PEER_ROLE_PARENT
+from grip.federation.models import PEER_ROLE_CORPUS, PEER_ROLE_OWNER, PEER_ROLE_PARENT
 from grip.federation.problems import PROBLEM_MEDIA_TYPE, FederationProblem
 from grip.federation.registry import (
     register_inbound_handler,
@@ -42,6 +42,12 @@ PULLS = [
         "/v1/doorgifte/opdrachten",
         "handover-assignments",
         PEER_ROLE_PARENT,
+    ),
+    (
+        "getOwnerOverview",
+        "/v1/doorgifte/eigenaar",
+        "owner-overview",
+        PEER_ROLE_OWNER,
     ),
     (
         "getHandoverBillingData",

@@ -17,6 +17,7 @@ nodes, class A and the spending in totals.
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from datetime import UTC, date
 from decimal import Decimal
@@ -31,6 +32,7 @@ from grip.access import DataClass, Resource
 from grip.access.peer_deps import PeerAccess
 from grip.calc import CalcError, Month
 from grip.core import clock
+from grip.core.config import get_settings
 from grip.federation.bridge.access import peer_access, pull_context
 from grip.federation.bridge.organisations import (
     organisation_by_id,
@@ -41,6 +43,7 @@ from grip.federation.models import Peer
 from grip.federation.problems import FederationProblem
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.cost import CostItem
+from grip.models.organisation import Organisation
 from grip.models.person import Person
 from grip.models.person_details import PersonScale
 from grip.models.vacancy import Vacancy
@@ -49,13 +52,21 @@ from grip.repositories.domain import (
     CostRepository,
     MonthCloseRepository,
 )
-from grip.services import cost_references, month_close, pricing, requested_cost_items
+from grip.services import (
+    agency_overview,
+    cost_references,
+    month_close,
+    pricing,
+    requested_cost_items,
+)
 from grip.services.assignments import is_shared_with, mint_uri
 from grip.services.errors import DomainError
 from grip.services.phase import counterparty_status
 
 CURRENCY = "EUR"
 Answer = dict[str, Any] | None
+
+logger = logging.getLogger(__name__)
 
 
 def _money(cents: int) -> dict[str, Any]:
@@ -356,6 +367,20 @@ def _no_handover() -> FederationProblem:
     )
 
 
+async def _handover_entry(
+    db: AsyncSession, assignment: Assignment, overview: pricing.AssignmentOverview
+) -> dict[str, Any]:
+    return {
+        "assignment": await _assignment_body(db, assignment),
+        "quoted_amount": _money(assignment.quoted_amount_cents)
+        if assignment.quoted_amount_cents is not None
+        else None,
+        "budgeted": _money(overview.budgeted_cents),
+        "used": _money(overview.used_cents),
+        "available": _money(overview.available_cents),
+    }
+
+
 async def get_handover_assignments(
     db: AsyncSession,
     peer: Peer,
@@ -376,18 +401,96 @@ async def get_handover_assignments(
         except (CalcError, DomainError):
             # An assignment that cannot be priced is left out, not guessed.
             continue
-        results.append(
-            {
-                "assignment": await _assignment_body(db, assignment),
-                "quoted_amount": _money(assignment.quoted_amount_cents)
-                if assignment.quoted_amount_cents is not None
-                else None,
-                "budgeted": _money(overview.budgeted_cents),
-                "used": _money(overview.used_cents),
-                "available": _money(overview.available_cents),
-            }
-        )
+        results.append(await _handover_entry(db, assignment, overview))
     return {"as_of": _today(), "results": results}
+
+
+async def get_owner_overview(
+    db: AsyncSession,
+    peer: Peer,
+    parameters: dict[str, Any],  # noqa: ARG001 - the shape of a provider
+) -> Answer:
+    """The overview of this agency for its owner: own assignments and totals."""
+    if not await peer_access(db, peer).reads(
+        Resource.agency_totals(), DataClass.ASSIGNMENT_FINANCIAL, pull_context(peer)
+    ):
+        raise FederationProblem(
+            403, "Geen toegang", "Dit overzicht is alleen voor de eigenaar."
+        )
+    overview = await agency_overview.owner_overview(db, peer)
+    brands = [
+        (brand_reference, group)
+        for brand, group in overview.per_brand
+        if (brand_reference := await _brand_reference(db, brand)) is not None
+    ]
+    return {
+        "as_of": overview.as_of.isoformat(),
+        "custom": [
+            await _handover_entry(db, assignment, totals)
+            for assignment, totals in overview.own
+        ],
+        # Counts only: amounts in a second grouping would let a small brand
+        # follow from the difference.
+        "per_client": [
+            {"kind": group.key, **_group_counts(group)} for group in overview.per_client
+        ],
+        "per_brand": [
+            {
+                "brand": brand_reference,
+                **_group_counts(group),
+                **_group_amounts(group),
+            }
+            for brand_reference, group in brands
+        ],
+    }
+
+
+def _group_counts(group: agency_overview.GroupTotals) -> dict[str, Any]:
+    return {
+        "running_count": group.running,
+        "potential_count": group.potential,
+        "completed_count": group.done,
+        "without_amount_count": group.without_amount,
+    }
+
+
+def _group_amounts(group: agency_overview.GroupTotals) -> dict[str, Any]:
+    if group.budgeted_cents is None or group.used_cents is None:
+        return {}
+    return {
+        "budgeted": _money(group.budgeted_cents),
+        "used": _money(group.used_cents),
+    }
+
+
+async def _brand_reference(
+    db: AsyncSession, organisation: Organisation
+) -> dict[str, Any] | None:
+    """A brand as a reference; a unit without a TOOI URI takes the agency's.
+
+    None when no TOOI URI is found: a reference cannot go without one, and
+    one brand left out is better than no answer.
+    """
+    found = reference(organisation)
+    if found is not None:
+        return found
+    tooi_uri = get_settings().INSTANCE_TOOI_URI
+    if not tooi_uri and organisation.instance_uri is None:
+        # A unit hangs below the agency (``agency_overview._brands``).
+        agency = await organisation_by_id(db, organisation.parent_id)
+        tooi_uri = agency.tooi_uri if agency is not None else None
+    if not tooi_uri:
+        logger.warning(
+            "Brand %s left out of the owner overview: no TOOI URI", organisation.id
+        )
+        return None
+    result: dict[str, Any] = {
+        "tooi_uri": tooi_uri,
+        "name": organisation.name,
+    }
+    if organisation.unit_key:
+        result["unit_key"] = organisation.unit_key
+    return result
 
 
 async def get_handover_billing_data(
@@ -668,6 +771,7 @@ PROVIDERS = {
     "getBudgetUsage": get_budget_usage,
     "getBillingData": get_billing_data,
     "getHandoverAssignments": get_handover_assignments,
+    "getOwnerOverview": get_owner_overview,
     "getHandoverBillingData": get_handover_billing_data,
     "getHandoverStaffing": get_handover_staffing,
     "getHandoverCapacity": get_handover_capacity,

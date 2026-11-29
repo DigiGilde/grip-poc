@@ -28,13 +28,14 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 
 - De lijn in de voorbeelddata loopt van Anouk Aanvraag (afdelingshoofd) via Tess Teken (directeur) en Dorien Digitalisering (DG) naar Sanne Secretaris (SG). De bewindspersonen staan er niet in.
 - Grip voert het Mandaatbesluit BZK 2025 zelf uit, met Bijlage 1 en het ondermandaat ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md), [mandaten en RegelRecht](../mandaten.md)).
-- Het ministerie vraagt ODI om werk met de opdracht Uitvoering MOZa voorbeeld 2026; dat is de rol van beleidsverantwoordelijke. De rol van eigenaar staat niet in grip: BZK leest de begroting en de cijfers van ODI niet mee.
+- Het ministerie vraagt ODI om werk met de opdracht Uitvoering MOZa voorbeeld 2026; dat is de rol van beleidsverantwoordelijke.
+- Het ministerie is in grip ook de eigenaar van ODI ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)). Wie op de dag van lezen de functie plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk heeft, leest ODI onder Geld, Onderdelen: de opdrachten van BZK aan ODI per stuk, en de andere opdrachten van ODI in totalen per soort opdrachtgever en per merk. Begroting, tarieven, jaarplan en jaarrekening keurt de continuïteitsverantwoordelijke buiten grip goed. In de dataset `bzk` is dat Vera Vastgoed.
 
 ## Hoort bij
 
 - **Moeder:** geen moeder in de demo
 - **Dochters:** [MOZa voorbeeld](moza.md)
-- ODI voorbeeld hangt in het personaboek onder het ministerie, en BZK is in het echt de eigenaar van ODI. In grip is ODI geen dochter van BZK: het is opdrachtnemer.
+- **Agentschap:** [ODI voorbeeld](odi.md). ODI hangt in het personaboek onder het ministerie. In grip is ODI geen dochter van BZK maar een agentschap: BZK is de eigenaar ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 ## Koppelingen
 
@@ -48,10 +49,12 @@ Zo werkt het bij het echte ministerie, volgens vaste openbare stukken. De demo v
 - Onder Geld staat de rij Onderdelen. De pagina toont de opdrachten van MOZa met status, periode, begroot en uitgeput, en de totalen over de lopende opdrachten. Het ministerie haalt ze op als iemand de pagina opent en bewaart niets. Alleen wie alle cijfers leest (beheerder en lezer) ziet het. Gezien tussen lokale FSC-instanties ([ADR 0064](../adr/0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md)).
 - Het ministerie is ook opdrachtgever van MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent.
 
-**[ODI voorbeeld](odi.md): opdrachtgever of opdrachtnemer (`counterpart`)**
+**[ODI voorbeeld](odi.md): agentschap (`agency`)**
 
-- Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent.
-- De uitputting alleen als iemand erom vraagt en ODI de financiële inzage aanzet. De bootstrap zet die niet.
+- Het ministerie is opdrachtgever van Uitvoering MOZa voorbeeld 2026 en ziet de stand als iemand de opdracht opent. Een agentschap geldt ook als tegenpartij.
+- De uitputting als iemand erom vraagt. Als eigenaar leest het ministerie de bedragen van zijn eigen opdrachten aan ODI ook zonder financiële inzage.
+- De koppeling noemt de functie van de continuïteitsverantwoordelijke: plaatsvervangend directeur-generaal Vastgoed en Bedrijfsvoering Rijk. De bootstrap vult die in als de koppeling er nog geen heeft; daarna wijzigt alleen de eigenaar van de organisatie haar, niet de beheerder.
+- Onder Geld, Onderdelen staat ODI als eigen blok, met Van ons, Andere opdrachtgevers en Per merk. Het ministerie haalt het op als iemand de pagina opent en bewaart niets. Alleen de continuïteitsverantwoordelijke leest het; de beheerder en de lezers niet ([ADR 0066](../adr/0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md)).
 
 ## Wie werkt er
 

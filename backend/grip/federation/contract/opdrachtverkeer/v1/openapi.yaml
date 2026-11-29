@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: grip-opdrachtverkeer
-  version: 1.2.0
+  version: 1.3.0
   summary: Het verkeer tussen grip-instanties over aanvragen, offertes, akkoord, inzage, vacatures, kostenposten en doorgifte.
   description: |
     Elke grip-instantie biedt deze dienst aan achter de eigen FSC-inway, onder de dienstnaam
@@ -472,6 +472,23 @@ paths:
           content:
             application/json:
               schema: { $ref: "../../schemas/doorgifte-opdrachten.schema.json" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /doorgifte/eigenaar:
+    get:
+      operationId: getOwnerOverview
+      tags: [Doorgifte]
+      summary: Overzicht voor de eigenaar van een agentschap
+      description: De opdrachten waarvan de eigenaar de opdrachtgever is, per stuk, en van de andere opdrachten tellingen per soort opdrachtgever en per merk. Alleen een merk heeft bedragen; een klein merk niet.
+      x-grip-caller: owner
+      x-grip-data-class: [A, B]
+      responses:
+        "200":
+          description: Het overzicht van dit agentschap.
+          headers:
+            API-Version: { $ref: "#/components/headers/API-Version" }
+          content:
+            application/json:
+              schema: { $ref: "../../schemas/doorgifte-eigenaar.schema.json" }
         "403": { $ref: "#/components/responses/Forbidden" }
   /doorgifte/factuurgegevens:
     get:

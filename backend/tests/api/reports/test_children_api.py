@@ -212,7 +212,7 @@ async def test_no_children_is_an_empty_list(as_person, lezer, outway):
     response = await as_person(lezer).get(URL)
 
     assert response.status_code == 200
-    assert response.json() == {"children": []}
+    assert response.json() == {"children": [], "agencies": []}
     assert outway == []
 
 
@@ -538,7 +538,8 @@ async def test_without_class_b_there_are_no_amounts():
                 budgeted_cents=1_000_000,
                 used_cents=120_000,
             )
-        ]
+        ],
+        agencies=[],
     )
     for schema in (ChildAssignmentOut, ChildOut, ChildrenOut):
         assert unclassified_fields(schema) == []

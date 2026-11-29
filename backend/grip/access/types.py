@@ -117,6 +117,9 @@ class Action(StrEnum):
     # See the chains of mandate of a person: the person, who stands in one of
     # them, the owner of the organisation and the beheerder.
     READ_PERSON_MANDATE = "read_person_mandate"
+    # Name the function responsible for an agency's continuity on its peer:
+    # the owner of the organisation only, never the beheerder.
+    SET_CONTINUITY_FUNCTION = "set_continuity_function"
     # Decide on received quotes at all, for the navigation: a mandate that
     # reaches some amount, or without a regulation the right tekenbevoegde.
     DECIDE_RECEIVED_QUOTES = "decide_received_quotes"
@@ -188,6 +191,9 @@ class ResourceKind(StrEnum):
     # A child instance of this one, named by its FSC peer id in the property
     # ``peer_id``: what it hands over to its parent (ADR 0064).
     CHILD_INSTANCE = "child_instance"
+    # The totals an agency gives its owner over the assignments of its other
+    # clients (class B). Only the owner's peer reads them.
+    AGENCY_TOTALS = "agency_totals"
 
 
 class PeerRole(StrEnum):
@@ -195,6 +201,8 @@ class PeerRole(StrEnum):
     PARENT = "parent"
     CHILD = "child"
     CORPUS = "corpus"
+    OWNER = "owner"
+    AGENCY = "agency"
 
 
 class AssignmentRole(StrEnum):
@@ -311,6 +319,10 @@ class Resource:
     @classmethod
     def child_instance(cls, peer_id: str) -> Resource:
         return cls(ResourceKind.CHILD_INSTANCE, properties=(("peer_id", peer_id),))
+
+    @classmethod
+    def agency_totals(cls) -> Resource:
+        return cls(ResourceKind.AGENCY_TOTALS)
 
 
 @dataclass(frozen=True)

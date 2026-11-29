@@ -16,10 +16,15 @@ from sqlalchemy import ColumnElement, Select, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, aliased
 
-from grip.access.relations import Period, _overlaps, in_line_up_to_director
+from grip.access.relations import (
+    Period,
+    _overlaps,
+    continuity_key,
+    in_line_up_to_director,
+)
 from grip.access.types import AssignmentRole, PeerRole
 from grip.core import changes, clock
-from grip.federation.models import Peer
+from grip.federation.models import PEER_ROLE_AGENCY, Peer
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.assignment import AssignmentRole as AssignmentRoleRow
 from grip.models.cost import CostCoverage, CostItem
@@ -329,6 +334,27 @@ class SqlRelationSource:
             )
         )
 
+    async def is_continuity_title(self, title: str) -> bool:
+        key = continuity_key(title)
+        if key is None:
+            return False
+        functions: frozenset[str] = await self._once(
+            ("continuity_functions",), self._continuity_functions
+        )
+        return key in functions
+
+    async def _continuity_functions(self) -> frozenset[str]:
+        # Every agency peer, also an inactive one: who records the title stays
+        # the strictest answer.
+        rows = await self._db.scalars(
+            select(Peer.continuity_function).where(
+                Peer.role == PEER_ROLE_AGENCY, Peer.continuity_function != ""
+            )
+        )
+        return frozenset(
+            key for function in rows if (key := continuity_key(function)) is not None
+        )
+
     async def title_needs_owner(self, title: str) -> bool:
         from grip.mandates import service
 
@@ -507,6 +533,28 @@ class SqlRelationSource:
             return title
 
         return await in_line_up_to_director(person_id, owners, manager_of, title_on)
+
+    async def holds_continuity_function(
+        self, person_id: UUID, peer_id: str, day: date
+    ) -> bool:
+        # Imported here: the peer lookups pull in the web layer.
+        from grip.federation.peers import usable_peers
+
+        function = await self._db.scalar(
+            usable_peers()
+            .with_only_columns(Peer.continuity_function)
+            .where(Peer.peer_id == peer_id, Peer.role == PEER_ROLE_AGENCY)
+        )
+        key = continuity_key(function or "")
+        if key is None:
+            return False
+
+        async def held() -> str | None:
+            row = await FunctionTitleRepository(self._db).held_on(person_id, day)
+            return row.title if row is not None else None
+
+        title: str | None = await self._once(("title_on", person_id, day), held)
+        return title is not None and continuity_key(title) == key
 
     async def assignment_ids_for_person(
         self, person_id: UUID, today: date

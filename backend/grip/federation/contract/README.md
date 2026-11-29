@@ -66,7 +66,7 @@ per dienst een gebundeld `openapi.json`. Dat laatste is de vorm die een implemen
   De ontvanger controleert met de sleutels uit `GET /jwks` van de afzender.
 - **Gegevensklassen.** Elke operatie in `grip-opdrachtverkeer` draagt `x-grip-data-class`
   (A opdracht-basis, B opdracht-financieel, C bemensing) en `x-grip-caller` (de vereiste relatie
-  van de aanroeper: `opdrachtgever`, `opdrachtnemer`, `parent`, `corpus`, `peer`). De klassen D, E en F
+  van de aanroeper: `opdrachtgever`, `opdrachtnemer`, `parent`, `owner`, `corpus`, `peer`). De klassen D, E en F
   (tarief, kosten en KPI per persoon) komen in het contract niet voor. Namen van medewerkers
   staan alleen in `GET /doorgifte/bemensing`, voor de moederinstantie.
 - **Compatibiliteit.** Ontvangers negeren onbekende velden.
