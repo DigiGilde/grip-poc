@@ -1,13 +1,16 @@
 """The responsible colleague on a cost item, and no manual actual amount on it."""
 
 from datetime import date
+from uuid import uuid4
 
+import pytest
 from sqlalchemy import select
 
 from grip.models.audit_log import AuditLog
 from grip.models.cost import InvoiceLine
 from grip.models.purchase_invoice import PurchaseInvoice
 from grip.services import costs
+from grip.services.errors import DomainValidationError
 
 REFUSED = (
     "Deze kostenpost krijgt facturen. "
@@ -140,3 +143,37 @@ async def test_responsible_does_not_leak(client, world, as_person, db_session):
         assert "Olga Opdrachteigenaar" not in text
     as_person(world.lezer)
     assert (await client.get(f"/api/costs/{item.id}")).json()["responsible_name"]
+
+
+async def test_actual_amount_change_refused_with_responsible(
+    client, world, as_person, db_session
+):
+    item = await _item(db_session, world)
+    line = await costs.add_invoice_line(
+        db_session, item.id, kind="actual", amount_cents=5000, actor=world.beheerder
+    )
+    as_person(world.beheerder)
+    resp = await client.patch(
+        f"/api/costs/{item.id}", json={"responsible_id": str(world.owner.id)}
+    )
+    assert resp.status_code == 200
+    path = f"/api/costs/{item.id}/invoice-lines/{line.id}"
+    for change in ({"amount_cents": 6000}, {"period": "2026-04-01"}):
+        resp = await client.patch(path, json=change)
+        assert resp.status_code == 422
+        assert REFUSED in resp.text
+    resp = await client.patch(path, json={"description": "Toelichting"})
+    assert resp.status_code == 200
+    assert (await client.delete(path)).status_code == 200
+
+
+async def test_reference_refuses_a_responsible(db_session, world):
+    with pytest.raises(DomainValidationError, match="geen verantwoordelijke"):
+        await costs.create_cost_item(
+            db_session,
+            description="Zaal",
+            actor=world.beheerder,
+            executor_organisation_id=uuid4(),
+            responsible_id=world.owner.id,
+            require_connection=False,
+        )
