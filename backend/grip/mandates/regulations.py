@@ -1,4 +1,4 @@
-"""Mandate regulations as dated RegelRecht YAML files under ``backend/regels``."""
+"""Mandate regulations: dated RegelRecht YAML files in the regels folder."""
 
 from __future__ import annotations
 
@@ -7,7 +7,16 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-REGULATIONS_DIR = Path(__file__).resolve().parents[2] / "regels"
+from grip.core.config import get_settings
+
+
+def regulations_dir(configured: str) -> Path:
+    if configured:
+        return Path(configured)
+    return Path(__file__).resolve().parents[3] / "regels"
+
+
+REGULATIONS_DIR = regulations_dir(get_settings().REGULATIONS_DIR)
 
 
 @dataclass(frozen=True)

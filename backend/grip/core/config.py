@@ -123,6 +123,9 @@ class Settings(BaseSettings):
     # Path to the RegelRecht `evaluate` program; empty when there is none.
     # With REGELRECHT_REQUIRED the tests that need it fail instead of skipping.
     REGELRECHT_EVALUATE: str = ""
+    # The folder with the regulations (nl/<layer>/<regulation>/<date>.yaml).
+    # Empty: the regels folder in the root of the repository.
+    REGULATIONS_DIR: str = ""
     REGELRECHT_REQUIRED: bool = False
 
     # Database: either provide DATABASE_URL directly, or the individual

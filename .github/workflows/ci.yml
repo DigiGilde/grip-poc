@@ -84,7 +84,7 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import tomllib
-          pin = tomllib.load(open("backend/regels/engine.toml", "rb"))
+          pin = tomllib.load(open("backend/regelrecht.toml", "rb"))
           print("commit=" + pin["commit"])
           print("toolchain=" + pin["toolchain"])
           PY

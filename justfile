@@ -147,7 +147,7 @@ regelrecht:
         echo "cargo is missing. Install the Rust toolchain with rustup: https://rustup.rs" >&2
         exit 1
     fi
-    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regels/engine.toml", "rb"))["commit"])')
+    commit=$(uv run --project backend python -c 'import tomllib; print(tomllib.load(open("backend/regelrecht.toml", "rb"))["commit"])')
     out="$PWD/backend/.regelrecht/$commit"
     if [ ! -x "$out/evaluate" ]; then
         src="$out/src"

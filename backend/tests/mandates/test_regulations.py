@@ -56,3 +56,18 @@ def test_two_layers_with_the_same_id_is_an_error(tmp_path, monkeypatch):
     monkeypatch.setattr(regulations, "REGULATIONS_DIR", tmp_path)
     with pytest.raises(ValueError):
         regulations.versions("x")
+
+
+def test_regulations_dir_follows_the_setting(tmp_path, monkeypatch):
+    folder = tmp_path / "nl" / "wet" / "x"
+    folder.mkdir(parents=True)
+    (folder / "2025-07-01.yaml").write_text("a: 1\n", encoding="utf-8")
+    assert regulations.regulations_dir(str(tmp_path)) == tmp_path
+    configured = regulations.regulations_dir(str(tmp_path))
+    monkeypatch.setattr(regulations, "REGULATIONS_DIR", configured)
+    assert regulations.available() == ["x"]
+
+
+def test_default_is_regels_in_the_repo_root():
+    assert regulations.REGULATIONS_DIR.name == "regels"
+    assert (regulations.REGULATIONS_DIR.parent / "backend").is_dir()
