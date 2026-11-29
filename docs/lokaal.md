@@ -79,7 +79,7 @@ De voorbeeldgegevens zetten per voorbeeldinstantie zelf een eerste eigenaar en l
 just eigenaar <e-mailadres> directeur-generaal
 ```
 
-De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe en stelt een versie van de regeling vast. Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
+De persoon moet bestaan en de functie moet de gekozen regeling laten vaststellen (`mag_vaststellen`). Het commando weigert met een regel in het Nederlands en een afsluitcode ongelijk aan nul als er al een eigenaar is, als er geen regeling is gekozen of als de regeling niet te lezen is. Daarna kent de eigenaar het recht HR toe op de pagina van een persoon (Leg een verandering vast, Krijgt een recht in grip). Een versie van de regeling vaststellen kan nog niet op een scherm, alleen via de API: `POST /api/instance-settings/mandate-regulation/adoptions` met `version` en `effective_from`, als de eigenaar. Het commando heeft de RegelRecht-engine nodig (`just regelrecht`, of `REGELRECHT_EVALUATE`).
 
 ## Inloggen via de lokale Keycloak
 

@@ -68,7 +68,7 @@ Een verklaring op een recht of een uitnodiging heeft deze vier laatste velden ni
 Het commando zegt het zelf, per bundel. De vaste punten:
 
 - **De sleutel van de instantie is niet aan een organisatie gebonden.** De instantie heeft hem zelf gemaakt.
-- **Het mandaat.** De verklaring noemt het recht, de uitnodiging of het mandaat waarop grip zich baseerde. Bij een recht of een uitnodiging ligt buiten grip vast of de persoon namens de organisatie mocht beslissen. Bij een mandaat (hieronder) volgt het uit de regeling en de functie, maar beide zijn door de instantie zelf vastgelegd: dat de vaststelling en de functie kloppen, bewijst de bundel niet.
+- **Het mandaat.** De verklaring noemt het recht, de uitnodiging of het mandaat waarop grip zich baseerde. Bij een recht of een uitnodiging ligt buiten grip vast of de persoon namens de organisatie mocht beslissen. Bij een mandaat (zie [Een besluit op een mandaat](#een-besluit-op-een-mandaat)) volgt het uit de regeling en de functie, maar beide zijn door de instantie zelf vastgelegd: dat de vaststelling en de functie kloppen, bewijst de bundel niet.
 - **De tijd, zonder tijdstempelautoriteit.** Dan is het de klok van de instantie die het besluit vastlegde.
 - **Opnieuw inloggen achter een doorgevende provider.** Meldt de provider de persoon door aan een andere partij, zoals SSO Rijk, dan zegt het tijdstip van aanmelden iets over de sessie bij de provider waar grip mee praat.
 - **De sleutels van de provider**, zolang ze niet met `--online` zijn vergeleken of op een andere manier zijn vastgesteld.

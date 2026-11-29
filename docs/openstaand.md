@@ -45,6 +45,9 @@ Beslissingen over wat grip moet doen.
 | Het Grist-document | De import wacht op een download van het document | [import-grist.md](import-grist.md) |
 | Keuzes voor Wies | Of de privacyverklaring van Wies de uitwisseling met grip noemt, welk merk collega's uit grip krijgen, wie als actief telt, en hoe vaak er wordt gesynchroniseerd | [wies.md](wies.md) |
 | Bestaande interne opdrachten | Een interne opdracht krijgt nu taken ("Maak de begroting", "Start de opdracht"). Bestaande concepten tonen die vanaf de volgende beoordeling | [werkstromen.md](werkstromen.md) |
+| Een scherm om een mandaatregeling vast te stellen | De eigenaar van de organisatie stelt een versie van de mandaatregeling nu alleen via de API vast. Hoort daar een scherm bij, en waar? | ADR 0063, [toegang.md](toegang.md) |
+| Een offerte van nul euro | Zodra een mandaatregeling geldt, kan niemand een ontvangen offerte van € 0 aanvaarden: het mandaat geldt dan als niet te controleren, en het scherm zegt dat het mandaat nu niet te controleren is. Dat misleidt. Hoe hoort zo'n offerte te lopen? | ADR 0063 |
+| Functies als vrije tekst | HR typt de functie van een persoon. Alleen een functie die precies zo in de mandaatregeling staat, geeft een mandaat. De functies uit de regeling aanbieden is een latere verbetering | ADR 0063 |
 | Een lijst-inzage en de persoon zelf | Het bekijken van een lijst met mensen wordt als een gebeurtenis vastgelegd en is alleen voor de beheerder zichtbaar. Een persoon ziet het niet onder "wie las mijn gegevens" | [gebeurtenissen.md](gebeurtenissen.md) |
 
 ## HR
