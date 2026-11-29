@@ -196,7 +196,8 @@ export function detail(event: HistoryEvent): string {
     .filter((text): text is string => text !== null);
   if (event.subject_kind === 'person_scale' && from?.visible && parts.length > 0) {
     const when = valueText('valid_from', from.new);
-    if (when) parts[parts.length - 1] += ` per ${when}`;
+    const last = parts.length - 1;
+    if (when) parts[last] = `${parts[last] ?? ''} per ${when}`;
   }
   const payload = event.payload ?? {};
   for (const field of ['new_status', 'reason']) {

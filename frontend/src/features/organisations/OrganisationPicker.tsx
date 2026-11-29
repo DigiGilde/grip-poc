@@ -279,7 +279,7 @@ export function OrganisationPicker({
   // The organisation behind `value`: what the user just picked, or fetched
   // when the form opens on a record that already has one.
   const [picked, setPicked] = useState<Organisation | null>(null);
-  const known = picked && picked.id === value ? picked : null;
+  const known = picked?.id === value ? picked : null;
   const fetched = useQuery({
     queryKey: organisationKeys.one(value ?? ''),
     queryFn: () => fetchOrganisation(value ?? ''),

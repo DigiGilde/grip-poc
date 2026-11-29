@@ -131,8 +131,10 @@ export function MonthColumns({ title, months, series, formatValue, reference }: 
           ))}
         </ul>
       )}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions -- the chart is one tab stop; the arrow keys move between months */}
       <div
         role="group"
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- see above
         tabIndex={0}
         aria-labelledby={titleId}
         aria-describedby={helpId}

@@ -67,7 +67,7 @@ export function HireSheet({ vacancy, open, onClose }: SheetProps) {
   // A vacancy for a known candidate proposes that person, so the name is entered once.
   const [personId, setPersonId] = useState(vacancy.candidate_person_id ?? NEW_COLLEAGUE);
   const [name, setName] = useState('');
-  const [start, setStart] = useState(vacancy.start_date ?? todayIso());
+  const [start, setStart] = useState(() => vacancy.start_date ?? todayIso());
   const [plan, setPlan] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
   const change = useHireChange(

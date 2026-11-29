@@ -340,7 +340,7 @@ export function QuoteDraftPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['quotes'] });
       await queryClient.invalidateQueries({ queryKey: ['assignments'] });
-      navigate(assignmentPartPath(assignmentId, 'quote'));
+      void navigate(assignmentPartPath(assignmentId, 'quote'));
     },
     onError: (failure) => setError(errorMessage(failure)),
   });

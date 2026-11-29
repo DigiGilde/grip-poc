@@ -220,7 +220,7 @@ export function OccupancyBlock({
       ? { personId: person.person_id, month: view.month }
       : null;
   }, [persons, view.month]);
-  const selected = picked && picked.view === viewKey ? picked.cell : fromAddress;
+  const selected = picked?.view === viewKey ? picked.cell : fromAddress;
   const setSelected = (cell: CellRef | null) => setPicked({ view: viewKey, cell });
 
   const selectedPerson = selected
@@ -247,7 +247,7 @@ export function OccupancyBlock({
               key={tile.key}
               tile={tile}
               to={tile.target ? view.searchFor(tile.target) : null}
-              current={tile.target !== undefined && tile.target.show === view.show}
+              current={tile.target?.show === view.show}
               onFollow={() => {
                 // A figure that points at a month also moves the keyboard there.
                 if (tile.target?.month) setFocusRequest((request) => request + 1);

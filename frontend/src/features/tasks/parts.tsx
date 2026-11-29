@@ -265,7 +265,7 @@ export function TaskSheet({ taskId, onClose }: TaskSheetProps) {
                           appearance="primary"
                           onClick={() => {
                             onClose();
-                            navigate(href);
+                            void navigate(href);
                           }}
                         />
                       </nldd-button-group>

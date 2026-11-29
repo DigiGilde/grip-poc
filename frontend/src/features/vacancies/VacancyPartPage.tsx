@@ -19,7 +19,7 @@ export function StepButton({ step }: { step: VacancyStep }) {
     <Button
       text={step.text}
       appearance="primary"
-      onClick={() => (step.sheet ? openSheet(step.sheet) : navigate(step.href))}
+      onClick={() => (step.sheet ? openSheet(step.sheet) : void navigate(step.href))}
     />
   );
 }
@@ -72,7 +72,7 @@ export function VacancyPartPage({ part, kind, spacing, action, children }: Vacan
         })),
       }}
     >
-      <PrimaryTakenContext.Provider value={step !== null}>{children}</PrimaryTakenContext.Provider>
+      <PrimaryTakenContext value={step !== null}>{children}</PrimaryTakenContext>
     </Page>
   );
 }

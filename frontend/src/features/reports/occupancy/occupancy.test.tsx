@@ -243,7 +243,7 @@ describe('Heatmap', () => {
             'oktober',
             'november',
             'december',
-          ][index] + ' 2026',
+          ][index]! + ' 2026',
       ),
       'Gemiddeld',
     ]);

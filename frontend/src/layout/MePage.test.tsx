@@ -25,11 +25,11 @@ function renderMe({ example }: { example: boolean }) {
   queryClient.setQueryData(['example-persons'], []);
   return render(
     <QueryClientProvider client={queryClient}>
-      <AuthContext.Provider value={{ state: AUTHENTICATED, login: () => {}, logout: () => {} }}>
+      <AuthContext value={{ state: AUTHENTICATED, login: () => {}, logout: () => {} }}>
         <MemoryRouter>
           <MePage />
         </MemoryRouter>
-      </AuthContext.Provider>
+      </AuthContext>
     </QueryClientProvider>,
   );
 }

@@ -293,7 +293,7 @@ function Team() {
                 slot="actions"
                 appearance="primary"
                 text="Maak de begroting"
-                onClick={() => navigate(assignmentPartPath(assignment.id, 'budget'))}
+                onClick={() => void navigate(assignmentPartPath(assignment.id, 'budget'))}
               />
             )}
           </nldd-inline-dialog>

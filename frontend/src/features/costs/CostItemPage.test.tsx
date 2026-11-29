@@ -191,7 +191,7 @@ const plain = (text: string | null | undefined) => (text ?? '').replace(/\u00a0/
 const button = (root: ParentNode, text: string) =>
   [...root.querySelectorAll('nldd-button')].find((el) => el.getAttribute('text') === text);
 
-const openSheet = () => document.body.querySelector('nldd-sheet[open]') as HTMLElement | null;
+const openSheet = () => document.body.querySelector<HTMLElement>('nldd-sheet[open]');
 
 describe('CostItemPage', () => {
   it('leads with three figures and says the variance in words', async () => {

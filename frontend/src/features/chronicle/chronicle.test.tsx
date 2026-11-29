@@ -324,7 +324,7 @@ let navigateTo: (path: string) => void = () => {};
 function HoldNavigate() {
   const navigate = useNavigate();
   useEffect(() => {
-    navigateTo = navigate;
+    navigateTo = (path) => void navigate(path);
   }, [navigate]);
   return null;
 }

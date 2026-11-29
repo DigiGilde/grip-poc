@@ -157,9 +157,9 @@ async function renderTab({
     },
   });
   const page = shell ? (
-    <AssignmentShellContext.Provider value={shell}>
+    <AssignmentShellContext value={shell}>
       <QuotePage />
-    </AssignmentShellContext.Provider>
+    </AssignmentShellContext>
   ) : (
     <QuotePage />
   );
@@ -1199,11 +1199,11 @@ describe('QuotePage on an assignment this instance asked for', () => {
       course: null,
     };
     const view = renderApp(
-      <AssignmentFrameContext.Provider value={frame}>
+      <AssignmentFrameContext value={frame}>
         <Routes>
           <Route path="/opdrachten/:assignmentId/offerte" element={<QuotePage />} />
         </Routes>
-      </AssignmentFrameContext.Provider>,
+      </AssignmentFrameContext>,
       { path: '/opdrachten/a-1/offerte' },
     );
     await waitFor(() =>

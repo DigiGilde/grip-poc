@@ -37,7 +37,7 @@ import {
   fetchTextWork,
   proposePassage,
   saveVersion,
-  useStandardText as startFromStandardText,
+  startFromStandardText,
   type VacancyTextWork,
 } from './textWorkApi';
 
@@ -114,7 +114,7 @@ export function VacancyTextPage() {
   if (body === null && work.data) {
     const kept = readSafe(vacancyId);
     const start = latest?.body ?? '';
-    if (kept && kept.body.trim() && kept.body !== start) {
+    if (kept?.body.trim() && kept.body !== start) {
       setBody(kept.body);
       setBasedOn(kept.basedOn);
       setRestored(true);
@@ -132,7 +132,7 @@ export function VacancyTextPage() {
       queryClient.setQueryData(TEXT_WORK_KEY(vacancyId), saved);
       void queryClient.invalidateQueries({ queryKey: VACANCY_KEYS.detail(vacancyId) });
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      navigate(back);
+      void navigate(back);
     },
     onError: (error) => {
       // Someone else saved in between: fetch their version to show beside this one.

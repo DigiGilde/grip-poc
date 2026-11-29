@@ -332,7 +332,7 @@ export function InvoiceSheet({ item, target, onClose }: InvoiceSheetProps) {
   // A new invoice that was saved while one of its files was not: the sheet
   // goes on with that invoice, so a second try does not make it twice.
   const [created, setCreated] = useState<{ for: InvoiceTarget; lineId: string } | null>(null);
-  const createdId = created && created.for === sheet.shown ? created.lineId : null;
+  const createdId = created?.for === sheet.shown ? created.lineId : null;
   // The line as it is now, so an attachment that was added or removed shows.
   const line = find(createdId ?? sheet.shown?.lineId ?? null);
   const form = sheet.form;

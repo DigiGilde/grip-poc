@@ -37,10 +37,10 @@ describe('MonthColumns', () => {
 
   it('has a legend for two series and none for one', () => {
     const two = renderChart();
-    expect(two.getByRole('list', { name: 'Legenda' })).toHaveTextContent('GerealiseerdPrognose');
+    expect(screen.getByRole('list', { name: 'Legenda' })).toHaveTextContent('GerealiseerdPrognose');
     two.unmount();
-    const one = renderChart([SERIES[0]!]);
-    expect(one.queryByRole('list', { name: 'Legenda' })).not.toBeInTheDocument();
+    renderChart([SERIES[0]!]);
+    expect(screen.queryByRole('list', { name: 'Legenda' })).not.toBeInTheDocument();
   });
 
   it('shows and announces the values of the month the arrow keys reach', () => {

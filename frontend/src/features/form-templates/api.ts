@@ -1,6 +1,13 @@
 /** Form templates and the language model configuration. Beheerder only. */
-import { ApiError, apiGet, apiPost, apiPut, getCsrfToken, type ProblemDetails } from '@/api/client';
-import type { RequestHeaders } from '@/api/client';
+import {
+  ApiError,
+  apiGet,
+  apiPost,
+  apiPut,
+  getCsrfToken,
+  type ProblemDetails,
+  type RequestHeaders,
+} from '@/api/client';
 
 export interface FormTemplate {
   id: string;

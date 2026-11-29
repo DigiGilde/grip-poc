@@ -203,11 +203,11 @@ function renderTab(
     ...replies,
   });
   const view = renderApp(
-    <AssignmentShellContext.Provider value={shell}>
+    <AssignmentShellContext value={shell}>
       <Routes>
         <Route path="/opdrachten/:assignmentId/afsluiten" element={<MonthClosePage />} />
       </Routes>
-    </AssignmentShellContext.Provider>,
+    </AssignmentShellContext>,
     { path },
   );
   return { ...api, container: view.container };
@@ -337,11 +337,11 @@ function renderInShell(
     '/api/assignments/a-1/financial?year=all': { key_figures: { ...KEY_FIGURES, ...figures } },
   });
   const view = renderApp(
-    <AssignmentShellContext.Provider value={shell}>
+    <AssignmentShellContext value={shell}>
       <Routes>
         <Route path="/opdrachten/:assignmentId/afsluiten" element={<MonthClosePage />} />
       </Routes>
-    </AssignmentShellContext.Provider>,
+    </AssignmentShellContext>,
     { path: '/opdrachten/a-1/afsluiten' },
   );
   return { ...api, container: view.container };
@@ -413,11 +413,11 @@ describe('where delivery and invoicing stand', () => {
         'POST /api/assignments/a-1/months/2026-07/close': { ...OPEN_MONTH, closed: true },
       });
       renderApp(
-        <AssignmentShellContext.Provider value={external}>
+        <AssignmentShellContext value={external}>
           <Routes>
             <Route path="/opdrachten/:assignmentId/afsluiten" element={<MonthClosePage />} />
           </Routes>
-        </AssignmentShellContext.Provider>,
+        </AssignmentShellContext>,
         { path: '/opdrachten/a-1/afsluiten?maand=2026-07' },
       );
       return api;
@@ -661,11 +661,11 @@ describe('MonthClosePage', () => {
       '/api/assignments/a-1/billing-status': NO_INVOICES,
     });
     const { container } = renderApp(
-      <PrimaryTakenContext.Provider value={true}>
+      <PrimaryTakenContext value={true}>
         <Routes>
           <Route path="/opdrachten/:assignmentId/afsluiten" element={<MonthClosePage />} />
         </Routes>
-      </PrimaryTakenContext.Provider>,
+      </PrimaryTakenContext>,
       { path: '/opdrachten/a-1/afsluiten' },
     );
     await waitFor(() => expect(container.querySelector('nldd-table')).not.toBeNull());

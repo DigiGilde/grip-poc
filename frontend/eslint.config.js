@@ -57,7 +57,19 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowConstantExport: true,
+          // Dev-only switches that export their hook next to the component.
+          allowExportNames: [
+            'useViewingAs',
+            'useCanSwitchDevPerson',
+            'useExampleVisit',
+            'useCanSwitchExamplePerson',
+          ],
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -74,10 +86,17 @@ export default tseslint.config(
       // `() => {}` is the deliberate no-op default for optional callbacks.
       '@typescript-eslint/no-empty-function': ['error', { allow: ['arrowFunctions'] }],
       // `name || 'fallback'` deliberately treats an empty string, 0 or false as absent.
-      '@typescript-eslint/prefer-nullish-coalescing': ['error', { ignorePrimitives: true }],
+      // `(a || b) && c` is a truthiness test, not a fallback.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: true, ignoreMixedLogicalExpressions: true },
+      ],
       // The types describe API responses and nldd event details; the checks
       // against data that does not match them are deliberate defence.
       '@typescript-eslint/no-unnecessary-condition': 'off',
+      '@typescript-eslint/no-unnecessary-type-conversion': 'off',
+      // With noUncheckedIndexedAccess, `!` marks an index the code has just checked.
+      '@typescript-eslint/no-non-null-assertion': 'off',
       // String(x) deliberately coerces untyped nldd event values and fetch
       // inputs; objects in template literals stay caught by restrict-template-expressions.
       '@typescript-eslint/no-base-to-string': 'off',
@@ -93,6 +112,9 @@ export default tseslint.config(
       'import-x/no-extraneous-dependencies': 'error',
       'import-x/no-mutable-exports': 'error',
       'import-x/first': 'error',
+      // Rows from server data without an id of their own, and runs of rich
+      // text that never reorder, are keyed by position on purpose.
+      '@eslint-react/no-array-index-key': 'off',
       // Refs are named for what they hold (`heading`, `saved`), not with a Ref suffix.
       '@eslint-react/naming-convention-ref-name': 'off',
       // A boolean expression passed straight to a boolean attribute of an
@@ -133,11 +155,16 @@ export default tseslint.config(
       'jest-dom/prefer-to-have-text-content': 'off',
       // The value of an unregistered nldd-* field is an attribute, not a property.
       'jest-dom/prefer-to-have-value': 'off',
-      // A fixture that is missing should fail the test, which `!` does.
-      '@typescript-eslint/no-non-null-assertion': 'off',
+      // setup.ts cleans up explicitly, and a test may unmount to render again.
+      'testing-library/no-manual-cleanup': 'off',
       // Fetch mocks are async so they return a Promise, like fetch.
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/no-empty-function': 'off',
+      // The guard tests assert through a helper.
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expectOnly', 'expectWithin'] },
+      ],
     },
   },
 );

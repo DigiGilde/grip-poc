@@ -4,11 +4,11 @@
  * that loops over such a list reads it through this, and treats "not for
  * you" the same as "none".
  */
-export function withLists<T extends object, K extends keyof T>(value: T, ...keys: K[]): T {
+export function withLists<T extends object>(value: T, ...keys: (keyof T)[]): T {
   const result = { ...value };
   for (const key of keys) {
     if (result[key] === undefined || result[key] === null) {
-      (result as Record<K, unknown>)[key] = [];
+      (result as Record<keyof T, unknown>)[key] = [];
     }
   }
   return result;

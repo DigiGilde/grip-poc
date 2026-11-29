@@ -98,7 +98,7 @@ export async function fetchUpdates(
 }
 
 /** The reader has looked: nothing that is there now is new any more. */
-export const markUpdatesSeen = () => apiPost<void>('/api/updates/seen');
+export const markUpdatesSeen = (): Promise<void> => apiPost('/api/updates/seen');
 
 export interface UpdateOption {
   id: string;
@@ -177,7 +177,7 @@ export function byDay(items: readonly UpdateItem[]): UpdateDay[] {
   const days: UpdateDay[] = [];
   for (const item of items) {
     const last = days[days.length - 1];
-    if (last && last.day === item.day) last.items.push(item);
+    if (last?.day === item.day) last.items.push(item);
     else days.push({ day: item.day, items: [item] });
   }
   return days;
