@@ -23,6 +23,10 @@ export interface MandateAdoption {
 }
 
 export interface MandateSource {
+  /** The regulation the publication belongs to. */
+  regulation: string;
+  /** The link text; `title` adds the regulation to it. */
+  label: string;
   title: string;
   url: string;
 }
@@ -117,10 +121,28 @@ export interface MandateChain {
   maximum_cents: number | null;
 }
 
+/** A sub-mandate of the person, not withdrawn, that no chain runs through today. */
+export interface SubMandateOutsideChain {
+  sub_mandate_id: string;
+  giver_name: string;
+  giver_function: string;
+  receiver_function: string;
+  organisation_part: string;
+  /** Null: the most the decree and the giver's chain allow. */
+  maximum_cents: number | null;
+  effective_from: string;
+  /** upcoming: it goes in later; broken: its chain no longer holds. */
+  reason: 'upcoming' | 'broken';
+  may_withdraw: boolean;
+}
+
 export interface PersonMandate {
   chains: MandateChain[];
+  outside_chains: SubMandateOutsideChain[];
   /** Whether the reader may give this person a sub-mandate. */
   may_grant: boolean;
+  /** Whether the reader may name another giver than himself: the owner. */
+  may_choose_giver: boolean;
 }
 
 export interface SubMandateInput {

@@ -1,7 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, TEST_PERSON } from '@/test/utils';
-import type { PersonMandate, PersonMandateLink } from './api';
+import type { PersonMandate, PersonMandateLink, SubMandateOutsideChain } from './api';
 import { PersonMandateSection } from './PersonMandateSection';
 
 const DECREE: PersonMandateLink = {
@@ -32,7 +32,37 @@ const SUB: PersonMandateLink = {
 
 const MANDATE: PersonMandate = {
   chains: [{ links: [DECREE, SUB], maximum_cents: 200_000_000 }],
+  outside_chains: [],
   may_grant: true,
+  may_choose_giver: true,
+};
+
+const NONE: PersonMandate = {
+  chains: [],
+  outside_chains: [],
+  may_grant: false,
+  may_choose_giver: false,
+};
+
+const UPCOMING: SubMandateOutsideChain = {
+  sub_mandate_id: 's-2',
+  giver_name: 'Dirk Directeur',
+  giver_function: 'directeur',
+  receiver_function: 'afdelingshoofd',
+  organisation_part: 'ODI',
+  maximum_cents: 2_500_000,
+  effective_from: '2099-03-01',
+  reason: 'upcoming',
+  may_withdraw: true,
+};
+
+const BROKEN: SubMandateOutsideChain = {
+  ...UPCOMING,
+  sub_mandate_id: 's-3',
+  maximum_cents: null,
+  effective_from: '2025-09-01',
+  reason: 'broken',
+  may_withdraw: false,
 };
 
 const PEOPLE = {
@@ -110,18 +140,78 @@ describe('the mandate of a person', () => {
     expect(cellsOf(container, 'Keten van Rik Medewerker')).toEqual([
       'Functie',
       'Persoon',
-      'Tot',
       'Sinds',
+      'Tot',
       'Directeur',
       'Dirk Directeur',
-      '€ 2.000.000',
       '1 jul 2025',
+      '€ 2.000.000',
       'Afdelingshoofd',
       'Rik Medewerker',
-      'Geen maximum in het besluit',
       '1 feb 2026',
+      'Geen maximum in het besluit',
     ]);
     expect(button(container, 'Ondermandaat geven')).toBeNull();
+    expect(
+      container.querySelector('nldd-title[text="Nog niet of niet meer in een keten"]'),
+    ).toBeNull();
+  });
+
+  it('lists the sub-mandates outside a chain, with Trek in where the answer allows', async () => {
+    const calls = stubApi({
+      'GET /api/people/p-1/mandate': {
+        body: { ...NONE, outside_chains: [UPCOMING, BROKEN] },
+      },
+      'POST /api/sub-mandates/s-2/withdrawal': { status: 200 },
+    });
+    const container = render();
+    await waitFor(() =>
+      expect(
+        container.querySelector('nldd-title[text="Nog niet of niet meer in een keten"]'),
+      ).not.toBeNull(),
+    );
+    const table = 'Ondermandaten van Rik Medewerker buiten een keten';
+    expect(cellsOf(container, table)).toEqual([
+      'Functie',
+      'Gever',
+      'Tot',
+      'Afdelingshoofd',
+      'Dirk Directeur',
+      '€ 25.000',
+      'Afdelingshoofd',
+      'Dirk Directeur',
+      'Zoveel als de gever mag',
+    ]);
+    const supporting = [
+      ...container.querySelectorAll(`nldd-table[accessible-label="${table}"] nldd-text-cell`),
+    ]
+      .map((cell) => plain(cell.getAttribute('supporting-text')))
+      .filter(Boolean);
+    expect(supporting).toEqual([
+      'Gaat in op 1 mrt 2099',
+      'Directeur',
+      'Keten is verbroken',
+      'Directeur',
+    ]);
+    const withdraw = [...container.querySelectorAll('nldd-icon-button')].filter((el) =>
+      el.getAttribute('accessible-label')?.startsWith('Trek in '),
+    );
+    expect(withdraw).toHaveLength(1);
+    fireEvent.click(withdraw[0] as Element);
+    const sheet = sheetOf('Ondermandaat intrekken');
+    await waitFor(() => expect(sheet.hasAttribute('open')).toBe(true));
+    // One that goes in later is withdrawn from the day it goes in, at the earliest.
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')).toEqual({
+        method: 'POST',
+        path: '/api/sub-mandates/s-2/withdrawal',
+        body: { on: '2099-03-01' },
+      }),
+    );
   });
 
   it('offers Ondermandaat geven only when the answer allows it', async () => {
@@ -143,7 +233,7 @@ describe('the mandate of a person', () => {
   });
 
   it('leaves the section out without chains and without the right to give one', async () => {
-    stubApi({ 'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: false } } });
+    stubApi({ 'GET /api/people/p-1/mandate': { body: NONE } });
     const container = render();
     await waitFor(() => expect(container.querySelector('nldd-title')).toBeNull());
     expect(plain(container.textContent)).toBe('');
@@ -172,9 +262,11 @@ describe('the mandate of a person', () => {
 
   it('gives a sub-mandate with what was filled in and refetches after an empty answer', async () => {
     const calls = stubApi({
-      'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: true } },
+      'GET /api/people/p-1/mandate': {
+        body: { ...NONE, may_grant: true, may_choose_giver: true },
+      },
       'GET /api/people/p-3/mandate': {
-        body: { chains: [{ links: [DECREE], maximum_cents: 200_000_000 }], may_grant: false },
+        body: { ...NONE, chains: [{ links: [DECREE], maximum_cents: 200_000_000 }] },
       },
       'GET /api/people': { body: PEOPLE },
       'POST /api/people/p-1/sub-mandates': { status: 201 },
@@ -230,10 +322,47 @@ describe('the mandate of a person', () => {
     );
   });
 
+  it('gives as the reader without a Gever to choose unless the answer allows it', async () => {
+    const calls = stubApi({
+      'GET /api/people/p-1/mandate': { body: { ...NONE, may_grant: true } },
+      'GET /api/people/p-3/mandate': {
+        body: { ...NONE, chains: [{ links: [DECREE], maximum_cents: 200_000_000 }] },
+      },
+      'GET /api/people': { body: PEOPLE },
+      'POST /api/people/p-1/sub-mandates': { status: 201 },
+    });
+    const container = render();
+    await waitFor(() => expect(button(container, 'Ondermandaat geven')).not.toBeNull());
+    fireEvent.click(button(container, 'Ondermandaat geven')!);
+    const sheet = sheetOf('Ondermandaat geven aan Rik Medewerker');
+    await waitFor(() =>
+      expect(
+        sheet
+          .querySelector('nldd-form-field[label="Functie van de gever"] nldd-text-field')
+          ?.getAttribute('value'),
+      ).toBe('directeur'),
+    );
+    expect(sheet.querySelector('nldd-form-field[label="Gever"]')).toBeNull();
+    expect(calls.some((c) => c.path === '/api/people')).toBe(false);
+    input(sheet, 'Functie van de ontvanger', 'afdelingshoofd');
+    input(sheet, 'Kenmerk van het besluit', 'BZK-2026-2');
+    fireEvent(
+      sheet.querySelector('nldd-form') as HTMLElement,
+      new Event('submit', { cancelable: true }),
+    );
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+        giver_id: 'p-3',
+        giver_function: 'directeur',
+        receiver_function: 'afdelingshoofd',
+      }),
+    );
+  });
+
   it('checks on save and shows the refusal of the server', async () => {
     stubApi({
-      'GET /api/people/p-1/mandate': { body: { chains: [], may_grant: true } },
-      'GET /api/people/p-3/mandate': { body: { chains: [], may_grant: false } },
+      'GET /api/people/p-1/mandate': { body: { ...NONE, may_grant: true } },
+      'GET /api/people/p-3/mandate': { body: NONE },
       'GET /api/people': { body: PEOPLE },
       'POST /api/people/p-1/sub-mandates': {
         status: 422,

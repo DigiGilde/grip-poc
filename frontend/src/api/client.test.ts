@@ -100,12 +100,7 @@ describe('api client', () => {
   it('turns a problem+json response into an ApiError with the problem details', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(
-        {
-          type: 'about:blank',
-          title: 'Forbidden',
-          status: 403,
-          detail: 'Geen toegang tot deze opdracht.',
-        },
+        { type: 'about:blank', title: 'Forbidden', status: 403, detail: 'Geen toegang tot deze opdracht.' },
         { status: 403, contentType: 'application/problem+json' },
       ),
     );
@@ -146,9 +141,7 @@ describe('api client', () => {
   });
 
   it('gives status-specific messages when the body says nothing', () => {
-    expect(errorMessage(new ApiError(401, 'Unauthorized', '', null))).toBe(
-      'Je bent niet ingelogd.',
-    );
+    expect(errorMessage(new ApiError(401, 'Unauthorized', '', null))).toBe('Je bent niet ingelogd.');
     expect(errorMessage(new ApiError(403, 'Forbidden', '', null))).toBe(
       'Je hebt geen toegang tot deze gegevens.',
     );

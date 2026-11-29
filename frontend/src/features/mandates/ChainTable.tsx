@@ -5,7 +5,7 @@ import { functionText, maximumText, type MandateLink } from './api';
 interface ChainTableProps<Link extends MandateLink> {
   label: string;
   links: readonly Link[];
-  /** Adds the column Sinds. */
+  /** Adds the column Sinds, before the amount: a right-aligned amount last keeps its distance. */
   since?: boolean;
   /** What a link can do besides being read; adds the actions column when any link has one. */
   actions?: (link: Link) => RowAction[];
@@ -22,8 +22,8 @@ export function ChainTable<Link extends MandateLink>({
   const columns = [
     'minmax(160px,1fr)',
     'minmax(160px,1fr)',
-    'minmax(120px,1fr)',
     ...(since ? ['minmax(100px,120px)'] : []),
+    'minmax(120px,1fr)',
     ...(withActions ? [ROW_ACTIONS_COLUMN] : []),
   ].join(' ');
   return (
@@ -31,16 +31,16 @@ export function ChainTable<Link extends MandateLink>({
       <nldd-table-row slot="header">
         <nldd-text-cell text="Functie" />
         <nldd-text-cell text="Persoon" />
-        <nldd-text-cell text="Tot" horizontal-alignment="right" />
         {since ? <nldd-text-cell text="Sinds" /> : null}
+        <nldd-text-cell text="Tot" horizontal-alignment="right" />
         {withActions ? <RowActionsHeader /> : null}
       </nldd-table-row>
       {links.map((link) => (
         <nldd-table-row key={`${link.position}-${link.person_id}`}>
           <nldd-text-cell text={functionText(link.function_title)} />
           <nldd-text-cell text={link.person_name} />
-          <nldd-text-cell text={maximumText(link.maximum_cents)} horizontal-alignment="right" />
           {since ? <nldd-text-cell text={formatDate(link.since)} /> : null}
+          <nldd-text-cell text={maximumText(link.maximum_cents)} horizontal-alignment="right" />
           {withActions ? (
             <RowActions name={`het ondermandaat van ${link.person_name}`} actions={actions(link)} />
           ) : null}

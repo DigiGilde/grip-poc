@@ -91,23 +91,20 @@ function versionDescription(detail: MandateVersionDetail, inForce: boolean): str
 function WhatItSays({ detail, inForce }: { detail: MandateVersionDetail; inForce: boolean }) {
   return (
     <Section title="Wat de regeling zegt" description={versionDescription(detail, inForce)}>
-      <Stack gap="group">
+      <nldd-accordion>
         {detail.articles.map((article) => (
-          <Stack key={article.number} gap="close">
-            <nldd-title size="display-5" heading-level={3} text={`Artikel ${article.number}`} />
+          <nldd-accordion-item key={article.number} text={`Artikel ${article.number}`}>
             <nldd-text>
               <p>{article.text}</p>
             </nldd-text>
-          </Stack>
-        ))}
-        <nldd-accordion>
-          <nldd-accordion-item text="Machineleesbare regeling">
-            <nldd-code-viewer language="yaml" wrap>
-              {detail.source}
-            </nldd-code-viewer>
           </nldd-accordion-item>
-        </nldd-accordion>
-      </Stack>
+        ))}
+        <nldd-accordion-item text="Machineleesbare regeling">
+          <nldd-code-viewer language="yaml" wrap>
+            {detail.source}
+          </nldd-code-viewer>
+        </nldd-accordion-item>
+      </nldd-accordion>
     </Section>
   );
 }
@@ -138,17 +135,28 @@ function FunctionsTable({ detail, inForce }: { detail: MandateVersionDetail; inF
 }
 
 function SourcesSection({ regulation }: { regulation: MandateRegulation }) {
+  const groups = [...new Set(regulation.sources.map((source) => source.regulation))];
   return (
     <Section title="Bronnen">
-      <Stack gap="close">
-        {regulation.sources.map((source) => (
-          <nldd-link
-            key={source.url}
-            href={source.url}
-            text={source.title}
-            target="_blank"
-            rel="noopener noreferrer"
-          />
+      <Stack gap="group">
+        {groups.map((group) => (
+          <Stack key={group} gap="close">
+            <nldd-text>
+              <p>{group}</p>
+            </nldd-text>
+            {regulation.sources
+              .filter((source) => source.regulation === group)
+              .map((source) => (
+                <nldd-link
+                  key={source.url}
+                  href={source.url}
+                  text={source.label}
+                  accessible-label={source.title}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              ))}
+          </Stack>
         ))}
       </Stack>
     </Section>

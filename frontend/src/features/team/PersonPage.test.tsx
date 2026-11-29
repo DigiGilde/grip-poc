@@ -582,7 +582,9 @@ describe('the mandate of a person', () => {
             maximum_cents: 200_000_000,
           },
         ],
+        outside_chains: [],
         may_grant: false,
+        may_choose_giver: false,
       },
     });
     await waitFor(() => expect(sections(container)).toContain('Mandaat'));

@@ -14,19 +14,31 @@ import { useSave } from '@/features/team/useSave';
 import { formatDate } from '@/lib/format';
 import { todayIso } from '@/lib/today';
 import { FormSheet, Section, Stack } from '@/ui/layout';
+import { ROW_ACTIONS_COLUMN, RowActions, RowActionsHeader, type RowAction } from '@/ui/RowActions';
 import {
   cannotCalculate,
   fetchPersonMandate,
   grantSubMandate,
+  functionText,
+  maximumText,
   personMandateKey,
   withdrawSubMandate,
   type PersonMandate,
   type PersonMandateLink,
+  type SubMandateOutsideChain,
 } from './api';
 import { ChainTable } from './ChainTable';
 import { CANNOT_CALCULATE } from './TrialSection';
 
-type Open = null | 'grant' | { withdraw: PersonMandateLink };
+/** A sub-mandate to withdraw, as the sheet names it. */
+interface Withdrawal {
+  id: string;
+  sentence: string;
+  /** The first day it can be withdrawn on: today, or the day it goes in. */
+  earliest: string;
+}
+
+type Open = null | 'grant' | { withdraw: Withdrawal };
 
 /** The function in which a person holds mandate: the last link of each of their chains. */
 function functionsHeld(mandate: PersonMandate | undefined, personId: string): string[] {
@@ -62,21 +74,36 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
     );
   }
   const data = query.data;
-  if (!data || (data.chains.length === 0 && !data.may_grant)) return null;
+  if (!data || (data.chains.length === 0 && data.outside_chains.length === 0 && !data.may_grant)) {
+    return null;
+  }
   const several = data.chains.length > 1;
+  const withdrawAction = (withdrawal: Withdrawal): RowAction[] => [
+    {
+      text: 'Trek in',
+      destructive: true,
+      withdraws: true,
+      onSelect: () => {
+        withdraw.reset(withdrawal.earliest);
+        setOpen({ withdraw: withdrawal });
+      },
+    },
+  ];
   const actions = (link: PersonMandateLink) =>
     link.may_withdraw && link.sub_mandate_id
-      ? [
-          {
-            text: 'Trek in',
-            destructive: true,
-            withdraws: true,
-            onSelect: () => {
-              withdraw.reset();
-              setOpen({ withdraw: link });
-            },
-          },
-        ]
+      ? withdrawAction({
+          id: link.sub_mandate_id,
+          sentence: `Het ondermandaat van ${link.person_name} als ${link.function_title}, sinds ${formatDate(link.since)}, telt vanaf deze datum niet meer.`,
+          earliest: today,
+        })
+      : [];
+  const outsideActions = (item: SubMandateOutsideChain) =>
+    item.may_withdraw
+      ? withdrawAction({
+          id: item.sub_mandate_id,
+          sentence: `Het ondermandaat van ${name} als ${item.receiver_function}, van ${item.giver_name} vanaf ${formatDate(item.effective_from)}, telt vanaf deze datum niet meer.`,
+          earliest: item.effective_from > today ? item.effective_from : today,
+        })
       : [];
   return (
     <>
@@ -105,6 +132,9 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
             table
           );
         })}
+        {data.outside_chains.length > 0 ? (
+          <OutsideChainsTable name={name} items={data.outside_chains} actions={outsideActions} />
+        ) : null}
         {data.may_grant ? (
           <nldd-container layout="row" gap="16" vertical-alignment="center">
             <Button
@@ -123,12 +153,13 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
           personId={personId}
           name={name}
           open={open === 'grant'}
+          chooseGiver={data.may_choose_giver}
           form={grant}
           onClose={close}
         />
       ) : null}
       <WithdrawSheet
-        link={open !== null && open !== 'grant' ? open.withdraw : null}
+        withdrawal={open !== null && open !== 'grant' ? open.withdraw : null}
         form={withdraw}
         onClose={close}
       />
@@ -207,23 +238,90 @@ function useWithdrawForm(today: string, onDone: () => void) {
     save,
     on,
     setOn,
-    reset: () => {
-      setOn(today);
+    reset: (from: string) => {
+      setOn(from);
       save.setError(null);
     },
   };
+}
+
+/**
+ * The person's sub-mandates that no chain runs through today: one that goes
+ * in later, or one whose chain broke above it.
+ */
+function OutsideChainsTable({
+  name,
+  items,
+  actions,
+}: {
+  name: string;
+  items: SubMandateOutsideChain[];
+  actions: (item: SubMandateOutsideChain) => RowAction[];
+}) {
+  const withActions = items.some((item) => actions(item).length > 0);
+  const columns = [
+    'minmax(160px,1fr)',
+    'minmax(160px,1fr)',
+    'minmax(120px,1fr)',
+    ...(withActions ? [ROW_ACTIONS_COLUMN] : []),
+  ].join(' ');
+  return (
+    <Section level={3} title="Nog niet of niet meer in een keten">
+      <nldd-table accessible-label={`Ondermandaten van ${name} buiten een keten`} columns={columns}>
+        <nldd-table-row slot="header">
+          <nldd-text-cell text="Functie" />
+          <nldd-text-cell text="Gever" />
+          <nldd-text-cell text="Tot" horizontal-alignment="right" />
+          {withActions ? <RowActionsHeader /> : null}
+        </nldd-table-row>
+        {items.map((item) => (
+          <nldd-table-row key={item.sub_mandate_id}>
+            <nldd-text-cell
+              text={functionText(item.receiver_function)}
+              supporting-text={
+                item.reason === 'upcoming'
+                  ? `Gaat in op ${formatDate(item.effective_from)}`
+                  : 'Keten is verbroken'
+              }
+            />
+            <nldd-text-cell
+              text={item.giver_name}
+              supporting-text={functionText(item.giver_function)}
+            />
+            <nldd-text-cell
+              text={
+                item.maximum_cents === null
+                  ? 'Zoveel als de gever mag'
+                  : maximumText(item.maximum_cents)
+              }
+              horizontal-alignment="right"
+            />
+            {withActions ? (
+              <RowActions
+                name={`het ondermandaat van ${item.giver_name}`}
+                actions={actions(item)}
+              />
+            ) : null}
+          </nldd-table-row>
+        ))}
+      </nldd-table>
+    </Section>
+  );
 }
 
 function GrantSheet({
   personId,
   name,
   open,
+  chooseGiver,
   form,
   onClose,
 }: {
   personId: string;
   name: string;
   open: boolean;
+  /** Only the owner names another giver; anyone else gives as himself. */
+  chooseGiver: boolean;
   form: ReturnType<typeof useGrantForm>;
   onClose: () => void;
 }) {
@@ -232,7 +330,7 @@ function GrantSheet({
   const people = useQuery({
     queryKey: peopleKey(day, false),
     queryFn: () => fetchPeople(day, false),
-    enabled: open,
+    enabled: open && chooseGiver,
     retry: false,
   });
   const giverMandate = useQuery({
@@ -314,14 +412,16 @@ function GrantSheet({
       onClose={onClose}
       onSubmit={submit}
     >
-      <SelectInput
-        label="Gever"
-        value={form.giverId}
-        onChange={form.setGiverId}
-        placeholder="Kies wie het mandaat geeft"
-        options={options}
-        required
-      />
+      {chooseGiver ? (
+        <SelectInput
+          label="Gever"
+          value={form.giverId}
+          onChange={form.setGiverId}
+          placeholder="Kies wie het mandaat geeft"
+          options={options}
+          required
+        />
+      ) : null}
       <TextInput
         label="Functie van de gever"
         value={giverFunction}
@@ -386,28 +486,28 @@ function GrantSheet({
 }
 
 function WithdrawSheet({
-  link,
+  withdrawal,
   form,
   onClose,
 }: {
-  link: PersonMandateLink | null;
+  withdrawal: Withdrawal | null;
   form: ReturnType<typeof useWithdrawForm>;
   onClose: () => void;
 }) {
   const { save, on, setOn } = form;
   // The sheet keeps its last text while it animates out.
-  const [shown, setShown] = useState<PersonMandateLink | null>(link);
-  if (link && link !== shown) setShown(link);
+  const [shown, setShown] = useState<Withdrawal | null>(withdrawal);
+  if (withdrawal && withdrawal !== shown) setShown(withdrawal);
   return (
     <FormSheet
-      open={link !== null}
+      open={withdrawal !== null}
       title="Ondermandaat intrekken"
       submitText="Trek in"
       busy={save.pending}
       error={save.error}
       onClose={onClose}
       onSubmit={() => {
-        if (!shown?.sub_mandate_id) return;
+        if (!shown) return;
         if (!on) {
           save.setError('Vul de datum in vanaf wanneer het ondermandaat niet meer telt.');
           return;
@@ -416,16 +516,13 @@ function WithdrawSheet({
           save.setError('Een ondermandaat trek je in vanaf vandaag of later.');
           return;
         }
-        const id = shown.sub_mandate_id;
+        const id = shown.id;
         save.run(() => withdrawSubMandate(id, on));
       }}
     >
       {shown ? (
         <nldd-text>
-          <p>
-            Het ondermandaat van {shown.person_name} als {shown.function_title}, sinds{' '}
-            {formatDate(shown.since)}, telt vanaf deze datum niet meer.
-          </p>
+          <p>{shown.sentence}</p>
         </nldd-text>
       ) : null}
       <DateInput label="Vanaf" value={on} onChange={setOn} required />

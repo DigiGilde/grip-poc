@@ -35,10 +35,23 @@ const REGULATION: MandateRegulation = {
   regulations: ['mandaatregeling_voorbeeld'],
   sources: [
     {
-      title: 'Mandaatbesluit, Staatscourant',
+      regulation: 'Mandaatbesluit',
+      label: 'Staatscourant 2025, 1',
+      title: 'Mandaatbesluit, Staatscourant 2025, 1',
       url: 'https://zoek.officielebekendmakingen.nl/stcrt-2025-1.html',
     },
-    { title: 'Mandaatbesluit, wetten.overheid.nl', url: 'https://wetten.overheid.nl/BWBR0000001' },
+    {
+      regulation: 'Mandaatbesluit',
+      label: 'Wijziging in Staatscourant 2026, 2',
+      title: 'Mandaatbesluit, Wijziging in Staatscourant 2026, 2',
+      url: 'https://zoek.officielebekendmakingen.nl/stcrt-2026-2.html',
+    },
+    {
+      regulation: 'Mandaatbesluit',
+      label: 'wetten.overheid.nl (BWBR0000001)',
+      title: 'Mandaatbesluit, wetten.overheid.nl (BWBR0000001)',
+      url: 'https://wetten.overheid.nl/BWBR0000001',
+    },
   ],
 };
 
@@ -176,6 +189,15 @@ describe('MandateRegulationPage', () => {
       expect(container.querySelector('nldd-title[text="Wat de regeling zegt"]')).not.toBeNull(),
     );
     expect(container.textContent).toContain('Fictieve voorbeeldregeling');
+    // Each article folded in one accordion with the machine-readable text.
+    const items = [...container.querySelectorAll('nldd-accordion > nldd-accordion-item')];
+    expect(container.querySelectorAll('nldd-accordion')).toHaveLength(1);
+    expect(items.map((each) => each.getAttribute('text'))).toEqual([
+      ...DETAIL.articles.map((article) => `Artikel ${article.number}`),
+      'Machineleesbare regeling',
+    ]);
+    expect(items.some((each) => each.hasAttribute('open'))).toBe(false);
+    expect(container.querySelector('nldd-title[text^="Artikel"]')).toBeNull();
     const item = container.querySelector('nldd-accordion-item[text="Machineleesbare regeling"]');
     expect(item).not.toBeNull();
     expect(item?.hasAttribute('open')).toBe(false);
@@ -379,15 +401,13 @@ describe('MandateRegulationPage', () => {
     expect(container.querySelector('nldd-title[text="Bronnen"]')).not.toBeNull();
     const links = [...container.querySelectorAll('nldd-link[target="_blank"]')].map((link) => [
       link.getAttribute('text'),
+      link.getAttribute('accessible-label'),
       link.getAttribute('href'),
     ]);
-    expect(links).toEqual([
-      [
-        'Mandaatbesluit, Staatscourant',
-        'https://zoek.officielebekendmakingen.nl/stcrt-2025-1.html',
-      ],
-      ['Mandaatbesluit, wetten.overheid.nl', 'https://wetten.overheid.nl/BWBR0000001'],
-    ]);
+    expect(links).toEqual(
+      REGULATION.sources.map((source) => [source.label, source.title, source.url]),
+    );
+    expect(plain(container.textContent)).toContain('Mandaatbesluit');
     expect(button(container, 'Stel vast')).toBeNull();
     expect(button(container, 'Kies regeling')).toBeNull();
     expect(document.body.querySelectorAll('nldd-sheet nldd-form')).toHaveLength(0);
