@@ -45,11 +45,11 @@ De data en bedragen komen uit de voorbeelddata. De stappen vanaf de aanvraag aan
 |---|---|---|---|---|
 | Maandag 20 oktober 2025 | Dorien ([MIN-DG](../personas/MIN-DG.md)) | BZK, de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 | BZK biedt GDI de offerte voor het opdrachtgeverschap aan: Programmabudget MOZa voorbeeld 2026 (€ 1.580.000) en Uitvoering via ODI voorbeeld 2026 (€ 300.000). Stef is bij GDI de eigenaar | `sendQuote` |
 | Maandag 10 november 2025 | Petra ([GDI-VZ](../personas/GDI-VZ.md)) | GDI, de opdracht | Petra tekent. Daarmee is het programma goedgekeurd en ligt het opdrachtgeverschap bij BZK. Grip kent geen goedgekeurd programma; de opdracht staat ervoor | `sendAcceptance` |
-| Maandag 17 november 2025 | Mila ([PRG-DIR](../personas/PRG-DIR.md)) | MOZa, de opdracht MOZa voorbeeld 2026 | Mila biedt BZK de offerte voor het programmabudget aan, € 1.580.000 voor 2026 | nog geen bericht: BZK en MOZa kennen elkaar alleen als moeder en dochter (vraag 11) |
+| Maandag 17 november 2025 | Mila ([PRG-DIR](../personas/PRG-DIR.md)) | MOZa, de opdracht MOZa voorbeeld 2026 | Mila biedt BZK de offerte voor het programmabudget aan, € 1.580.000 voor 2026. De voorbeelddata hebben de opdracht aan beide kanten, zonder berichten (vraag 11) | `sendQuote` |
 | Maandag 24 november 2025 | Anouk ([MIN-BEL](../personas/MIN-BEL.md)) | BZK, Aanvragen | Ontwerp. Anouk vraagt DigiGilde, als merk van ODI, om een programmamanager voor MOZa met een team. Zij wordt eigenaar van de aanvraag bij BZK | `sendAssignmentRequest`, als er een koppeling tussen BZK en DigiGilde is (vraag 9) |
 | Daarna | de eigenaar bij DigiGilde (vraag 10) | DigiGilde, de opdracht | Ontwerp. De aanvraag komt binnen als potentiële opdracht, gedeeld met BZK. De eigenaar maakt de begroting voor 2026, € 300.000, met een regel voor de programmamanager | niets |
 | Maandag 1 december 2025 | Dana ([GLD-MGR](../personas/GLD-MGR.md)) | DigiGilde, de offerte | Ontwerp. Dana keurt de offerte goed en tekent namens ODI. Volgens het personaboek mag zij tot € 500.000 per verplichting. Op de offerte staat ODI als opdrachtnemer en DigiGilde als het merk dat het werk doet (vraag 8) | `sendQuote` |
-| Donderdag 11 december 2025 | Tess ([MIN-DIR](../personas/MIN-DIR.md)) | BZK, de opdracht MOZa voorbeeld 2026 | Tess geeft akkoord op de offerte van Mila, onder de opdracht van GDI. De opdracht staat in de voorbeelddata aan beide kanten | nog geen bericht (vraag 11) |
+| Donderdag 11 december 2025 | Tess ([MIN-DIR](../personas/MIN-DIR.md)) | BZK, de opdracht MOZa voorbeeld 2026 | Tess geeft akkoord op de offerte van Mila, onder de opdracht van GDI. De opdracht staat in de voorbeelddata aan beide kanten | `sendAcceptance` |
 | Maandag 15 december 2025 | Tess | BZK, de ontvangen offerte | Ontwerp voor deze opdracht; de stap zelf bestaat. Tess geeft akkoord en geeft de factuurinformatie op | `sendAcceptance` |
 | Januari 2026 | de eigenaar bij DigiGilde | DigiGilde, het team | Ontwerp. Mark staat in het team als programmamanager. Bij MOZa heeft hij een account als ingehuurde; die twee zijn niet aan elkaar gekoppeld | niets |
 | Elke maand van 2026 | Fenna ([PRG-CTRL](../personas/PRG-CTRL.md)) | MOZa, Geld | Fenna sluit de maanden van MOZa voorbeeld 2026 af, zoals nu al kan. In de voorbeelddata zijn januari tot en met september afgesloten | niets |
@@ -64,7 +64,7 @@ De data en bedragen komen uit de voorbeelddata. De stappen vanaf de aanvraag aan
 
 Deels.
 
-- **Werkt:** de opdracht van GDI aan BZK staat in de voorbeelddata aan beide kanten, en GDI ziet de stand als iemand de opdracht opent. Offerte en akkoord gaan tussen twee gekoppelde grips over de lijn, zoals bij Fundament. De opdracht MOZa voorbeeld 2026 en het afsluiten van de maanden bij MOZa werken in de grip van MOZa. De doorgifte aan een moeder bestaat aan de kant die levert, met tests. BZK leest de opdrachten van MOZa mee, onder Geld, Onderdelen: per opdracht status, periode, begroot en uitgeput, met de totalen over de lopende opdrachten, live opgehaald en niet bewaard. Dat is gezien tussen lokale FSC-instanties. ODI en EZK lezen op dezelfde manier DigiGilde en NLDD; dat is gebouwd en getest, nog niet tussen echte instanties gezien. Is een dochter niet te bereiken, dan zegt de pagina dat bij die dochter. Alleen wie alle cijfers leest (beheerder en lezer) ziet het.
+- **Werkt:** de opdracht van GDI aan BZK staat in de voorbeelddata aan beide kanten, en GDI ziet de stand als iemand de opdracht opent. Offerte en akkoord gaan tussen twee gekoppelde grips over de lijn, zoals bij Fundament. Dat geldt ook tussen een moeder en een dochter, zoals BZK en MOZa; dat is getest, nog niet tussen echte instanties gezien. De opdracht MOZa voorbeeld 2026 en het afsluiten van de maanden bij MOZa werken in de grip van MOZa. De doorgifte aan een moeder bestaat aan de kant die levert, met tests. BZK leest de opdrachten van MOZa mee, onder Geld, Onderdelen: per opdracht status, periode, begroot en uitgeput, met de totalen over de lopende opdrachten, live opgehaald en niet bewaard. Dat is gezien tussen lokale FSC-instanties. ODI en EZK lezen op dezelfde manier DigiGilde en NLDD; dat is gebouwd en getest, nog niet tussen echte instanties gezien. Is een dochter niet te bereiken, dan zegt de pagina dat bij die dochter. Alleen wie alle cijfers leest (beheerder en lezer) ziet het.
 - **Ontwerp:** de route via DigiGilde als merk van ODI, en het meelezen dat verder gaat dan de opdrachten: GDI via BZK, en bezetting, factuurgegevens en kosten van een dochter. In de stappen hierboven heet wat ontwerp is ook zo.
 - **Vraag:** volgen door NLDD en EZK.
 
@@ -74,7 +74,6 @@ Deels.
 - **Doorgeven aan wie boven de moeder staat.** GDI kan niet via BZK meelezen. Er is geen operatie waarmee BZK doorgeeft wat het bij MOZa ophaalt.
 - **Volgen.** Grip kent geen verhouding waarin een partij die geen opdrachtgever en geen moeder is, de voortgang ziet.
 - **De route via het merk.** BZK heeft geen koppeling met DigiGilde, en een offerte uit de grip van DigiGilde noemt ODI niet als opdrachtnemer.
-- **Berichten tussen BZK en MOZa.** Het programmabudget staat in de voorbeelddata aan beide kanten. Aanvraag, offerte en akkoord gaan niet over de lijn.
 - **Een goedgekeurd programma.** GDI legt de goedkeuring vast als een opdracht aan BZK.
 - **De programmamanager aan twee kanten.** Mark staat in geen dataset. Zijn inzet bij DigiGilde en zijn account bij MOZa zijn niet gekoppeld.
 - **De voorbeelddata.** Ze volgen de oude route. BZK geeft Uitvoering MOZa voorbeeld 2026 aan ODI, en in de grip van ODI is Dilara de eigenaar. De begroting van MOZa voorbeeld 2026 heeft een eigen regel Programmamanager (1 FTE), in de datasets `bzk` en `programma`.
@@ -154,6 +153,8 @@ De ontwerper heeft voor elke vraag een keuze gemaakt, zodat het werk door kan. D
     Zonder die verhouding gaan aanvraag, offerte en akkoord voor het programmabudget niet over de lijn.
 
     **Besloten (eigenaar akkoord, 29 november 2026):** Nog niet. Om mee te lezen is moeder genoeg; het programmabudget blijft aan beide kanten een opdracht die als document is vastgelegd. Een koppeling met twee verhoudingen tegelijk is een eigen stap.
+
+    **Later dezelfde dag (eigenaar akkoord):** Een tweede verhouding is niet nodig. Een moeder en een dochter gelden ook als elkaars tegenpartij, zoals een eigenaar en een agentschap, dus aanvraag, offerte en akkoord tussen BZK en MOZa gaan over de lijn. Wat BZK als moeder leest, blijft; MOZa krijgt er niets bij. De voorbeelddata houden het programmabudget aan beide kanten zonder berichten.
 
 12. Ziet MOZa wat de programmamanager via DigiGilde kost, terwijl BZK de opdrachtgever is?
 

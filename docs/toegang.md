@@ -113,6 +113,7 @@ Personen, gasten met een tekenlink en andere instanties gaan door dezelfde besli
 
 Een andere instantie is geen gebruiker. FSC bepaalt per contract welke dienst een peer mag aanroepen. Daarbinnen koppelt de applicatie het peer-id aan een organisatie en beslist per opdracht:
 
+- Elke andere grip-instantie is een tegenpartij: een peer met de rol tegenpartij, moeder, dochter, eigenaar of agentschap. Aanvraag, offerte, akkoord, eindrapport, factuurgegevens en kostenposten gaan tussen hen zoals tussen andere instanties, met reden `relation:counterparty` of `relation:contractor`. Een moeder leest daarbovenop wat hieronder staat, een eigenaar wat hierboven bij het agentschap staat; een dochter en een agentschap krijgen er niets bij. Een corpus-systeem is geen tegenpartij.
 - Een tegenpartij leest klasse A van opdrachten waarvan zij opdrachtgever is. Klasse B levert de opdrachtnemer alleen als de tegenpartij erom vraagt. Klassen C t/m F gaan nooit naar een tegenpartij.
 - De moederinstantie leest A, B en C van de opdrachten van het onderdeel. Klassen D t/m F blijven binnen de instantie.
 - Een tegenpartij vraagt om een kostenpost (ADR 0052). Een nieuw verzoek mag van elke tegenpartij komen, een wijziging alleen van de tegenpartij die om de kostenpost vroeg. De URI van de verwijzing moet onder de basis-URI van de aanroeper vallen. Alleen die tegenpartij leest de kostenpost, en alleen klasse B; voor elke andere aanroeper is de kostenpost "niet aangemaakt", zodat zij niet leert wat anderen vroegen.
