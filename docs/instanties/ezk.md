@@ -33,6 +33,10 @@ Dataset `ezk`.
 - Babette Beheer, beheerder.
 - Sabine Samenleving, lezer, directeur-generaal.
 - Mirjam Middelen, lezer, controller.
+- Sjoerd Staf, lezer, secretaris-generaal.
+- Ruud Richting, lezer, directeur Digitale Overheid.
+
+**Mandaat:** het Besluit mandaat, volmacht en machtiging EZK 2026 met het tijdelijke besluit voor digitale zaken, onderdeel DG Digitale Samenleving en Overheid, met de directeur-generaal als hoofd. Sabine Samenleving is eigenaar van de organisatie en heeft via het tijdelijke besluit het mandaat van de DG van BZK; zij gaf Ruud Richting ondermandaat. Sjoerd Staf heeft in dit onderdeel geen mandaat. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Organisaties:** het Ministerie van EZK voorbeeld en NLDD voorbeeld.
 
@@ -54,7 +58,7 @@ Nog geen.
 
 - **Meer van NLDD dan de opdrachten.** Bezetting, capaciteit, factuurgegevens en kosten van NLDD haalt grip niet op. Een opdracht die NLDD niet kan prijzen, ontbreekt onder Onderdelen zonder melding.
 - **Verantwoording van NLDD.** Er is geen budget van de dienst en geen stand op een vast moment.
-- **Mandaatgrenzen.** Grip kent geen bedrag per ondertekenaar.
+- **Mandaatgrenzen.** Het DG Digitale Samenleving en Overheid heeft nog geen eigen mandaatbesluit; grip rekent met het tijdelijke besluit en de bedragen van BZK.
 
 ## Bronnen
 

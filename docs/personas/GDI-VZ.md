@@ -57,7 +57,7 @@ De raad adviseert en programmeert; zij gaat zelf geen verplichtingen aan. In het
 
 ## In Grip
 
-**GDI voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Petra Programmering in de dataset `gdi`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is programmadirecteur. De voorbeeldregeling is vastgesteld, dus het mandaat van de functie beslist over een ontvangen offerte, niet het recht tekenbevoegde (ADR 0063). Zij geeft akkoord op een offerte tot € 50.000; daarboven zegt de offerte dat haar mandaat het bedrag niet dekt. Het recht tekenbevoegde houdt zij voor de factuurinformatie bij een opdracht; als lezer leest zij de basis en de bedragen van de opdrachten van GDI voorbeeld. In de dataset is dat de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 van GDI voorbeeld aan het Ministerie van BZK voorbeeld, in uitvoering. Grip kent geen "goedgekeurd programma"; die opdracht is de manier om het goedkeuren en delegeren vast te leggen.
+**GDI voorbeeld** (account, tekenbevoegde en lezer; voorbeeldpersoon Petra Programmering in de dataset `gdi`). Zij landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures en Geld. Haar functie in grip is directeur, met mandaat uit het Mandaatbesluit BZK 2025 zelf, en ze gaf Stef Stelsel ondermandaat tot € 50.000. Het besluit is vastgesteld, dus haar keten beslist over een ontvangen offerte, niet het recht tekenbevoegde ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)). Zij geeft akkoord op een offerte tot € 2 miljoen; daarboven zegt de offerte dat haar mandaat het bedrag niet dekt. Het recht tekenbevoegde houdt zij voor de factuurinformatie bij een opdracht; als lezer leest zij de basis en de bedragen van de opdrachten van GDI voorbeeld. In de dataset is dat de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 van GDI voorbeeld aan het Ministerie van BZK voorbeeld, in uitvoering. Grip kent geen "goedgekeurd programma"; die opdracht is de manier om het goedkeuren en delegeren vast te leggen.
 
 **Ministerie van BZK voorbeeld** (via federatie). Zij komt daar nooit binnen. De opdracht loopt via de koppeling tussen de twee grips.
 
@@ -67,7 +67,7 @@ Scenario's: [GDI, BZK en MOZa](../scenarios/gdi-bzk-moza.md).
 
 - **Een goedgekeurd programma.** Er is geen begrip voor een programma dat een raad goedkeurt, met voorwaarden en een besluit; de opdracht van GDI aan BZK staat ervoor.
 - **Meelezen op MOZa.** GDI leest niet mee op de uitgaven en voortgang van het programma; dat hoort bij het project waarin moeders meelezen.
-- **Mandaatgrenzen.** Het mandaat volgt uit de functie en de voorbeeldregeling. Samen tekenen met een ander, voor een bedrag boven haar grens, kan nog niet.
+- **Mandaatgrenzen.** Het mandaat volgt uit de functie en het Mandaatbesluit BZK 2025. Samen tekenen met een ander, voor een bedrag boven haar grens, kan nog niet.
 - **Overleg.** Besluiten van de raad leven buiten grip.
 
 ## Bronnen

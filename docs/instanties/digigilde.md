@@ -67,7 +67,8 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 - Bente Beheer (beheerder), Pim Planner (planner), Lotte Leiding, Dana Directie, Lars Lezer (lezer), Priya Product en Sem Senior (offertegoedkeurder).
 - Ontwikkelaars, een ontwerper en een analist: Daan Developer, Dewi Developer, Olaf Ontwerp en Anna Analist. Ilse Inhuur is ingehuurd.
 - Voor de opdrachten van NLDD: Cas Cloud, Pleun Platform, Joost Jurist, Kim Kode en Erik Extern (ingehuurd).
-- Anouk Aanvraag (aanvrager) en Tess Teken (tekenbevoegde).
+- Anouk Aanvraag (aanvrager) en Tess Teken (tekenbevoegde), zonder functie.
+- Arjan Agentschap (lezer), de directeur van ODI.
 
 **Opdrachten van NLDD voorbeeld**, via de koppeling binnengekomen, beide van 1 augustus 2026 tot en met 31 juli 2027
 
@@ -85,6 +86,8 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 - Interne opdracht Kennisdeling 2026, uit eigen middelen.
 
 **Kostenposten:** Hostingcontract (€ 15.000) en Licenties ontwerptooling (€ 6.000).
+
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel ODI, met de directeur als hoofd: DigiGilde is een merk van ODI. Arjan Agentschap is eigenaar van de organisatie en gaf Dana Directie, manager organisatie-eenheid, ondermandaat tot € 500.000. Pim Planner en Lotte Leiding hebben een functie maar geen ondermandaat. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Organisaties:** Voorbeeldgilde met ODI voorbeeld als moeder, NLDD voorbeeld, het Ministerie van BZK voorbeeld en Voorbeelddienst Uitvoering.
 

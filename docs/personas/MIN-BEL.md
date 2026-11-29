@@ -64,7 +64,7 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Zij vraagt aan; de d
 
 ## In Grip
 
-**Ministerie van BZK voorbeeld** (account, aanvrager). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. De opdrachten die het ministerie geeft staan ook onder Opdrachten en op Start, en openen onder Aanvragen. Onder Aanvragen stuurt ze een aanvraag naar een gekoppelde grip en wordt ze eigenaar van die aanvraag in de eigen grip. Ze volgt de werkstroom "Ontvangen offerte bij de opdrachtgever": aanvraag, offerte ontvangen, besluit door de tekenbevoegde. Daarna vraagt ze de uitputting op, als de opdrachtnemer dat in de koppeling toestaat.
+**Ministerie van BZK voorbeeld** (account, aanvrager). Ze landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. De opdrachten die het ministerie geeft staan ook onder Opdrachten en op Start, en openen onder Aanvragen. Onder Aanvragen stuurt ze een aanvraag naar een gekoppelde grip en wordt ze eigenaar van die aanvraag in de eigen grip. Ze volgt de werkstroom "Ontvangen offerte bij de opdrachtgever": aanvraag, offerte ontvangen, besluit door wie het mandaat heeft. In de dataset `bzk` is haar functie afdelingshoofd, met ondermandaat van Tess Teken tot € 50.000; een offerte tot dat bedrag aanvaardt ze zelf ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)). Daarna vraagt ze de uitputting op, als de opdrachtnemer dat in de koppeling toestaat.
 
 **MOZa voorbeeld en ODI voorbeeld** (via federatie). Ze komt daar nooit binnen. Haar grip haalt de stand en, op verzoek, de uitputting en de factuurgegevens op; namen van mensen gaan nooit mee naar een opdrachtgever.
 

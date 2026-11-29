@@ -57,7 +57,7 @@ Geen eigen mandaat om verplichtingen aan te gaan [aanname]. Stef vraagt aan; de 
 
 ## In Grip
 
-**GDI voorbeeld** (account, aanvrager en eigenaar; voorbeeldpersoon Stef Stelsel in de dataset `gdi`). Stef landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Stef is eigenaar van de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 die GDI voorbeeld aan het Ministerie van BZK voorbeeld gaf, en vraagt onder Aanvragen een nieuwe opdracht aan.
+**GDI voorbeeld** (account, aanvrager en eigenaar; voorbeeldpersoon Stef Stelsel in de dataset `gdi`). Stef landt op Start en ziet Start, Taken, Opdrachten, Aanvragen, Vacatures, Mensen en Geld. Stef is eigenaar van de opdracht Gedelegeerd opdrachtgeverschap MOZa voorbeeld 2026 die GDI voorbeeld aan het Ministerie van BZK voorbeeld gaf, en vraagt onder Aanvragen een nieuwe opdracht aan. In de dataset is Stefs functie programmamanager, met ondermandaat van Petra Programmering tot € 50.000 ([ADR 0065](../adr/0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md)).
 
 **Ministerie van BZK voorbeeld** (via federatie). Stef komt daar nooit binnen. De grip van GDI haalt de stand en, als BZK dat in de koppeling toestaat, de uitputting op.
 

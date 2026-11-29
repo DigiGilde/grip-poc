@@ -43,6 +43,9 @@ Dataset `nldd`.
 - Daphne Dienst, tekenbevoegde en lezer.
 - Floor Fundament, aanvrager, trajectleider Fundament.
 - Romy Recht, aanvrager, trajectleider RegelRecht. Zij heeft geen persona.
+- Nina Directie, lezer, directeur-generaal Digitale Samenleving en Overheid. Hanna Hoofd, lezer, hoofd platformen. Zij hebben geen persona.
+
+**Mandaat:** het Besluit mandaat, volmacht en machtiging EZK 2026 met het tijdelijke besluit voor digitale zaken, onderdeel DG Digitale Samenleving en Overheid, met de directeur-generaal als hoofd. Nina Directie is eigenaar van de organisatie en gaf Daphne Dienst, directeur, ondermandaat; Daphne gaf Hanna Hoofd, afdelingshoofd, ondermandaat tot € 50.000. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Opdrachten aan DigiGilde voorbeeld** (bij NLDD heet het gilde Voorbeeldgilde)
 

@@ -57,6 +57,9 @@ Dataset `odi`.
 
 - Benno Beheer, beheerder.
 - Arjan Agentschap, Dilara Digitaal, Bas Bedrijfsvoering en Bo Begroting, lezer.
+- Aafke Afdeling, hoofd inkoop, en Teun Team, teamleider platformen, lezer. Zij hebben geen persona.
+
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel ODI, met de directeur als hoofd. Arjan Agentschap is eigenaar van de organisatie, met mandaat tot € 5 miljoen. Hij gaf Dilara Digitaal (tot € 500.000, met instemming van de DG) en Bas Bedrijfsvoering (tot € 50.000) ondermandaat, en zij gaven het een schakel verder aan Teun Team en Aafke Afdeling. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
 
 **Opdracht**
 
