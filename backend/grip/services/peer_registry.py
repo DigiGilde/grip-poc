@@ -107,7 +107,8 @@ async def register(
         peer.grant_hashes = merged
     if peer.is_example != is_example:
         peer.is_example = is_example
-    if continuity_function is not None:
+    # Only fills an empty one: the organisation owner may have set it since.
+    if continuity_function and not peer.continuity_function:
         peer.continuity_function = continuity_function
     new = _values(peer)
     changed = {key for key in new if new[key] != old[key]}

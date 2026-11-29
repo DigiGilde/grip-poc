@@ -76,8 +76,8 @@ class PeerRegistration(BaseModel):
     """Another example instance, as the FSC bootstrap enters it (ADR 0062).
 
     ``financial_inspection`` only counts for a new row: on an existing one
-    that switch, like ``is_active``, is the beheerder's. Without a
-    ``continuity_function`` the one recorded stays.
+    that switch, like ``is_active``, is the beheerder's. A
+    ``continuity_function`` only fills an empty one.
     """
 
     peer_id: str = Field(min_length=1, max_length=64, pattern=r"^[0-9A-Za-z._:-]+$")

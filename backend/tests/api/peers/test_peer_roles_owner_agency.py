@@ -122,7 +122,6 @@ async def test_the_continuity_function_does_not_leak(
 
 async def test_the_bootstrap_registers_an_owner_or_agency(
     client,
-    db_session,
     configure,  # noqa: F811
 ):
     configure(INSTANCE_MODE="voorbeeld")
@@ -143,12 +142,49 @@ async def test_the_bootstrap_registers_an_owner_or_agency(
     assert again.json()["role"] == "owner"
     assert again.json()["continuity_function"] == FUNCTION
 
-    changed = await client.put(
+
+async def test_the_bootstrap_keeps_a_continuity_function_that_is_set(
+    client,
+    db_session,
+    configure,  # noqa: F811
+):
+    """The organisation owner may have set it since: a redeploy keeps it."""
+    configure(INSTANCE_MODE="voorbeeld")
+    created = await client.put(
         "/api/peers/registry",
-        json={**PEER, "role": "owner", "continuity_function": "directeur"},
+        json={**PEER, "continuity_function": FUNCTION},
         headers=AUTH,
     )
-    assert changed.json()["continuity_function"] == "directeur"
+    assert created.status_code == 201, created.text
+    again = await client.put(
+        "/api/peers/registry",
+        json={**PEER, "continuity_function": "directeur"},
+        headers=AUTH,
+    )
+    assert again.status_code == 200, again.text
+    assert again.json()["continuity_function"] == FUNCTION
+    row = await db_session.scalar(select(Peer).where(Peer.peer_id == PEER["peer_id"]))
+    await db_session.refresh(row)
+    assert row.continuity_function == FUNCTION
+
+
+async def test_the_bootstrap_fills_an_empty_continuity_function(
+    client,
+    db_session,
+    configure,  # noqa: F811
+):
+    configure(INSTANCE_MODE="voorbeeld")
+    created = await client.put("/api/peers/registry", json=PEER, headers=AUTH)
+    assert created.status_code == 201, created.text
+    assert created.json()["continuity_function"] == ""
+
+    filled = await client.put(
+        "/api/peers/registry",
+        json={**PEER, "continuity_function": FUNCTION},
+        headers=AUTH,
+    )
+    assert filled.status_code == 200, filled.text
+    assert filled.json()["continuity_function"] == FUNCTION
     audits = (
         (
             await db_session.execute(
@@ -158,9 +194,9 @@ async def test_the_bootstrap_registers_an_owner_or_agency(
         .scalars()
         .all()
     )
-    assert audits[0].new_value["continuity_function"] == FUNCTION
-    assert audits[-1].old_value == {"continuity_function": FUNCTION}
-    assert audits[-1].new_value["continuity_function"] == "directeur"
+    assert audits[-1].old_value == {"continuity_function": ""}
+    assert audits[-1].new_value["continuity_function"] == FUNCTION
+    assert audits[-1].new_value["source"] == "fsc-bootstrap"
 
 
 # --- a counterpart that becomes an owner or an agency ------------------------
