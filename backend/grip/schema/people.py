@@ -97,6 +97,18 @@ class PersonOut(BaseModel):
     hires: Annotated[list[HireOut], nested()]
 
 
+class ColleagueChoiceOut(BaseModel):
+    """A colleague to choose for a task: the substitute in an absence, who
+    picks up a rejected invoice. The name only."""
+
+    id: Annotated[UUID, _ROSTER]
+    name: Annotated[str, _ROSTER]
+
+
+class ColleagueChoicesOut(BaseModel):
+    items: Annotated[list[ColleagueChoiceOut], nested()]
+
+
 class PersonCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     # Leave out for a prospective colleague; start_date is then required.

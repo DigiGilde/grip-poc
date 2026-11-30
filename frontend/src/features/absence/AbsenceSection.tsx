@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/auth/context';
 import { DateInput, SelectInput } from '@/features/assignments/ui';
 import { fetchPersonMandate, personMandateKey, subMandatePath } from '@/features/mandates/api';
-import { fetchPeople, peopleKey } from '@/features/team/api';
 import { Button } from '@/features/team/ui/controls';
 import { useSave } from '@/features/team/useSave';
 import { formatDate, formatPeriod } from '@/lib/format';
@@ -22,9 +21,11 @@ import {
   absencesKey,
   changeAbsence,
   fetchAbsences,
+  fetchSubstitutes,
   hasBegun,
   recordAbsence,
   shownAbsences,
+  substitutesKey,
   type Absence,
   type AbsenceInput,
 } from './api';
@@ -103,6 +104,7 @@ export function AbsenceSection({ personId, name }: { personId: string; name: str
               const period = formatPeriod(absence.starts_on, absence.ends_on);
               const change = absence.may_change
                 ? () => {
+                    setSaved(null);
                     form.reset(absence);
                     setOpen({ change: absence });
                   }
@@ -131,6 +133,7 @@ export function AbsenceSection({ personId, name }: { personId: string; name: str
               size="sm"
               text="Afwezigheid vastleggen"
               onClick={() => {
+                setSaved(null);
                 form.reset(null);
                 setOpen('record');
               }}
@@ -217,9 +220,9 @@ function AbsenceSheet({
   onClose: () => void;
 }) {
   const { save } = form;
-  const people = useQuery({
-    queryKey: peopleKey(today, false),
-    queryFn: () => fetchPeople(today, false),
+  const substitutes = useQuery({
+    queryKey: substitutesKey(personId),
+    queryFn: () => fetchSubstitutes(personId),
     enabled: open,
     retry: false,
   });
@@ -227,9 +230,10 @@ function AbsenceSheet({
   const [shown, setShown] = useState<Absence | null>(changing);
   if (open && changing !== shown) setShown(changing);
   const begun = shown !== null && hasBegun(shown, today);
-  const options = (people.data?.items ?? [])
-    .filter((person) => person.id !== personId)
-    .map((person) => ({ value: person.id, label: person.name }));
+  const options = (substitutes.data?.items ?? []).map((person) => ({
+    value: person.id,
+    label: person.name,
+  }));
   if (shown && !options.some((option) => option.value === shown.substitute_id)) {
     options.unshift({ value: shown.substitute_id, label: shown.substitute_name });
   }

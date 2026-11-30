@@ -73,6 +73,12 @@ export interface FunctionGrant {
   granted_by_name: string | null;
 }
 
+/** A colleague the server offers for a choice, such as a substitute: the name only. */
+export interface ColleagueChoice {
+  id: string;
+  name: string;
+}
+
 export interface PersonList {
   items: Person[];
   may_manage: boolean;

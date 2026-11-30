@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { orUndef, useNlddEvent } from '@/components/nldd/events';
 import { formatDateTime } from '@/features/quotes/format';
-import { fetchPeople, peopleKey } from '@/features/team/api';
 import { Button, DateField, FileField, SelectField, TextField } from '@/features/team/ui/controls';
 import { eurosToCents } from '@/features/team/ui/money';
 import { formatDate, formatEuroExact } from '@/lib/format';
@@ -17,6 +16,8 @@ import {
   ATTACHMENT_HELP,
   approvePurchaseInvoice,
   declarePerformance,
+  fetchFollowUpCandidates,
+  followUpCandidatesKey,
   formatBytes,
   markPurchaseInvoicePaid,
   overruleRejection,
@@ -280,9 +281,9 @@ export function InvoicePanel({ invoice, onClose, onReplace }: InvoicePanelProps)
   const shown = invoice ?? last;
   const day = todayIso();
   const people = useQuery({
-    queryKey: peopleKey(day, false),
-    queryFn: () => fetchPeople(day, false),
-    enabled: step === 'reject' && fields.followUp === 'colleague',
+    queryKey: shown ? followUpCandidatesKey(shown) : ['costs', 'follow-up'],
+    queryFn: () => (shown ? fetchFollowUpCandidates(shown) : Promise.resolve({ items: [] })),
+    enabled: shown !== null && step === 'reject' && fields.followUp === 'colleague',
     retry: false,
   });
   const patch = (change: Partial<StepFields>) => setFields((old) => ({ ...old, ...change }));

@@ -10,6 +10,7 @@ from grip.schema import (
     budget_lines,
     organisations,
     overview,
+    people,
     purchase_invoices,
 )
 
@@ -40,6 +41,8 @@ _SCHEMAS = [
     purchase_invoices.InvoiceDocumentOut,
     purchase_invoices.PurchaseInvoiceOut,
     absences.AbsenceOut,
+    people.ColleagueChoiceOut,
+    people.ColleagueChoicesOut,
 ]
 
 

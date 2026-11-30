@@ -9,6 +9,7 @@ import {
   type ProblemDetails,
   type RequestHeaders,
 } from '@/api/client';
+import type { ColleagueChoice } from '@/features/team/api';
 import { ifMatch } from '@/ui/stale';
 
 /** A document attached to an invoice line: the received invoice itself. */
@@ -441,6 +442,16 @@ export const declarePerformance = (invoice: PurchaseInvoice) => step(invoice, 'p
 export const approvePurchaseInvoice = (invoice: PurchaseInvoice) => step(invoice, 'approval');
 export const retractRejection = (invoice: PurchaseInvoice) => step(invoice, 'retraction');
 export const requestApproval = (invoice: PurchaseInvoice) => step(invoice, 'approval-request');
+
+export const followUpCandidatesKey = (invoice: Pick<PurchaseInvoice, 'id' | 'cost_item_id'>) =>
+  ['costs', 'purchase-invoices', invoice.cost_item_id, invoice.id, 'follow-up'] as const;
+
+/** Who can pick up the invoice after a rejection; only for a reader who may reject it. */
+export function fetchFollowUpCandidates(
+  invoice: Pick<PurchaseInvoice, 'id' | 'cost_item_id'>,
+): Promise<{ items: ColleagueChoice[] }> {
+  return apiGet(`${invoicePath(invoice)}/follow-up-candidates`);
+}
 
 export function rejectPurchaseInvoice(
   invoice: PurchaseInvoice,

@@ -386,3 +386,34 @@ async def test_separate_approval_does_not_claim_the_performance(client, org, as_
     approved = (await client.post(_url(org, invoice, "/approval"))).json()
     assert approved["course"][-1]["fact"] == "inkoopfactuur_goedgekeurd"
     assert approved["course"][-1]["with_performance"] is False
+
+
+async def test_follow_up_candidates_for_who_may_reject(
+    client, org, as_person, create_person
+):
+    await create_person(
+        "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+    invoice = await _record(client, org, as_person)
+    as_person(org.clerk)
+    resp = await client.get(_url(org, invoice, "/follow-up-candidates"))
+    assert resp.status_code == 200, resp.text
+    items = resp.json()["items"]
+    names = [item["name"] for item in items]
+    assert {org.lead.name, org.director.name, org.admin.name} <= set(names)
+    assert "Tes Tekenaar" not in names
+    assert all(set(item) == {"id", "name"} for item in items)
+
+
+async def test_no_follow_up_candidates_without_the_right_to_reject(
+    client, org, as_person
+):
+    invoice = await _record(client, org, as_person)
+    # A reader who may not reject, and the recorder (separation of duties).
+    for reader in (org.beheerder, org.admin):
+        as_person(reader)
+        resp = await client.get(_url(org, invoice, "/follow-up-candidates"))
+        assert resp.status_code == 403, reader.name
+    as_person(org.outsider)
+    resp = await client.get(_url(org, invoice, "/follow-up-candidates"))
+    assert resp.status_code == 404
