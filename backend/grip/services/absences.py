@@ -20,7 +20,7 @@ from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.models.absence import Absence
 from grip.models.person import Person
 from grip.repositories.absence import AbsenceRepository
-from grip.services import events
+from grip.services import events, stale
 from grip.services.errors import DomainValidationError, NotFoundError
 
 END_BEFORE_START = "De afwezigheid eindigt voor ze begint."
@@ -145,6 +145,7 @@ async def change(
     ``None`` leaves a value as it is. The end of a running absence may not move
     before today. An absence that is over or cancelled stays as it is.
     """
+    await stale.check(session, absence, "deze afwezigheid")
     today = clock.today()
     if absence.cancelled or absence.ends_on < today:
         raise DomainValidationError(OVER)
