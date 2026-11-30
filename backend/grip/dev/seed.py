@@ -705,8 +705,7 @@ async def _accept_by_pdf(
 
 
 def require_engine() -> None:
-    """The example invoices are approved on mandate, and only the engine says
-    whom a mandate covers: without it there is no approval, so no seed."""
+    """Refuse the example without the RegelRecht engine."""
     if not regelrecht.engine_available():
         raise EngineMissingError(
             "De voorbeeldfacturen vragen de RegelRecht-engine. Bouw ze met "
@@ -1394,10 +1393,8 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         ready.id, "approval", approver.name, date(2026, 9, 22), person_id=approver.id
     )
     # -- An absence, a mandate shared out, and what waits on the absent ------
-    # Arjan is away from today; Dana stands in. He gives two colleagues a
-    # temporary sub-mandate for the same period: Lotte up to EUR 25.000, Pim
-    # up to the decree's maximum. A new absence starts today or later, so the
-    # example runs from the day it is loaded.
+    # A new absence starts today or later: the example runs from the day it
+    # is loaded.
     titles = {example.key: example.function_title for example in PEOPLE}
     arjan = result.people["arjan.agentschap"]
     pim = result.people["pim.planner"]
@@ -1478,12 +1475,8 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
     )
 
     # -- Purchase invoices ------------------------------------------------------
-    # Adri records, the responsible colleague declares the performance and
-    # whoever the mandate covers approves. Hosting is Priya's, the licences
-    # and the domain names are Lotte's: her temporary sub-mandate covers
-    # EUR 9.000 by herself. An approved invoice becomes an actual line, so
-    # that one goes on an item of its own: the forecasts of the two items
-    # above are the worked examples.
+    # An approved invoice becomes an actual line, so that one goes on an item
+    # of its own: the forecasts of the two items above are worked examples.
     domains = await costs.create_cost_item(
         db,
         description="Domeinnamen en certificaten",
