@@ -1,6 +1,7 @@
 /** The words and the order of the cost screens, in one place so both say the same. */
 import { formatDate, formatEuro, formatMonth, formatPercent } from '@/lib/format';
 import { PATHS } from '@/paths';
+import { eurosToCents } from '@/features/team/ui/money';
 import type {
   ChangeState,
   CostItem,
@@ -118,15 +119,11 @@ export function lacksDocument(line: InvoiceLine): boolean {
   return line.kind === 'actual' && !line.purchase_invoice_id && line.attachments.length === 0;
 }
 
-/**
- * Whether the cost item takes purchase invoices: it has a responsible
- * colleague, or invoices from before the colleague was removed.
- */
-export function takesInvoices(
-  item: Pick<CostItem, 'responsible_id'>,
-  invoiceCount: number,
-): boolean {
-  return Boolean(item.responsible_id) || invoiceCount > 0;
+/** The lines entered by hand: an actual line an approved invoice wrote is that invoice. */
+export function linesNotFromInvoices<T extends Pick<InvoiceLine, 'purchase_invoice_id'>>(
+  lines: readonly T[],
+): T[] {
+  return lines.filter((line) => !line.purchase_invoice_id);
 }
 
 /**
@@ -152,7 +149,9 @@ export function invoiceState(invoice: Pick<PurchaseInvoice, 'status' | 'course'>
   switch (invoice.status) {
     case 'awaiting':
       return {
-        text: invoice.course.some((entry) => entry.fact === 'prestatie_verklaard')
+        text: invoice.course.some(
+          (entry) => entry.fact === 'prestatie_verklaard' || entry.with_performance,
+        )
           ? 'Wacht op akkoord'
           : 'Wacht op prestatieverklaring',
         color: 'neutral',
@@ -218,9 +217,18 @@ const COURSE_WORDS: Record<string, string> = {
   afkeuring_teruggenomen: 'Afkeuring teruggenomen',
 };
 
+/** An approval or overrule that also declared the performance: one act, named as both. */
+const WITH_PERFORMANCE_WORDS: Record<string, string> = {
+  inkoopfactuur_goedgekeurd: 'Prestatie verklaard en akkoord gegeven',
+  afkeuring_overruled: 'Afkeuring overruled en prestatie verklaard',
+};
+
 /** One step of the course: what was done, by whom, and for whom a substitute stood in. */
 export function courseText(entry: CourseEntry): string {
-  const word = COURSE_WORDS[entry.fact] ?? 'Vastgelegd';
+  const word =
+    (entry.with_performance ? WITH_PERFORMANCE_WORDS[entry.fact] : undefined) ??
+    COURSE_WORDS[entry.fact] ??
+    'Vastgelegd';
   return [
     entry.by_name ? `${word} door ${entry.by_name}` : word,
     entry.substitutes_for_name ? `als vervanger van ${entry.substitutes_for_name}` : null,
@@ -354,4 +362,30 @@ export function requestedByText(name: string): string {
 /** A total that misses cost items that could not be read at another organisation. */
 export function incompleteText(names: readonly string[]): string {
   return `Onvolledig: niet alles is op te halen bij ${nameList(names)}`;
+}
+
+/** The fields of the form that records a purchase invoice, as typed. */
+export interface RecordFields {
+  supplier: string;
+  number: string;
+  date: string;
+  amount: string;
+  kind: ObligationKind | '';
+  files: File[];
+}
+
+/** What is missing from the form that records an invoice; null when it can be sent. */
+export function recordProblem(form: RecordFields): string | null {
+  const unfilled = [
+    form.supplier.trim() ? null : 'de leverancier',
+    form.number.trim() ? null : 'het factuurnummer',
+    form.date ? null : 'de factuurdatum',
+    (eurosToCents(form.amount) ?? 0) > 0 ? null : 'een bedrag in euro boven nul',
+  ].filter((part) => part !== null);
+  const sentences = [
+    unfilled.length > 0 ? `Vul ${nameList(unfilled)} in.` : null,
+    form.kind ? null : 'Kies de soort.',
+    form.files.length > 0 ? null : 'Voeg de factuur zelf toe.',
+  ].filter(Boolean);
+  return sentences.length > 0 ? sentences.join(' ') : null;
 }

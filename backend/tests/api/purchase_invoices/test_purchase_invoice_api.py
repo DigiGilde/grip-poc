@@ -349,3 +349,40 @@ async def test_payer_cannot_have_approved(client, org, as_person, db_session):
     assert response.status_code == 422
     assert "zet de factuur niet op betaald" in response.text
     assert (await client.get(_url(org, invoice))).json()["may_pay"] is False
+
+
+async def test_one_act_shows_the_performance_in_the_course(
+    client, org, as_person, db_session
+):
+    from grip.services import costs
+
+    # The teamleider covers 5,000 euro himself: his statement is the approval.
+    item = await costs.create_cost_item(
+        db_session, description="Licenties", actor=org.admin, responsible_id=org.lead.id
+    )
+    as_person(org.admin)
+    response = await client.post(
+        _base(item.id),
+        data=_fields(500_000),
+        files={"file": ("f.pdf", PDF, "application/pdf")},
+    )
+    invoice = response.json()
+    as_person(org.lead)
+    response = await client.post(f"{_base(item.id)}/{invoice['id']}/performance")
+    assert response.status_code == 200, response.text
+    approved = response.json()
+    assert approved["status"] == "approved"
+    last = approved["course"][-1]
+    assert last["fact"] == "inkoopfactuur_goedgekeurd"
+    assert (last["by_name"], last["with_performance"]) == ("Tom Teamleider", True)
+    assert approved["course"][0]["with_performance"] is False
+
+
+async def test_separate_approval_does_not_claim_the_performance(client, org, as_person):
+    invoice = await _record(client, org, as_person)
+    as_person(org.clerk)
+    await client.post(_url(org, invoice, "/performance"))
+    as_person(org.director)
+    approved = (await client.post(_url(org, invoice, "/approval"))).json()
+    assert approved["course"][-1]["fact"] == "inkoopfactuur_goedgekeurd"
+    assert approved["course"][-1]["with_performance"] is False

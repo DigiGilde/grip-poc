@@ -153,7 +153,7 @@ async function renderPage(
   {
     invoices = NO_INVOICES,
     path = '/geld/kosten/c-1',
-  }: { invoices?: PurchaseInvoiceList; path?: string } = {},
+  }: { invoices?: PurchaseInvoiceList | 'fail'; path?: string } = {},
 ) {
   const calls: Call[] = [];
   vi.stubGlobal(
@@ -162,6 +162,14 @@ async function renderPage(
       const url = String(input);
       const method = init?.method ?? 'GET';
       calls.push({ method, url, body: typeof init?.body === 'string' ? init.body : undefined });
+      if (invoices === 'fail' && url.startsWith('/api/costs/c-1/purchase-invoices')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ title: 'Fout', status: 500, detail: 'Kapot' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/problem+json' },
+          }),
+        );
+      }
       if (method === 'PUT' && refuse) {
         return Promise.resolve(
           new Response(
@@ -778,6 +786,56 @@ describe('CostItemPage with a responsible colleague', () => {
     });
     await waitFor(() => expect(sectionTitles(page)).toContain('Verwachte kosten'));
     expect(openSheet()).toBeNull();
+  });
+
+  it('says the invoices could not be read, and claims no empty list', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: 'fail',
+      path: '/geld/kosten/c-1?factuur=pi-1',
+    });
+    await waitFor(() => expect(sectionTitles(page)).toContain('Facturen'));
+    expect(page.innerHTML).not.toContain('Nog geen facturen opgevoerd');
+    expect(page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]')).toBeNull();
+    expect(button(page, 'Probeer opnieuw')).toBeDefined();
+    expect(button(page, 'Factuur opvoeren')).toBeUndefined();
+    expect(openSheet()).toBeNull();
+  });
+});
+
+describe('CostItemPage after the responsible colleague was removed', () => {
+  const WITHOUT: CostItem = { ...WITH_COLLEAGUE, responsible_id: null, responsible_name: null };
+
+  it('falls back to the plain invoices and still lists the recorded ones in Facturen', async () => {
+    const { page } = await renderPage(WITHOUT, undefined, {
+      invoices: { items: [INVOICE], may_record: true },
+    });
+    await waitFor(() =>
+      expect(
+        page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]'),
+      ).not.toBeNull(),
+    );
+    expect(sectionTitles(page)).toEqual(['Facturen', 'Dekking']);
+    const purchased = page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]');
+    expect(
+      rowsOf(purchased).map((r) => r.querySelector('nldd-link')?.getAttribute('text')),
+    ).toEqual(['Voorbeeld Hosting']);
+    const lines = page.querySelector('nldd-table[accessible-label="Facturen van Hostingcontract"]');
+    expect(rowsOf(lines).map((r) => r.querySelector('nldd-link')?.getAttribute('text'))).toEqual([
+      'HOST-26-01',
+      'HOST-26-02',
+      'HOST-26-03',
+    ]);
+    // Recording needs a responsible colleague; entering by hand is open again.
+    expect(button(page, 'Factuur opvoeren')).toBeUndefined();
+    const primary = [...page.querySelectorAll('nldd-button[appearance="primary"]')];
+    expect(primary.map((el) => el.getAttribute('text'))).toEqual(['Voeg factuur toe']);
+  });
+
+  it('keeps the plain layout for an item that never had invoices', async () => {
+    const { page } = await renderPage(WITHOUT);
+    await waitFor(() => expect(sectionTitles(page)).toEqual(['Facturen', 'Dekking']));
+    expect(page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]')).toBeNull();
+    expect(page.innerHTML).toContain('Facturen van Hostingcontract');
   });
 });
 

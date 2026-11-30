@@ -7,7 +7,8 @@ import {
   invoiceState,
   lacksDocument,
   linesBesideInvoices,
-  takesInvoices,
+  linesNotFromInvoices,
+  recordProblem,
 } from './costText';
 
 const entry = (fact: string, extra: Partial<CourseEntry> = {}): CourseEntry => ({
@@ -52,6 +53,17 @@ describe('invoiceState', () => {
     );
   });
 
+  it('counts a performance declared together with an approval', () => {
+    const declared = {
+      ...invoice('awaiting'),
+      course: [
+        entry('inkoopfactuur_opgevoerd'),
+        entry('afkeuring_overruled', { with_performance: true }),
+      ],
+    };
+    expect(invoiceState(declared).text).toBe('Wacht op akkoord');
+  });
+
   it('has one word per end and per decision, the meaning never in colour alone', () => {
     expect(invoiceState(invoice('approved'))).toEqual({ text: 'Goedgekeurd', color: 'success' });
     expect(invoiceState(invoice('rejected'))).toEqual({ text: 'Afgekeurd', color: 'critical' });
@@ -65,6 +77,18 @@ describe('courseText', () => {
   it('says what was done and by whom', () => {
     expect(courseText(entry('prestatie_verklaard'))).toBe('Prestatie verklaard door Kim Kosten');
     expect(courseText(entry('afkeuring_overruled', { by_name: null }))).toBe('Afkeuring overruled');
+  });
+
+  it('names the performance an approval or overrule also declared', () => {
+    expect(courseText(entry('inkoopfactuur_goedgekeurd', { with_performance: true }))).toBe(
+      'Prestatie verklaard en akkoord gegeven door Kim Kosten',
+    );
+    expect(courseText(entry('afkeuring_overruled', { with_performance: true }))).toBe(
+      'Afkeuring overruled en prestatie verklaard door Kim Kosten',
+    );
+    expect(courseText(entry('inkoopfactuur_goedgekeurd', { with_performance: false }))).toBe(
+      'Akkoord gegeven door Kim Kosten',
+    );
   });
 
   it('names whom a substitute stood in for', () => {
@@ -106,11 +130,8 @@ describe('the lines of a cost item that takes purchase invoices', () => {
     line({ id: 'expected', kind: 'estimate' }),
   ];
 
-  it('takes invoices with a responsible colleague, or once it has any', () => {
-    expect(takesInvoices({ responsible_id: 'p-1' }, 0)).toBe(true);
-    expect(takesInvoices({ responsible_id: null }, 1)).toBe(true);
-    expect(takesInvoices({ responsible_id: null }, 0)).toBe(false);
-    expect(takesInvoices({}, 0)).toBe(false);
+  it('leaves out what an invoice wrote, once the colleague is gone and the invoices are listed', () => {
+    expect(linesNotFromInvoices(lines).map((l) => l.id)).toEqual(['by-hand', 'expected']);
   });
 
   it('splits expected costs from actuals entered by hand, and leaves out what an invoice wrote', () => {
@@ -136,5 +157,40 @@ describe('the lines of a cost item that takes purchase invoices', () => {
       invoice_lines: lines,
     } as never);
     expect(points).toEqual(['1 factuur zonder bijlage']);
+  });
+});
+
+describe('recordProblem', () => {
+  const file = new File(['%PDF'], 'f.pdf', { type: 'application/pdf' });
+  const complete = {
+    supplier: 'Voorbeeld Hosting',
+    number: 'VH-1',
+    date: '2026-05-01',
+    amount: '1.234,56',
+    kind: 'ict' as const,
+    files: [file],
+  };
+
+  it('lets a complete invoice through', () => {
+    expect(recordProblem(complete)).toBeNull();
+  });
+
+  it('names every field still to fill, then the choice and the file', () => {
+    expect(
+      recordProblem({ supplier: '  ', number: '', date: '', amount: '', kind: '', files: [] }),
+    ).toBe(
+      'Vul de leverancier, het factuurnummer, de factuurdatum en een bedrag in euro boven nul in. Kies de soort. Voeg de factuur zelf toe.',
+    );
+  });
+
+  it('refuses an amount of zero, a negative one or one that is no amount', () => {
+    for (const amount of ['0', '-5', 'tien', '0,00']) {
+      expect(recordProblem({ ...complete, amount })).toBe('Vul een bedrag in euro boven nul in.');
+    }
+  });
+
+  it('asks only for what is missing', () => {
+    expect(recordProblem({ ...complete, files: [] })).toBe('Voeg de factuur zelf toe.');
+    expect(recordProblem({ ...complete, kind: '' })).toBe('Kies de soort.');
   });
 });

@@ -28,7 +28,6 @@ import {
   retractRejection,
   withdrawPurchaseInvoice,
   type FollowUp,
-  type ObligationKind,
   type PurchaseInvoice,
 } from './api';
 import {
@@ -38,6 +37,8 @@ import {
   fitsText,
   invoiceStand,
   isOpenInvoice,
+  recordProblem,
+  type RecordFields,
 } from './costText';
 
 if (import.meta.env.MODE !== 'test') void import('./register');
@@ -58,15 +59,6 @@ export interface RecordTarget {
   replaces: PurchaseInvoice | null;
 }
 
-interface RecordFields {
-  supplier: string;
-  number: string;
-  date: string;
-  amount: string;
-  kind: ObligationKind | '';
-  files: File[];
-}
-
 const recordFields = (replaces: PurchaseInvoice | null): RecordFields => ({
   supplier: replaces?.supplier ?? '',
   number: '',
@@ -75,26 +67,6 @@ const recordFields = (replaces: PurchaseInvoice | null): RecordFields => ({
   kind: replaces?.obligation_kind ?? '',
   files: [],
 });
-
-/** "A", "A en B", "A, B en C". */
-const listed = (parts: readonly string[]) =>
-  parts.length > 1 ? `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}` : (parts[0] ?? '');
-
-/** What is missing from the form; null when it can be sent. */
-function recordProblem(form: RecordFields): string | null {
-  const unfilled = [
-    form.supplier.trim() ? null : 'de leverancier',
-    form.number.trim() ? null : 'het factuurnummer',
-    form.date ? null : 'de factuurdatum',
-    (eurosToCents(form.amount) ?? 0) > 0 ? null : 'een bedrag in euro boven nul',
-  ].filter((part) => part !== null);
-  const sentences = [
-    unfilled.length > 0 ? `Vul ${listed(unfilled)} in.` : null,
-    form.kind ? null : 'Kies de soort.',
-    form.files.length > 0 ? null : 'Voeg de factuur zelf toe.',
-  ].filter(Boolean);
-  return sentences.length > 0 ? sentences.join(' ') : null;
-}
 
 interface RecordSheetProps {
   costItemId: string;

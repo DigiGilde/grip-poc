@@ -238,23 +238,22 @@ export function attachmentUrl(id: string, lineId: string, attachmentId: string):
   return `${attachmentsPath(id, lineId)}/${attachmentId}`;
 }
 
-/** Upload one file to an invoice line. A file goes as multipart, not as JSON. */
-export async function uploadAttachment(id: string, lineId: string, file: File): Promise<CostItem> {
-  const body = new FormData();
-  body.append('file', file, file.name);
-  const response = await fetch(attachmentsPath(id, lineId), {
+/** A multipart post with the CSRF token: the shared client only sends JSON. */
+async function postForm<T>(path: string, form: FormData, headers?: RequestHeaders): Promise<T> {
+  const response = await fetch(path, {
     method: 'POST',
     headers: {
       Accept: 'application/json, application/problem+json',
       'X-CSRF-Token': getCsrfToken(),
+      ...headers,
     },
     credentials: 'same-origin',
-    body,
+    body: form,
   });
   const text = await response.text();
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = text ? JSON.parse(text) : null;
   } catch {
     parsed = text;
   }
@@ -263,7 +262,14 @@ export async function uploadAttachment(id: string, lineId: string, file: File): 
       typeof parsed === 'object' && parsed !== null ? (parsed as ProblemDetails) : null;
     throw new ApiError(response.status, response.statusText, parsed, problem);
   }
-  return parsed as CostItem;
+  return parsed as T;
+}
+
+/** Upload one file to an invoice line. A file goes as multipart, not as JSON. */
+export function uploadAttachment(id: string, lineId: string, file: File): Promise<CostItem> {
+  const body = new FormData();
+  body.append('file', file, file.name);
+  return postForm<CostItem>(attachmentsPath(id, lineId), body);
 }
 
 export function removeAttachment(
@@ -326,6 +332,8 @@ export interface CourseEntry {
   argument?: string | null;
   /** Whoever the actor stood in for, during an absence. */
   substitutes_for_name?: string | null;
+  /** An approval or overrule that also declared the performance. */
+  with_performance?: boolean;
 }
 
 /** An invoice received on a cost item, on its way to approval and payment. */
@@ -388,33 +396,6 @@ export interface PurchaseInvoiceInput {
   amount_cents: number;
   obligation_kind: ObligationKind;
   file: File;
-}
-
-/** A multipart post with the CSRF token: the shared client only sends JSON. */
-async function postForm<T>(path: string, form: FormData, headers?: RequestHeaders): Promise<T> {
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json, application/problem+json',
-      'X-CSRF-Token': getCsrfToken(),
-      ...headers,
-    },
-    credentials: 'same-origin',
-    body: form,
-  });
-  const text = await response.text();
-  let parsed: unknown;
-  try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    parsed = text;
-  }
-  if (!response.ok) {
-    const problem =
-      typeof parsed === 'object' && parsed !== null ? (parsed as ProblemDetails) : null;
-    throw new ApiError(response.status, response.statusText, parsed, problem);
-  }
-  return parsed as T;
 }
 
 function invoiceForm(input: PurchaseInvoiceInput): FormData {

@@ -20,6 +20,8 @@ class CourseEntryOut(BaseModel):
     reason: Annotated[str | None, _FIN] = None
     argument: Annotated[str | None, _FIN] = None
     substitutes_for_name: Annotated[str | None, _FIN] = None
+    # The same act also declared the performance.
+    with_performance: Annotated[bool, _FIN] = False
 
 
 class InvoiceDocumentOut(BaseModel):

@@ -122,6 +122,7 @@ async def _out(
                 reason=entry.reason,
                 argument=entry.argument,
                 substitutes_for_name=entry.substitutes_for_name,
+                with_performance=entry.with_performance,
             )
             for entry in view.course
         ],
