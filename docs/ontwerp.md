@@ -19,7 +19,7 @@ Een scherm is af als het aan deze eisen voldoet. Meet ze in een browser; een tes
 
 **Mooi**
 
-- Eén accent in de inhoud: de hoofdknop is het enige gevulde vlak. De rest is neutraal. De hoofdbalk is navigatie en volgt het designsysteem.
+- Eén accent in de inhoud: de hoofdknop is het enige gevulde vlak. De ene uitzondering is de gekozen optie van een toggle, die het designsysteem zo tekent. De rest is neutraal. De hoofdbalk is navigatie en volgt het designsysteem.
 - Ruimte laat zien wat bij elkaar hoort: veel ruimte om een groep, weinig erbinnen. Een rand of een vlak is daar niet voor nodig.
 - De typografie heeft weinig stappen, en elke stap heeft één taak.
 - Alle tekst die grip zelf schrijft staat in de gewone kleur; wat minder belangrijk is, is kleiner. Grijs is alleen wat het designsysteem zelf tekent, zoals de tweede regel van een rij. Een kleur met een betekenis, zoals rood bij een overschrijding, blijft (ADR 0059).
@@ -134,7 +134,7 @@ Een rij in een lijst of tabel is nooit een kop.
 
 | Rang | Wanneer |
 |---|---|
-| Primair | De ene volgende stap van een pagina of een stand. Het enige gevulde vlak in de inhoud |
+| Primair | De ene volgende stap van een pagina of een stand. Het enige gevulde vlak in de inhoud, naast de gekozen optie van een toggle |
 | Secundair | Elke andere actie: een echte knopvorm, neutraal. Dit is de standaard |
 | Destructief | Wat niet terug kan, in de dialoog of het paneel dat er eerst om vraagt |
 
@@ -222,11 +222,11 @@ De schil staat in `frontend/src/layout`; welke plekken er zijn, voor wie en waar
 | De weergaven van een lijst | `narrow="bar"`: ook op een smal scherm, met korte tekst in `short` | Opdrachten (Potentieel, Lopend, Afgesloten), Vacatures (Alle vacatures, Opengesteld), Mensen (Lijst, Bord, Bezetting, Declarabiliteit), Taken (Mijn taken, Bord), Aanvragen (Mijn aanvragen, Ontvangen offertes, Ontvangen aanvragen) |
 | Losse pagina's die bij elkaar horen | Een overzichtspagina met `LinkRows` die melden wat ertoe doet; de pagina zelf is het menu | Geld, Beheer, Ik |
 
-Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welke dat zijn (`/api/people/views`) en toont bij één weergave geen balk. Er is geen keuzelijst voor een weergave en geen tweede balk. Wisselt een onderdeel tussen twee weergaven van dezelfde inhoud, dan staat onder de titel een toggle (`Segments`, `nldd-segmented-control`), met de weergave in het adres: Geschiedenis van een opdracht (Momenten, Wijzigingen). In een `ActionBar` staat hooguit één link naar een andere pagina.
+Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welke dat zijn (`/api/people/views`) en toont bij één weergave geen balk. Er is geen keuzelijst voor een weergave en geen tweede balk. Wisselt een onderdeel tussen twee weergaven van dezelfde inhoud, dan staat onder de titel een toggle (`Segments`, `nldd-segmented-control`), met de weergave in het adres: Geschiedenis van een opdracht (Momenten, Wijzigingen). De gekozen optie is gevuld, zoals het designsysteem hem tekent; zo zie je in één oogopslag welke weergave aan staat. In een `ActionBar` staat hooguit één link naar een andere pagina.
 
 **Tabs zijn nooit gevuld.** `TabNav` leest als de kanten van het ding, niet als knoppen. De tabbalk van het designsysteem (`nldd-tab-bar`) tekent het huidige tabblad als een gevuld vlak in de accentkleur, even hoog en even rond als de hoofdknop; onder een hoofdknop zijn dat twee dezelfde dingen boven elkaar. `TabNav` gebruikt daarom de menubalk van het designsysteem, die links tekent in een navigatiegebied met een lijn onder de huidige pagina. In de hoofdbalk speelt dat niet: daar staat geen hoofdknop.
 
-**Twee lagen.** De hoofdbalk zegt waar je in grip bent en staat in de schil. `TabNav` zegt welk onderdeel of welke weergave je ziet en staat onder de titel, over de breedte van de kop, met een haarlijn. In de inhoud is de hoofdknop het enige gevulde vlak.
+**Twee lagen.** De hoofdbalk zegt waar je in grip bent en staat in de schil. `TabNav` zegt welk onderdeel of welke weergave je ziet en staat onder de titel, over de breedte van de kop, met een haarlijn. In de inhoud is de hoofdknop het enige gevulde vlak, op de gekozen optie van een toggle na.
 
 **De hoofdknop staat op de regel van de titel**, rechts (smal: onder de titel), via `action` op `Page`, of rechts in de `ActionBar`; nooit op de wisselbalk. Met een knop staat de `lead` onder de regel van de titel.
 
