@@ -39,7 +39,12 @@ export function ChainTable<Link extends MandateLink>({
         <nldd-table-row key={`${link.position}-${link.person_id}`}>
           <nldd-text-cell text={functionText(link.function_title)} />
           <nldd-text-cell text={link.person_name} />
-          {since ? <nldd-text-cell text={formatDate(link.since)} /> : null}
+          {since ? (
+            <nldd-text-cell
+              text={formatDate(link.since)}
+              {...(link.until ? { 'supporting-text': `t/m ${formatDate(link.until)}` } : {})}
+            />
+          ) : null}
           <nldd-text-cell text={maximumText(link.maximum_cents)} horizontal-alignment="right" />
           {withActions ? (
             <RowActions name={`het ondermandaat van ${link.person_name}`} actions={actions(link)} />

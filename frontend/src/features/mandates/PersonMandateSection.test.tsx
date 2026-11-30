@@ -37,6 +37,8 @@ const MANDATE: PersonMandate = {
   may_choose_giver: true,
 };
 
+const MANDATE_NO_GRANT: PersonMandate = { ...MANDATE, may_grant: false, may_choose_giver: false };
+
 const NONE: PersonMandate = {
   chains: [],
   outside_chains: [],
@@ -124,8 +126,9 @@ const input = (root: ParentNode, label: string, value: string) => {
   fireEvent(field, new CustomEvent('input', { detail: { value } }));
 };
 
-function render() {
+function render(path = '/') {
   return renderApp(<PersonMandateSection personId="p-1" name="Rik Medewerker" />, {
+    path,
     auth: { status: 'authenticated', person: { ...TEST_PERSON, id: 'p-3' }, functions: [] },
   }).container;
 }
@@ -311,6 +314,7 @@ describe('the mandate of a person', () => {
         maximum_cents: 6_000_000,
         may_pass_on: false,
         effective_from: '2026-12-01',
+        effective_until: null,
         decision_reference: 'BZK-2026-1',
         consent: { function: 'directeur-generaal', on: '2026-11-20', reference: 'DG-7' },
       }),
@@ -422,5 +426,72 @@ describe('the mandate of a person', () => {
         body: { on: '2026-12-31' },
       }),
     );
+  });
+
+  it('shows the last day of a temporary sub-mandate under since when', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': {
+        body: {
+          ...MANDATE,
+          may_grant: false,
+          chains: [{ links: [DECREE, { ...SUB, until: '2099-12-15' }], maximum_cents: null }],
+        },
+      },
+    });
+    const container = render();
+    await waitFor(() =>
+      expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
+    );
+    const supporting = [
+      ...container.querySelectorAll(
+        'nldd-table[accessible-label="Keten van Rik Medewerker"] nldd-text-cell',
+      ),
+    ]
+      .map((cell) => plain(cell.getAttribute('supporting-text')))
+      .filter(Boolean);
+    expect(supporting).toEqual(['t/m 15 dec 2099']);
+  });
+
+  it('shows the period of a temporary sub-mandate that goes in later', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': {
+        body: { ...NONE, outside_chains: [{ ...UPCOMING, effective_until: '2099-03-31' }] },
+      },
+    });
+    const container = render();
+    const table = 'Ondermandaten van Rik Medewerker buiten een keten';
+    await waitFor(() =>
+      expect(container.querySelector(`nldd-table[accessible-label="${table}"]`)).not.toBeNull(),
+    );
+    const cell = container.querySelector(
+      `nldd-table[accessible-label="${table}"] nldd-table-row:not([slot]) nldd-text-cell`,
+    );
+    expect(plain(cell?.getAttribute('supporting-text'))).toBe('Geldt 1 mrt 2099 t/m 31 mrt 2099');
+  });
+
+  it('opens the grant sheet with the period from the address filled in', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': { body: { ...NONE, may_grant: true } },
+      'GET /api/people/p-3/mandate': { body: NONE },
+    });
+    render('/mensen/p-1?ondermandaat-van=2099-12-01&ondermandaat-tot=2099-12-15');
+    const sheet = () => sheetOf('Ondermandaat geven aan Rik Medewerker');
+    await waitFor(() => expect(sheet()).toHaveAttribute('open'));
+    const date = (label: string) =>
+      sheet()
+        .querySelector(`nldd-form-field[label="${label}"] nldd-date-field`)
+        ?.getAttribute('value');
+    expect(date('Gaat in op')).toBe('2099-12-01');
+    expect(date('Tot en met')).toBe('2099-12-15');
+  });
+
+  it('opens nothing from the address for a reader who may not give a sub-mandate', async () => {
+    const calls = stubApi({ 'GET /api/people/p-1/mandate': { body: MANDATE_NO_GRANT } });
+    const container = render('/mensen/p-1?ondermandaat-van=2099-12-01&ondermandaat-tot=2099-12-15');
+    await waitFor(() =>
+      expect(container.querySelector('nldd-title[text="Mandaat"]')).not.toBeNull(),
+    );
+    expect(calls.length).toBe(1);
+    expect(document.body.querySelector('nldd-sheet[open]')).toBeNull();
   });
 });
