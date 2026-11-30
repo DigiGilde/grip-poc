@@ -1324,13 +1324,19 @@ async def _invoice_inputs(
     today: date,
 ) -> InvoiceInputs:
     from grip.mandates import approval, substitution
+    from grip.services.purchase_invoices import separated
 
     approver_id: UUID | None = None
     reason: str | None = None
     lapsed = False
     if colleague_id is not None:
         found = await approval.approver_for(
-            db, colleague_id, invoice.amount_cents, invoice.obligation_kind, today
+            db,
+            colleague_id,
+            invoice.amount_cents,
+            invoice.obligation_kind,
+            today,
+            excluded=separated(invoice),
         )
         approver_id, reason = found.person_id, found.reason
         first = invoice.first_approver_id
@@ -1348,6 +1354,7 @@ async def _invoice_inputs(
                 invoice.obligation_kind,
                 today,
                 within=await approval.line_of(db, colleague_id),
+                excluded=separated(invoice),
             )
             # The first approver stood in for one who is back: the step went
             # back to him, no mandate lapsed.

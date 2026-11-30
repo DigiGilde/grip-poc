@@ -146,6 +146,7 @@ async def _out(
             invoice.status == "rejected"
             and me in (invoice.rejected_by_id, invoice.rejected_for_id)
             and declares
+            and purchase_invoices.separation_refusal(invoice, me) is None
         ),
         may_request_approval=open_for_approval and records,
         may_withdraw=(

@@ -26,6 +26,7 @@ from grip.services import (
     purchase_invoice_overview,
     purchase_invoices,
 )
+from grip.services.errors import DomainValidationError
 from grip.services.purchase_invoices import UploadedDocument
 from grip.tasks import engine
 from tests.mandates.stub_engine import contract_engine
@@ -498,6 +499,18 @@ async def test_colleagues_substitute_rejection_is_overruled_and_retracted(
     assert invoice.status == "approved"
 
 
+async def test_recorder_stood_in_for_does_not_retract(db_session, org, create_person):
+    _, _, clerk = org
+    stand_in = await create_person("s@example.org", name="s", functions=[])
+    await _away(db_session, clerk, stand_in)
+    invoice = await _recorded_by(db_session, clerk, 1_200_000, clerk)
+    await _reject(db_session, invoice, stand_in)
+    assert invoice.rejected_for_id == clerk.id
+    with pytest.raises(DomainValidationError, match="opgevoerd"):
+        await purchase_invoices.retract_rejection(db_session, invoice, actor=clerk)
+    assert invoice.status == "rejected"
+
+
 async def test_statement_after_early_approval_says_whom_it_stood_in_for(
     db_session, org, create_person
 ):
@@ -510,3 +523,92 @@ async def test_statement_after_early_approval_says_whom_it_stood_in_for(
     assert invoice.status == "approved"
     fields = (await _fact(db_session, "prestatie_verklaard")).new_value["fields"]
     assert fields["substitutes_for"] == str(director.id)
+
+
+async def _recorded_by(db, who, amount, recorder):
+    item = await costs.create_cost_item(
+        db, description="Hosting", actor=recorder, responsible_id=who.id
+    )
+    return await purchase_invoices.record(
+        db,
+        cost_item_id=item.id,
+        supplier="Leverancier BV (voorbeeld)",
+        invoice_number="2026-002",
+        invoice_date=date(2026, 3, 10),
+        amount_cents=amount,
+        obligation_kind=KIND,
+        document=PDF,
+        actor=recorder,
+    )
+
+
+async def _open_invoice_tasks(db):
+    return {
+        task.template_key: task
+        for task in await tasks(db)
+        if task.case_kind == "purchase_invoice" and task.is_open
+    }
+
+
+async def test_recorder_who_covers_is_passed_over_for_the_next_in_line(db_session, org):
+    boss, director, clerk = org
+    invoice = await _recorded_by(db_session, clerk, 1_200_000, director)
+    found = await purchase_invoices.derived_approver(db_session, invoice, clock.today())
+    assert (found.reason, found.person_id) == ("covered", boss.id)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    assert invoice.first_approver_id == boss.id
+    await engine.evaluate_purchase_invoices(db_session, {invoice.id})
+    found_tasks = await _open_invoice_tasks(db_session)
+    assert found_tasks["factuur.akkoord_geven"].assignee_person_id == boss.id
+    await purchase_invoices.approve(db_session, invoice, actor=boss)
+    assert invoice.status == "approved"
+
+
+async def test_decree_substitute_who_recorded_is_skipped(
+    db_session, org, create_person
+):
+    boss, director, clerk = org
+    deputy = await _deputy(db_session, create_person, director)
+    await _away(db_session, director, deputy)
+    invoice = await _recorded_by(db_session, clerk, 1_200_000, deputy)
+    today = clock.today()
+    assert await substitution.decree_substitute(
+        db_session, director.id, today, excluded={deputy.id}
+    ) == (boss.id, "7.10")
+    found = await purchase_invoices.derived_approver(db_session, invoice, today)
+    assert (found.reason, found.person_id) == ("covered", boss.id)
+
+
+async def test_temporary_receiver_who_recorded_is_skipped(
+    db_session, org, create_person
+):
+    _, director, clerk = org
+    a = await _titled(db_session, create_person, "a@example.org", "afdelingshoofd")
+    b = await _titled(db_session, create_person, "b@example.org", "afdelingshoofd")
+    await _temporary(db_session, director, a, 2_500_000)
+    await _temporary(db_session, director, b, None)
+    await _away(db_session, director, b)
+    invoice = await _recorded_by(db_session, clerk, 1_200_000, a)
+    found = await purchase_invoices.derived_approver(db_session, invoice, clock.today())
+    assert (found.reason, found.person_id) == ("covered", b.id)
+
+
+async def test_colleagues_substitute_declares_but_does_not_approve_on_absence(
+    db_session, org, create_person
+):
+    _, director, clerk = org
+    peer = await _titled(db_session, create_person, "e@example.org", "directeur")
+    await _away(db_session, clerk, peer)
+    today = clock.today()
+    invoice = await _invoice(db_session, clerk, 1_200_000)
+    assert (
+        await purchase_invoices.authority(db_session, invoice, peer.id, today) is None
+    )
+    with pytest.raises(DomainValidationError):
+        await purchase_invoices.approve(db_session, invoice, actor=peer)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=peer)
+    assert (invoice.status, invoice.approved_by_id) == ("awaiting", None)
+    fields = (await _fact(db_session, "prestatie_verklaard")).new_value["fields"]
+    assert fields["substitutes_for"] == str(clerk.id)
+    await purchase_invoices.approve(db_session, invoice, actor=director)
+    assert invoice.status == "approved"
