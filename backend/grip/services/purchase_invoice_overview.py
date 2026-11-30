@@ -32,6 +32,7 @@ from grip.services.stored_documents import PURCHASE_INVOICE
 
 NO_RESPONSIBLE = purchase_invoices.NO_RESPONSIBLE
 _OPEN = ("awaiting", "rejected")
+_MAY_CARRY_PERFORMANCE = ("inkoopfactuur_goedgekeurd", "afkeuring_overruled")
 _NO_APPROVER = {
     "beyond_organisation": (
         "Het bedrag valt buiten wat iemand in de organisatie mag goedkeuren."
@@ -49,6 +50,8 @@ class CourseEntry:
     reason: str | None = None
     argument: str | None = None
     substitutes_for_name: str | None = None
+    # An approval or overrule that also stood for the performance statement.
+    with_performance: bool = False
 
 
 @dataclass(frozen=True)
@@ -189,6 +192,8 @@ async def _course(
                 reason=reason,
                 argument=argument,
                 substitutes_for_name=names.get(substitutes) if substitutes else None,
+                with_performance=fact in _MAY_CARRY_PERFORMANCE
+                and fields.get("performance") is True,
             )
         )
     return tuple(entries)
