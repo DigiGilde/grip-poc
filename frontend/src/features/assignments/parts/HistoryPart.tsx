@@ -1,35 +1,32 @@
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { momentOf, useMoments, useStand } from '@/features/chronicle/api';
 import { ChronicleView } from '@/features/chronicle/ChronicleView';
 import { RemoveTextSheet } from '@/features/chronicle/RemoveTextSheet';
 import { CaseHistory } from '@/features/history/History';
-import { ActionBar, type ActionBarAction } from '@/ui/ActionBar';
+import { Segments } from '@/features/team/ui/controls';
+import { ActionBar } from '@/ui/ActionBar';
 import { LoadError, Loading } from '@/ui/layout';
 import { AssignmentPartPage } from '../AssignmentPartPage';
 import { assignmentPartPath } from '../paths';
 
 const SHOW_PARAM = 'toon';
 const SHOW_CHANGES = 'wijzigingen';
+const SHOW_MOMENTS = 'momenten';
+const SHOW_OPTIONS = [
+  { value: SHOW_MOMENTS, label: 'Momenten' },
+  { value: SHOW_CHANGES, label: 'Wijzigingen' },
+];
 
 /** The bar over one moment: the beheerder may take a typed text out of it. */
-function MomentBar({
-  assignmentId,
-  seq,
-  way,
-}: {
-  assignmentId: string;
-  seq: number;
-  way: ActionBarAction;
-}) {
+function MomentBar({ assignmentId, seq }: { assignmentId: string; seq: number }) {
   const stand = useStand(assignmentId, seq);
   const [removing, setRemoving] = useState(false);
   const texts = stand.isPlaceholderData ? [] : (stand.data?.removable_texts ?? []);
   return (
     <>
       <ActionBar
-        label="Geschiedenis"
-        actions={[way]}
+        label="Dit moment"
         {...(texts.length > 0
           ? {
               more: {
@@ -52,11 +49,12 @@ function MomentBar({
 
 /**
  * What happened with an assignment: its moments, a moment as it stood, or
- * every change. Each has its own address; a case from before the moments
- * has only the changes.
+ * every change. The toggle says which is shown; each has its own address. A
+ * case from before the moments has only the changes, and no toggle.
  */
 export function AssignmentHistory({ assignmentId }: { assignmentId: string }) {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const chronicle = useMoments(assignmentId);
   const seq = momentOf(params);
   const changes = seq === null && params.get(SHOW_PARAM) === SHOW_CHANGES;
@@ -70,16 +68,17 @@ export function AssignmentHistory({ assignmentId }: { assignmentId: string }) {
     return <CaseHistory kind="assignment" caseId={assignmentId} />;
   }
   const here = assignmentPartPath(assignmentId, 'history');
-  const way: ActionBarAction = changes
-    ? { text: 'Bekijk de momenten', href: here }
-    : { text: 'Bekijk de wijzigingen', href: `${here}?${SHOW_PARAM}=${SHOW_CHANGES}` };
+  const show = (value: string) =>
+    void navigate(value === SHOW_CHANGES ? `${here}?${SHOW_PARAM}=${SHOW_CHANGES}` : here);
   return (
     <>
-      {seq === null ? (
-        <ActionBar label="Geschiedenis" actions={[way]} />
-      ) : (
-        <MomentBar assignmentId={assignmentId} seq={seq} way={way} />
-      )}
+      <Segments
+        label="Weergave"
+        value={changes ? SHOW_CHANGES : SHOW_MOMENTS}
+        onChange={show}
+        options={SHOW_OPTIONS}
+      />
+      {seq !== null && <MomentBar assignmentId={assignmentId} seq={seq} />}
       {changes ? (
         <CaseHistory kind="assignment" caseId={assignmentId} />
       ) : (
