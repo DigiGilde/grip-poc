@@ -18,6 +18,7 @@ from sqlalchemy import select
 from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
 from grip.integrations import regelrecht
+from grip.models.absence import Absence
 from grip.models.assignment import AssignmentRole
 from grip.models.audit_log import AuditLog
 from grip.models.person import Person
@@ -188,6 +189,33 @@ async def test_a_substitute_who_requested_does_not_approve(
     )
     assert response.status_code == 422, response.text
     assert "aanvrager kan niet zelf" in response.json()["detail"]
+
+
+async def test_a_client_side_substitute_does_not_decide(
+    db_session, build, evaluate, create_person, as_person
+):
+    vacancy, approver = await _vacancy_awaiting_approval(
+        db_session, build, evaluate, create_person
+    )
+    signer = await create_person(
+        "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+    # Written as a row: recording it now refuses such a substitute.
+    db_session.add(
+        Absence(
+            person_id=approver.id,
+            starts_on=clock.today(),
+            ends_on=clock.today() + timedelta(days=3),
+            substitute_id=signer.id,
+        )
+    )
+    await db_session.flush()
+    response = await as_person(signer).put(
+        f"/api/vacancies/{vacancy.id}/decisions/approval",
+        json={"person_name": "Voorbeeld Directeur", "agreed": True},
+    )
+    assert response.status_code == 422, response.text
+    assert "Tes Tekenaar heeft in grip" in response.json()["detail"]
 
 
 async def test_text_review_stays_with_absent(
