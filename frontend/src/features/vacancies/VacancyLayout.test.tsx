@@ -259,12 +259,6 @@ const primaryOnPage = (container: HTMLElement) =>
     button.getAttribute('text'),
   );
 
-const tabsOf = (container: HTMLElement) =>
-  [...container.querySelectorAll('nldd-menu-bar-item')].map((tab) => [
-    tab.getAttribute('text'),
-    tab.hasAttribute('current'),
-  ]);
-
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -506,7 +500,7 @@ describe('a reader of only the published text', () => {
 });
 
 describe('a part of a vacancy', () => {
-  it('is a page with its name, the way back and the bar to the other parts', async () => {
+  it('is a page with its name and the way back, without a bar to the other parts', async () => {
     const { container } = renderVacancy(REQUESTED, 'advies');
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Advies en akkoord'),
@@ -515,17 +509,10 @@ describe('a part of a vacancy', () => {
     expect(
       container.querySelector('nldd-link[text="Terug naar Backend-ontwikkelaar"]'),
     ).toHaveAttribute('href', '/vacatures/v-1');
-    expect(tabsOf(container)).toEqual([
-      ['Aanvraag', false],
-      ['Advies en akkoord', true],
-      ['Tekst en openstellen', false],
-      ['Vervullen', false],
-      ['Gegevens', false],
-      ['Geschiedenis', false],
-    ]);
+    expect(container.querySelector('nldd-menu-bar')).toBeNull();
   });
 
-  it('has no bar to the other parts on a narrow screen', async () => {
+  it('has no bar to the other parts on a narrow screen either', async () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation(() => ({
@@ -777,7 +764,6 @@ describe('the part Aanvraag', () => {
     );
     expect(labels).not.toContain('Aan');
     expect(container.querySelector('nldd-list-item[button]')).toBeNull();
-    expect(tabsOf(container).map(([text]) => text)).not.toContain('Vervullen');
   });
 });
 
@@ -881,7 +867,6 @@ describe('the part Advies en akkoord', () => {
     expect(container.querySelectorAll('nldd-table nldd-button')).toHaveLength(0);
     // On the part of the current step the head has no button; the part has the one.
     expect(primaryOnPage(container)).toEqual(['Leg advies HR vast']);
-    expect(tabsOf(container).find(([, current]) => current)?.[0]).toBe('Advies en akkoord');
   });
 });
 

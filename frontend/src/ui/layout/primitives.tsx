@@ -84,7 +84,6 @@ export interface PageTabs {
   label: string;
   items: readonly TabNavItem[];
   current: string;
-  narrow?: 'hide' | 'bar';
 }
 
 /** The width of the column a list or a document reads in. */
@@ -165,7 +164,7 @@ export function Page({
           )}
         </nldd-container>
         {tabs && (
-          <TabNav label={tabs.label} items={tabs.items} current={tabs.current} narrow={tabs.narrow} />
+          <TabNav label={tabs.label} items={tabs.items} current={tabs.current} />
         )}
       </nldd-container>
       <nldd-container gap={GAP[spacing === 'sections' ? 'section' : 'group']} {...column}>

@@ -695,22 +695,13 @@ describe('a part of an assignment', () => {
     expect(container.querySelector('[aria-label^="Kerncijfers"]')).toBeNull();
   });
 
-  it('switches to the other parts with the bar, in the order of the answer', async () => {
+  it('has no bar to the other parts on a wide screen: switching goes through the landing', async () => {
     const { container } = renderShell({ path: '/opdrachten/a1/team' });
-    await waitFor(() => expect(container.querySelector('nldd-menu-bar')).not.toBeNull());
-    const items = [...container.querySelectorAll('nldd-menu-bar-item')];
-    expect(items.map((item) => item.getAttribute('text'))).toEqual(ROWS.map((row) => row.label));
-    expect(items[0]).toHaveAttribute('href', '/opdrachten/a1/afsluiten');
-    const current = container.querySelectorAll('nldd-menu-bar-item[current]');
-    expect(current).toHaveLength(1);
-    expect(current[0]).toHaveAttribute('text', 'Team');
-    expect(container.querySelector('nldd-menu-bar')).toHaveAttribute(
-      'accessible-label',
-      'Onderdelen van Opdracht Alfa 2026',
-    );
+    await waitFor(() => expect(container.querySelector('h1')).toHaveTextContent('Team'));
+    expect(container.querySelector('nldd-menu-bar')).toBeNull();
   });
 
-  it('has no bar on a narrow screen: switching goes through the landing', async () => {
+  it('has no bar on a narrow screen either', async () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn((query: string) => ({
@@ -888,7 +879,7 @@ describe('Geschiedenis', () => {
   const lookingBack = (detail: object, extra: Record<string, unknown> = CHRONICLE) =>
     renderShell({ path: '/opdrachten/a1/geschiedenis?moment=7', detail, extra });
 
-  it('is a part of its own, on the bar, and opens on the moments', async () => {
+  it('is a part of its own and opens on the moments', async () => {
     const { container } = renderShell({
       path: '/opdrachten/a1/geschiedenis',
       extra: { '/api/assignments/a1/chronicle': { items: [MOMENT] } },
@@ -900,10 +891,6 @@ describe('Geschiedenis', () => {
     );
     expect(container.querySelector('h1')).toHaveTextContent('Geschiedenis');
     expect(document.title).toContain('Geschiedenis, Opdracht Alfa 2026');
-    expect(container.querySelector('nldd-menu-bar-item[current]')).toHaveAttribute(
-      'text',
-      'Geschiedenis',
-    );
     expect(container.querySelector('nldd-button[text="Bekijk de wijzigingen"]')).toHaveAttribute(
       'href',
       '/opdrachten/a1/geschiedenis?toon=wijzigingen',

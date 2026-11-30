@@ -70,6 +70,7 @@ Een besluit dat anderen bindt staat hier als ADR: genummerd, met context, beslui
 | [0064](0064-een-moeder-leest-de-opdrachten-van-haar-dochters-live-onder-geld.md) | Een moeder leest de opdrachten van haar dochters live onder Geld | voorgesteld |
 | [0065](0065-een-mandaat-volgt-uit-het-mandaatbesluit-en-de-keten.md) | Een mandaat volgt uit het mandaatbesluit en de keten van ondermandaat | voorgesteld |
 | [0066](0066-de-eigenaar-van-een-agentschap-leest-eigen-opdrachten-en-totalen.md) | De eigenaar van een agentschap leest de eigen opdrachten en totalen | voorgesteld |
+| [0068](0068-een-onderdeel-heeft-geen-wisselbalk.md) | Een onderdeel heeft geen wisselbalk | aanvaard |
 
 ## Welke besluiten later zijn bijgesteld
 
@@ -101,6 +102,6 @@ Een besluit wordt niet herschreven. Is het later bijgesteld, dan staat onderaan 
 | 0042 Zeven plekken | 0055 | Vervangen: vijf plekken, geen tweede balk, onderdelen in plaats van tabs |
 | 0044 Een verloop per zaak | 0045, 0048, 0055, 0059 | Een afwijzing is een stap terug; overnemen geeft geen recht; het verloop is één regel; op een opdracht weer als stappen |
 | 0050 Een voorbeeldinstantie | 0054, 0062 | Voorbeelden federeren met elkaar, in een eigen groep; de bootstrap zet hun koppelingen |
-| 0055 Vijf plekken | 0059 | Taken weer in de balk; het verloop van een opdracht als stappen; Nieuw als tijdlijn met filters; één tekstkleur |
+| 0055 Vijf plekken | 0059, 0068 | Taken weer in de balk; het verloop van een opdracht als stappen; Nieuw als tijdlijn met filters; één tekstkleur; een onderdeel zonder wisselbalk |
 | 0056 De kroniek van een opdracht | 0057 | Bewaren en vernietigen per zaak in plaats van wissen op verzoek |
 | 0063 Een mandaat uit regeling en functie | 0065 | Het echte mandaatbesluit en de keten van ondermandaat in plaats van een verzonnen regeling; de eigenaar heeft de functie van het hoofd; het platform stelt vast |

@@ -201,7 +201,6 @@ export function ClientPage() {
       tabs={{
         label: 'Weergave van Aanvragen',
         current: view,
-        narrow: 'bar',
         items: views.map((value) => ({
           key: value,
           text: VIEW_LABELS[value].text,

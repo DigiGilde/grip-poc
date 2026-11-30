@@ -60,7 +60,7 @@ Ze staan in `frontend/src/ui/layout/` en `frontend/src/ui/`.
 | `Page` | Een pagina in de schil: de titel in de kop van de sectie, daaronder de inhoud op één ritme. Eén per route. `kind` is verplicht; zie [soorten scherm](#soorten-scherm). |
 | `lead` op `Page` | Eén zin onder de regel van de titel over waar de pagina voor is, in de gewone kleur; laat haar weg als de titel het zegt. Ze staat altijd onder die regel, zodat een lange zin een knop niet van zijn regel duwt. |
 | `action` op `Page` | De ene hoofdknop van de pagina, rechts op de regel van de titel (smal: eronder). |
-| `tabs` op `Page` | De onderdelen van een ding of de weergaven van een lijst, onder de titel, via `TabNav`. |
+| `tabs` op `Page` | De weergaven van een lijst, onder de titel, via `TabNav`. |
 | `tabName` op `Page` | Wat het tabblad van de browser zegt als de titel niet zegt welk ding dit is: "Team, Opdracht Alfa 2026". De h1 blijft de titel. |
 | `Section` | Een deel van een pagina met een eigen kop en hooguit één regel uitleg. |
 | `Stack` | Onderdelen onder elkaar, met een afstand uit de schaal. |
@@ -79,7 +79,7 @@ Ze staan in `frontend/src/ui/layout/` en `frontend/src/ui/`.
 | `SignalList` | Wat aandacht vraagt, als één lijst: een zin per punt, met eronder waar het over gaat. Geen stapel balken. |
 | `LinkRows` (`@/ui/LinkRows`) | Rijen die elk ergens heen leiden: de onderdelen van een ding, de blokken van Start, de pagina's van Geld en Ik. Per rij een regel tekst, gedempt eronder wat er speelt (`notice`), een stand als badge (`tag`) en een korte waarde aan het eind (`end`). Een rij met een adres eindigt met het icoon `open`. |
 | `UpdateTimeline` (`features/history`) | Het nieuws als tijdlijn, op Start en op Wat is er gebeurd: per dag een kop, en de berichten van die dag op één spoor (`nldd-step-cell` met `level="minor"`), nieuwste boven, elk een zin met zijn links en de tijd rechts. Op Wat is er gebeurd staan de filters Opdracht en Persoon in de `ActionBar` en in het adres (`?opdracht=&persoon=`). Een filter staat er alleen als het de lijst kan veranderen, een gefilterde lijst zet het nieuws niet op gezien, en leeg na een filter is "Niets gevonden". |
-| `TabNav` | De onderdelen van één geopend ding of de weergaven van een lijst, elk een pagina met een eigen adres: gewone tekst op één regel, een haarlijn onder de rij en een lijn onder waar je bent. `narrow="hide"` voor onderdelen (op een smal scherm wissel je via de landing), `narrow="bar"` voor weergaven, met korte tekst in `short`. Past de balk niet, dan staat de rest achter zijn knop Meer. Nooit een keuzelijst. |
+| `TabNav` | De weergaven van een lijst, elk een pagina met een eigen adres: gewone tekst op één regel, een haarlijn onder de rij en een lijn onder waar je bent. Op een smal scherm de korte tekst uit `short`. Past de balk niet, dan staat de rest achter zijn knop Meer. Nooit een keuzelijst. |
 | `omitEmpty` op `Facts` | Laat een feit zonder waarde weg, waar een lege waarde geen nieuws is. Op een smal scherm staat het label boven de waarde, zodat een waarde nooit midden in een woord breekt. |
 | `hideBelow`, `hideAbove`, `narrowText` op `OpenCell` | Een kolom die op smal wegvalt, vouw je in de naam: `narrowText` is de kleine regel die alleen smal verschijnt. |
 | `TOP_ALIGNED` (`@/ui/layout`), `verticalAlignment` op `OpenCell` | Voor een rij waarvan de cellen in hoogte verschillen: elke cel begint bovenaan. |
@@ -214,12 +214,12 @@ De schil staat in `frontend/src/layout`; welke plekken er zijn, voor wie en waar
 
 **Zoeken.** Het zoekveld in de balk (`SearchField`) zoekt op naam in opdrachten, vacatures en mensen. Enter opent `/zoeken?q=` met de treffers per soort; er wordt niet bij elke toets gezocht, en korter dan twee tekens vraagt niets. Past het veld niet in de balk, dan staat "Zoek op naam" in het menu van de balk en heeft `/zoeken` een eigen veld; op een smal scherm staat het veld boven de titel van Start. Zoeken vervangt geen plek. Een lijst filteren is iets anders: dat doet `search` op een `ActionBar`.
 
-**Binnen een plek of een ding wissel je met `TabNav`.** Eén vorm, de balk met onderlijn, en elke keuze is een pagina met een eigen adres:
+**Binnen een plek wissel je met `TabNav`, binnen een ding via de landing.** Eén vorm, de balk met onderlijn, en elke keuze is een pagina met een eigen adres:
 
 | Wat | Hoe | Waar |
 |---|---|---|
-| De onderdelen van een geopend ding | `narrow="hide"`: op een breed scherm de wisselbalk onder de titel, op een smal scherm niets; daar wissel je via de landing | Een opdracht, een vacature |
-| De weergaven van een lijst | `narrow="bar"`: ook op een smal scherm, met korte tekst in `short` | Opdrachten (Potentieel, Lopend, Afgesloten), Vacatures (Alle vacatures, Opengesteld), Mensen (Lijst, Bord, Bezetting, Declarabiliteit), Taken (Mijn taken, Bord), Aanvragen (Mijn aanvragen, Ontvangen offertes, Ontvangen aanvragen) |
+| De onderdelen van een geopend ding | Geen balk: de onderdelen zijn rijen op de landing, en een onderdeel heeft de link terug ([ADR 0068](adr/0068-een-onderdeel-heeft-geen-wisselbalk.md)) | Een opdracht, een vacature |
+| De weergaven van een lijst | `TabNav`, ook op een smal scherm, met korte tekst in `short` | Opdrachten (Potentieel, Lopend, Afgesloten), Vacatures (Alle vacatures, Opengesteld), Mensen (Lijst, Bord, Bezetting, Declarabiliteit), Taken (Mijn taken, Bord), Aanvragen (Mijn aanvragen, Ontvangen offertes, Ontvangen aanvragen) |
 | Losse pagina's die bij elkaar horen | Een overzichtspagina met `LinkRows` die melden wat ertoe doet; de pagina zelf is het menu | Geld, Beheer, Ik |
 
 Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welke dat zijn (`/api/people/views`) en toont bij één weergave geen balk. Er is geen keuzelijst voor een weergave en geen tweede balk. In een `ActionBar` staat hooguit één link naar een andere pagina.
@@ -228,7 +228,7 @@ Een weergave die de lezer niet heeft staat er niet; Mensen vraagt de server welk
 
 **Twee lagen.** De hoofdbalk zegt waar je in grip bent en staat in de schil. `TabNav` zegt welk onderdeel of welke weergave je ziet en staat onder de titel, over de breedte van de kop, met een haarlijn. In de inhoud is de hoofdknop het enige gevulde vlak.
 
-**De hoofdknop staat op de regel van de titel**, rechts (smal: onder de titel), via `action` op `Page`, of rechts in de `ActionBar`; nooit op de wisselbalk. Met een knop staat de `lead` onder de regel van de titel.
+**De hoofdknop staat op de regel van de titel**, rechts (smal: onder de titel), via `action` op `Page`, of rechts in de `ActionBar`; nooit op de balk met weergaven. Met een knop staat de `lead` onder de regel van de titel.
 
 **De menubalk is hier het juiste onderdeel.** De tabbalk wisselt tussen tabbladen op één plek; de menubalk is navigatie tussen pagina's, en elk onderdeel en elke weergave heeft een eigen adres. De tekst staat in de kleur van tekst via `--components-menu-bar-item-content-color` op `.thing-tabs` in `index.css`. Past de rij niet, dan zet de menubalk ook het huidige item achter zijn overloopknop; dat is gemeld ([de makers van het designsysteem](openstaand.md#de-makers-van-het-designsysteem) in wat op iemand wacht).
 
@@ -250,7 +250,7 @@ Een opdracht en een vacature openen op hun landing: wat er nu moet, en daaronder
 
 **Een rij meldt, ze rapporteert niet.** Een rij noemt het onderdeel en zegt eronder gedempt wat er speelt ("8 maanden af te sluiten", "1 rol open", "Getekend op 18 dec 2025"); heeft ze niets te melden, dan staat er alleen de naam. Geen bedrag uit de kop komt er nog eens in. De rijen staan altijd in deze volgorde: Afsluiten en factureren, Begroting, Offerte, Team, Eindrapport, Gegevens, Geschiedenis. Ze komen en gaan met de fase; de volgorde verspringt niet. Welke rijen er zijn en wat ze zeggen, beslist de server per gegevensklasse (`/api/assignments/{id}/parts`; zie [toegang](toegang.md)). Een taak wijst nooit naar een onderdeel zonder rij.
 
-**Een onderdeel is een eigen pagina** (`AssignmentPartPage`, `VacancyPartPage`): de link terug naar het ding, de naam van het onderdeel als titel, de ene knop van het onderdeel, op een breed scherm de wisselbalk, en de inhoud. Het tabblad van de browser noemt onderdeel en ding (`tabName`). Een onderdeel zonder rij geeft geen toegang, ook als iemand het adres intikt. De ene uitzondering is het rapport van een lopende opdracht: wie het geld leest, opent het via Begroting en Jaarverantwoording, met de titel "Rapport".
+**Een onderdeel is een eigen pagina** (`AssignmentPartPage`, `VacancyPartPage`): de link terug naar het ding, de naam van het onderdeel als titel, de ene knop van het onderdeel en de inhoud. Naar een ander onderdeel ga je via de landing. Het tabblad van de browser noemt onderdeel en ding (`tabName`). Een onderdeel zonder rij geeft geen toegang, ook als iemand het adres intikt. De ene uitzondering is het rapport van een lopende opdracht: wie het geld leest, opent het via Begroting en Jaarverantwoording, met de titel "Rapport".
 
 **Begroting heeft een vorm per fase.** Tot het akkoord is het de invoer: regels met FTE, schaal en bedrag. Een mondeling akkoord valt daar nog onder. Daarna per regel zeven kolommen, met een totaalrij die gelijk is aan de kop en de offerte. Begroting opent op de hele looptijd; een jaar kiezen kan alleen als de opdracht over meer jaren loopt. Een rij opent de regel voor wie mag wijzigen.
 

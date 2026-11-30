@@ -30,7 +30,6 @@ export function usePeopleViews(current: PeopleViewName): {
         : {
             label: 'Weergave van Mensen',
             current,
-            narrow: 'bar',
             items: views.map((key) => ({ key, ...VIEWS[key] })),
           },
   };

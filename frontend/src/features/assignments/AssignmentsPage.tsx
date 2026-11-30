@@ -143,7 +143,6 @@ export function AssignmentsPage() {
       tabs={{
         label: 'Weergave van de opdrachten',
         current: phase,
-        narrow: 'bar',
         items: VIEWS.map((view) => ({
           key: view.phase,
           href: viewHref(pathname, view.phase, search),
