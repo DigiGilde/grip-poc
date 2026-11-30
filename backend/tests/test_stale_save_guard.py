@@ -26,6 +26,7 @@ PROTECTED = {
     "PUT /api/assignments/{assignment_id}/roles/{person_id}": (
         "assignments.set_assignment_role"
     ),
+    "PATCH /api/absences/{absence_id}": "absences.change",
     "PATCH /api/allocations/{allocation_id}": "assignments.update_allocation",
     "PATCH /api/budget-lines/{line_id}": "assignments.update_budget_line",
     "PATCH /api/outgoing-invoices/{invoice_id}": ("outgoing_invoices.correct_invoice"),

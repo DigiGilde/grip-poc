@@ -30,7 +30,7 @@ from grip.core.database import get_db
 from grip.models.absence import Absence
 from grip.models.person import Person
 from grip.schema.absences import AbsenceChange, AbsenceCreate, AbsenceOut
-from grip.services import absences, function_titles, stale
+from grip.services import absences, function_titles
 
 router = APIRouter(tags=["people"])
 
@@ -161,7 +161,6 @@ async def change_absence(
         hide_existence=True,
     )
     await require(decider, subject, Action.RECORD_ABSENCE, _resource(row))
-    await stale.check(db, row, "deze afwezigheid")
     await absences.change(
         db,
         row,
