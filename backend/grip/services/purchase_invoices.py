@@ -50,6 +50,11 @@ OVERRULE_HIGHER = (
 INSUFFICIENT = "Je mandaat dekt dit bedrag niet."
 JOINT_REQUIRED = "Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet."
 UNAVAILABLE = "Grip kan het mandaat nu niet vaststellen, dus er is geen akkoord."
+FOLLOW_UP_INACTIVE = "De collega die de factuur oppakt is niet (meer) actief."
+FOLLOW_UP_CLIENT_SIDE = (
+    "{name} heeft in grip alleen een recht namens een opdrachtgever en kan "
+    "de factuur niet oppakken. Kies een collega."
+)
 
 
 @dataclass(frozen=True)
@@ -528,6 +533,14 @@ async def follow_up_options(session: AsyncSession) -> list[tuple[UUID, str]]:
     return await internal_judges.judge_options(session)
 
 
+async def _check_follow_up_person(session: AsyncSession, person_id: UUID) -> None:
+    person = await session.get(Person, person_id)
+    if person is None or not person.is_active:
+        raise DomainValidationError(FOLLOW_UP_INACTIVE)
+    if person_id in await internal_judges.client_side_only(session, [person_id]):
+        raise DomainValidationError(FOLLOW_UP_CLIENT_SIDE.format(name=person.name))
+
+
 async def reject(
     session: AsyncSession,
     invoice: PurchaseInvoice,
@@ -550,6 +563,7 @@ async def reject(
     if follow_up == "colleague":
         if follow_up_person_id is None:
             raise DomainValidationError("Kies de collega die het oppakt.")
+        await _check_follow_up_person(session, follow_up_person_id)
     else:
         follow_up_person_id = None
     before = _values(invoice)
