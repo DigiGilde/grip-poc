@@ -901,6 +901,7 @@ async def record_decision(
 
     # Advice and approval come from inside the own organisation.
     await internal_judges.require_internal(db, person_id)
+    await internal_judges.require_internal(db, substitute)
 
     # Advice and approval are someone else's than the requester's.
     if (

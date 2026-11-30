@@ -58,6 +58,25 @@ async def test_absence_validations(db_session, team):
     await _record(db_session, mine, other, 13, 14)
 
 
+async def test_a_client_side_only_person_substitutes_nobody(
+    db_session, team, create_person
+):
+    _boss, mine, other, _gone = team
+    signer = await create_person(
+        "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+    with pytest.raises(DomainValidationError, match="Tes Tekenaar heeft in grip"):
+        await _record(db_session, mine, signer, 1, 2)
+    row = await _record(db_session, mine, other, 3, 4)
+    with pytest.raises(DomainValidationError, match="niemand vervangen"):
+        await absences.change(db_session, row, substitute_id=signer.id, actor=mine)
+    # Another function besides the client side: a colleague who may.
+    both = await create_person(
+        "beide@example.org", name="Bo Beide", functions=["tekenbevoegde", "planner"]
+    )
+    await _record(db_session, mine, both, 6, 7)
+
+
 async def test_cancelled_absence_does_not_block_another(db_session, team):
     _boss, mine, other, _gone = team
     first = await _record(db_session, mine, other, 3, 5)
