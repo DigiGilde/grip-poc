@@ -15,7 +15,13 @@ from grip.models.mandate_adoption import MandateAdoption
 from grip.models.person import Person
 from grip.models.stream_event import StreamEvent
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
-from grip.services import costs, function_titles, instance_settings, purchase_invoices
+from grip.services import (
+    cost_overview,
+    costs,
+    function_titles,
+    instance_settings,
+    purchase_invoices,
+)
 from grip.services.errors import DomainValidationError
 from grip.services.purchase_invoices import UploadedDocument
 from tests.mandates.stub_engine import contract_engine
@@ -428,9 +434,26 @@ async def test_two_invoices_sum_in_month(db_session, org):
         )
         await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
         await purchase_invoices.approve(db_session, invoice, actor=lead)
+    waiting = await purchase_invoices.record(
+        db_session,
+        cost_item_id=item.id,
+        supplier="Leverancier BV (voorbeeld)",
+        invoice_number="3",
+        invoice_date=date(2026, 3, 20),
+        amount_cents=200_000,
+        obligation_kind="overig",
+        document=PDF,
+        actor=admin,
+    )
+    await purchase_invoices.declare_performance(db_session, waiting, actor=clerk)
+    assert waiting.status == "awaiting"
     lines = await _lines(db_session, invoice)
     assert sum(line.amount_cents for line in lines) == 750_000
     assert {(line.period.year, line.period.month) for line in lines} == {(2026, 3)}
+    (overview,) = await cost_overview.cost_item_overviews(
+        db_session, cost_item_id=item.id
+    )
+    assert (overview.actual_cents, overview.forecast_cents) == (750_000, 750_000)
 
 
 async def test_unavailable_engine_refuses_approval(db_session, org, monkeypatch):
