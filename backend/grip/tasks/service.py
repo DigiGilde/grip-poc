@@ -21,6 +21,7 @@ from sqlalchemy.orm import selectinload
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.models.assignment import Assignment
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.task import OPEN_STATUSES, Task, TaskCase, TaskNote
 from grip.models.vacancy import Vacancy
 from grip.services.errors import DomainValidationError, NotFoundError
@@ -110,13 +111,18 @@ def closes_by_fact_only(task: Task) -> bool:
     return task.closing_fact is not None and not _template_manual(task)
 
 
-async def _names(db: AsyncSession, tasks: list[Task]) -> dict[str, dict[UUID, str]]:
+async def _names(db: AsyncSession, tasks: list[Task]) -> dict[str, dict[Any, str]]:
     assignment_ids = {t.assignment_id for t in tasks} - {None}
     vacancy_ids = {t.vacancy_id for t in tasks} - {None}
     person_ids = ({t.assignee_person_id for t in tasks} - {None}) | (
         {t.completed_by_id for t in tasks} - {None}
     )
-    names: dict[str, dict[UUID, str]] = {"assignment": {}, "vacancy": {}, "person": {}}
+    names: dict[str, dict[Any, str]] = {
+        "assignment": {},
+        "vacancy": {},
+        "person": {},
+        "invoice": {},
+    }
     if assignment_ids:
         rows = await db.execute(
             select(Assignment.id, Assignment.name).where(
@@ -136,6 +142,20 @@ async def _names(db: AsyncSession, tasks: list[Task]) -> dict[str, dict[UUID, st
             select(Person.id, Person.name).where(Person.id.in_(person_ids))
         )
         names["person"] = {row[0]: row[1] for row in rows}
+    invoice_ids = set()
+    for task in tasks:
+        if task.case_kind == "purchase_invoice" and task.subject_id:
+            try:
+                invoice_ids.add(UUID(task.subject_id))
+            except ValueError:
+                continue
+    if invoice_ids:
+        rows = await db.execute(
+            select(PurchaseInvoice.id, PurchaseInvoice.supplier).where(
+                PurchaseInvoice.id.in_(invoice_ids)
+            )
+        )
+        names["invoice"] = {str(row[0]): row[1] for row in rows}
     return names
 
 
@@ -173,6 +193,9 @@ async def _views(
             case_label = f"Vacature {vacancy_title}" if vacancy_title else "Vacature"
         elif task.case_kind == "instance":
             case_label = "Koppelingen"
+        elif task.case_kind == "purchase_invoice":
+            supplier = names["invoice"].get(task.subject_id or "")
+            case_label = f"Factuur {supplier}" if supplier else "Factuur"
         else:
             case_label = assignment_name or "Opdracht"
         may_name = rights.edit or mine

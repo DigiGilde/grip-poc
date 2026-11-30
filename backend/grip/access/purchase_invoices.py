@@ -10,13 +10,14 @@
 - Whoever recorded or paid the invoice declares and approves nothing on it.
 - Read (class B): the administratie, the responsible colleague, everyone in
   the line up to and including the approver, whoever holds the authority to
-  approve the invoice, the owner of the organisation and the beheerder.
+  approve the invoice, the owner of the organisation, the beheerder, and the
+  colleague chosen to follow up a rejection.
 - Guests and peers get nothing.
 
-The rules need four facts about an invoice that are not relations: who the
+The rules need five facts about an invoice that are not relations: who the
 responsible colleague is, the line up to the approver, who recorded the
-invoice and who paid it. The caller looks them up and passes them as resource
-properties (``invoice_resource``).
+invoice, who paid it and who follows up its rejection. The caller looks them
+up and passes them as resource properties (``invoice_resource``).
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ COLLEAGUE = "colleague_id"
 LINE = "line"
 RECORDED_BY = "recorded_by_id"
 PAID_BY = "paid_by_id"
+FOLLOW_UP = "follow_up_person_id"
 
 _NO_GRANT = "no_grant"
 
@@ -55,6 +57,7 @@ def invoice_resource(
     line: Iterable[UUID] = (),
     recorded_by_id: UUID | None = None,
     paid_by_id: UUID | None = None,
+    follow_up_person_id: UUID | None = None,
 ) -> Resource:
     """A purchase invoice as the resource of a decision."""
     properties: list[tuple[str, str]] = []
@@ -67,6 +70,8 @@ def invoice_resource(
         properties.append((RECORDED_BY, str(recorded_by_id)))
     if paid_by_id is not None:
         properties.append((PAID_BY, str(paid_by_id)))
+    if follow_up_person_id is not None:
+        properties.append((FOLLOW_UP, str(follow_up_person_id)))
     return Resource.purchase_invoice(invoice_id, cost_item_id, tuple(properties))
 
 
@@ -109,6 +114,8 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
             return allow("relation:colleague")
         if me in (resource.property(LINE) or "").split(","):
             return allow("relation:line")
+        if resource.property(FOLLOW_UP) == me:
+            return allow("relation:follow_up")
         if await relations.is_organisation_owner(person_id):
             return allow("relation:organisation_owner")
         if resource.id is not None:

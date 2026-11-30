@@ -36,6 +36,8 @@ SEPARATED = {
     "werving.advies_control",
     "werving.akkoord",
     "teksten.beoordelen",
+    "factuur.prestatie_verklaren",
+    "factuur.akkoord_geven",
 }
 
 

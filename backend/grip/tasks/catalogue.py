@@ -10,8 +10,9 @@ each name in Dutch.
 from __future__ import annotations
 
 # "instance": the instance itself, one case without a page of its own, for
-# the work of keeping it (ADR 0061).
-CASE_KINDS = ("assignment", "vacancy", "instance")
+# the work of keeping it (ADR 0061). "purchase_invoice": one invoice on a cost
+# item, on its way to approval and payment.
+CASE_KINDS = ("assignment", "vacancy", "instance", "purchase_invoice")
 
 # The subjects a template can be "for", per kind of case. "case" is the case
 # as a whole; the others repeat a task per month, role or quote.
@@ -38,6 +39,10 @@ SUBJECTS: dict[str, frozenset[str]] = {
     "vacancy": frozenset({"case", "text", "text_review"}),
     # peer: another instance to which messages do not arrive.
     "instance": frozenset({"peer"}),
+    # overrule_notice: a rejection was overruled, to be read.
+    # lapsed_notice: the mandate of the first approver no longer covers the
+    # invoice, to be read by the approver after him.
+    "purchase_invoice": frozenset({"case", "overrule_notice", "lapsed_notice"}),
 }
 
 # Facts about the case as a whole.
@@ -109,6 +114,34 @@ CASE_FACTS: dict[str, frozenset[str]] = {
         }
     ),
     "instance": frozenset(),
+    "purchase_invoice": frozenset(
+        {
+            "performance_declared",
+            # The approval is given; the invoice is approved once the
+            # performance is declared too.
+            "approved",
+            "paid",
+            # A rejection stands, or stood and was dealt with; taking it back
+            # clears it.
+            "rejected",
+            # The rejection was dealt with: overruled, or the invoice was
+            # replaced or withdrawn.
+            "rejection_handled",
+            # Withdrawn or replaced.
+            "closed",
+            "approval_requested",
+            # The approver is asked: the performance is declared, or the
+            # administratie asked early and the approver is not the colleague,
+            # whose statement is the approval.
+            "approval_due",
+            "approver_known",
+            # Why grip knows no approver.
+            "colleague_missing",
+            "beyond_organisation",
+            "joint_required",
+            "engine_unavailable",
+        }
+    ),
 }
 
 # Facts about one subject, per subject kind.
@@ -177,6 +210,8 @@ SUBJECT_FACTS: dict[str, frozenset[str]] = {
             "message_given_up",
         }
     ),
+    "overrule_notice": frozenset(),
+    "lapsed_notice": frozenset(),
 }
 
 # Dates a deadline can count from, per subject kind.
@@ -196,13 +231,22 @@ ANCHORS: dict[str, frozenset[str]] = {
     "text": frozenset(),
     "text_review": frozenset({"offered_on"}),
     "peer": frozenset(),
+    "overrule_notice": frozenset(),
+    "lapsed_notice": frozenset(),
 }
 
 # Who a task can be for. A role is resolved when the task is read, except
 # "requester" and "decision:<kind>", which name a person on a vacancy.
 ASSIGNMENT_ROLES = frozenset({"owner", "manager"})
 FUNCTION_ROLES = frozenset(
-    {"planner", "beheerder", "tekenbevoegde", "aanvrager", "offertegoedkeurder"}
+    {
+        "planner",
+        "beheerder",
+        "tekenbevoegde",
+        "aanvrager",
+        "offertegoedkeurder",
+        "administratie",
+    }
 )
 # The person a subject names: who asked for approval of a quote. Without such
 # a person the task is for the owner of the assignment.
@@ -217,6 +261,14 @@ VACANCY_PERSON_ROLES = frozenset(
         "decision:approval",
     }
 )
+# The persons of an invoice: the responsible colleague of the cost item, the
+# approver derived today, and who follows up a rejection. Without such a
+# person the task is for the administratie.
+INVOICE_PERSON_ROLES = frozenset(
+    {"invoice:colleague", "invoice:approver", "invoice:follow_up"}
+)
+# Roles that name a person of the case (``CaseSnapshot.people``).
+CASE_PERSON_ROLES = VACANCY_PERSON_ROLES | INVOICE_PERSON_ROLES
 ASSIGNEES: dict[str, frozenset[str]] = {
     "assignment": ASSIGNMENT_ROLES | FUNCTION_ROLES | SUBJECT_PERSON_ROLES,
     "vacancy": ASSIGNMENT_ROLES
@@ -224,6 +276,7 @@ ASSIGNEES: dict[str, frozenset[str]] = {
     | VACANCY_PERSON_ROLES
     | frozenset({"writer", "reviewer"}),
     "instance": frozenset({"beheerder"}),
+    "purchase_invoice": INVOICE_PERSON_ROLES | frozenset({"administratie"}),
 }
 
 ROLE_LABELS: dict[str, str] = {
@@ -234,6 +287,7 @@ ROLE_LABELS: dict[str, str] = {
     "tekenbevoegde": "Tekenbevoegde",
     "aanvrager": "Aanvrager",
     "offertegoedkeurder": "Interne goedkeurder van offertes",
+    "administratie": "Administratie",
 }
 
 STATUS_LABELS: dict[str, str] = {
@@ -285,6 +339,11 @@ FACT_LABELS: dict[str, str] = {
     "request_form_current": "het aanvraagformulier is gemaakt en klopt met de vacature",
     "request_form_signed": "het getekende formulier is vastgelegd",
     "messages_arrive": "de berichten aan de koppeling komen aan",
+    "performance_declared": "de prestatie is verklaard",
+    "approved": "er is akkoord gegeven",
+    "paid": "de factuur is betaald",
+    "rejection_handled": "de afkeuring is afgehandeld",
+    "approver_known": "er is een goedkeurder",
 }
 
 
