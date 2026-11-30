@@ -332,7 +332,7 @@ def _standing(vacancy: Vacancy) -> tuple[str | None, str | None, date | None]:
     return None, None, ended
 
 
-def _decisions(vacancy: Vacancy) -> list[DecisionOut]:
+def _decisions(vacancy: Vacancy, names: dict[UUID, str]) -> list[DecisionOut]:
     order = [kind.value for kind in DecisionKind]
     return [
         DecisionOut(
@@ -345,6 +345,12 @@ def _decisions(vacancy: Vacancy) -> list[DecisionOut]:
             person_name=decision.person_name,
             has_account=decision.person_id is not None,
             note=decision.note,
+            decided_by_name=names.get(decision.decided_by_id)
+            if decision.decided_by_id
+            else None,
+            substitutes_for_name=names.get(decision.substitutes_for_id)
+            if decision.substitutes_for_id
+            else None,
         )
         for decision in sorted(vacancy.decisions, key=lambda d: order.index(d.kind))
     ]
@@ -440,8 +446,18 @@ async def _vacancy_response(
     if DataClass.STAFFING in permitted:
         names = await VacancyRepository(db).person_names_by_id(
             pid
-            for text in vacancy.texts
-            for pid in (text.created_by_id, text.established_by_id)
+            for pid in (
+                *(
+                    pid
+                    for text in vacancy.texts
+                    for pid in (text.created_by_id, text.established_by_id)
+                ),
+                *(
+                    pid
+                    for decision in vacancy.decisions
+                    for pid in (decision.decided_by_id, decision.substitutes_for_id)
+                ),
+            )
             if pid is not None
         )
     group = (
@@ -519,7 +535,7 @@ async def _vacancy_response(
         # exist even with every field left out, so they stay empty for a
         # viewer who only gets the public view.
         procedure=_procedure(vacancy) if without_names else [],
-        decisions=_decisions(vacancy) if without_names else [],
+        decisions=_decisions(vacancy, names) if without_names else [],
         texts=_texts(vacancy, names) if without_names else [],
         requester_id=vacancy.requester_id,
         requester_name=vacancy.requester.name if vacancy.requester else None,
