@@ -56,6 +56,14 @@ def contract_engine(
         functions, article = (substitutes or {}).get(functie, ([], None))
         answers["vervangende_functies"] = list(functions)
         answers["vervangingsartikel"] = article
+        answers["vervangende_functies_in_besluit"] = sorted(
+            {
+                function
+                for names, _ in (substitutes or {}).values()
+                for function in names
+                if function != "leidinggevende"
+            }
+        )
         if "keten" in params:
             allowed, maximum = _chain(maxima, params["keten"])
             answers["keten_toegestaan"] = allowed

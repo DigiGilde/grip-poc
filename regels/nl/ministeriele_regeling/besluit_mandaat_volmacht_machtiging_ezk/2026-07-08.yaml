@@ -811,6 +811,18 @@ articles:
             - {functie: algemeen directeur, plaatsvervanger: plaatsvervangend algemeen directeur}
             - {functie: inspecteur-generaal der mijnen, plaatsvervanger: plaatsvervangend inspecteur-generaal der mijnen}
             - {functie: inspecteur-generaal, plaatsvervanger: plaatsvervangend inspecteur-generaal}
+        # Every function this article names as a substitute: lid 1, lid 2 and the
+        # plaatsvervangers above.
+        functies_die_vervangen:
+          - plaatsvervangend secretaris-generaal
+          - secretaris-generaal
+          - plaatsvervangend directeur-generaal
+          - plaatsvervangend directeur
+          - plaatsvervangend programmadirecteur
+          - plaatsvervangend secretaris-directeur
+          - plaatsvervangend algemeen directeur
+          - plaatsvervangend inspecteur-generaal der mijnen
+          - plaatsvervangend inspecteur-generaal
       execution:
         parameters:
           - name: functie
@@ -840,7 +852,14 @@ articles:
           - name: vervanger_mag_ondermandaat_verlenen
             type: boolean
             description: Of de vervanger ook ondermandaat mag verlenen.
+          - name: vervangende_functies_in_besluit
+            type: array
+            description: >-
+              Elke functie die dit besluit als vervanger noemt. Wie zo'n functie krijgt,
+              oefent bij afwezigheid het mandaat van een ander uit.
         actions:
+          - output: vervangende_functies_in_besluit
+            value: $functies_die_vervangen
           - output: hoofd_van_dienst_met_plaatsvervanger
             value:
               operation: AND

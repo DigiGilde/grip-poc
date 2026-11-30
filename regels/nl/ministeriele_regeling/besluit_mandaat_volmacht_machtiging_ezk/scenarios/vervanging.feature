@@ -48,3 +48,11 @@ Feature: Vervanging bij afwezigheid
     When I evaluate outputs "vervangende_functies,vervangingsartikel" of "besluit_mandaat_volmacht_machtiging_ezk"
     Then output "vervangende_functies" equals '[]'
     And output "vervangingsartikel" is absent
+
+  Scenario: Elke functie die het besluit als vervanger noemt
+    # Wie zo'n functie krijgt, oefent het mandaat van een afwezige uit: alleen de
+    # eigenaar van de organisatie legt haar vast.
+    Given parameter "functie" is "directeur"
+    Given parameter "organisatieonderdeel" is "dg economie en digitalisering"
+    When I evaluate outputs "vervangende_functies_in_besluit" of "besluit_mandaat_volmacht_machtiging_ezk"
+    Then output "vervangende_functies_in_besluit" equals '["plaatsvervangend secretaris-generaal", "secretaris-generaal", "plaatsvervangend directeur-generaal", "plaatsvervangend directeur", "plaatsvervangend programmadirecteur", "plaatsvervangend secretaris-directeur", "plaatsvervangend algemeen directeur", "plaatsvervangend inspecteur-generaal der mijnen", "plaatsvervangend inspecteur-generaal"]'

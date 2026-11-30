@@ -445,3 +445,32 @@ def test_substitution_from_the_decree(functie, part, functions, article):
     ).outputs
     assert out["vervangende_functies"] == functions
     assert out["vervangingsartikel"] == article
+
+
+@pytest.mark.needs_regelrecht
+def test_every_substitute_title_is_listed():
+    newest = _versions()[-1]
+    day = IN_FORCE[newest.valid_from]
+    named = set()
+    for functie, part in [
+        ("secretaris-generaal", KERN),
+        ("plaatsvervangend secretaris-generaal", KERN),
+        ("directeur-generaal", KERN),
+        ("algemeen directeur", "logius"),
+        ("directeur", "odi"),
+    ]:
+        out = evaluate(
+            newest.yaml,
+            SUBSTITUTION,
+            {"functie": functie, "organisatieonderdeel": part},
+            day,
+        ).outputs
+        named |= set(out["vervangende_functies"]) - {"leidinggevende"}
+    listed = evaluate(
+        newest.yaml,
+        ["vervangende_functies_in_besluit"],
+        {"functie": "", "organisatieonderdeel": "odi"},
+        day,
+    ).outputs["vervangende_functies_in_besluit"]
+    assert set(listed) == named
+    assert len(listed) == len(named)

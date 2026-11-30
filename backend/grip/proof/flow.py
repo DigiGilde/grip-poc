@@ -294,8 +294,14 @@ async def _mandate(
         if outcome.title_recorded_by_id
         else None
     )
-    from grip.mandates.chain import named_link
+    from grip.mandates.chain import named_link, normalised
+    from grip.services import function_titles
 
+    absent_title = (
+        await function_titles.held_on(db, found.substitutes_for, day)
+        if found.substitutes_for
+        else None
+    )
     return Authority(
         basis=BASIS_MANDATE,
         right=outcome.function_title,
@@ -306,11 +312,14 @@ async def _mandate(
         regulation_sha256=outcome.regulation_sha256,
         engine_version=outcome.engine_version or None,
         chain=tuple(named_link(link) for link in outcome.chain),
-        substitutes_for=str(found.substitutes_for) if found.substitutes_for else None,
         substitution_basis=SUBSTITUTION_TERMS[found.basis]
         if found.substitutes_for
         else None,
         substitution_article=found.article,
+        substitutes_function=normalised(absent_title.title) if absent_title else None,
+        substitutes_part=normalised(await mandates.organisation_part(db))
+        if found.substitutes_for
+        else None,
     )
 
 

@@ -361,9 +361,11 @@ async def test_titles_only_the_owner_records(db_session, stub_engine):
     assert await service.title_needs_owner(db_session, "directeur-generaal")
     assert await service.title_needs_owner(db_session, "directeur-generaal")
     assert not await service.title_needs_owner(db_session, "teamleider")
+    # The titles the decree names as a substitute: asked once, for no function.
     assert [params["functie"] for _, params in stub_engine] == [
         "directeur-generaal",
         "teamleider",
+        "",
     ]
 
 
@@ -386,6 +388,8 @@ async def test_real_engine_names_the_titles_only_the_owner_records(db_session):
     await _choose(db_session, (BZK,), "odi", "directeur")
     await service.adopt(db_session, BZK, date(2026, 2, 23), date(2026, 2, 23))
     assert await service.title_needs_owner(db_session, "directeur")
+    # A substitute under the decree acts on the absent's mandate (7.10).
+    assert await service.title_needs_owner(db_session, "Plaatsvervangend directeur")
     for title in ("manager organisatie-eenheid", "teamleider", "jurist"):
         assert not await service.title_needs_owner(db_session, title), title
     await _choose(db_session, (BZK,), "bzk kerndepartement en abd", "x")

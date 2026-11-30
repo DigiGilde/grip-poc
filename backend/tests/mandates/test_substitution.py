@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from uuid import uuid4
 
@@ -7,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from grip.access import Action, Resource, Subject, decide
-from grip.access.decider import LocalDecider
+from grip.access.decider import PROPERTY_FUNCTION_TITLE, LocalDecider
 from grip.access.sql import SqlRelationSource
 from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
@@ -83,6 +84,12 @@ async def org(db_session, create_person, monkeypatch):
     service.clear_covers_cache()
 
 
+async def _deputy(db, create_person, director, email="p@example.org"):
+    return await _titled(
+        db, create_person, email, "plaatsvervangend directeur", manager_id=director.id
+    )
+
+
 async def _away(db, person, substitute, days=7):
     today = clock.today()
     return await absences.record(
@@ -151,9 +158,7 @@ async def _fact(db, name):
 
 async def test_decree_substitute_order(db_session, org, create_person):
     _, director, clerk = org
-    deputy = await _titled(
-        db_session, create_person, "p@example.org", "plaatsvervangend directeur"
-    )
+    deputy = await _deputy(db_session, create_person, director)
     await _away(db_session, director, deputy)
     today = clock.today()
     assert await substitution.decree_substitute(db_session, director.id, today) == (
@@ -177,9 +182,7 @@ async def test_decree_substitute_order(db_session, org, create_person):
 
 async def test_absent_substitute_is_skipped(db_session, org, create_person):
     boss, director, clerk = org
-    deputy = await _titled(
-        db_session, create_person, "p@example.org", "plaatsvervangend directeur"
-    )
+    deputy = await _deputy(db_session, create_person, director)
     other = await create_person("o@example.org", name="o", functions=[])
     await _away(db_session, director, deputy)
     await _away(db_session, deputy, other)
@@ -279,36 +282,108 @@ async def test_substitute_with_own_covering_chain_approves_for_the_absent(
     assert (found.basis, found.substitutes_for) == ("absence", director.id)
 
 
-async def test_engine_down_gives_no_substitute(
-    db_session, org, create_person, monkeypatch
+def _substitution_fails(how):
+    """The stub, except when asked who substitutes: then it fails or leaves
+    the answer out."""
+    stub = contract_engine(MAXIMA, substitutes=SUBSTITUTES)
+
+    def evaluate(law_yaml, outputs, params, on, **kwargs):
+        if "vervangende_functies" not in outputs:
+            return stub(law_yaml, outputs, params, on, **kwargs)
+        if how == "raise":
+            raise regelrecht.RuleEngineError("down")
+        result = stub(law_yaml, outputs, params, on, **kwargs)
+        del result.outputs["vervangende_functies"]
+        return result
+
+    return evaluate
+
+
+@pytest.mark.parametrize("how", ["raise", "omit"])
+async def test_substitution_the_engine_cannot_answer_fails_closed(
+    db_session, org, create_person, monkeypatch, how
 ):
     _, director, clerk = org
-    deputy = await _titled(
-        db_session, create_person, "p@example.org", "plaatsvervangend directeur"
-    )
+    deputy = await _deputy(db_session, create_person, director)
     await _away(db_session, director, deputy)
-    await _approver(db_session, clerk, 1_200_000)
-
-    def down(*args, **kwargs):
-        raise regelrecht.RuleEngineError("down")
-
     service.clear_covers_cache()
-    monkeypatch.setattr(regelrecht, "evaluate", down)
+    monkeypatch.setattr(regelrecht, "evaluate", _substitution_fails(how))
+    today = clock.today()
     found = await _approver(db_session, clerk, 1_200_000)
     assert (found.reason, found.person_id) == ("unavailable", None)
     assert (
         await substitution.authority_for(
-            db_session, deputy.id, approval.SPEND, 1_200_000, KIND, clock.today()
+            db_session, deputy.id, approval.SPEND, 1_200_000, KIND, today
+        )
+        is None
+    )
+    assert await substitution.stands_in_by_decree(db_session, deputy.id, today) is False
+
+
+async def test_only_the_absent_directors_own_deputy(db_session, org, create_person):
+    boss, director, _ = org
+    other = await _titled(
+        db_session, create_person, "x@example.org", "directeur", manager_id=boss.id
+    )
+    others_deputy = await _deputy(db_session, create_person, other, "q@example.org")
+    stand_in = await create_person("s@example.org", name="s", functions=[])
+    await _away(db_session, director, stand_in)
+    today = clock.today()
+    # Only the other directie has a deputy: nobody is tied to the absent.
+    assert await substitution.decree_substitute(db_session, director.id, today) is None
+    own = await _deputy(db_session, create_person, director)
+    assert await substitution.decree_substitute(db_session, director.id, today) == (
+        own.id,
+        "7.10",
+    )
+    assert (
+        await substitution.authority_for(
+            db_session, others_deputy.id, approval.SPEND, 1_200_000, KIND, today
         )
         is None
     )
 
 
+async def test_two_tied_deputies_give_no_substitute(db_session, org, create_person):
+    _, director, clerk = org
+    first = await _deputy(db_session, create_person, director)
+    await _deputy(db_session, create_person, director, "q@example.org")
+    await _away(db_session, director, first)
+    today = clock.today()
+    assert await substitution.decree_substitute(db_session, director.id, today) is None
+    found = await _approver(db_session, clerk, 1_200_000)
+    assert found.person_id != first.id
+
+
+async def test_hr_cannot_record_a_substitute_title(db_session, org, create_person):
+    boss, _, _ = org
+    await instance_settings.set_values(
+        db_session, {service.HEAD_FUNCTION.key: "directeur-generaal"}, actor=None
+    )
+    hr = await create_person("hr@example.org", name="hr", functions=["hr"])
+    newcomer = await create_person("n@example.org", name="n", functions=[])
+    decider = LocalDecider(
+        SqlRelationSource(db_session, instance_base_uri="https://grip.example")
+    )
+
+    async def may(subject, title):
+        resource = replace(
+            Resource.person(newcomer.id),
+            properties=((PROPERTY_FUNCTION_TITLE, title),),
+        )
+        got = await decide(decider, subject, Action.RECORD_FUNCTION_TITLE, resource)
+        return got.allowed
+
+    by_hr = Subject.for_person(hr.id, frozenset({"hr"}))
+    by_owner = Subject.for_person(boss.id, frozenset())
+    assert not await may(by_hr, "Plaatsvervangend directeur")
+    assert await may(by_owner, "Plaatsvervangend directeur")
+    assert await may(by_hr, "afdelingshoofd")
+
+
 async def test_substitute_cannot_grant_sub_mandate(db_session, org, create_person):
     _, director, _ = org
-    deputy = await _titled(
-        db_session, create_person, "p@example.org", "plaatsvervangend directeur"
-    )
+    deputy = await _deputy(db_session, create_person, director)
     await _away(db_session, director, deputy)
     decider = LocalDecider(
         SqlRelationSource(db_session, instance_base_uri="https://grip.example")

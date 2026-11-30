@@ -305,6 +305,7 @@ async def test_quote_accepted_by_decree_substitute(
         ),
     )
     director = await create_person("dirk@example.org", name="Dirk Directeur")
+    cast.requester.manager_id = director.id
     await adopt_mandate(
         db_session,
         cast,
@@ -327,8 +328,12 @@ async def test_quote_accepted_by_decree_substitute(
     assert authority["vervanging"] == {
         "grondslag": "besluit",
         "artikel": "7.10",
-        "vervangt": str(director.id),
+        "functie": "directeur",
+        "organisatieonderdeel": "odi",
     }
+    raw = bytes(evidence.statement).decode()
+    for absent in (str(director.id), "Dirk Directeur", "dirk@example.org"):
+        assert absent not in raw
     service.clear_covers_cache()
 
 
