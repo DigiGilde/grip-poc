@@ -143,6 +143,20 @@ describe('telling', () => {
     expect(aboutLine(ofInstance)).toBe('Koppelingen');
     expect(aboutLinks(ofInstance)).toEqual([{ text: 'Koppelingen', href: '/beheer/koppelingen' }]);
     expect(workHref(ofInstance)).toBe('/beheer/koppelingen/p-1?bij-taak=t-peer');
+    const ofInvoice = task({
+      id: 't-invoice',
+      case_kind: 'purchase_invoice',
+      assignment_id: null,
+      assignment_name: null,
+      case_label: 'Factuur Leverancier BV',
+      work_href: '/geld/kosten/k-1',
+    });
+    expect(aboutLine(ofInvoice)).toBe('Factuur Leverancier BV');
+    expect(aboutLinks(ofInvoice)).toEqual([
+      { text: 'Factuur Leverancier BV', href: '/geld/kosten/k-1' },
+    ]);
+    expect(aboutLinks({ ...ofInvoice, work_href: null })).toEqual([]);
+    expect(aboutLine({ ...ofInvoice, work_href: null })).toBe('Factuur Leverancier BV');
     expect(dueWords(LATE)).toBe('Te laat: vóór 7 okt 2026');
     expect(dueWords(task({ due_on: null }))).toBe('');
   });

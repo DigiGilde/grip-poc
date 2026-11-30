@@ -127,6 +127,18 @@ async def _approver_and_line(
     return approver, why, whole, line
 
 
+async def colleague_and_line(
+    session: AsyncSession, invoice: PurchaseInvoice
+) -> tuple[UUID | None, tuple[UUID, ...]]:
+    """The responsible colleague and the line up to and including the
+    approver, as a decision about reading the invoice needs them."""
+    colleague_id = await purchase_invoices.responsible_id(session, invoice)
+    if colleague_id is None:
+        return None, ()
+    _, _, _, line = await _approver_and_line(session, invoice, colleague_id)
+    return colleague_id, tuple(line)
+
+
 async def _course(
     session: AsyncSession, invoice: PurchaseInvoice
 ) -> tuple[CourseEntry, ...]:

@@ -16,6 +16,10 @@ this module only remembers the answers for the length of one request.
   amount (ADR 0063).
 - A task of the instance itself is for whoever keeps the instance: who may
   manage it reads and changes it (ADR 0061).
+- A task of a purchase invoice is read by whoever reads the invoice (class
+  B). Its steps keep the separation of duties: whoever recorded or paid the
+  invoice is not the one to declare or approve, whoever declared or
+  approved is not the one to pay.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ from grip.access.quote_approval import quote_resource
 from grip.access.vacancies import vacancy_resource
 from grip.core import clock
 from grip.models.assignment import AssignmentRole, BudgetLine
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
 from grip.services.assignment_parts import PART_NEEDS, PART_OF_DESTINATION
@@ -88,6 +93,25 @@ def separated(task: Task) -> bool:
     )
 
 
+def invoice_refusal(
+    task: Task, invoice: PurchaseInvoice | None, person_id: UUID | None
+) -> str | None:
+    """Why this person may not take the step of an invoice task, or None.
+
+    Whoever recorded or paid the invoice declares and approves nothing on it;
+    whoever declared or approved does not pay it.
+    """
+    from grip.services.purchase_invoices import separation_refusal
+
+    if task.case_kind != "purchase_invoice" or invoice is None or not task.is_open:
+        return None
+    if task.closing_fact == "paid":
+        return separation_refusal(invoice, person_id, paying=True)
+    if separated(task):
+        return separation_refusal(invoice, person_id)
+    return None
+
+
 def _asks_for_approval(task: Task) -> bool:
     return (
         task.subject_kind == "quote_approval"
@@ -118,6 +142,8 @@ class TaskAccess:
         self._roles: dict[UUID, str] | None = None
         self._runs_vacancy: dict[UUID, bool] = {}
         self._instance: CaseRights | None = None
+        self._invoices: dict[str, PurchaseInvoice | None] = {}
+        self._invoice_rights: dict[str, CaseRights] = {}
         self._deciders: dict[str, frozenset[UUID] | None] = {}
         self._decides_received: bool | None = None
 
@@ -242,6 +268,44 @@ class TaskAccess:
             self._instance = CaseRights(read=keeps, edit=keeps)
         return self._instance
 
+    async def _invoice(self, task: Task) -> PurchaseInvoice | None:
+        key = task.subject_id or ""
+        if key not in self._invoices:
+            try:
+                invoice_id = UUID(key)
+            except ValueError:
+                self._invoices[key] = None
+            else:
+                self._invoices[key] = await self._db.get(PurchaseInvoice, invoice_id)
+        return self._invoices[key]
+
+    async def purchase_invoice(self, task: Task) -> CaseRights:
+        """Whoever reads the invoice reads its tasks; nobody runs them as a
+        case, so nobody changes another's."""
+        from grip.access.purchase_invoices import invoice_resource
+        from grip.services.purchase_invoice_overview import colleague_and_line
+
+        key = task.subject_id or ""
+        if key not in self._invoice_rights:
+            invoice = await self._invoice(task)
+            read = False
+            if invoice is not None:
+                colleague_id, line = await colleague_and_line(self._db, invoice)
+                resource = invoice_resource(
+                    invoice.id,
+                    invoice.cost_item_id,
+                    colleague_id=colleague_id,
+                    line=line,
+                    recorded_by_id=invoice.recorded_by_id,
+                    paid_by_id=invoice.paid_by_id,
+                    follow_up_person_id=invoice.follow_up_person_id,
+                )
+                read = await self._may(
+                    Action.READ, resource, DataClass.ASSIGNMENT_FINANCIAL
+                )
+            self._invoice_rights[key] = CaseRights(read=read, edit=False)
+        return self._invoice_rights[key]
+
     async def case(
         self, case_kind: str, assignment_id: UUID | None, vacancy_id: UUID | None
     ) -> CaseRights:
@@ -254,6 +318,8 @@ class TaskAccess:
         return _NONE
 
     async def of_task(self, task: Task) -> CaseRights:
+        if task.case_kind == "purchase_invoice":
+            return await self.purchase_invoice(task)
         rights = await self.case(task.case_kind, task.assignment_id, task.vacancy_id)
         if rights.read:
             return rights
@@ -438,6 +504,10 @@ class TaskAccess:
         """Whether this task is the reader's to do."""
         person_id = self.subject.person_id
         if person_id is None:
+            return False
+        if task.case_kind == "purchase_invoice" and invoice_refusal(
+            task, await self._invoice(task), person_id
+        ):
             return False
         if task.assignee_person_id is not None:
             return task.assignee_person_id == person_id
