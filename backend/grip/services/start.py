@@ -124,7 +124,7 @@ def case_id_of(task: Task) -> UUID | None:
     """The record the case of a task is; none for the instance itself."""
     if task.case_kind == "vacancy":
         return task.vacancy_id
-    if task.case_kind == "purchase_invoice":
+    if task.case_kind in ("purchase_invoice", "sub_mandate"):
         return UUID(task.subject_id) if task.subject_id else None
     return task.assignment_id
 
@@ -213,6 +213,9 @@ def case_path(case: CaseTasks) -> str:
         return f"/vacatures/{task.vacancy_id}"
     if task.case_kind == "instance":
         return "/beheer/koppelingen"
+    if task.case_kind == "sub_mandate" and task.link:
+        # The person page of the receiver, where the sub-mandate is shown.
+        return task.link.split("?", 1)[0]
     return f"/opdrachten/{task.assignment_id}"
 
 

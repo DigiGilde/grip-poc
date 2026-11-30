@@ -88,6 +88,8 @@ PROPERTY_PEER_ID = "peer_id"
 # A sub-mandate that goes in before today: only the owner records one.
 PROPERTY_BACKDATED = "backdated"
 BACKDATED = "backdated"
+# The receiver of a sub-mandate that waits on approval: he never approves it.
+PROPERTY_RECEIVER = "receiver_id"
 SUBSTITUTE_GIVES_NO_SUB_MANDATE = "substitute_gives_no_sub_mandate"
 # The reason when the subject acts for an absent owner or manager.
 SUBSTITUTE = "relation:substitute"
@@ -287,6 +289,8 @@ class LocalDecider:
             return await self._person_grants_sub_mandate(req)
         if action is Action.WITHDRAW_SUB_MANDATE:
             return await self._person_withdraws_sub_mandate(req)
+        if action is Action.APPROVE_SUB_MANDATE:
+            return await self._person_approves_sub_mandate(req)
         if action is Action.READ_PERSON_MANDATE:
             return await self._person_reads_mandate(req)
         if action is Action.ADOPT_MANDATE_REGULATION:
@@ -484,6 +488,24 @@ class LocalDecider:
             return allow("organisation:owner")
         return deny(_NO_GRANT)
 
+    async def _person_approves_sub_mandate(self, req: AccessRequest) -> Decision:
+        """The line manager of the giver in ``person_id``; not the receiver
+        (``PROPERTY_RECEIVER``). Whether it waits on approval is the service's."""
+        res = req.resource
+        person_id = req.subject.person_id
+        assert person_id is not None
+        if (
+            res.kind is not ResourceKind.SUB_MANDATE
+            or res.id is None
+            or res.person_id is None
+        ):
+            return deny("not_applicable")
+        if res.property(PROPERTY_RECEIVER) == str(person_id):
+            return deny(_NO_GRANT)
+        if await self._relations.is_line_manager(person_id, res.person_id):
+            return allow("relation:line_manager")
+        return deny(_NO_GRANT)
+
     async def _person_reads_mandate(self, req: AccessRequest) -> Decision:
         """A person's chains: of the class of his function, the roster view."""
         res, functions = req.resource, req.subject.functions
@@ -503,6 +525,9 @@ class LocalDecider:
         # Before any chain reaches the person, so he can give the first.
         if await self._relations.is_line_manager(person_id, res.person_id):
             return allow("relation:line_manager")
+        # To decide on a temporary sub-mandate to him, and to see it after.
+        if await self._relations.approves_sub_mandate_of(person_id, res.person_id):
+            return allow("relation:sub_mandate_approver")
         if await self._relations.is_organisation_owner(person_id):
             return allow("organisation:owner")
         if BEHEERDER in functions:

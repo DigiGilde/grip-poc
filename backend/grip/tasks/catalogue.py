@@ -16,8 +16,9 @@ if TYPE_CHECKING:
 
 # "instance": the instance itself, one case without a page of its own, for
 # the work of keeping it (ADR 0061). "purchase_invoice": one invoice on a cost
-# item, on its way to approval and payment.
-CASE_KINDS = ("assignment", "vacancy", "instance", "purchase_invoice")
+# item, on its way to approval and payment. "sub_mandate": one temporary
+# sub-mandate that waits on the approval of the giver's manager.
+CASE_KINDS = ("assignment", "vacancy", "instance", "purchase_invoice", "sub_mandate")
 
 # The subjects a template can be "for", per kind of case. "case" is the case
 # as a whole; the others repeat a task per month, role or quote.
@@ -48,6 +49,7 @@ SUBJECTS: dict[str, frozenset[str]] = {
     # lapsed_notice: the mandate of the first approver no longer covers the
     # invoice, to be read by the approver after him.
     "purchase_invoice": frozenset({"case", "overrule_notice", "lapsed_notice"}),
+    "sub_mandate": frozenset({"case"}),
 }
 
 # Facts about the case as a whole.
@@ -119,6 +121,14 @@ CASE_FACTS: dict[str, frozenset[str]] = {
         }
     ),
     "instance": frozenset(),
+    "sub_mandate": frozenset(
+        {
+            # The giver's manager approved or refused it.
+            "sub_mandate_decided",
+            # The giver has a manager in grip today.
+            "approver_known",
+        }
+    ),
     "purchase_invoice": frozenset(
         {
             "performance_declared",
@@ -272,8 +282,12 @@ VACANCY_PERSON_ROLES = frozenset(
 INVOICE_PERSON_ROLES = frozenset(
     {"invoice:colleague", "invoice:approver", "invoice:follow_up", "invoice:rejector"}
 )
+# The giver's manager, who approves a temporary sub-mandate.
+SUB_MANDATE_PERSON_ROLES = frozenset({"sub_mandate:approver"})
 # Roles that name a person of the case (``CaseSnapshot.people``).
-CASE_PERSON_ROLES = VACANCY_PERSON_ROLES | INVOICE_PERSON_ROLES
+CASE_PERSON_ROLES = (
+    VACANCY_PERSON_ROLES | INVOICE_PERSON_ROLES | SUB_MANDATE_PERSON_ROLES
+)
 ASSIGNEES: dict[str, frozenset[str]] = {
     "assignment": ASSIGNMENT_ROLES | FUNCTION_ROLES | SUBJECT_PERSON_ROLES,
     "vacancy": ASSIGNMENT_ROLES
@@ -282,6 +296,7 @@ ASSIGNEES: dict[str, frozenset[str]] = {
     | frozenset({"writer", "reviewer"}),
     "instance": frozenset({"beheerder"}),
     "purchase_invoice": INVOICE_PERSON_ROLES | frozenset({"administratie"}),
+    "sub_mandate": SUB_MANDATE_PERSON_ROLES,
 }
 
 ROLE_LABELS: dict[str, str] = {
@@ -349,6 +364,7 @@ FACT_LABELS: dict[str, str] = {
     "paid": "de factuur is betaald",
     "rejection_handled": "de afkeuring is afgehandeld",
     "approver_known": "er is een goedkeurder",
+    "sub_mandate_decided": "het ondermandaat is goedgekeurd of geweigerd",
 }
 
 

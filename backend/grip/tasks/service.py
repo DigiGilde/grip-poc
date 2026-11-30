@@ -22,6 +22,7 @@ from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.models.assignment import Assignment
 from grip.models.person import Person
 from grip.models.purchase_invoice import PurchaseInvoice
+from grip.models.sub_mandate import SubMandate
 from grip.models.task import OPEN_STATUSES, Task, TaskCase, TaskNote
 from grip.models.vacancy import Vacancy
 from grip.services.errors import DomainValidationError, NotFoundError
@@ -158,6 +159,20 @@ async def _names(db: AsyncSession, tasks: list[Task]) -> dict[str, dict[Any, str
             )
         )
         names["invoice"] = {str(row[0]): row[1] for row in rows}
+    sub_mandate_ids = set()
+    for task in tasks:
+        if task.case_kind == "sub_mandate" and task.subject_id:
+            try:
+                sub_mandate_ids.add(UUID(task.subject_id))
+            except ValueError:
+                continue
+    if sub_mandate_ids:
+        rows = await db.execute(
+            select(SubMandate.id, Person.name)
+            .join(Person, Person.id == SubMandate.receiver_id)
+            .where(SubMandate.id.in_(sub_mandate_ids))
+        )
+        names["sub_mandate"] = {str(row[0]): row[1] for row in rows}
     return names
 
 
@@ -199,6 +214,9 @@ async def _views(
         elif task.case_kind == "purchase_invoice":
             supplier = names["invoice"].get(task.subject_id or "")
             case_label = f"Factuur {supplier}" if supplier else "Factuur"
+        elif task.case_kind == "sub_mandate":
+            receiver = names.get("sub_mandate", {}).get(task.subject_id or "")
+            case_label = f"Ondermandaat van {receiver}" if receiver else "Ondermandaat"
         else:
             case_label = assignment_name or "Opdracht"
         may_name = rights.edit or mine

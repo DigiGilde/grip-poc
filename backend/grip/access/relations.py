@@ -161,6 +161,12 @@ class RelationSource(Protocol):
         the regulation cannot say."""
         ...
 
+    async def approves_sub_mandate_of(self, person_id: UUID, receiver_id: UUID) -> bool:
+        """A temporary sub-mandate to the receiver that needs approval runs
+        today or later, was not withdrawn, and its giver reports to the
+        person: he decides on it, or did."""
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -313,6 +319,9 @@ class InMemoryRelationSource:
     passing_on_unknown: set[UUID] = field(default_factory=set)
     # Persons who replace someone away today under the decree.
     decree_substitutes: set[UUID] = field(default_factory=set)
+    # Pairs of approver_id, receiver_id: a sub-mandate to the receiver waits
+    # on the approver.
+    sub_mandate_approvers: set[tuple[UUID, UUID]] = field(default_factory=set)
     # (owner_id, peer_id): the person owns an assignment this instance gave
     # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
@@ -433,6 +442,9 @@ class InMemoryRelationSource:
 
     async def stands_in_by_decree(self, person_id: UUID) -> bool:
         return person_id in self.decree_substitutes
+
+    async def approves_sub_mandate_of(self, person_id: UUID, receiver_id: UUID) -> bool:
+        return (person_id, receiver_id) in self.sub_mandate_approvers
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

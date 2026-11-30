@@ -102,6 +102,9 @@ async def test_the_voorbeeld_absence_and_its_sub_mandates(db_session):
     assert len({row.receiver_id for row in temporary}) == 2
     assert sorted(row.maximum_cents or 0 for row in temporary) == [0, 2_500_000]
     assert all(row.effective_until == absence.ends_on for row in temporary)
+    # Arjan heads the organisation: no manager in grip, so no approval needed.
+    assert arjan.manager_id is None
+    assert not any(row.needs_approval for row in temporary)
 
 
 @pytest.mark.needs_regelrecht

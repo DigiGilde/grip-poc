@@ -168,6 +168,7 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
         "until": None,
         "sub_mandate_id": None,
         "may_withdraw": False,
+        "approval": None,
     }
     assert link["sub_mandate_id"] == str(row.id)
     assert link["person_name"] == "Mila Voorbeeld"
@@ -263,6 +264,9 @@ async def test_a_sub_mandate_that_goes_in_later_shows_and_can_be_withdrawn(
             "effective_until": None,
             "reason": "upcoming",
             "may_withdraw": True,
+            "approval": None,
+            "refusal_reason": None,
+            "may_approve": False,
         }
     ]
     as_person(odi.manager)
@@ -734,3 +738,37 @@ async def test_an_end_before_the_start_is_refused_and_writes_nothing(
     )
     assert resp.status_code == 422
     assert await _rows(db_session) == 0
+
+
+async def test_a_temporary_sub_mandate_counts_once_the_givers_manager_approved(
+    client, db_session, create_person, as_person, odi
+):
+    dg = await _holding(
+        db_session,
+        create_person,
+        "dg@example.org",
+        "directeur-generaal",
+        name="Dora Voorbeeld",
+    )
+    odi.director.manager_id = dg.id
+    await db_session.flush()
+    resp = await _give_manager(
+        client, as_person, odi, until=clock.today() + timedelta(days=5)
+    )
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    assert row.needs_approval
+    assert await grants.chain_members(db_session, odi.manager.id, clock.today()) == ()
+
+    as_person(dg)
+    body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
+    assert [
+        (item["approval"], item["may_approve"]) for item in body["outside_chains"]
+    ] == [("awaiting", True)]
+    resp = await client.post(f"/api/sub-mandates/{row.id}/approval")
+    assert resp.status_code == 200, resp.text
+    (chain,) = resp.json()["chains"]
+    assert [link["approval"] for link in chain["links"]] == [None, "approved"]
+    # The consent the decree asks stays as given: up to EUR 50.000 none.
+    await db_session.refresh(row)
+    assert row.consent_function is None

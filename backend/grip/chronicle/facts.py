@@ -494,6 +494,22 @@ FACTS: dict[str, Fact] = {
             _nothing,
             moment=False,
         ),
+        # The giver's manager decides on a temporary sub-mandate; the reason
+        # of a refusal stays in the row only.
+        Fact(
+            "tijdelijk_ondermandaat_goedgekeurd",
+            DECRETOGRAM,
+            "Tijdelijk ondermandaat goedgekeurd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "tijdelijk_ondermandaat_geweigerd",
+            DECRETOGRAM,
+            "Tijdelijk ondermandaat geweigerd",
+            _nothing,
+            moment=False,
+        ),
         # Filed under the purchase invoice (or the absence), not under a case.
         # Supplier, number, reasons and arguments stay in the row only.
         Fact(

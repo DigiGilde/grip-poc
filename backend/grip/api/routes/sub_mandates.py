@@ -19,20 +19,22 @@ from grip.access import (
     permitted_classes,
     schema_classes,
 )
-from grip.access.decider import BACKDATED, PROPERTY_BACKDATED
+from grip.access.decider import BACKDATED, PROPERTY_BACKDATED, PROPERTY_RECEIVER
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.reference_support import may
 from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
-from grip.mandates import grants, insight
+from grip.mandates import grants, insight, sub_mandates
 from grip.mandates.sub_mandates import Consent
+from grip.models.sub_mandate import SubMandate
 from grip.schema.mandates import (
     MandateChainOut,
     PersonMandateLinkOut,
     PersonMandateOut,
     SubMandateIn,
     SubMandateOutsideChainOut,
+    SubMandateRefusalIn,
     SubMandateWithdrawalIn,
 )
 from grip.services import function_titles
@@ -73,11 +75,24 @@ async def _mandate_out(
         views = await grants.person_mandate(db, person_id, today)
     except insight.Unavailable:
         raise _unavailable() from None
+    rows = {
+        row.id: row
+        for row in await grants.rows_of(
+            db,
+            {
+                shown.link.sub_mandate_id
+                for view in views
+                for shown in view.links
+                if shown.link.sub_mandate_id is not None
+            },
+        )
+    }
     chains = []
     for view in views:
         links = []
         for index, shown in enumerate(view.links):
             link = shown.link
+            row = rows.get(link.sub_mandate_id) if link.sub_mandate_id else None
             withdrawable = link.sub_mandate_id is not None and await may(
                 decider,
                 subject,
@@ -99,6 +114,7 @@ async def _mandate_out(
                     until=link.until,
                     sub_mandate_id=link.sub_mandate_id,
                     may_withdraw=withdrawable,
+                    approval=sub_mandates.approval_state(row) if row else None,
                 )
             )
         chains.append(MandateChainOut(links=links, maximum_cents=view.maximum_cents))
@@ -118,6 +134,12 @@ async def _mandate_out(
                 subject,
                 Action.WITHDRAW_SUB_MANDATE,
                 Resource.sub_mandate(found.row.id, found.row.giver_id),
+            ),
+            approval=sub_mandates.approval_state(found.row),
+            refusal_reason=found.row.refusal_reason,
+            may_approve=sub_mandates.is_pending(found.row)
+            and await may(
+                decider, subject, Action.APPROVE_SUB_MANDATE, _approving(found.row)
             ),
         )
         for found in await grants.outside_chains(db, person_id, today, views)
@@ -233,6 +255,68 @@ async def grant_sub_mandate(
     except insight.Unavailable:
         raise _unavailable() from None
     return await _after_change(db, decider, subject, person_id, status.HTTP_201_CREATED)
+
+
+def _approving(row: SubMandate) -> Resource:
+    return replace(
+        Resource.sub_mandate(row.id, row.giver_id),
+        properties=((PROPERTY_RECEIVER, str(row.receiver_id)),),
+    )
+
+
+async def _awaiting(
+    db: AsyncSession, decider: Decider, subject: Subject, sub_mandate_id: UUID
+) -> SubMandate:
+    """The sub-mandate, once the asker may decide on its approval."""
+    try:
+        row = await grants.get(db, sub_mandate_id)
+    except NotFoundError:
+        # Whether the id exists shows only to whoever may decide on it.
+        await require(
+            decider,
+            subject,
+            Action.APPROVE_SUB_MANDATE,
+            Resource.sub_mandate(sub_mandate_id, sub_mandate_id),
+        )
+        raise
+    await require(decider, subject, Action.APPROVE_SUB_MANDATE, _approving(row))
+    return row
+
+
+@router.post("/sub-mandates/{sub_mandate_id}/approval", response_model=None)
+async def approve_sub_mandate(
+    sub_mandate_id: UUID,
+    actor: CurrentPerson,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Approve a temporary sub-mandate that waits on the giver's manager."""
+    row = await _awaiting(db, decider, subject, sub_mandate_id)
+    try:
+        await grants.approve_temporary(db, row, by=actor)
+    except insight.Unavailable:
+        raise _unavailable() from None
+    return await _after_change(
+        db, decider, subject, row.receiver_id, status.HTTP_200_OK
+    )
+
+
+@router.post("/sub-mandates/{sub_mandate_id}/refusal", response_model=None)
+async def refuse_sub_mandate(
+    sub_mandate_id: UUID,
+    body: SubMandateRefusalIn,
+    actor: CurrentPerson,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Refuse a temporary sub-mandate that waits on the giver's manager."""
+    row = await _awaiting(db, decider, subject, sub_mandate_id)
+    await grants.refuse_temporary(db, row, reason=body.reason, by=actor)
+    return await _after_change(
+        db, decider, subject, row.receiver_id, status.HTTP_200_OK
+    )
 
 
 @router.post("/sub-mandates/{sub_mandate_id}/withdrawal", response_model=None)

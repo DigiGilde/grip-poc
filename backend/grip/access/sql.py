@@ -32,6 +32,7 @@ from grip.models.cost import CostCoverage, CostItem
 from grip.models.organisation import Organisation
 from grip.models.person import Person
 from grip.models.quote import Quote, QuoteInvitation
+from grip.models.sub_mandate import SubMandate
 from grip.repositories.function_title import FunctionTitleRepository
 
 if TYPE_CHECKING:
@@ -551,6 +552,22 @@ class SqlRelationSource:
             ),
         )
         return found
+
+    async def approves_sub_mandate_of(self, person_id: UUID, receiver_id: UUID) -> bool:
+        giver = aliased(Person)
+        return await self._exists(
+            exists(
+                select(SubMandate.id)
+                .join(giver, giver.id == SubMandate.giver_id)
+                .where(
+                    SubMandate.receiver_id == receiver_id,
+                    SubMandate.needs_approval.is_(True),
+                    SubMandate.withdrawn_on.is_(None),
+                    SubMandate.effective_until >= clock.today(),
+                    giver.manager_id == person_id,
+                )
+            )
+        )
 
     async def _peer(self, peer_id: str) -> Peer | None:
         return await self._db.scalar(

@@ -176,6 +176,14 @@ def _sub_mandate_withdrawn(fields: Fields, actor: str | None) -> str:  # noqa: A
     return f"Ondermandaat ingetrokken per {day_words(fields['withdrawn_on'])}."
 
 
+def _temporary_approved(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
+    return "Tijdelijk ondermandaat goedgekeurd door de leidinggevende van de gever."
+
+
+def _temporary_refused(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
+    return "Tijdelijk ondermandaat geweigerd door de leidinggevende van de gever."
+
+
 def _invoice_recorded(fields: Fields, actor: str | None) -> str:  # noqa: ARG001 - the shape of a words function
     return (
         f"Inkoopfactuur van {euro_words(fields['amount_cents'])} opgevoerd "
@@ -227,6 +235,8 @@ _STATEMENTS = {
     "fact_restated": _restated,
     "ondermandaat_verleend": _sub_mandate_granted,
     "ondermandaat_ingetrokken": _sub_mandate_withdrawn,
+    "tijdelijk_ondermandaat_goedgekeurd": _temporary_approved,
+    "tijdelijk_ondermandaat_geweigerd": _temporary_refused,
     "inkoopfactuur_opgevoerd": _invoice_recorded,
     "inkoopfactuur_betaald": _invoice_paid,
 }

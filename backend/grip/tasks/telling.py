@@ -41,6 +41,7 @@ from grip.models.person import Person
 from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.quote import Quote, QuoteApproval, QuoteRejection
 from grip.models.role import PersonRole
+from grip.models.sub_mandate import SubMandate
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
 from grip.services import billing_corrections, delivery_trouble, quote_approval
@@ -94,6 +95,9 @@ VARIABLES = frozenset(
         # A purchase invoice: who sent it and its number.
         "leverancier",
         "factuurnummer",
+        # A temporary sub-mandate: who gave it and to whom.
+        "gever",
+        "ontvanger",
     }
 )
 # What stands in for a name the reader may not see or grip does not have.
@@ -116,10 +120,20 @@ _STAND_INS = {
     "koppeling": "de andere instantie",
     "leverancier": "de leverancier",
     "factuurnummer": "",
+    "gever": "de gever",
+    "ontvanger": "de ontvanger",
 }
-# What a destination may name between braces: ids the task itself carries.
+# What a destination may name between braces: ids the task itself carries,
+# the cost item of an invoice and the receiver of a sub-mandate.
 DESTINATION_VARIABLES = frozenset(
-    {"assignment_id", "vacancy_id", "subject_id", "repeat_key", "cost_item_id"}
+    {
+        "assignment_id",
+        "vacancy_id",
+        "subject_id",
+        "repeat_key",
+        "cost_item_id",
+        "receiver_id",
+    }
 )
 
 # A stand that grip recognises and that changes what must be done.
@@ -401,6 +415,8 @@ class _Context:
     troubles: dict[str, DeliveryTrouble] = field(default_factory=dict)
     # Purchase invoices, by id.
     invoices: dict[str, PurchaseInvoice] = field(default_factory=dict)
+    # Temporary sub-mandates that wait on approval, by id.
+    sub_mandates: dict[str, SubMandate] = field(default_factory=dict)
 
 
 def _as_uuid(value: str | None) -> UUID | None:
@@ -586,6 +602,17 @@ async def _load_context(
         )
         context.invoices = {str(row.id): row for row in invoices}
 
+    sub_mandate_ids = {
+        _as_uuid(t.subject_id) for t in tasks if t.case_kind == "sub_mandate"
+    } - {None}
+    if sub_mandate_ids:
+        given = await db.scalars(
+            select(SubMandate).where(SubMandate.id.in_(sub_mandate_ids))
+        )
+        context.sub_mandates = {str(each.id): each for each in given}
+        for each in context.sub_mandates.values():
+            person_ids |= {each.giver_id, each.receiver_id}
+
     if person_ids:
         rows = await db.execute(
             select(Person.id, Person.name).where(Person.id.in_(person_ids))
@@ -700,13 +727,18 @@ def page_of(href: str | None) -> str | None:
     return href.split("?", 1)[0] if href else href
 
 
-def step_href(task: Task, cost_item_id: UUID | None = None) -> str | None:
+def step_href(
+    task: Task,
+    cost_item_id: UUID | None = None,
+    receiver_id: UUID | None = None,
+) -> str | None:
     """Where the step of a task is done, from its guidance or else its plan.
 
     The query of such an address asks the page to open the step (the panel
     of an advice, the sheet of a month): where the one button in the head of
     a case leads. A task itself leads to the page (``page_of``). The task
-    does not carry the cost item of an invoice: the caller knows it.
+    does not carry the cost item of an invoice nor the receiver of a
+    sub-mandate: the caller knows them.
     """
     guide = _guide_of(task)
     if guide is None:
@@ -717,6 +749,7 @@ def step_href(task: Task, cost_item_id: UUID | None = None) -> str | None:
         "subject_id": task.subject_id or "",
         "repeat_key": task.repeat_key or "",
         "cost_item_id": str(cost_item_id or ""),
+        "receiver_id": str(receiver_id or ""),
     }
     path = guidance().destinations[guide.destination]
     if any(not values[name] for name in _names_in(path)):
@@ -751,7 +784,16 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
         if task.case_kind == "purchase_invoice"
         else None
     )
-    step = step_href(task, invoice.cost_item_id if invoice else None)
+    sub_mandate = (
+        context.sub_mandates.get(task.subject_id or "")
+        if task.case_kind == "sub_mandate"
+        else None
+    )
+    step = step_href(
+        task,
+        invoice.cost_item_id if invoice else None,
+        sub_mandate.receiver_id if sub_mandate else None,
+    )
     if step is not None and not await access.may_open(task, destination_of(task)):
         step = None
     href = page_of(step)
@@ -1104,6 +1146,18 @@ def _values(
         if invoice.status == "rejected" and invoice.rejection_reason and may_name:
             reason = " ".join(invoice.rejection_reason.split()).rstrip(".")
             values["reden_afwijzing"] = f' De reden: "{reason}".'
+    sub_mandate = (
+        context.sub_mandates.get(task.subject_id or "")
+        if task.case_kind == "sub_mandate"
+        else None
+    )
+    if sub_mandate is not None and may_name:
+        for name, person_id in (
+            ("gever", sub_mandate.giver_id),
+            ("ontvanger", sub_mandate.receiver_id),
+        ):
+            if person_id in context.people:
+                values[name] = context.people[person_id]
     quote = context.quotes.get(task.subject_id or "")
     if quote is not None and quote.reference:
         values["kenmerk"] = quote.reference

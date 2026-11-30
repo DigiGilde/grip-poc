@@ -114,6 +114,9 @@ class Action(StrEnum):
     # Withdraw a sub-mandate: the giver, who stands above him in one of his
     # chains, and the owner of the organisation.
     WITHDRAW_SUB_MANDATE = "withdraw_sub_mandate"
+    # Approve or refuse a temporary sub-mandate that waits on it: the line
+    # manager of the giver, never the receiver (owner, 30 November 2026).
+    APPROVE_SUB_MANDATE = "approve_sub_mandate"
     # See the chains of mandate of a person: the person, who stands in one of
     # them, the owner of the organisation and the beheerder.
     READ_PERSON_MANDATE = "read_person_mandate"

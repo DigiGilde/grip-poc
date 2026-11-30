@@ -1166,6 +1166,28 @@
           "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
         }
       ]
+    },
+    "sub_mandate": {
+      "tracks": [
+        {
+          "key": "mandaat",
+          "label": "Mandaat"
+        }
+      ],
+      "templates": [
+        {
+          "key": "mandaat.ondermandaat_goedkeuren",
+          "track": "mandaat",
+          "title": "Keur het tijdelijke ondermandaat goed",
+          "for": "case",
+          "when": [
+            "approver_known"
+          ],
+          "done_when": "sub_mandate_decided",
+          "assignee": "sub_mandate:approver",
+          "link": "/mensen/{receiver_id}?ondermandaat={subject_id}"
+        }
+      ]
     }
   }
 }

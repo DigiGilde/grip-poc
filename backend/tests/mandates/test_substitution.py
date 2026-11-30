@@ -106,9 +106,10 @@ async def _away(db, person, substitute, days=7):
     )
 
 
-async def _temporary(db, giver, receiver, maximum, days=7):
+async def _temporary(db, giver, receiver, maximum, days=7, *, approved=True):
+    """A temporary sub-mandate, approved by the giver's manager unless not."""
     today = clock.today()
-    return await sub_mandates.record_grant(
+    row = await sub_mandates.record_grant(
         db,
         giver=giver,
         giver_function="directeur",
@@ -123,6 +124,10 @@ async def _temporary(db, giver, receiver, maximum, days=7):
         consent=None,
         recorded_by=giver,
     )
+    if approved and row.needs_approval:
+        manager = await db.get(Person, giver.manager_id)
+        await sub_mandates.record_approval(db, row, by=manager)
+    return row
 
 
 async def _approver(db, who, amount, day=None):

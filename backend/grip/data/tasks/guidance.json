@@ -21,7 +21,8 @@
     "vacancy.decision.control": "/vacatures/{vacancy_id}/advies?besluit=control_advice",
     "vacancy.decision.approval": "/vacatures/{vacancy_id}/advies?besluit=approval",
     "peer": "/beheer/koppelingen/{subject_id}",
-    "purchase_invoice": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+    "purchase_invoice": "/geld/kosten/{cost_item_id}?factuur={subject_id}",
+    "sub_mandate": "/mensen/{receiver_id}?ondermandaat={subject_id}"
   },
   "templates": {
     "offerte.aanvraag_uitwerken": {
@@ -585,6 +586,16 @@
       "action": "Factuur bekijken",
       "why": "Een ondermandaat is ingetrokken of de keten erboven houdt geen stand. De volgende in de lijn met een mandaat dat {bedrag} dekt, is nu de goedkeurder.",
       "destination": "purchase_invoice"
+    },
+    "mandaat.ondermandaat_goedkeuren": {
+      "title": "Keur het tijdelijke ondermandaat aan {ontvanger} goed",
+      "awaited": "De goedkeuring van het tijdelijke ondermandaat aan {ontvanger}",
+      "do": "{gever} gaf {ontvanger} een tijdelijk ondermandaat. Het telt pas als jij het goedkeurt. Keur het goed, of weiger het met een reden.",
+      "wait": "Je wacht op {wie}, die het tijdelijke ondermandaat aan {ontvanger} goedkeurt of weigert. Jij hoeft nu niets te doen.",
+      "action": "Goedkeuren of weigeren",
+      "why": "{gever} gaf het ondermandaat met een einddatum, en jij bent de leidinggevende van {gever}.",
+      "then": "Na je goedkeuring telt het ondermandaat. Tot dan gaan facturen en offertes via de vervanging uit het besluit en de lijn.",
+      "destination": "sub_mandate"
     }
   }
 }

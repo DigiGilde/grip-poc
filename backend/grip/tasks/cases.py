@@ -32,6 +32,7 @@ from grip.models.outgoing_invoice import OutgoingInvoice, OutgoingInvoiceDeliver
 from grip.models.person import Person
 from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.quote import Quote, QuoteApproval, QuoteOffer
+from grip.models.sub_mandate import SubMandate
 from grip.models.task import OPEN_STATUSES, Task
 from grip.models.vacancy import Vacancy
 from grip.models.vacancy_hire import VacancyHire
@@ -1450,4 +1451,101 @@ async def load_purchase_invoice_cases(
             db, invoice, colleagues.get(invoice.cost_item_id), today
         )
         snapshots.append(purchase_invoice_snapshot(inputs))
+    return snapshots
+
+
+# --- temporary sub-mandates ---------------------------------------------------
+
+
+def sub_mandate_snapshot(row: SubMandate, approver_id: UUID | None) -> CaseSnapshot:
+    """The facts of one temporary sub-mandate that waits, or waited, on the
+    approval of the giver's manager. A withdrawn one has nothing left to do."""
+    from grip.mandates import sub_mandates
+
+    subjects: dict[str, list[Subject]] = {}
+    if row.withdrawn_on is None:
+        subjects["case"] = [
+            Subject(
+                kind="case",
+                subject_id=str(row.id),
+                variables={"receiver_id": str(row.receiver_id)},
+            )
+        ]
+    return CaseSnapshot(
+        case_kind="sub_mandate",
+        case_id=row.id,
+        assignment_id=None,
+        vacancy_id=None,
+        facts={
+            "sub_mandate_decided": sub_mandates.approval_state(row)
+            in (sub_mandates.APPROVED_STATE, sub_mandates.REFUSED_STATE),
+            "approver_known": approver_id is not None,
+        },
+        subjects=subjects,
+        people={"sub_mandate:approver": approver_id},
+    )
+
+
+async def live_sub_mandate_ids(db: AsyncSession) -> set[UUID]:
+    """Sub-mandates that wait on approval, and those with an open task."""
+    from grip.repositories.sub_mandate import SubMandateRepository
+
+    ids = {row.id for row in await SubMandateRepository(db).awaiting_approval()}
+    open_ids = await db.scalars(
+        select(Task.subject_id)
+        .where(
+            Task.case_kind == "sub_mandate",
+            Task.origin == "plan",
+            Task.status.in_(OPEN_STATUSES),
+        )
+        .distinct()
+    )
+    for value in open_ids:
+        with contextlib.suppress(TypeError, ValueError):
+            ids.add(UUID(value))
+    return ids
+
+
+async def load_sub_mandate_cases(
+    db: AsyncSession, sub_mandate_ids: set[UUID]
+) -> list[CaseSnapshot]:
+    """The sub-mandate cases. One that is gone is a case without subjects, so
+    its open tasks lapse."""
+    if not sub_mandate_ids:
+        return []
+    rows = {
+        row.id: row
+        for row in (
+            await db.scalars(
+                select(SubMandate).where(SubMandate.id.in_(sub_mandate_ids))
+            )
+        ).all()
+    }
+    givers = {row.giver_id for row in rows.values()}
+    managers: dict[UUID, UUID | None] = {}
+    if givers:
+        found = await db.execute(
+            select(Person.id, Person.manager_id).where(Person.id.in_(givers))
+        )
+        managers = {row[0]: row[1] for row in found}
+    snapshots = []
+    for sub_mandate_id in sorted(sub_mandate_ids, key=str):
+        row = rows.get(sub_mandate_id)
+        if row is None:
+            snapshots.append(
+                CaseSnapshot(
+                    case_kind="sub_mandate",
+                    case_id=sub_mandate_id,
+                    assignment_id=None,
+                    vacancy_id=None,
+                    facts={},
+                    subjects={},
+                )
+            )
+            continue
+        # The receiver never approves his own: then nobody can, only withdraw.
+        approver = managers.get(row.giver_id)
+        snapshots.append(
+            sub_mandate_snapshot(row, approver if approver != row.receiver_id else None)
+        )
     return snapshots

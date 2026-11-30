@@ -124,9 +124,15 @@ class MandateTrialOut(BaseModel):
     co_signer_functions: Annotated[list[str], M]
 
 
+# Where the approval of a temporary sub-mandate by the giver's manager stands.
+ApprovalState = Literal["awaiting", "approved", "refused"]
+
+
 class PersonMandateLinkOut(MandateLinkOut):
     # Whether the asker may withdraw the sub-mandate of this link.
     may_withdraw: Annotated[bool, R]
+    # None when the sub-mandate of this link needed no approval.
+    approval: Annotated[ApprovalState | None, R] = None
 
 
 class MandateChainOut(BaseModel):
@@ -148,6 +154,12 @@ class SubMandateOutsideChainOut(BaseModel):
     # upcoming: it goes in later; broken: no chain runs through it today.
     reason: Annotated[Literal["upcoming", "broken"], R]
     may_withdraw: Annotated[bool, R]
+    # None when it needs no approval; awaiting or refused, it does not count.
+    approval: Annotated[ApprovalState | None, R] = None
+    # Why the giver's manager refused it; typed text, only with a refusal.
+    refusal_reason: Annotated[str | None, R] = None
+    # Whether the asker may approve or refuse it now.
+    may_approve: Annotated[bool, R] = False
 
 
 class PersonMandateOut(BaseModel):
@@ -193,3 +205,7 @@ class SubMandateIn(BaseModel):
 
 class SubMandateWithdrawalIn(BaseModel):
     on: date
+
+
+class SubMandateRefusalIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=1000)

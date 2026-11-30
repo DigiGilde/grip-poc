@@ -42,10 +42,12 @@ from grip.tasks.cases import (
     Subject,
     live_assignment_ids,
     live_purchase_invoice_ids,
+    live_sub_mandate_ids,
     live_vacancy_ids,
     load_assignment_cases,
     load_instance_cases,
     load_purchase_invoice_cases,
+    load_sub_mandate_cases,
     load_vacancy_cases,
 )
 from grip.tasks.plan import Plan, Template, current_plan, plan_for
@@ -445,19 +447,21 @@ async def _reconcile(
             select(Task).where(Task.case_kind == "instance", Task.origin == "plan")
         )
         tasks[("instance", instance[0].case_id)] = list(rows)
-    invoice_ids = [str(c.case_id) for c in cases if c.case_kind == "purchase_invoice"]
-    if invoice_ids:
+    # A purchase invoice and a sub-mandate are their case by the task's subject.
+    for kind in ("purchase_invoice", "sub_mandate"):
+        subject_ids = [str(c.case_id) for c in cases if c.case_kind == kind]
+        if not subject_ids:
+            continue
         rows = await db.scalars(
             select(Task).where(
-                Task.case_kind == "purchase_invoice",
+                Task.case_kind == kind,
                 Task.origin == "plan",
-                Task.subject_id.in_(invoice_ids),
+                Task.subject_id.in_(subject_ids),
             )
         )
         for task in rows:
             if task.subject_id is not None:
-                key = ("purchase_invoice", UUID(task.subject_id))
-                tasks.setdefault(key, []).append(task)
+                tasks.setdefault((kind, UUID(task.subject_id)), []).append(task)
     for case in cases:
         outcome.add(
             await _reconcile_case(
@@ -627,6 +631,21 @@ async def evaluate_purchase_invoices(
     return outcome
 
 
+async def evaluate_sub_mandates(
+    db: AsyncSession, sub_mandate_ids: set[UUID], *, now: datetime | None = None
+) -> Outcome:
+    await db.flush()
+
+    async def load(ids: set[UUID]) -> list[CaseSnapshot]:
+        return await load_sub_mandate_cases(db, ids)
+
+    cases, failed = await _load_each_if_needed(db, "sub_mandate", sub_mandate_ids, load)
+    outcome = await _reconcile(db, cases, now=now or datetime.now(UTC))
+    outcome.snapshots = cases
+    outcome.failed = failed
+    return outcome
+
+
 async def evaluate_all(
     db: AsyncSession,
     *,
@@ -653,6 +672,9 @@ async def evaluate_all(
         await evaluate_purchase_invoices(
             db, await live_purchase_invoice_ids(db), today=today, now=moment
         )
+    )
+    outcome.add(
+        await evaluate_sub_mandates(db, await live_sub_mandate_ids(db), now=moment)
     )
     await db.execute(
         pg_insert(TaskEngineRun)

@@ -16,6 +16,8 @@ this module only remembers the answers for the length of one request.
   amount (ADR 0063).
 - A task of the instance itself is for whoever keeps the instance: who may
   manage it reads and changes it (ADR 0061).
+- A task of a temporary sub-mandate that waits on approval is read by
+  whoever reads the receiver's chains of mandate.
 - A task of a purchase invoice is read by whoever reads the invoice (class
   B). Its steps keep the separation of duties: whoever recorded or paid the
   invoice is not the one to declare or approve, whoever declared or
@@ -149,6 +151,7 @@ class TaskAccess:
         self._instance: CaseRights | None = None
         self._invoices: dict[str, PurchaseInvoice | None] = {}
         self._invoice_rights: dict[str, CaseRights] = {}
+        self._sub_mandate_rights: dict[str, CaseRights] = {}
         self._deciders: dict[str, frozenset[UUID] | None] = {}
         self._decides_received: bool | None = None
         self._substituted: dict[UUID, str] | None = None
@@ -327,9 +330,32 @@ class TaskAccess:
             return await self.assignment(assignment_id)
         return _NONE
 
+    async def sub_mandate(self, task: Task) -> CaseRights:
+        """Whoever reads the receiver's chains reads the task; nobody changes
+        it, it closes by the approval or the refusal."""
+        key = task.subject_id or ""
+        if key not in self._sub_mandate_rights:
+            from grip.models.sub_mandate import SubMandate
+
+            read = False
+            try:
+                row = await self._db.get(SubMandate, UUID(key))
+            except ValueError:
+                row = None
+            if row is not None:
+                read = await self._may(
+                    Action.READ_PERSON_MANDATE,
+                    Resource.person(row.receiver_id),
+                    DataClass.STAFFING_ROSTER,
+                )
+            self._sub_mandate_rights[key] = CaseRights(read=read, edit=False)
+        return self._sub_mandate_rights[key]
+
     async def of_task(self, task: Task) -> CaseRights:
         if task.case_kind == "purchase_invoice":
             return await self.purchase_invoice(task)
+        if task.case_kind == "sub_mandate":
+            return await self.sub_mandate(task)
         rights = await self.case(task.case_kind, task.assignment_id, task.vacancy_id)
         if rights.read:
             return rights
