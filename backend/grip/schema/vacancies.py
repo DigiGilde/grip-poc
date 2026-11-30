@@ -73,6 +73,9 @@ class DecisionOut(BaseModel):
     person_name: Annotated[str, FULL]
     has_account: Annotated[bool, FULL]
     note: Annotated[str | None, FULL] = None
+    # Set when a substitute decided in place of the named person.
+    decided_by_name: Annotated[str | None, FULL] = None
+    substitutes_for_name: Annotated[str | None, FULL] = None
 
 
 class TextOut(BaseModel):

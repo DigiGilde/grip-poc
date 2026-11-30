@@ -130,6 +130,21 @@ async def test_vacancy_approval_task_and_right_for_substitute(
     assert refused.status_code in (403, 404), refused.text
     response = await as_person(substitute).put(path, json=body)
     assert response.status_code == 200, response.text
+    shown = next(
+        entry for entry in response.json()["decisions"] if entry["kind"] == "approval"
+    )
+    assert (shown["decided_by_name"], shown["substitutes_for_name"]) == (
+        "Voorbeeld Vervanger",
+        "Voorbeeld Directeur",
+    )
+    lezer = await create_person("l@example.org", name="Lies Lezer", functions=["lezer"])
+    read = await as_person(lezer).get(f"/api/vacancies/{vacancy.id}")
+    assert read.status_code == 200, read.text
+    assert read.json()["decisions"]
+    for entry in read.json()["decisions"]:
+        assert "decided_by_name" not in entry
+        assert "substitutes_for_name" not in entry
+    assert "Voorbeeld Vervanger" not in read.text
 
     decision = (
         await db_session.scalars(
