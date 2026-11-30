@@ -99,6 +99,10 @@ Een inkoopfactuur en een afwezigheid kennen twaalf feiten die onder de factuur o
 
 Een feit bevat geen leverancier, factuurnummer, reden of argumentatie: die staan alleen in de rij. Het feit van een akkoord (`inkoopfactuur_goedgekeurd`, en `afkeuring_overruled`) legt de keten vast: de functies, de data, het kenmerk van elk ondermandaat en de regeling met haar versie, en noemt wie het akkoord gaf, op welke grondslag, en wie hij vervangt. De namen veranderen nooit meer. Het besluit staat in [ADR 0067](adr/0067-een-inkoopfactuur-volgt-de-lijn-en-het-mandaat.md).
 
+### Een tijdelijk ondermandaat goedkeuren: twee feiten zonder leesmodel
+
+De leidinggevende van de gever keurt een tijdelijk ondermandaat goed of weigert het (opdrachtgever, 30 november 2026): `tijdelijk_ondermandaat_goedgekeurd` en `tijdelijk_ondermandaat_geweigerd` (besluit). Ze hangen onder het ondermandaat, zoals `ondermandaat_verleend` en `ondermandaat_ingetrokken`, en wijzigen geen leesmodel: de rij `sub_mandate` schrijft de service. De velden zijn ids: het ondermandaat, de gever, de ontvanger en wie goedkeurde (`approved_by_id`) of weigerde (`refused_by_id`); wanneer, zegt het feit zelf. De reden van een weigering staat alleen in de rij. Sinds deze aanvulling zegt `ondermandaat_verleend` ook of goedkeuring nodig is (`needs_approval`); een ouder feit leest zonder dat veld als niet nodig. Zie [goedkeuring](mandaten.md#goedkeuring) in mandaten.
+
 ### Oudere feiten en nieuwe kolommen
 
 Een feit wordt nooit herschreven, dus een feit van vóór een nieuwe kolom zegt er niets over. Dat betekent:

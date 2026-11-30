@@ -83,6 +83,20 @@ Grip leest het besluit op deze punten smal. Ze liggen bij de opdrachtgever in [w
 
 Wie zijn mandaat voor een afwezigheid wil verdelen, geeft een ondermandaat met een einddatum (`effective_until`): per collega een maximum, het organisatieonderdeel en de periode. Zo kan collega A tot € 25.000 akkoord geven en collega B tot het volle bedrag. Bij het vastleggen van de afwezigheid biedt het scherm dat aan, voor dezelfde periode. Het is het gewone ondermandaat uit stap 1: of de afwezige mag doorgeven zegt de engine, en de einddatum mag niet voor de ingangsdatum liggen. Na de periode geldt het niet meer en gaat het werk terug naar de afwezige.
 
+### Goedkeuring
+
+Een tijdelijk ondermandaat telt pas als de leidinggevende van de gever het in grip heeft goedgekeurd (opdrachtgever, 30 november 2026). Dat is beleid van de organisatie, geen eis van de besluiten.
+
+- Of goedkeuring nodig is, legt grip vast bij het geven (`needs_approval`): ja als de gever een leidinggevende heeft. Een latere wijziging van de leidinggevende verandert het niet. Een gever zonder leidinggevende in grip, het hoofd van de organisatie, heeft geen goedkeuring nodig. Een gewoon ondermandaat zonder einddatum volgt alleen wat het besluit vraagt.
+- Zolang de goedkeuring er niet is, telt het ondermandaat in geen keten: het dekt geen bedrag, en de ontvanger is geen ontvanger van een tijdelijk ondermandaat bij afwezigheid. Facturen en offertes gaan dan via de vervanging uit het besluit en de lijn. Een geweigerd ondermandaat telt nooit.
+- De leidinggevende krijgt de taak "Keur het tijdelijke ondermandaat goed", met een link naar de pagina van de ontvanger. Hij keurt goed, of weigert met een reden. Bij goedkeuren toetst de engine de keten opnieuw; kan zij niet antwoorden, dan blijft het ondermandaat wachten. De ontvanger keurt nooit zelf goed. De gever kan het ondermandaat intrekken zolang het wacht; de taak vervalt dan.
+- Goedkeuren en weigeren zijn feiten in de kroniek: `tijdelijk_ondermandaat_goedgekeurd` en `tijdelijk_ondermandaat_geweigerd`, met wie besliste. De reden van een weigering staat alleen in de rij. Het feit `ondermandaat_verleend` zegt sinds deze aanvulling of goedkeuring nodig is.
+- De pagina van de ontvanger toont een wachtend ondermandaat onder "Nog niet of niet meer in een keten" met "Wacht op goedkeuring", een geweigerd met "Geweigerd" en de reden.
+
+Een leidinggevende met de functie waarvan het besluit instemming vraagt: dat zijn goedkeuring ook als die instemming geldt, is nog niet gebouwd. De instemming wordt zoals voorheen bij het geven vastgelegd.
+
+In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig.
+
 ## De bronnen
 
 | Bron | Vindplaats | Wat grip ervan gebruikt |

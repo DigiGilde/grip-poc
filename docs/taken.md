@@ -62,6 +62,7 @@ Een sjabloon noemt een rol. Bij het lezen bepaalt grip wie die rol heeft.
 | `invoice:approver` | De goedkeurder van de factuur: de laagste in de lijn van de collega wiens mandaat het bedrag dekt, of bij afwezigheid wie [taken bij afwezigheid](#taken-bij-afwezigheid) noemt |
 | `invoice:follow_up` | Wie bij het afkeuren is gekozen voor het vervolg: de administratie, een collega of de afkeurder zelf |
 | `invoice:rejector` | Wie afkeurde, voor het bericht dat de afkeuring is overruled |
+| `sub_mandate:approver` | De leidinggevende van de gever van een tijdelijk ondermandaat, nooit de ontvanger |
 | `decision:hr_advice`, `decision:control_advice`, `decision:approval` | Wie op de vacature voor dat advies of akkoord is genoemd; voor het akkoord anders degene aan wie de aanvraag is gericht. Heeft die persoon geen account, dan is de taak van de aanvrager en staat ze op "wacht op een ander". |
 
 Bij advies en akkoord hangt wat de aanvrager leest af van wie er is genoemd:
@@ -175,7 +176,7 @@ De takenlaag luistert naar alle bestaande domeingebeurtenissen en doet bij elk h
 
 ## Het meegeleverde plan
 
-Versie 2026.6, in `backend/grip/data/tasks/plan.json`; 42 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
+Versie 2026.6, in `backend/grip/data/tasks/plan.json`; 43 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
 
 ### Opdracht
 
@@ -246,6 +247,16 @@ Een inkoopfactuur is een eigen soort zaak (`purchase_invoice`) met één spoor, 
 
 De taak voor het akkoord ontstaat zodra er een goedkeurder is en de prestatie verklaard is, of eerder als de administratie het akkoord vraagt. Dekt het mandaat van de collega het bedrag zelf, dan is zijn prestatieverklaring ook het akkoord en is er één taak. Wie de factuur opvoerde of betaald zet, krijgt geen taak voor de prestatieverklaring en het akkoord (functiescheiding). De goedkeurder wordt bij het lezen afgeleid uit de lijn en het mandaat (zie [mandaten](mandaten.md#een-inkoopfactuur-goedkeuren)); wijzigt de collega van de kostenpost, dan gaan de open taken mee.
 
+### Een tijdelijk ondermandaat
+
+Een tijdelijk ondermandaat dat op goedkeuring wacht, is een eigen soort zaak (`sub_mandate`) met één spoor, Mandaat. Ze heeft geen pagina en geen verloop: de taak linkt naar de pagina van de ontvanger en opent daar de goedkeuring (`/mensen/{id}?ondermandaat={id}`). Zie [goedkeuring](mandaten.md#goedkeuring) in mandaten.
+
+| Spoor | Taak | Sluit door | Voor | Termijn |
+|---|---|---|---|---|
+| Mandaat | Keur het tijdelijke ondermandaat aan (ontvanger) goed | Feit: het ondermandaat is goedgekeurd of geweigerd | De leidinggevende van de gever | |
+
+De taak ontstaat als de gever een leidinggevende heeft die niet de ontvanger is, en vervalt als de gever het ondermandaat intrekt. Wie de ketens van de ontvanger mag lezen, ziet de taak. De zaken van deze soort zijn nieuw, dus het plan kreeg er geen nieuwe versie voor.
+
 ### De instantie zelf
 
 | Spoor | Taak | Sluit door | Voor | Termijn |
@@ -276,7 +287,7 @@ Een sjabloon in het plan krijgt een vermelding met dezelfde sleutel in `backend/
 | `destination` | Een naam uit `destinations` in hetzelfde bestand: de pagina waar het werk gebeurt |
 | `situations` | Andere `title`, `awaited`, `do`, `wait` of `action` voor een stand die grip herkent (optioneel) |
 
-In een zin kunnen staan: `{opdracht}`, `{opdrachtgever}`, `{functie}`, `{aanvrager}`, `{ingediend_op}`, `{wie}`, `{kenmerk}`, `{maand}`, `{periode}`, `{rol}`, `{tekst}`, `{gevraagd_door}`, `{gevraagd_op}`, en voor een koppeling `{koppeling}`, `{sinds}`, `{berichten}`, `{reden}` en `{pogingen}`. Een nieuwe naam of een nieuwe stand komt erbij in `backend/grip/tasks/telling.py`.
+In een zin kunnen staan: `{opdracht}`, `{opdrachtgever}`, `{functie}`, `{aanvrager}`, `{ingediend_op}`, `{wie}`, `{kenmerk}`, `{maand}`, `{periode}`, `{rol}`, `{tekst}`, `{gevraagd_door}`, `{gevraagd_op}`, voor een koppeling `{koppeling}`, `{sinds}`, `{berichten}`, `{reden}` en `{pogingen}`, en voor een tijdelijk ondermandaat `{gever}` en `{ontvanger}`. Een nieuwe naam of een nieuwe stand komt erbij in `backend/grip/tasks/telling.py`.
 
 ## Taken bij afwezigheid
 
@@ -285,6 +296,8 @@ Legt iemand zijn afwezigheid vast met een vervanger, dan gaan in die periode de 
 - alle taken van een inkoopfactuur;
 - bij een opdracht: het beoordelen van een ontvangen offerte, het afsluiten van een maand, het aanleveren en vastleggen van een factuurperiode en de naverrekening;
 - bij een vacature: het advies en het akkoord waarvoor de afwezige is genoemd.
+
+Een advies of akkoord op een vacature ziet de vervanger wel, maar hij beslist het niet: het valt onder geen mandaatregeling, en de taak zegt dat hij niet de vervanger volgens het besluit is en niet boven de afwezige in de lijn staat (opdrachtgever, 30 november 2026). In die periode gaat de taak ook naar de leidinggevende van de afwezige, die wel beslist, net als de vervanger volgens het besluit en wie verder boven de afwezige in de lijn staat (zie [een vacature bij afwezigheid](toegang.md#inkoopfacturen-en-afwezigheid) in toegang).
 
 Andere taken, zoals een tekst nakijken of een rol bezetten, blijven bij de afwezige. De vervanger doet de taak in plaats van de afwezige; voor de rest krijgt hij geen rechten. Het akkoord op een factuur gaat niet naar de vervanger als zodanig maar volgens de volgorde in [vervanging uit het besluit](mandaten.md#vervanging-uit-het-besluit): een ontvanger van een tijdelijk ondermandaat, dan de vervanger volgens het besluit, dan de lijn. Een afwezigheid leg je vast onder Afwezigheid op de pagina van de persoon; de persoon zelf of zijn leidinggevende doet dat, en kiest de vervanger uit de actieve interne collega's die de server aanbiedt.
 
