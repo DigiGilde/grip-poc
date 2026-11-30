@@ -78,6 +78,8 @@ class PurchaseInvoice(Versioned, Base):
     approval_requested_at: Mapped[datetime | None] = _moment()
     first_approver_id: Mapped[uuid.UUID | None] = _person()
     rejected_by_id: Mapped[uuid.UUID | None] = _person()
+    # Whose place in the line the rejection took: a stand-in's absent person.
+    rejected_for_id: Mapped[uuid.UUID | None] = _person()
     rejected_at: Mapped[datetime | None] = _moment()
     rejection_reason: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     follow_up: Mapped[str | None] = mapped_column(String(20), nullable=True)

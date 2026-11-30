@@ -440,6 +440,16 @@ def _substituting(absent_id: UUID | None) -> dict[str, Any]:
     return {"substitutes_for": absent_id} if absent_id is not None else {}
 
 
+def _stood_in_for(found: Authority | None, stands_in: UUID | None) -> UUID | None:
+    """The absent person this step was taken for, or None."""
+    return found.substitutes_for if found is not None else stands_in
+
+
+def rejected_in_place_of(invoice: PurchaseInvoice) -> UUID | None:
+    """Whose place in the line the standing rejection took."""
+    return invoice.rejected_for_id or invoice.rejected_by_id
+
+
 def _set_performance(invoice: PurchaseInvoice, actor: Person) -> None:
     invoice.performance_by_id = actor.id
     invoice.performance_at = clock.now()
@@ -491,7 +501,10 @@ async def declare_performance(
             "prestatie_verklaard",
             invoice,
             actor,
-            {"performance_by_id": actor.id, **_substituting(stands_in)},
+            {
+                "performance_by_id": actor.id,
+                **_substituting(_stood_in_for(found, stands_in)),
+            },
         )
         event = events.PURCHASE_INVOICE_PERFORMANCE_DECLARED
     _audit(session, invoice, actor, action=UPDATE, old=before)
@@ -566,9 +579,11 @@ async def reject(
         await _check_follow_up_person(session, follow_up_person_id)
     else:
         follow_up_person_id = None
+    stood_in_for = _stood_in_for(found, stands_in)
     before = _values(invoice)
     invoice.status = "rejected"
     invoice.rejected_by_id = actor.id
+    invoice.rejected_for_id = stood_in_for or actor.id
     invoice.rejected_at = clock.now()
     invoice.rejection_reason = reason
     invoice.follow_up = follow_up
@@ -583,7 +598,7 @@ async def reject(
             "rejected_by_id": actor.id,
             "follow_up": follow_up,
             "follow_up_person_id": follow_up_person_id,
-            **_substituting(stands_in),
+            **_substituting(stood_in_for),
         },
     )
     _audit(session, invoice, actor, action=UPDATE, old=before)
@@ -603,7 +618,7 @@ async def overrule(
         )
     day = clock.today()
     line = await approval.line_of(session, await _responsible_id(session, invoice))
-    rejector = invoice.rejected_by_id
+    rejector = rejected_in_place_of(invoice)
     if rejector not in line or actor.id not in line[line.index(rejector) + 1 :]:
         raise DomainValidationError(OVERRULE_HIGHER)
     found = await authority(session, invoice, actor.id, day)
@@ -649,11 +664,14 @@ async def retract_rejection(
 ) -> None:
     if invoice.status != "rejected":
         raise DomainValidationError("Er is geen afkeuring om terug te nemen.")
-    if invoice.rejected_by_id != actor.id:
-        raise DomainValidationError("Alleen wie afkeurde, neemt de afkeuring terug.")
+    if actor.id not in (invoice.rejected_by_id, invoice.rejected_for_id):
+        raise DomainValidationError(
+            "Alleen wie afkeurde of voor wie werd afgekeurd, neemt de afkeuring terug."
+        )
     before = _values(invoice)
     invoice.status = "awaiting"
     invoice.rejected_by_id = None
+    invoice.rejected_for_id = None
     invoice.rejected_at = None
     invoice.rejection_reason = None
     invoice.follow_up = None
