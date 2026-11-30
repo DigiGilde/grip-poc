@@ -305,6 +305,8 @@ class SqlRelationSource:
                     )
                 )
             ).all()
+            if invoices and await self.is_organisation_owner(person_id):
+                return True
             # The question about the cost item carries no request context.
             absent = await self.substitutes(person_id, clock.today())
             for invoice in invoices:
