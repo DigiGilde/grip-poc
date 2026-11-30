@@ -143,7 +143,9 @@ async def _out(
             invoice.status == "rejected" and approves and me in view.above_rejector
         ),
         may_retract_rejection=(
-            invoice.status == "rejected" and me == invoice.rejected_by_id and declares
+            invoice.status == "rejected"
+            and me in (invoice.rejected_by_id, invoice.rejected_for_id)
+            and declares
         ),
         may_request_approval=open_for_approval and records,
         may_withdraw=(

@@ -226,7 +226,7 @@ async def view_of(session: AsyncSession, invoice: PurchaseInvoice) -> InvoiceVie
         approver, why, whole, line = await _approver_and_line(
             session, invoice, colleague_id
         )
-    rejector = invoice.rejected_by_id
+    rejector = purchase_invoices.rejected_in_place_of(invoice)
     above = whole[whole.index(rejector) + 1 :] if rejector in whole else []
     names = await _names(session, {approver})
     documents = await stored_documents.documents_of(

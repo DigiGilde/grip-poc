@@ -23,6 +23,7 @@ from grip.services import (
     costs,
     function_titles,
     instance_settings,
+    purchase_invoice_overview,
     purchase_invoices,
 )
 from grip.services.purchase_invoices import UploadedDocument
@@ -438,3 +439,74 @@ async def test_substitute_cannot_grant_sub_mandate(db_session, org, create_perso
         Resource.sub_mandate(None, director.id),
     )
     assert got.allowed
+
+
+async def _reject(db, invoice, actor):
+    await purchase_invoices.reject(
+        db,
+        invoice,
+        reason="Niet geleverd",
+        follow_up="administratie",
+        follow_up_person_id=None,
+        actor=actor,
+    )
+
+
+async def test_decree_substitutes_rejection_is_overruled_above_the_absent(
+    db_session, org, create_person
+):
+    boss, director, clerk = org
+    deputy = await _deputy(db_session, create_person, director)
+    await _away(db_session, director, deputy)
+    invoice = await _invoice(db_session, clerk, 1_200_000)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    await _reject(db_session, invoice, deputy)
+    assert invoice.rejected_for_id == director.id
+    fields = (await _fact(db_session, "inkoopfactuur_afgekeurd")).new_value["fields"]
+    assert fields["substitutes_for"] == str(director.id)
+    view = await purchase_invoice_overview.view_of(db_session, invoice)
+    assert view.above_rejector == (boss.id,)
+    await purchase_invoices.overrule(
+        db_session, invoice, argument="De levering is in orde", actor=boss
+    )
+    assert invoice.status == "approved"
+
+
+async def test_colleagues_substitute_rejection_is_overruled_and_retracted(
+    db_session, org, create_person
+):
+    _, director, clerk = org
+    stand_in = await create_person("s@example.org", name="s", functions=[])
+    await _away(db_session, clerk, stand_in)
+    invoice = await _invoice(db_session, clerk, 1_200_000)
+    await _reject(db_session, invoice, stand_in)
+    assert (invoice.rejected_by_id, invoice.rejected_for_id) == (stand_in.id, clerk.id)
+    fields = (await _fact(db_session, "inkoopfactuur_afgekeurd")).new_value["fields"]
+    assert fields["substitutes_for"] == str(clerk.id)
+    view = await purchase_invoice_overview.view_of(db_session, invoice)
+    assert director.id in view.above_rejector
+
+    # Back from his absence, the colleague takes the rejection back.
+    await purchase_invoices.retract_rejection(db_session, invoice, actor=clerk)
+    assert invoice.status == "awaiting"
+    assert (invoice.rejected_by_id, invoice.rejected_for_id) == (None, None)
+
+    await _reject(db_session, invoice, stand_in)
+    await purchase_invoices.overrule(
+        db_session, invoice, argument="De levering is in orde", actor=director
+    )
+    assert invoice.status == "approved"
+
+
+async def test_statement_after_early_approval_says_whom_it_stood_in_for(
+    db_session, org, create_person
+):
+    boss, director, clerk = org
+    deputy = await _deputy(db_session, create_person, director)
+    await _away(db_session, director, deputy)
+    invoice = await _invoice(db_session, clerk, 1_200_000)
+    await purchase_invoices.approve(db_session, invoice, actor=boss)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=deputy)
+    assert invoice.status == "approved"
+    fields = (await _fact(db_session, "prestatie_verklaard")).new_value["fields"]
+    assert fields["substitutes_for"] == str(director.id)
