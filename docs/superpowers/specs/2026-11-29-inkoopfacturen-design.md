@@ -226,6 +226,24 @@ Uit het eerste ontwerp:
 7. Vervanging in de regeling als nieuwe uitvoer van de engine, met een nieuwe versie en vaststelling.
 8. Betaald zetten met de hand door de administratie.
 
+## Aanvulling na de bouw (opdrachtgever, 30 november 2026)
+
+**Een vacature bij afwezigheid.** Het akkoord op een vacature valt niet onder een mandaatregeling. Een vrij gekozen vervanger beslist daarom niet in plaats van de afwezige. De taak gaat wel naar hem, met de reden dat hij niet kan beslissen. Beslissen mag:
+
+- de vervanger volgens het besluit, met dezelfde volgorde en dezelfde koppeling aan de afwezige als bij een factuur;
+- iemand boven de afwezige in de lijn. De taak gaat in de periode van afwezigheid ook naar de leidinggevende van de afwezige.
+
+Het akkoord op een vacature via een P&O-mandaat is een latere stap.
+
+**Goedkeuring van een tijdelijk ondermandaat.** Een tijdelijk ondermandaat (met een einddatum) telt pas als de leidinggevende van de gever het in grip heeft goedgekeurd. Dit is beleid van de organisatie, geen eis van de besluiten.
+
+- De leidinggevende krijgt een taak om goed te keuren of te weigeren; weigeren vraagt een reden.
+- Beide zijn een feit in de kroniek, met wie en wanneer. De reden staat alleen in de rij.
+- Zolang er geen goedkeuring is, telt het ondermandaat niet. Facturen en offertes gaan dan via de vervanging uit het besluit en de lijn.
+- Heeft de leidinggevende de functie waarvan het besluit instemming vraagt, dan geldt zijn goedkeuring ook als die instemming.
+- Een gever zonder leidinggevende in grip, het hoofd van de organisatie, heeft geen goedkeuring nodig.
+- Een gewoon ondermandaat, zonder einddatum, volgt alleen wat het besluit vraagt.
+
 ## Wat de bouwer zelf beslist
 
 - De precieze namen van feiten, tabellen en acties, voordat ze bestaan.
