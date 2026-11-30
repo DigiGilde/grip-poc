@@ -311,12 +311,15 @@ async def test_quote_accepted_by_decree_substitute(
         cast,
         [(director, "directeur"), (cast.requester, "plaatsvervangend directeur")],
     )
+    # The substitute in the absence is a colleague; the decree names who
+    # stands in for the mandate.
+    colleague = await create_person("cor@example.org", name="Cor Collega")
     await absences.record(
         db_session,
         person_id=director.id,
         starts_on=clock.today(),
         ends_on=clock.today() + timedelta(days=5),
-        substitute_id=cast.requester.id,
+        substitute_id=colleague.id,
         actor=None,
     )
     act_as(cast.requester)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
@@ -208,6 +209,34 @@ async def test_reject_needs_reason_and_follow_up(db_session, org):
     assert invoice.status == "rejected"
     (fact,) = await _facts(db_session, "inkoopfactuur_afgekeurd")
     assert "Niet geleverd" not in str(fact.new_value)
+
+
+async def test_follow_up_goes_to_an_internal_colleague(db_session, org, create_person):
+    _, _, clerk, admin = org
+    invoice = await _invoice(db_session, clerk, admin, 1_200_000)
+    gone = await create_person("weg@example.org", name="Wim Weg", is_active=False)
+    signer = await create_person(
+        "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+
+    async def reject_to(person_id):
+        await purchase_invoices.reject(
+            db_session,
+            invoice,
+            reason="Niet geleverd",
+            follow_up="colleague",
+            follow_up_person_id=person_id,
+            actor=clerk,
+        )
+
+    for person_id in (uuid4(), gone.id):
+        with pytest.raises(DomainValidationError, match="niet \\(meer\\) actief"):
+            await reject_to(person_id)
+    with pytest.raises(DomainValidationError, match="Tes Tekenaar heeft in grip"):
+        await reject_to(signer.id)
+    assert invoice.status == "awaiting"
+    await reject_to(admin.id)
+    assert invoice.status == "rejected"
 
 
 async def _rejected_by_colleague(db, clerk, admin, amount=1_200_000):
