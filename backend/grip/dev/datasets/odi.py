@@ -21,10 +21,11 @@ Load it with ``SEED_DATASET=odi`` or ``just seed --dataset odi``.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from grip.core import clock
 from grip.core.config import Settings
 from grip.dev.datasets import chain
 from grip.dev.seed import (
@@ -37,11 +38,14 @@ from grip.dev.seed import (
     _accept_by_pdf,
     _at,
     _people,
+    record_invoice,
+    require_engine,
 )
 from grip.models.organisation import Organisation
 from grip.models.person import Person
-from grip.models.role import BEHEERDER, HR, LEZER
-from grip.services import assignments, quotes
+from grip.models.purchase_invoice import PurchaseInvoice
+from grip.models.role import ADMINISTRATIE, BEHEERDER, HR, LEZER
+from grip.services import assignments, costs, purchase_invoices, quotes
 
 OWN = "odi"
 
@@ -150,6 +154,9 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
     ),
     ExamplePerson(
+        "ard.administratie", "Ard Administratie", None, functions=(ADMINISTRATIE,)
+    ),
+    ExamplePerson(
         "arjan.agentschap",
         "Arjan Agentschap",
         None,
@@ -238,6 +245,7 @@ MANDATE = MandateSetup(
 
 
 async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
+    require_engine()
     result = SeedResult(examples=PEOPLE)
     beheerder = await _people(db, result, PEOPLE, MANDATE)
     rows = await chain.organisations(
@@ -265,8 +273,118 @@ async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
         people=len(PEOPLE),
         assignments=1 + len(WORK),
         organisations=len(rows) + len(BRANDS) + 1,
+        cost_items=1,
+        purchase_invoices=await _invoices(db, result),
     )
     return result
+
+
+async def _invoices(db: AsyncSession, result: SeedResult) -> int:
+    """One cost item with an invoice in every state, through the services.
+
+    Ard records. Teun is the responsible colleague: his own mandate covers a
+    small invoice by himself, a large one waits on Dilara of the DT.
+    """
+    ard = result.people["ard.administratie"]
+    teun = result.people["teun.team"]
+    dilara = result.people["dilara.digitaal"]
+    aafke = result.people["aafke.afdeling"]
+    item = await costs.create_cost_item(
+        db,
+        description="Licenties platformbeheer",
+        budgeted_cents=12_000_000,
+        actor=teun,
+    )
+    await costs.update_cost_item(db, item.id, actor=teun, responsible_id=teun.id)
+    count = 0
+
+    async def record(
+        number: str, days_ago: int, cents: int, supplier: str
+    ) -> PurchaseInvoice:
+        nonlocal count
+        count += 1
+        return await record_invoice(
+            db,
+            item,
+            by=ard,
+            supplier=supplier,
+            number=number,
+            days_ago=days_ago,
+            cents=cents,
+            kind="ict",
+        )
+
+    platform = "Platformleverancier voorbeeld"
+    licences = "Licentiehuis voorbeeld"
+    # Waits on the statement of Teun.
+    await record("PL-2026-0501", 2, 420_000, platform)
+    # Teun declared the performance; EUR 48.000 is beyond his mandate.
+    waits_on_dt = await record("PL-2026-0488", 8, 4_800_000, platform)
+    await purchase_invoices.declare_performance(db, waits_on_dt, actor=teun)
+    # Within his own mandate the statement is the approval: one act.
+    approved = await record("PL-2026-0479", 11, 1_200_000, platform)
+    await purchase_invoices.declare_performance(db, approved, actor=teun)
+    paid = await record("PL-2026-0455", 25, 950_000, platform)
+    await purchase_invoices.declare_performance(db, paid, actor=teun)
+    await purchase_invoices.mark_paid(
+        db, paid, paid_on=clock.today() - timedelta(days=4), actor=ard
+    )
+    # Rejected: a colleague picks it up.
+    rejected = await record("PL-2026-0466", 15, 650_000, licences)
+    await purchase_invoices.reject(
+        db,
+        rejected,
+        reason="De licenties zijn nog niet geleverd.",
+        follow_up="colleague",
+        follow_up_person_id=aafke.id,
+        actor=teun,
+    )
+    # Rejected by Teun, overruled by Dilara, who gives the argument.
+    overruled = await record("PL-2026-0471", 14, 1_800_000, licences)
+    await purchase_invoices.reject(
+        db,
+        overruled,
+        reason="Het aantal licenties klopt niet met de bestelling.",
+        follow_up="self",
+        follow_up_person_id=None,
+        actor=teun,
+    )
+    await purchase_invoices.overrule(
+        db,
+        overruled,
+        argument=(
+            "Het aantal volgt uit de raamovereenkomst, niet uit de bestelling. "
+            "De factuur klopt."
+        ),
+        actor=dilara,
+    )
+    # Rejected for a double amount and replaced by the corrected invoice.
+    wrong = await record("PL-2026-0460", 20, 2_150_000, licences)
+    await purchase_invoices.reject(
+        db,
+        wrong,
+        reason="Het bedrag is dubbel gefactureerd.",
+        follow_up="administratie",
+        follow_up_person_id=None,
+        actor=teun,
+    )
+    await record_invoice(
+        db,
+        item,
+        by=ard,
+        supplier=licences,
+        number="PL-2026-0460-C",
+        days_ago=5,
+        cents=1_075_000,
+        kind="ict",
+        replaces=wrong,
+    )
+    count += 1
+    duplicate = await record("PL-2026-0479-D", 10, 1_200_000, platform)
+    await purchase_invoices.withdraw(
+        db, duplicate, reason="Dezelfde factuur is al opgevoerd.", actor=ard
+    )
+    return count
 
 
 async def _parties(
