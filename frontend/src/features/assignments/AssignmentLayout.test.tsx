@@ -904,9 +904,9 @@ describe('Geschiedenis', () => {
       'text',
       'Geschiedenis',
     );
-    expect(container.querySelector('nldd-button[text="Bekijk de wijzigingen"]')).toHaveAttribute(
-      'href',
-      '/opdrachten/a1/geschiedenis?toon=wijzigingen',
+    expect(container.querySelector('nldd-segmented-control')).toHaveAttribute(
+      'value',
+      'momenten',
     );
   });
 

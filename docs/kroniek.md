@@ -15,7 +15,7 @@ just kroniek-herstel <id>        # schrijf de stand van de kroniek terug naar de
 
 `kroniek-nieuw`, `kroniek-stap` en `kroniek-herstel` schrijven en weigeren daarom op een instantie die geen voorbeeldgegevens mag hebben. `kroniek-check` leest alleen en draait overal (zie Controleren).
 
-Je kunt elke stap ook gewoon in het scherm doen. Het onderdeel Geschiedenis van een opdracht opent op de momenten. "Bekijk de wijzigingen" leidt naar de lijst van wijzigingen (`?toon=wijzigingen`), "Bekijk de momenten" weer terug. Open je een moment, dan zie je wie wat vastlegde en hoe opdracht, begroting en offerte er toen voorstonden, met het verloop van de zaak: de stappen en wie aan zet was. Het adres bevat het moment (`?moment=<volgnummer>`), dus de terugknop werkt.
+Je kunt elke stap ook gewoon in het scherm doen. Het onderdeel Geschiedenis van een opdracht opent op de momenten. Een toggle onder de titel wisselt tussen Momenten en Wijzigingen; de wijzigingen staan in het adres (`?toon=wijzigingen`). Open je een moment, dan zie je wie wat vastlegde en hoe opdracht, begroting en offerte er toen voorstonden, met het verloop van de zaak: de stappen en wie aan zet was. Het adres bevat het moment (`?moment=<volgnummer>`), dus de terugknop werkt.
 
 Verloop betekent in grip de stappen van een zaak (zie [ontwerp van de schermen](ontwerp.md)). De lijst van feiten heet Momenten.
 
