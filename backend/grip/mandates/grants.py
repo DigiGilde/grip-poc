@@ -136,7 +136,7 @@ async def grant(
     receiver_key = _required(receiver_function, "Vul de functie van de ontvanger in.")
     if effective_until is not None and effective_until < effective_from:
         raise DomainValidationError(
-            "De einddatum van een ondermandaat ligt niet vóór de ingangsdatum."
+            "De einddatum van een ondermandaat mag niet vóór de ingangsdatum liggen."
         )
     reference = decision_reference.strip()
     if not reference:

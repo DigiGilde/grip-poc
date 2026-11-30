@@ -12,6 +12,7 @@ from grip.integrations import regelrecht
 from grip.mandates import regulations, service
 from grip.models.cost import InvoiceLine
 from grip.models.mandate_adoption import MandateAdoption
+from grip.models.person import Person
 from grip.models.stream_event import StreamEvent
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import costs, function_titles, instance_settings, purchase_invoices
@@ -234,6 +235,11 @@ async def test_follow_up_goes_to_an_internal_colleague(db_session, org, create_p
             await reject_to(person_id)
     with pytest.raises(DomainValidationError, match="Tes Tekenaar heeft in grip"):
         await reject_to(signer.id)
+    newcomer = Person(name="Nina Nieuw", email=None)
+    db_session.add(newcomer)
+    await db_session.flush()
+    with pytest.raises(DomainValidationError, match="Nina Nieuw kan zonder account"):
+        await reject_to(newcomer.id)
     assert invoice.status == "awaiting"
     await reject_to(admin.id)
     assert invoice.status == "rejected"
