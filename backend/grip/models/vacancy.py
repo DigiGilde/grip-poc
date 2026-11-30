@@ -316,6 +316,13 @@ class VacancyDecision(Base):
         ForeignKey("person.id", ondelete="SET NULL"),
         nullable=True,
     )
+    # The absent person who was named, when ``person_id`` decided as his
+    # substitute.
+    substitutes_for_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("person.id", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     vacancy: Mapped[Vacancy] = relationship(back_populates="decisions")
 

@@ -6,7 +6,7 @@ import pytest
 
 from grip.core import clock
 from grip.integrations import regelrecht
-from grip.mandates import approval, regulations, service
+from grip.mandates import approval, regulations, service, substitution
 from grip.models.mandate_adoption import MandateAdoption
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import function_titles, instance_settings
@@ -133,32 +133,31 @@ async def test_joint_required_stops(db_session, org, monkeypatch):
     assert result.outcome.joint_required
 
 
+async def _in_line(db, person, colleague, amount):
+    return await substitution.authority_for(
+        db,
+        person.id,
+        approval.SPEND,
+        amount,
+        KIND,
+        clock.today(),
+        within=await approval.line_of(db, colleague.id),
+    )
+
+
 async def test_higher_in_line_may_approve(db_session, org):
     director, lead, clerk = org
-    day = clock.today()
     for person in (lead, director):
-        outcome = await approval.may_approve_in_line(
-            db_session, person.id, clerk.id, 800_000, KIND, day
-        )
-        assert outcome is not None
-        assert outcome.covered
-    assert (
-        await approval.may_approve_in_line(
-            db_session, lead.id, clerk.id, 1_200_000, KIND, day
-        )
-        is None
-    )
+        found = await _in_line(db_session, person, clerk, 800_000)
+        assert found is not None
+        assert found.outcome.covered
+    assert await _in_line(db_session, lead, clerk, 1_200_000) is None
 
 
 async def test_outside_line_may_not(db_session, org, create_person):
     _, _, clerk = org
     other = await _titled(db_session, create_person, "o@example.org", "directeur")
-    assert (
-        await approval.may_approve_in_line(
-            db_session, other.id, clerk.id, 100_000, KIND, clock.today()
-        )
-        is None
-    )
+    assert await _in_line(db_session, other, clerk, 100_000) is None
 
 
 async def test_line_stops_at_a_loop(db_session, org):

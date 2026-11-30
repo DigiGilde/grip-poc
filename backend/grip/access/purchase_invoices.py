@@ -3,21 +3,25 @@
 - Record, replace, withdraw, mark paid and ask for approval
   (``RECORD_PURCHASE_INVOICE``): the function administratie.
 - Declare the performance (``DECLARE_PERFORMANCE``, which also covers
-  rejecting and taking a rejection back): the responsible colleague, or
-  whoever holds the authority to approve this invoice.
+  rejecting and taking a rejection back): the responsible colleague, his
+  substitute while he is absent, or whoever holds the authority to approve
+  this invoice.
 - Approve or overrule (``APPROVE_PURCHASE_INVOICE``): whoever holds that
   authority. The mandate question is the relation ``invoice_authority``.
 - Whoever recorded or paid the invoice declares and approves nothing on it.
 - Read (class B): the administratie, the responsible colleague, everyone in
   the line up to and including the approver, whoever holds the authority to
-  approve the invoice, the owner of the organisation, the beheerder, and the
-  colleague chosen to follow up a rejection.
+  approve the invoice, the owner of the organisation, the beheerder, the
+  colleague chosen to follow up a rejection while the rejection stands, and
+  the substitute of the absent responsible colleague while the invoice is
+  open for the colleague's statement.
 - Guests and peers get nothing.
 
-The rules need five facts about an invoice that are not relations: who the
+The rules need six facts about an invoice that are not relations: who the
 responsible colleague is, the line up to the approver, who recorded the
-invoice, who paid it and who follows up its rejection. The caller looks them
-up and passes them as resource properties (``invoice_resource``).
+invoice, who paid it, who follows up its rejection and its status. The
+caller looks them up and passes them as resource properties
+(``invoice_resource``).
 """
 
 from __future__ import annotations
@@ -45,6 +49,14 @@ LINE = "line"
 RECORDED_BY = "recorded_by_id"
 PAID_BY = "paid_by_id"
 FOLLOW_UP = "follow_up_person_id"
+STATUS = "status"
+
+# A rejection stands: replacing, withdrawing, overruling or taking it back
+# moves the invoice out of this status.
+FOLLOW_UP_OPEN = "rejected"
+# Where the responsible colleague still has a step: the statement, or his
+# rejection.
+SUBSTITUTE_READS = frozenset({"awaiting", "rejected"})
 
 _NO_GRANT = "no_grant"
 
@@ -58,6 +70,7 @@ def invoice_resource(
     recorded_by_id: UUID | None = None,
     paid_by_id: UUID | None = None,
     follow_up_person_id: UUID | None = None,
+    status: str | None = None,
 ) -> Resource:
     """A purchase invoice as the resource of a decision."""
     properties: list[tuple[str, str]] = []
@@ -72,6 +85,8 @@ def invoice_resource(
         properties.append((PAID_BY, str(paid_by_id)))
     if follow_up_person_id is not None:
         properties.append((FOLLOW_UP, str(follow_up_person_id)))
+    if status is not None:
+        properties.append((STATUS, status))
     return Resource.purchase_invoice(invoice_id, cost_item_id, tuple(properties))
 
 
@@ -96,11 +111,11 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
             return deny("not_applicable")
         if me in (resource.property(RECORDED_BY), resource.property(PAID_BY)):
             return deny("separation_of_duties")
-        if (
-            req.action is Action.DECLARE_PERFORMANCE
-            and resource.property(COLLEAGUE) == me
-        ):
-            return allow("relation:colleague")
+        if req.action is Action.DECLARE_PERFORMANCE:
+            if resource.property(COLLEAGUE) == me:
+                return allow("relation:colleague")
+            if await _substitutes_colleague(relations, person_id, resource):
+                return allow("relation:substitute")
         reason = await relations.invoice_authority(person_id, resource.id)
         return allow(reason) if reason else deny(_NO_GRANT)
 
@@ -114,8 +129,13 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
             return allow("relation:colleague")
         if me in (resource.property(LINE) or "").split(","):
             return allow("relation:line")
-        if resource.property(FOLLOW_UP) == me:
+        status = resource.property(STATUS)
+        if resource.property(FOLLOW_UP) == me and status == FOLLOW_UP_OPEN:
             return allow("relation:follow_up")
+        if status in SUBSTITUTE_READS and await _substitutes_colleague(
+            relations, person_id, resource
+        ):
+            return allow("relation:substitute")
         if await relations.is_organisation_owner(person_id):
             return allow("relation:organisation_owner")
         if resource.id is not None:
@@ -126,3 +146,12 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
         return deny(_NO_GRANT)
 
     return deny("not_applicable")
+
+
+async def _substitutes_colleague(
+    relations: RelationSource, person_id: UUID, resource: Resource
+) -> bool:
+    colleague = resource.property(COLLEAGUE)
+    return colleague is not None and colleague in {
+        str(absent) for absent in await relations.substitutes(person_id)
+    }

@@ -19,14 +19,16 @@ Who gets what:
   budget line has no assignment, so only beheerder and planner edit it.
   Drafting a text with the language model is editing.
 - Read ``STAFFING``: whoever may edit, plus a person named as adviser or
-  approver on the vacancy (they have to see the request they decide on).
+  approver on the vacancy (they have to see the request they decide on),
+  and the substitute of such a person while that person is absent.
 - Read ``STAFFING_COUNTS``: those, plus a lezer.
 - Read ``OPEN_ROLE``: those, plus every person of the instance when the
   vacancy is published and has an established text.
 - Read ``MASTER_DATA`` on a vacancy: the value lists (types, steps,
   channels) and whether drafting is available. Every person of the instance.
 - Record an advice or the approval (``RECORD_DECISION``): a beheerder, or
-  the person named for that decision when that person has an account.
+  the person named for that decision when that person has an account, or
+  that person's substitute while the person is absent.
   Putting the name of an adviser on the vacancy without a decision is
   editing.
 - Judge a text and remark on it (``REVIEW_TEXT``): whoever may edit the
@@ -167,7 +169,7 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
         reason = await _editor_reason(relations, req)
         return allow(reason) if reason else deny(_NO_GRANT)
     if req.action is Action.RECORD_DECISION:
-        return _records_decision(req)
+        return await _records_decision(relations, req)
     if req.action is Action.REVIEW_TEXT:
         reason = await _editor_reason(relations, req)
         if reason:
@@ -204,12 +206,30 @@ def _is_text_reviewer(req: AccessRequest) -> bool:
     return str(req.subject.person_id) in asked
 
 
-def _records_decision(req: AccessRequest) -> Decision:
+async def _substitutes_named(
+    relations: RelationSource,
+    req: AccessRequest,
+    kinds: tuple[str, ...] = DECISION_KINDS,
+) -> bool:
+    """The subject replaces today an absent person named for one of the kinds."""
+    assert req.subject.person_id is not None
+    named = {req.resource.property(_named_property(kind)) for kind in kinds} - {None}
+    if not named:
+        return False
+    absent = await relations.substitutes(req.subject.person_id)
+    return any(str(person_id) in named for person_id in absent)
+
+
+async def _records_decision(relations: RelationSource, req: AccessRequest) -> Decision:
     if _BEHEERDER in req.subject.functions:
         return allow("function:beheerder")
     kind = req.resource.property(_DECISION_KIND)
-    if kind in DECISION_KINDS and _is_named(req, (kind,)):
+    if kind not in DECISION_KINDS:
+        return deny(_NO_GRANT)
+    if _is_named(req, (kind,)):
         return allow("relation:named_decider")
+    if await _substitutes_named(relations, req, (kind,)):
+        return allow("relation:substitute")
     return deny(_NO_GRANT)
 
 
@@ -233,6 +253,8 @@ async def _reads(relations: RelationSource, req: AccessRequest) -> Decision:
         return allow(reason)
     if req.resource.id is not None and _is_named(req):
         return allow("relation:named_decider")
+    if req.resource.id is not None and await _substitutes_named(relations, req):
+        return allow("relation:substitute")
     if data_class is DataClass.STAFFING:
         return deny(_NO_GRANT)
 

@@ -293,6 +293,7 @@ class SqlRelationSource:
     async def reads_invoice_of_cost_item(
         self, person_id: UUID, cost_item_id: UUID
     ) -> bool:
+        from grip.access.purchase_invoices import FOLLOW_UP_OPEN, SUBSTITUTE_READS
         from grip.models.purchase_invoice import PurchaseInvoice
         from grip.services.purchase_invoice_overview import colleague_and_line
 
@@ -304,11 +305,17 @@ class SqlRelationSource:
                     )
                 )
             ).all()
+            absent = await self.substitutes(person_id)
             for invoice in invoices:
-                if invoice.follow_up_person_id == person_id:
+                if (
+                    invoice.follow_up_person_id == person_id
+                    and invoice.status == FOLLOW_UP_OPEN
+                ):
                     return True
-                _, line = await colleague_and_line(self._db, invoice)
+                colleague, line = await colleague_and_line(self._db, invoice)
                 if person_id in line:
+                    return True
+                if invoice.status in SUBSTITUTE_READS and colleague in absent:
                     return True
             for invoice in invoices:
                 if await self.invoice_authority(person_id, invoice.id):

@@ -246,7 +246,7 @@ class LocalDecider:
             # Whoever manages the assignment, and the beheerder.
             if BEHEERDER in functions:
                 return allow("function:beheerder")
-            return await self._as_manager(req)
+            return await self._as_manager_or_substitute(req)
         if action is Action.REQUEST_ASSIGNMENT:
             return (
                 allow("function:aanvrager")
@@ -261,7 +261,9 @@ class LocalDecider:
             if await self._relations.manages_any_assignment(person_id):
                 return allow("relation:manager")
             return deny(_NO_GRANT)
-        if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
+        if action is Action.CLOSE_MONTH:
+            return await self._as_manager_or_substitute(req)
+        if action in (Action.ISSUE_QUOTE, Action.DELIVER_REPORT):
             return await self._as_manager(req)
         if action is Action.READ_MANDATE_REGULATION:
             if req.resource.kind is not ResourceKind.INSTANCE:
@@ -353,6 +355,25 @@ class LocalDecider:
 
     async def _as_manager(self, req: AccessRequest) -> Decision:
         reason = await self._manager_reason(req)
+        return allow(reason) if reason else deny(_NO_GRANT)
+
+    async def _substitute_reason(self, req: AccessRequest) -> str | None:
+        """``relation:substitute``: the subject replaces today an absent owner
+        or manager of the resource's assignment."""
+        assignment_id = req.resource.assignment_id
+        person_id = req.subject.person_id
+        if assignment_id is None or person_id is None:
+            return None
+        for absent_id in await self._relations.substitutes(person_id):
+            if (
+                await self._relations.assignment_role(absent_id, assignment_id)
+                is not None
+            ):
+                return "relation:substitute"
+        return None
+
+    async def _as_manager_or_substitute(self, req: AccessRequest) -> Decision:
+        reason = await self._manager_reason(req) or await self._substitute_reason(req)
         return allow(reason) if reason else deny(_NO_GRANT)
 
     async def _person_accepts_quote(self, req: AccessRequest) -> Decision:
@@ -630,6 +651,10 @@ class LocalDecider:
         reason = await self._manager_reason(req)
         if reason:
             return allow(reason)
+        if res.kind is ResourceKind.ASSIGNMENT:
+            reason = await self._substitute_reason(req)
+            if reason:
+                return allow(reason)
 
         assignment_id = res.assignment_id
         if (
@@ -723,7 +748,9 @@ class LocalDecider:
             return allow("function:planner")
 
         if res.kind is not ResourceKind.PERSON:
-            reason = await self._manager_reason(req)
+            reason = await self._manager_reason(req) or await self._substitute_reason(
+                req
+            )
             if reason:
                 return allow(reason)
 
@@ -802,6 +829,8 @@ class LocalDecider:
             return deny(_NO_GRANT)
 
         reason = await self._manager_reason(req)
+        if reason is None and data_class is not DataClass.PERSON_COST:
+            reason = await self._substitute_reason(req)
         if reason is None:
             return deny(_NO_GRANT)
         assignment_id = res.assignment_id

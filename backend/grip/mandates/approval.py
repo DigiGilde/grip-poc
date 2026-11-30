@@ -72,17 +72,3 @@ async def approver_for(
         if outcome.reason == JOINT_REQUIRED:
             return Approver(person_id, outcome, "joint_required")
     return Approver(None, None, "beyond_organisation")
-
-
-async def may_approve_in_line(
-    session: AsyncSession,
-    person_id: UUID,
-    colleague_id: UUID,
-    amount_cents: int,
-    kind: str,
-    day: date,
-) -> MandateOutcome | None:
-    if person_id not in await line_of(session, colleague_id):
-        return None
-    outcome = await covers(session, person_id, SPEND, amount_cents, day, kind)
-    return outcome if outcome is not None and outcome.covered else None

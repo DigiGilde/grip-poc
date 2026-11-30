@@ -26,7 +26,7 @@ from grip.mandates.chain import named_link
 from grip.models.person import Person
 from grip.models.purchase_invoice import FOLLOW_UPS, OBLIGATION_KINDS, PurchaseInvoice
 from grip.repositories.purchase_invoice import PurchaseInvoiceRepository
-from grip.services import costs, events
+from grip.services import absences, costs, events
 from grip.services.errors import DomainValidationError, NotFoundError
 from grip.services.stored_documents import PURCHASE_INVOICE, store_document
 
@@ -333,6 +333,19 @@ async def authority(
     )
 
 
+async def _for_colleague(
+    session: AsyncSession, invoice: PurchaseInvoice, person_id: UUID, day: date
+) -> UUID | None:
+    """For a step of the colleague without authority: None for the colleague
+    himself, the absent colleague for his substitute, a refusal for anyone else."""
+    colleague = await _responsible_id(session, invoice)
+    if colleague == person_id:
+        return None
+    if colleague in await absences.substituted_by(session, person_id, day):
+        return colleague
+    raise DomainValidationError(NOT_THE_COLLEAGUE)
+
+
 async def responsible_id(
     session: AsyncSession, invoice: PurchaseInvoice
 ) -> UUID | None:
@@ -418,6 +431,10 @@ def _set_approval(invoice: PurchaseInvoice, found: Authority, actor: Person) -> 
     invoice.approval_proof = plain(_proof(found))
 
 
+def _substituting(absent_id: UUID | None) -> dict[str, Any]:
+    return {"substitutes_for": absent_id} if absent_id is not None else {}
+
+
 def _set_performance(invoice: PurchaseInvoice, actor: Person) -> None:
     invoice.performance_by_id = actor.id
     invoice.performance_at = clock.now()
@@ -443,8 +460,9 @@ async def declare_performance(
     _check_separation(invoice, actor)
     day = clock.today()
     found = await authority(session, invoice, actor.id, day)
-    if found is None and actor.id != await _responsible_id(session, invoice):
-        raise DomainValidationError(NOT_THE_COLLEAGUE)
+    stands_in = (
+        await _for_colleague(session, invoice, actor.id, day) if found is None else None
+    )
     before = _values(invoice)
     await _first_approver(session, invoice, day)
     _set_performance(invoice, actor)
@@ -468,7 +486,7 @@ async def declare_performance(
             "prestatie_verklaard",
             invoice,
             actor,
-            {"performance_by_id": actor.id},
+            {"performance_by_id": actor.id, **_substituting(stands_in)},
         )
         event = events.PURCHASE_INVOICE_PERFORMANCE_DECLARED
     _audit(session, invoice, actor, action=UPDATE, old=before)
@@ -515,9 +533,11 @@ async def reject(
 ) -> None:
     _check_awaiting(invoice)
     _check_separation(invoice, actor)
-    found = await authority(session, invoice, actor.id, clock.today())
-    if found is None and actor.id != await _responsible_id(session, invoice):
-        raise DomainValidationError(NOT_THE_COLLEAGUE)
+    day = clock.today()
+    found = await authority(session, invoice, actor.id, day)
+    stands_in = (
+        await _for_colleague(session, invoice, actor.id, day) if found is None else None
+    )
     reason = _required(reason, "Geef een reden voor het afkeuren.")
     if follow_up not in FOLLOW_UPS:
         raise DomainValidationError("Kies hoe het verder gaat met de factuur.")
@@ -543,6 +563,7 @@ async def reject(
             "rejected_by_id": actor.id,
             "follow_up": follow_up,
             "follow_up_person_id": follow_up_person_id,
+            **_substituting(stands_in),
         },
     )
     _audit(session, invoice, actor, action=UPDATE, old=before)

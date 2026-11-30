@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip import calc
 from grip.calc import Month
+from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.models.assignment import Assignment
 from grip.models.month_close import (
@@ -28,7 +29,7 @@ from grip.models.month_close import (
 )
 from grip.models.person import Person
 from grip.repositories.domain import AssignmentRepository, MonthCloseRepository
-from grip.services import billing_periods
+from grip.services import absences, billing_periods
 from grip.services.errors import DomainValidationError, NotFoundError
 from grip.services.guards import ensure_dossier_open, ensure_years_open
 from grip.services.phase import (
@@ -218,6 +219,13 @@ async def close_month(
             )
         )
     await session.flush()
+    stands_in = (
+        await absences.stands_in_on_assignment(
+            session, actor.id, assignment_id, clock.today()
+        )
+        if actor is not None
+        else None
+    )
     record_audit(
         session,
         actor=actor,
@@ -231,6 +239,7 @@ async def close_month(
                 k: str(established.get(k, planned_pct[k])) for k in sorted(planned)
             },
             **({"closed_year_override": closed_years} if closed_years else {}),
+            **({"substitutes_for": str(stands_in)} if stands_in else {}),
         },
     )
     in_force = await repo.in_force(assignment_id, month.first_day)
