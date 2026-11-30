@@ -75,8 +75,9 @@ class RelationSource(Protocol):
         self, person_id: UUID, cost_item_id: UUID
     ) -> bool:
         """The person may read one of the purchase invoices on the cost item:
-        in the line up to and including its approver, chosen to follow up its
-        rejection, or holding the authority to approve it."""
+        the owner of the organisation, in the line up to and including its
+        approver, chosen to follow up its rejection, or holding the authority
+        to approve it."""
         ...
 
     async def is_invited_signer(

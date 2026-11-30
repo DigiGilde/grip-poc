@@ -734,6 +734,27 @@ async def test_who_reads_an_invoice_reads_its_cost_item(
     assert patched.status_code == 403, patched.text
 
 
+async def test_the_organisation_owner_reaches_an_invoice_on_its_cost_item(
+    db_session, org, as_person, create_person
+):
+    _, _, clerk, admin = org
+    await instance_settings.set_values(
+        db_session, {service.HEAD_FUNCTION.key: "secretaris-generaal"}, actor=None
+    )
+    owner = await _titled(
+        db_session, create_person, "sg@example.org", "secretaris-generaal"
+    )
+    empty = await costs.create_cost_item(
+        db_session, description="Zonder facturen", actor=admin, responsible_id=clerk.id
+    )
+    invoice = await _invoice(db_session, clerk, admin, 100_000)
+    path = f"/api/costs/{invoice.cost_item_id}"
+    assert (await as_person(owner).get(path)).status_code == 200
+    invoice_path = f"{path}/purchase-invoices/{invoice.id}"
+    assert (await as_person(owner).get(invoice_path)).status_code == 200
+    assert (await as_person(owner).get(f"/api/costs/{empty.id}")).status_code == 404
+
+
 async def test_the_start_page_shows_each_invoice_as_its_own_case(
     db_session, org, as_person
 ):
