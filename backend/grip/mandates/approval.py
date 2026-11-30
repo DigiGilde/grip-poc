@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
@@ -48,15 +49,20 @@ async def approver_for(
     amount_cents: int,
     kind: str,
     day: date,
+    *,
+    excluded: Collection[UUID] = (),
 ) -> Approver:
     """The lowest in the line whose mandate covers the amount.
 
     For one who is away: a receiver of his covering temporary sub-mandate,
-    then his substitute under the decree, then the line goes on.
+    then his substitute under the decree, then the line goes on. Nobody in
+    ``excluded`` (who recorded or paid the invoice) is chosen: the line goes on.
     """
     from grip.mandates import substitution
 
     for person_id in await line_of(session, colleague_id):
+        if person_id in excluded:
+            continue
         outcome = await covers(session, person_id, SPEND, amount_cents, day, kind)
         if outcome is None or outcome.reason == "unavailable":
             return Approver(None, outcome, "unavailable")
@@ -64,7 +70,7 @@ async def approver_for(
             if await absences.absent_on(session, person_id, day) is None:
                 return Approver(person_id, outcome, "covered")
             found = await substitution.stand_in(
-                session, person_id, outcome, amount_cents, kind, day
+                session, person_id, outcome, amount_cents, kind, day, excluded=excluded
             )
             if found is not None:
                 return found

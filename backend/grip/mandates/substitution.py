@@ -40,13 +40,18 @@ async def _present(session: AsyncSession, person_id: UUID, day: date) -> bool:
 
 
 async def decree_substitute(
-    session: AsyncSession, absent_id: UUID, day: date
+    session: AsyncSession,
+    absent_id: UUID,
+    day: date,
+    *,
+    excluded: Collection[UUID] = (),
 ) -> tuple[UUID, str] | None:
     """Who replaces the absent person under the decree on the day, and the article.
 
     Per function in the decree's order the one holder tied to the absent: a
     direct report, someone with the same manager, or his manager. The next
-    function only when that holder is away. A function without exactly one
+    function only when that holder is away or in ``excluded``. A function
+    without exactly one
     such holder stops the search: grip cannot tell which deputy is his, nor a
     vacancy from a holder it does not know. Raises when the engine cannot say.
     """
@@ -76,7 +81,7 @@ async def decree_substitute(
             candidate = tied[0] if len(tied) == 1 else None
         if candidate is None:
             return None
-        if await _present(session, candidate, day):
+        if candidate not in excluded and await _present(session, candidate, day):
             return candidate, article
     return None
 
@@ -142,15 +147,18 @@ async def authority_for(
     day: date,
     *,
     within: Collection[UUID] | None = None,
+    excluded: Collection[UUID] = (),
 ) -> Authority | None:
     """On what ground the person may act for the amount on the day.
 
     His own chains; else as receiver of a covering temporary sub-mandate of
     someone away; else as the substitute under the decree of someone away,
-    on that person's chains and amount; else as the substitute in an absence,
-    on his own chains. ``within`` limits whose mandate counts (the line of an
-    invoice): the person's own, or that of the absent he acts for. None when
-    nothing covers, the engine cannot say, or no regulation was ever adopted.
+    on that person's chains and amount; else as the substitute in an absence
+    of someone whose own mandate covers the amount, on his own chains.
+    ``within`` limits whose mandate counts (the line of an invoice): the
+    person's own, or that of the absent he acts for. ``excluded`` are passed
+    over when the decree names its substitute. None when nothing covers, the
+    engine cannot say, or no regulation was ever adopted.
     """
     own = await service.covers(session, person_id, act, amount_cents, day, kind)
     if own is None or own.reason == "unavailable":
@@ -171,7 +179,7 @@ async def authority_for(
         if absent_id == person_id or (within is not None and absent_id not in within):
             continue
         try:
-            found = await decree_substitute(session, absent_id, day)
+            found = await decree_substitute(session, absent_id, day, excluded=excluded)
         except service.UNAVAILABLE_ERRORS:
             logger.warning("decree substitution failed closed", exc_info=True)
             continue
@@ -182,7 +190,12 @@ async def authority_for(
             return Authority(outcome, absent_id, "decree", found[1])
     if own.covered and within is not None:
         for absent_id in await absences.substituted_by(session, person_id, day):
-            if absent_id in within:
+            if absent_id not in within:
+                continue
+            absent = await service.covers(
+                session, absent_id, act, amount_cents, day, kind
+            )
+            if absent is not None and absent.covered:
                 return Authority(own, absent_id, "absence")
     return None
 
@@ -198,16 +211,21 @@ async def stand_in(
     amount_cents: int,
     kind: str,
     day: date,
+    *,
+    excluded: Collection[UUID] = (),
 ) -> Approver | None:
     """Who approves for an absent approver whose mandate covers the amount.
 
     A receiver of his temporary sub-mandate that covers it, the lowest
     covering maximum first; else his substitute under the decree, on his
-    mandate (``outcome``). None when neither: the line goes on.
+    mandate (``outcome``). Nobody in ``excluded``. None when neither: the
+    line goes on.
     """
     covering: list[tuple[float, UUID, MandateOutcome]] = []
     for row in await temporary_receivers(session, absent_id, day):
-        if not await _present(session, row.receiver_id, day):
+        if row.receiver_id in excluded or not await _present(
+            session, row.receiver_id, day
+        ):
             continue
         found = await service.covers(
             session, row.receiver_id, SPEND, amount_cents, day, kind, through=row.id
@@ -220,7 +238,7 @@ async def stand_in(
         _, receiver, found = min(covering, key=lambda item: item[0])
         return Approver(receiver, found, "covered")
     try:
-        substitute = await decree_substitute(session, absent_id, day)
+        substitute = await decree_substitute(session, absent_id, day, excluded=excluded)
     except service.UNAVAILABLE_ERRORS:
         logger.warning("decree substitution failed closed", exc_info=True)
         return Approver(None, None, "unavailable")

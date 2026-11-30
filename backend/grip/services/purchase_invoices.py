@@ -83,6 +83,15 @@ def separation_refusal(
     return None
 
 
+def separated(invoice: PurchaseInvoice) -> tuple[UUID, ...]:
+    """Who recorded or paid the invoice: nobody the line chooses to approve."""
+    return tuple(
+        person_id
+        for person_id in (invoice.recorded_by_id, invoice.paid_by_id)
+        if person_id is not None
+    )
+
+
 def _values(invoice: PurchaseInvoice) -> dict[str, Any]:
     """What a fact and an audit row say of the invoice: no typed text."""
     return {
@@ -335,6 +344,7 @@ async def authority(
         invoice.obligation_kind,
         day,
         within=await approval.line_of(session, colleague_id),
+        excluded=separated(invoice),
     )
 
 
@@ -374,6 +384,7 @@ async def _derived_approver(
         invoice.amount_cents,
         invoice.obligation_kind,
         day,
+        excluded=separated(invoice),
     )
 
 
@@ -668,6 +679,7 @@ async def retract_rejection(
         raise DomainValidationError(
             "Alleen wie afkeurde of voor wie werd afgekeurd, neemt de afkeuring terug."
         )
+    _check_separation(invoice, actor)
     before = _values(invoice)
     invoice.status = "awaiting"
     invoice.rejected_by_id = None
