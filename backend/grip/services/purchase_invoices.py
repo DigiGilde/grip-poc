@@ -51,6 +51,10 @@ INSUFFICIENT = "Je mandaat dekt dit bedrag niet."
 JOINT_REQUIRED = "Dit bedrag vraagt een tweede handtekening; dat kan grip nog niet."
 UNAVAILABLE = "Grip kan het mandaat nu niet vaststellen, dus er is geen akkoord."
 FOLLOW_UP_INACTIVE = "De collega die de factuur oppakt is niet (meer) actief."
+FOLLOW_UP_NO_ACCOUNT = (
+    "{name} kan zonder account in grip de factuur niet oppakken. "
+    "Kies een collega met een account."
+)
 FOLLOW_UP_CLIENT_SIDE = (
     "{name} heeft in grip alleen een recht namens een opdrachtgever en kan "
     "de factuur niet oppakken. Kies een collega."
@@ -561,6 +565,8 @@ async def _check_follow_up_person(session: AsyncSession, person_id: UUID) -> Non
     person = await session.get(Person, person_id)
     if person is None or not person.is_active:
         raise DomainValidationError(FOLLOW_UP_INACTIVE)
+    if not person.email:
+        raise DomainValidationError(FOLLOW_UP_NO_ACCOUNT.format(name=person.name))
     if person_id in await internal_judges.client_side_only(session, [person_id]):
         raise DomainValidationError(FOLLOW_UP_CLIENT_SIDE.format(name=person.name))
 

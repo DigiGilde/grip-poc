@@ -187,7 +187,7 @@ class SubMandateIn(BaseModel):
             self.effective_until is not None
             and self.effective_until < self.effective_from
         ):
-            raise ValueError("De einddatum ligt niet vóór de ingangsdatum.")
+            raise ValueError("De einddatum mag niet vóór de ingangsdatum liggen.")
         return self
 
 

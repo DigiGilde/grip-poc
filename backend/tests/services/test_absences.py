@@ -8,6 +8,7 @@ from sqlalchemy import select
 from grip.access.sql import SqlRelationSource
 from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
+from grip.models.person import Person
 from grip.models.stream_event import StreamEvent
 from grip.services import absences
 from grip.services.errors import DomainValidationError
@@ -75,6 +76,28 @@ async def test_a_client_side_only_person_substitutes_nobody(
         "beide@example.org", name="Bo Beide", functions=["tekenbevoegde", "planner"]
     )
     await _record(db_session, mine, both, 6, 7)
+
+
+async def test_a_person_without_account_substitutes_nobody(db_session, team):
+    _boss, mine, other, _gone = team
+    newcomer = Person(name="Nina Nieuw", email=None)
+    db_session.add(newcomer)
+    await db_session.flush()
+    with pytest.raises(DomainValidationError, match="Nina Nieuw kan zonder account"):
+        await _record(db_session, mine, newcomer, 1, 2)
+    row = await _record(db_session, mine, other, 3, 4)
+    with pytest.raises(DomainValidationError, match="Nina Nieuw kan zonder account"):
+        await absences.change(db_session, row, substitute_id=newcomer.id, actor=mine)
+
+
+async def test_cancel_with_inverted_period_is_refused(db_session, team):
+    _boss, mine, other, _gone = team
+    row = await _record(db_session, mine, other, 5, 6)
+    with pytest.raises(DomainValidationError, match="eindigt voor"):
+        await absences.change(
+            db_session, row, ends_on=_day(4), cancelled=True, actor=mine
+        )
+    assert (row.ends_on, row.cancelled) == (_day(6), False)
 
 
 async def test_cancelled_absence_does_not_block_another(db_session, team):

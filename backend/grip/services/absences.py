@@ -33,6 +33,10 @@ STARTS_IN_PAST = "Een afwezigheid begint vandaag of later."
 RUNNING_ONLY_END = "Een lopende afwezigheid kan alleen een andere einddatum krijgen."
 ENDS_IN_PAST = "Een afwezigheid eindigt vandaag of later."
 OVER = "Deze afwezigheid is voorbij of vervallen en blijft staan."
+SUBSTITUTE_NO_ACCOUNT = (
+    "{name} kan zonder account in grip niemand vervangen. "
+    "Kies een collega met een account."
+)
 SUBSTITUTE_CLIENT_SIDE = (
     "{name} heeft in grip alleen een recht namens een opdrachtgever en kan "
     "hier niemand vervangen. Kies een collega."
@@ -70,6 +74,8 @@ async def _check_substitute(
     substitute = await session.get(Person, substitute_id)
     if substitute is None or not substitute.is_active:
         raise DomainValidationError(SUBSTITUTE_INACTIVE)
+    if not substitute.email:
+        raise DomainValidationError(SUBSTITUTE_NO_ACCOUNT.format(name=substitute.name))
     if substitute_id in await internal_judges.client_side_only(
         session, [substitute_id]
     ):
@@ -183,6 +189,8 @@ async def change(
             raise DomainValidationError(ENDS_IN_PAST)
     elif new_start != absence.starts_on and new_start < today:
         raise DomainValidationError(STARTS_IN_PAST)
+    if new_end < new_start:
+        raise DomainValidationError(END_BEFORE_START)
     if not new_cancelled:
         await _check_period(
             session, absence.person_id, new_start, new_end, except_id=absence.id
