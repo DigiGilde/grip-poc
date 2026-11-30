@@ -495,3 +495,80 @@ describe('the mandate of a person', () => {
     expect(document.body.querySelector('nldd-sheet[open]')).toBeNull();
   });
 });
+
+describe('a temporary sub-mandate that needs the approval of the giver’s manager', () => {
+  const WAITING: SubMandateOutsideChain = {
+    ...UPCOMING,
+    sub_mandate_id: 's-4',
+    effective_from: '2026-12-01',
+    effective_until: '2026-12-14',
+    reason: 'broken',
+    may_withdraw: false,
+    approval: 'awaiting',
+    refusal_reason: null,
+    may_approve: true,
+  };
+  const REFUSED: SubMandateOutsideChain = {
+    ...WAITING,
+    sub_mandate_id: 's-5',
+    approval: 'refused',
+    refusal_reason: 'Liever bij de plaatsvervanger.',
+    may_approve: false,
+  };
+  const table = 'Ondermandaten van Rik Medewerker buiten een keten';
+  const supporting = (container: ParentNode) =>
+    [...container.querySelectorAll(`nldd-table[accessible-label="${table}"] nldd-text-cell`)]
+      .map((cell) => plain(cell.getAttribute('supporting-text')))
+      .filter(Boolean);
+  const items = (container: ParentNode) =>
+    [...container.querySelectorAll('nldd-menu-item')].map((item) => item.getAttribute('text'));
+
+  it('shows waiting and refused, with the reason', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': {
+        body: { ...NONE, outside_chains: [{ ...WAITING, may_approve: false }, REFUSED] },
+      },
+    });
+    const container = render();
+    await waitFor(() => expect(supporting(container)).not.toEqual([]));
+    expect(supporting(container)).toEqual([
+      'Wacht op goedkeuring',
+      'Directeur',
+      'Geweigerd: Liever bij de plaatsvervanger.',
+      'Directeur',
+    ]);
+    // Without the right to decide, nothing to approve or refuse.
+    expect(items(container)).toEqual([]);
+  });
+
+  it('offers approve and refuse only where the server allows it', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': { body: { ...NONE, outside_chains: [WAITING] } },
+    });
+    const container = render();
+    await waitFor(() => expect(items(container)).toEqual(['Keur goed', 'Weiger']));
+  });
+
+  it('opens the approval from the address of the task', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': { body: { ...NONE, outside_chains: [WAITING] } },
+    });
+    render('/mensen/p-1?ondermandaat=s-4');
+    const sheet = () => sheetOf('Tijdelijk ondermandaat goedkeuren');
+    await waitFor(() => expect(sheet()).toHaveAttribute('open'));
+    expect(plain(sheet().textContent)).toContain(
+      'Dirk Directeur gaf Rik Medewerker een tijdelijk ondermandaat als afdelingshoofd',
+    );
+  });
+
+  it('opens nothing from the address for a reader who may not decide', async () => {
+    stubApi({
+      'GET /api/people/p-1/mandate': {
+        body: { ...NONE, outside_chains: [{ ...WAITING, may_approve: false }] },
+      },
+    });
+    const container = render('/mensen/p-1?ondermandaat=s-4');
+    await waitFor(() => expect(supporting(container)).not.toEqual([]));
+    expect(document.body.querySelector('nldd-sheet[open]')).toBeNull();
+  });
+});

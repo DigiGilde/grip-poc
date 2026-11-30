@@ -115,8 +115,13 @@ export interface MandateTrial {
   co_signer_functions: string[];
 }
 
+/** Where the approval of a temporary sub-mandate by the giver's manager stands. */
+export type ApprovalState = 'awaiting' | 'approved' | 'refused';
+
 export interface PersonMandateLink extends MandateLink {
   may_withdraw: boolean;
+  /** Null when the sub-mandate of this link needed no approval. */
+  approval?: ApprovalState | null;
 }
 
 export interface MandateChain {
@@ -139,6 +144,12 @@ export interface SubMandateOutsideChain {
   /** upcoming: it goes in later; broken: its chain no longer holds. */
   reason: 'upcoming' | 'broken';
   may_withdraw: boolean;
+  /** Null when it needs no approval; awaiting or refused, it does not count. */
+  approval?: ApprovalState | null;
+  /** Why the giver's manager refused it. */
+  refusal_reason?: string | null;
+  /** Whether the reader may approve or refuse it now. */
+  may_approve?: boolean;
 }
 
 export interface PersonMandate {
@@ -204,6 +215,14 @@ export function withdrawSubMandate(subMandateId: string, on: string): Promise<vo
   return apiPost(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
 }
 
+export function approveSubMandate(subMandateId: string): Promise<void> {
+  return apiPost(`/api/sub-mandates/${subMandateId}/approval`);
+}
+
+export function refuseSubMandate(subMandateId: string, reason: string): Promise<void> {
+  return apiPost(`/api/sub-mandates/${subMandateId}/refusal`, { reason });
+}
+
 const GRANT_FROM = 'ondermandaat-van';
 const GRANT_UNTIL = 'ondermandaat-tot';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -222,6 +241,20 @@ export function requestedGrantPeriod(
   const until = params.get(GRANT_UNTIL) ?? '';
   if (!ISO_DAY.test(from) || !ISO_DAY.test(until) || until < from) return null;
   return { from, until };
+}
+
+const APPROVAL = 'ondermandaat';
+
+/** The sub-mandate whose approval the address asks to open: where a task leads. */
+export function requestedApproval(params: URLSearchParams): string | null {
+  return params.get(APPROVAL) || null;
+}
+
+/** The address without the sub-mandate of `requestedApproval`. */
+export function withoutApproval(params: URLSearchParams): URLSearchParams {
+  const next = new URLSearchParams(params);
+  next.delete(APPROVAL);
+  return next;
 }
 
 /** The address without the period of `subMandatePath`. */

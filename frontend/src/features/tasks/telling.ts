@@ -50,8 +50,12 @@ export function aboutLinks(task: Task): AboutLink[] {
   if (task.case_kind === 'instance') {
     links.push({ text: task.case_label, href: PATHS.peers });
   }
-  // The invoice lives on its cost item: the page the work is done on.
-  if (task.case_kind === 'purchase_invoice' && task.work_href) {
+  // An invoice lives on its cost item, a sub-mandate on its receiver's page:
+  // the page the work is done on.
+  if (
+    (task.case_kind === 'purchase_invoice' || task.case_kind === 'sub_mandate') &&
+    task.work_href
+  ) {
     links.push({ text: task.case_label, href: task.work_href });
   }
   return links;

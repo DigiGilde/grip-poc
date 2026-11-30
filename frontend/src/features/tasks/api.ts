@@ -29,8 +29,9 @@ export interface Task {
   /**
    * 'instance': about the instance itself, for the beheerder; it has no case page.
    * 'purchase_invoice': one invoice, shown on the page of its cost item.
+   * 'sub_mandate': a temporary sub-mandate, shown on the page of its receiver.
    */
-  case_kind: CaseKind | 'instance' | 'purchase_invoice';
+  case_kind: CaseKind | 'instance' | 'purchase_invoice' | 'sub_mandate';
   assignment_id?: string | null;
   /** Present when the reader may see the assignment. */
   assignment_name?: string | null;

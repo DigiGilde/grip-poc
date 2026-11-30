@@ -5,7 +5,7 @@
 import { apiGet } from '@/api/client';
 
 export interface ToDoGroup {
-  case_kind: 'assignment' | 'vacancy' | 'instance' | 'purchase_invoice';
+  case_kind: 'assignment' | 'vacancy' | 'instance' | 'purchase_invoice' | 'sub_mandate';
   /** Null for the instance itself. */
   case_id: string | null;
   case_label: string;
