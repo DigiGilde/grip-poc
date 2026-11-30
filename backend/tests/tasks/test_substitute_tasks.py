@@ -21,7 +21,6 @@ from grip.integrations import regelrecht
 from grip.models.absence import Absence
 from grip.models.assignment import AssignmentRole
 from grip.models.audit_log import AuditLog
-from grip.models.person import Person
 from grip.models.stream_event import StreamEvent
 from grip.models.task import Task
 from grip.models.vacancy import StepKind, VacancyDecision, VacancyStep
@@ -76,9 +75,15 @@ def _item(items: list[dict], task: Task) -> dict | None:
 # --- a vacancy ------------------------------------------------------------------
 
 
-async def _vacancy_awaiting_approval(db, build, evaluate, create_person):
-    requester = await create_person("vraag@example.org", name="Voorbeeld Aanvrager")
-    approver = await create_person("akkoord@example.org", name="Voorbeeld Directeur")
+async def _vacancy_awaiting_approval(
+    db, build, evaluate, create_person, *, approver=None, requester=None
+):
+    if requester is None:
+        requester = await create_person("vraag@example.org", name="Voorbeeld Aanvrager")
+    if approver is None:
+        approver = await create_person(
+            "akkoord@example.org", name="Voorbeeld Directeur"
+        )
     vacancy = await build.vacancy(status="requested", requester=requester)
     await build.decision(vacancy, "hr_advice", agreed=True)
     await build.decision(vacancy, "control_advice", agreed=True)
@@ -99,20 +104,30 @@ async def _vacancy_awaiting_approval(db, build, evaluate, create_person):
     return vacancy, approver
 
 
-async def test_vacancy_approval_task_and_right_for_substitute(
+async def test_vacancy_approval_task_for_substitute_decided_from_the_line(
     db_session, build, evaluate, create_person, as_person
 ):
+    manager = await create_person("dg@example.org", name="Voorbeeld Leidinggevende")
+    approver = await create_person(
+        "akkoord@example.org", name="Voorbeeld Directeur", manager_id=manager.id
+    )
     vacancy, approver = await _vacancy_awaiting_approval(
-        db_session, build, evaluate, create_person
+        db_session, build, evaluate, create_person, approver=approver
     )
     substitute = await create_person("pd@example.org", name="Voorbeeld Vervanger")
     outsider = await create_person("x@example.org", name="Voorbeeld Buitenstaander")
     task = await one(db_session, "werving.akkoord")
     assert task.assignee_person_id == approver.id
     assert _item(await _mine(as_person(substitute)), task) is None
+    assert _item(await _mine(as_person(manager)), task) is None
 
     await _away(db_session, approver, substitute)
+    # The substitute sees it and does not decide; the manager decides.
     item = _item(await _mine(as_person(substitute)), task)
+    assert item is not None
+    assert item["needs_me"] is False
+    assert "Je vervangt Voorbeeld Directeur, die afwezig is." in item["instruction"]
+    item = _item(await _mine(as_person(manager)), task)
     assert item is not None
     assert item["needs_me"] is True
     assert item["instruction"].endswith(
@@ -126,15 +141,16 @@ async def test_vacancy_approval_task_and_right_for_substitute(
 
     path = f"/api/vacancies/{vacancy.id}/decisions/approval"
     body = {"person_name": "Voorbeeld Directeur", "agreed": True}
-    refused = await as_person(outsider).put(path, json=body)
-    assert refused.status_code in (403, 404), refused.text
-    response = await as_person(substitute).put(path, json=body)
+    for other in (outsider, substitute):
+        refused = await as_person(other).put(path, json=body)
+        assert refused.status_code in (403, 404), refused.text
+    response = await as_person(manager).put(path, json=body)
     assert response.status_code == 200, response.text
     shown = next(
         entry for entry in response.json()["decisions"] if entry["kind"] == "approval"
     )
     assert (shown["decided_by_name"], shown["substitutes_for_name"]) == (
-        "Voorbeeld Vervanger",
+        "Voorbeeld Leidinggevende",
         "Voorbeeld Directeur",
     )
     lezer = await create_person("l@example.org", name="Lies Lezer", functions=["lezer"])
@@ -144,7 +160,7 @@ async def test_vacancy_approval_task_and_right_for_substitute(
     for entry in read.json()["decisions"]:
         assert "decided_by_name" not in entry
         assert "substitutes_for_name" not in entry
-    assert "Voorbeeld Vervanger" not in read.text
+    assert "Voorbeeld Leidinggevende" not in read.text
 
     decision = (
         await db_session.scalars(
@@ -163,10 +179,10 @@ async def test_vacancy_approval_task_and_right_for_substitute(
         "Voorbeeld Directeur",
     )
     assert (decision.decided_by_id, decision.substitutes_for_id) == (
-        substitute.id,
+        manager.id,
         approver.id,
     )
-    assert decision.recorded_by_id == substitute.id
+    assert decision.recorded_by_id == manager.id
     audit = (
         await db_session.scalars(
             select(AuditLog).where(
@@ -179,7 +195,7 @@ async def test_vacancy_approval_task_and_right_for_substitute(
 
     # After the absence the right is the named person's again, not his.
     with _after():
-        repeated = await as_person(substitute).put(path, json=body)
+        repeated = await as_person(manager).put(path, json=body)
         assert repeated.status_code in (403, 404), repeated.text
         back = await as_person(approver).put(
             path, json={**body, "note": "Gezien na terugkomst."}
@@ -190,30 +206,17 @@ async def test_vacancy_approval_task_and_right_for_substitute(
     assert decision.substitutes_for_id is None
 
 
-async def test_a_substitute_who_requested_does_not_approve(
+async def test_a_client_side_manager_does_not_decide(
     db_session, build, evaluate, create_person, as_person
 ):
-    vacancy, approver = await _vacancy_awaiting_approval(
-        db_session, build, evaluate, create_person
-    )
-    requester = await db_session.get(Person, vacancy.requester_id)
-    await _away(db_session, approver, requester)
-    response = await as_person(requester).put(
-        f"/api/vacancies/{vacancy.id}/decisions/approval",
-        json={"person_name": "Voorbeeld Directeur", "agreed": True},
-    )
-    assert response.status_code == 422, response.text
-    assert "aanvrager kan niet zelf" in response.json()["detail"]
-
-
-async def test_a_client_side_substitute_does_not_decide(
-    db_session, build, evaluate, create_person, as_person
-):
-    vacancy, approver = await _vacancy_awaiting_approval(
-        db_session, build, evaluate, create_person
-    )
     signer = await create_person(
         "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+    approver = await create_person(
+        "akkoord@example.org", name="Voorbeeld Directeur", manager_id=signer.id
+    )
+    vacancy, approver = await _vacancy_awaiting_approval(
+        db_session, build, evaluate, create_person, approver=approver
     )
     # Written as a row: recording it now refuses such a substitute.
     db_session.add(

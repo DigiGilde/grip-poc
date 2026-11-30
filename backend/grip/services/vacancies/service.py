@@ -21,6 +21,7 @@ from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.core.config import get_settings
 from grip.events import stream
+from grip.mandates import substitution
 from grip.models.assignment import Assignment, BudgetLine
 from grip.models.person import Person
 from grip.models.vacancy import (
@@ -39,7 +40,7 @@ from grip.models.vacancy import (
     VacancyType,
 )
 from grip.repositories.vacancy import FormTemplateRepository, VacancyRepository
-from grip.services import absences, events, internal_judges, stale
+from grip.services import events, internal_judges, stale
 from grip.services import function_framework as framework
 from grip.services.errors import DomainError, DomainValidationError, NotFoundError
 from grip.services.llm import ChatClient, get_chat_client
@@ -875,9 +876,9 @@ async def record_decision(
     """Record who advises or approves, and their decision once it is there.
 
     ``agreed=None`` records only the name, so the form can be generated with
-    the adviser filled in and the decision left open. The substitute of the
-    absent person named decides for that person: who is named stays, the
-    decision says who decided.
+    the adviser filled in and the decision left open. While the person named
+    is absent, his substitute under the decree or someone above him in the
+    line decides for him: who is named stays, the decision says who decided.
     """
     kind = DecisionKind(kind)
     if not person_name.strip():
@@ -895,7 +896,7 @@ async def record_decision(
         and actor is not None
         and person_id is not None
         and person_id != actor.id
-        and person_id in await absences.substituted_by(db, actor.id, clock.today())
+        and await substitution.acts_for_absent(db, actor.id, person_id, clock.today())
     ):
         substitute = actor.id
 

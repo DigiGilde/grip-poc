@@ -15,7 +15,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.mandates import service
-from grip.mandates.approval import SPEND, Approver, Authority
+from grip.mandates.approval import SPEND, Approver, Authority, line_of
 from grip.mandates.service import MandateOutcome
 from grip.mandates.sub_mandates import is_temporary
 from grip.models.person import Person
@@ -124,6 +124,36 @@ async def stands_in_by_decree(
         if found is not None and found[0] == person_id:
             return True
     return False
+
+
+# On what ground someone decides a vacancy in place of an absent person.
+DECREE_SUBSTITUTE = "decree_substitute"
+LINE_ABOVE_ABSENT = "line_above_absent"
+
+
+async def acts_for_absent(
+    session: AsyncSession, person_id: UUID, absent_id: UUID, day: date
+) -> str | None:
+    """On what ground the person decides on the day in place of the absent
+    person, on work under no mandate regulation: as his substitute under the
+    decree, or from above him in the line. None when the absent is not away
+    then. Without the engine only the line counts.
+    """
+    if (
+        person_id == absent_id
+        or await absences.absent_on(session, absent_id, day) is None
+    ):
+        return None
+    try:
+        found = await decree_substitute(session, absent_id, day)
+    except service.UNAVAILABLE_ERRORS:
+        logger.warning("decree substitution failed closed", exc_info=True)
+        found = None
+    if found is not None and found[0] == person_id:
+        return DECREE_SUBSTITUTE
+    if person_id in (await line_of(session, absent_id))[1:]:
+        return LINE_ABOVE_ABSENT
+    return None
 
 
 async def _marked(

@@ -377,8 +377,18 @@ def substitutable(case_kind: str, template: Template | None) -> bool:
     if case_kind == "assignment":
         return template.subject in SUBSTITUTE_SUBJECTS
     if case_kind == "vacancy":
-        return template.assignee.startswith("decision:")
+        return decides_vacancy(case_kind, template)
     return False
+
+
+def decides_vacancy(case_kind: str, template: Template | None) -> bool:
+    """Whether a task of this template asks an advice or approval on a vacancy:
+    during an absence it also goes to the manager of the absent."""
+    return (
+        case_kind == "vacancy"
+        and template is not None
+        and template.assignee.startswith("decision:")
+    )
 
 
 def facts_for(case_kind: str, subject: str) -> frozenset[str]:

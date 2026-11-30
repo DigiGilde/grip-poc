@@ -383,6 +383,17 @@ class SqlRelationSource:
         )
         return frozenset(row[0] for row in rows)
 
+    async def acts_for_absent(self, person_id: UUID, absent_id: UUID) -> str | None:
+        from grip.mandates import substitution
+
+        found: str | None = await self._once(
+            ("acts_for_absent", person_id, absent_id),
+            lambda: substitution.acts_for_absent(
+                self._db, person_id, absent_id, clock.today()
+            ),
+        )
+        return found
+
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         client_uri = await self._organisation_instance_uri(
             assignment_id, Assignment.client_organisation_id

@@ -22,7 +22,8 @@ this module only remembers the answers for the length of one request.
   approved is not the one to pay.
 - A task of running the organisation (``catalogue.substitutable``) that is
   for an absent person is also for his substitute, while the absence lasts.
-  Seeing it still asks the right to read its case.
+  An advice or approval on a vacancy for an absent person is also for his
+  manager then. Seeing it still asks the right to read its case.
 """
 
 from __future__ import annotations
@@ -151,6 +152,7 @@ class TaskAccess:
         self._deciders: dict[str, frozenset[UUID] | None] = {}
         self._decides_received: bool | None = None
         self._substituted: dict[UUID, str] | None = None
+        self._absent_reports: dict[UUID, str] | None = None
         self._roles_of: dict[UUID, dict[UUID, str]] = {}
         self._stands_in: dict[UUID, UUID | None] = {}
 
@@ -403,6 +405,30 @@ class TaskAccess:
                     self._substituted = {row[0]: row[1] for row in rows}
         return self._substituted
 
+    async def absent_reports(self) -> dict[UUID, str]:
+        """Who reports to the reader and is away today, by id, with names."""
+        if self._absent_reports is None:
+            self._absent_reports = {}
+            person_id = self.subject.person_id
+            if person_id is not None:
+                from grip.services import absences
+
+                away = await absences.away_on(self._db, clock.today())
+                if away:
+                    rows = await self._db.execute(
+                        select(Person.id, Person.name).where(
+                            Person.id.in_(away), Person.manager_id == person_id
+                        )
+                    )
+                    self._absent_reports = {row[0]: row[1] for row in rows}
+        return self._absent_reports
+
+    async def absent_name(self, absent_id: UUID) -> str | None:
+        """The name of someone away whose work the reader does today."""
+        return (await self.substituted()).get(absent_id) or (
+            await self.absent_reports()
+        ).get(absent_id)
+
     async def may_take_over(self, task: Task) -> bool:
         """Whether the reader may do this step for the one whose move it is.
 
@@ -559,6 +585,13 @@ class TaskAccess:
                     if await self._is_for_absent(task, absent_id):
                         found = absent_id
                         break
+            if (
+                found is None
+                and person_id is not None
+                and catalogue.decides_vacancy(task.case_kind, _template_of(task))
+                and task.assignee_person_id in await self.absent_reports()
+            ):
+                found = task.assignee_person_id
             self._stands_in[task.id] = found
         return self._stands_in[task.id]
 

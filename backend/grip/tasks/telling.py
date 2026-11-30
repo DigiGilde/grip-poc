@@ -798,6 +798,7 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
     can_act = mine and task.status != "waiting"
     checklist: list[ChecklistItem] = []
     vacancy = context.vacancies.get(task.vacancy_id) if task.vacancy_id else None
+    not_deciding: str | None = None
 
     kind = _decision_kind(template)
     if kind is not None and vacancy is not None:
@@ -818,6 +819,17 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
             # the one at move, whoever the task was first given to.
             can_act = may_record
             values["wie"] = name if may_name else role_words
+        elif mine and view.substitutes_for and not may_record:
+            # The freely chosen substitute: no mandate regulation covers the
+            # decision, so he sees it but does not decide (owner, 30 Nov 2026).
+            can_act = False
+            values["wie"] = (
+                f"de vervanger volgens het besluit of iemand boven {name} in de lijn"
+            )
+            not_deciding = (
+                f"Je beslist niet in plaats van {name}: je bent niet de vervanger "
+                f"volgens het besluit en staat niet boven {name} in de lijn."
+            )
         elif not mine:
             values["wie"] = name if may_name else role_words
     elif (
@@ -890,6 +902,8 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
         if refusal:
             blocked = f"{refusal} {_INVOICE_OTHERS.get(task.closing_fact or '', '')}"
             blocked = blocked.strip()
+    if blocked is None:
+        blocked = not_deciding
     if can_act:
         instruction = _fill(told.do, values) or told.do
         headline = _fill(told.title, values) or told.title

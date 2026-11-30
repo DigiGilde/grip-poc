@@ -261,7 +261,7 @@ async def _views(
                 may_name=may_name,
                 note_count=len(task.notes),
                 notes=notes,
-                substitutes_for=(await access.substituted()).get(stands_in)
+                substitutes_for=await access.absent_name(stands_in)
                 if stands_in
                 else None,
             )
@@ -340,6 +340,14 @@ async def _mine_condition(access: TaskAccess) -> Any:
             by_role
             & (Task.assignee_role == "tekenbevoegde")
             & (Task.subject_kind == "received_quote")
+        )
+    reports = sorted(await access.absent_reports(), key=str)
+    if reports:
+        # An advice or approval on a vacancy for whom of her people is away.
+        conditions.append(
+            (Task.case_kind == "vacancy")
+            & Task.template_key.in_(_DECISION_TASKS)
+            & Task.assignee_person_id.in_(reports)
         )
     return or_(*conditions)
 

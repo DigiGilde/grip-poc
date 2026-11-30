@@ -1,10 +1,11 @@
 """The rights of the substitute in an absence: the work without a mandate.
 
-During the absence he may do in place of the absent person: an advice or
-the approval on a vacancy where the absent is named, the monthly close and
-recording the invoice of an assignment the absent owns or manages, and the
-statement on an invoice of which the absent is the responsible colleague.
-He reads what that work needs, and nothing else.
+During the absence he may do in place of the absent person: the monthly
+close and recording the invoice of an assignment the absent owns or manages,
+and the statement on an invoice of which the absent is the responsible
+colleague. He reads what that work needs, and nothing else. On a vacancy
+where the absent is named he reads but does not decide: there the substitute
+under the decree and whoever is above the absent in the line decide.
 """
 
 from __future__ import annotations
@@ -71,21 +72,51 @@ def _vacancy(world: World, kind: str) -> Resource:
     )
 
 
-async def test_the_substitute_decides_where_the_absent_is_named(world) -> None:
+async def test_the_substitute_reads_but_does_not_decide_on_a_vacancy(world) -> None:
+    # A vacancy is no work under a mandate: the freely chosen substitute does
+    # not decide in place of the absent (owner, 30 November 2026).
     assert await world.who(Action.RECORD_DECISION, _vacancy(world, "approval")) == {
         "absent": "relation:named_decider",
-        "substitute": "relation:substitute",
     }
-    # Named for another decision: not his.
-    assert "substitute" not in await world.who(
-        Action.RECORD_DECISION, _vacancy(world, "hr_advice")
-    )
-    # He reads the vacancy he decides on, names included; he does not edit it.
+    # He reads the vacancy of the task he sees, names included; he does not
+    # edit it.
     resource = _vacancy(world, "approval")
     for data_class in (DataClass.STAFFING, DataClass.STAFFING_COUNTS):
         assert "substitute" in await world.who(Action.READ, resource, data_class)
     assert "substitute" not in await world.who(Action.EDIT, resource)
     assert "substitute" not in await world.who(Action.REVIEW_TEXT, resource)
+
+
+async def test_by_decree_or_from_above_in_the_line_one_decides(world) -> None:
+    decree, above = uuid4(), uuid4()
+    world.relations.acting_for_absent = {
+        (decree, world.absent): "decree_substitute",
+        (above, world.absent): "line_above_absent",
+    }
+    world.subjects["decree"] = Subject.for_person(decree)
+    world.subjects["above"] = Subject.for_person(above)
+    resource = _vacancy(world, "approval")
+    assert await world.who(Action.RECORD_DECISION, resource) == {
+        "absent": "relation:named_decider",
+        "decree": "relation:decree_substitute",
+        "above": "relation:line_above_absent",
+    }
+    for data_class in (DataClass.STAFFING, DataClass.STAFFING_COUNTS):
+        found = await world.who(Action.READ, resource, data_class)
+        assert {"decree", "above"} <= set(found)
+    assert {"decree", "above"}.isdisjoint(await world.who(Action.EDIT, resource))
+    # Named for another decision: not theirs.
+    assert {"decree", "above"}.isdisjoint(
+        await world.who(Action.RECORD_DECISION, _vacancy(world, "hr_advice"))
+    )
+    # The absence is over: the relation says nothing any more.
+    world.relations.acting_for_absent = {}
+    assert {"decree", "above"}.isdisjoint(
+        await world.who(Action.RECORD_DECISION, resource)
+    )
+    assert {"decree", "above"}.isdisjoint(
+        await world.who(Action.READ, resource, DataClass.STAFFING_COUNTS)
+    )
 
 
 async def test_the_substitute_closes_months_and_records_invoices(world) -> None:

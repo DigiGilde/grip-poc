@@ -95,6 +95,13 @@ class RelationSource(Protocol):
         """The persons who are absent on the day and whom this person replaces."""
         ...
 
+    async def acts_for_absent(self, person_id: UUID, absent_id: UUID) -> str | None:
+        """On what ground the person decides today in place of the absent
+        person, on work under no mandate regulation: ``decree_substitute`` or
+        ``line_above_absent``. None when the absent is not away today or
+        neither holds; the decree only when the regulation can say."""
+        ...
+
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         """This instance is the client (opdrachtgever) of the assignment."""
         ...
@@ -291,6 +298,8 @@ class InMemoryRelationSource:
     invoice_authorities: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
     # substitute_id -> the persons absent today whom he replaces.
     substituting: dict[UUID, frozenset[UUID]] = field(default_factory=dict)
+    # (person_id, absent_id) -> the ground he decides on in the absent's place.
+    acting_for_absent: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
     own_cost_items: set[UUID] = field(default_factory=set)
     # Pairs of person_id, cost_item_id.
     cost_item_responsibles: set[tuple[UUID, UUID]] = field(default_factory=set)
@@ -379,6 +388,9 @@ class InMemoryRelationSource:
     async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:  # noqa: ARG002
         # Held without periods: the same answer on every day.
         return self.substituting.get(person_id, frozenset())
+
+    async def acts_for_absent(self, person_id: UUID, absent_id: UUID) -> str | None:
+        return self.acting_for_absent.get((person_id, absent_id))
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments

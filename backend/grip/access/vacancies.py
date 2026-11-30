@@ -20,15 +20,19 @@ Who gets what:
   Drafting a text with the language model is editing.
 - Read ``STAFFING``: whoever may edit, plus a person named as adviser or
   approver on the vacancy (they have to see the request they decide on),
-  and the substitute of such a person while that person is absent.
+  and while that person is absent: the substitute of the absence (who sees
+  the task), the substitute under the decree, and whoever is above the
+  absent in the line.
 - Read ``STAFFING_COUNTS``: those, plus a lezer.
 - Read ``OPEN_ROLE``: those, plus every person of the instance when the
   vacancy is published and has an established text.
 - Read ``MASTER_DATA`` on a vacancy: the value lists (types, steps,
   channels) and whether drafting is available. Every person of the instance.
 - Record an advice or the approval (``RECORD_DECISION``): a beheerder, or
-  the person named for that decision when that person has an account, or
-  that person's substitute while the person is absent.
+  the person named for that decision when that person has an account. While
+  that person is absent also his substitute under the decree and whoever is
+  above him in the line; not the freely chosen substitute of the absence, as
+  no mandate regulation covers the decision (owner, 30 November 2026).
   Putting the name of an adviser on the vacancy without a decision is
   editing.
 - Judge a text and remark on it (``REVIEW_TEXT``): whoever may edit the
@@ -222,6 +226,22 @@ async def _substitutes_named(
     return any(str(person_id) in named for person_id in absent)
 
 
+async def _acts_for_named(
+    relations: RelationSource,
+    req: AccessRequest,
+    kinds: tuple[str, ...] = DECISION_KINDS,
+) -> str | None:
+    """On what ground the subject decides in place of an absent person named
+    for one of the kinds: by the decree, or from above in the line."""
+    assert req.subject.person_id is not None
+    named = {req.resource.property(_named_property(kind)) for kind in kinds}
+    for person_id in sorted(value for value in named if value is not None):
+        ground = await relations.acts_for_absent(req.subject.person_id, UUID(person_id))
+        if ground is not None:
+            return ground
+    return None
+
+
 async def _records_decision(relations: RelationSource, req: AccessRequest) -> Decision:
     if _BEHEERDER in req.subject.functions:
         return allow("function:beheerder")
@@ -230,8 +250,9 @@ async def _records_decision(relations: RelationSource, req: AccessRequest) -> De
         return deny(_NO_GRANT)
     if _is_named(req, (kind,)):
         return allow("relation:named_decider")
-    if await _substitutes_named(relations, req, (kind,)):
-        return allow("relation:substitute")
+    ground = await _acts_for_named(relations, req, (kind,))
+    if ground is not None:
+        return allow(f"relation:{ground}")
     return deny(_NO_GRANT)
 
 
@@ -257,6 +278,10 @@ async def _reads(relations: RelationSource, req: AccessRequest) -> Decision:
         return allow("relation:named_decider")
     if req.resource.id is not None and await _substitutes_named(relations, req):
         return allow("relation:substitute")
+    if req.resource.id is not None:
+        ground = await _acts_for_named(relations, req)
+        if ground is not None:
+            return allow(f"relation:{ground}")
     if data_class is DataClass.STAFFING:
         return deny(_NO_GRANT)
 
