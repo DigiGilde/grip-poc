@@ -64,6 +64,7 @@ import {
 } from './PersonForms';
 import { FunctionSection } from './FunctionSection';
 import { PersonMandateSection } from '@/features/mandates/PersonMandateSection';
+import { AbsenceSection } from '@/features/absence/AbsenceSection';
 import { useSave } from './useSave';
 import {
   KPI_STANDING_TEXT,
@@ -358,6 +359,7 @@ function PersonScreen({ person, day, mayManage, handoverRef }: ScreenProps) {
           ) : null}
           <FunctionSection personId={person.id} name={person.name} />
           <PersonMandateSection personId={person.id} name={person.name} />
+          <AbsenceSection personId={person.id} name={person.name} />
           {'scales' in person ? (
             <ScaleSection
               person={person}

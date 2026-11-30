@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/auth/context';
 import { parseEuroToCents } from '@/features/assignments/money';
 import { DateInput, SelectInput, TextInput } from '@/features/assignments/ui';
@@ -11,7 +12,7 @@ import {
 } from '@/features/team/api';
 import { Button, CheckboxField } from '@/features/team/ui/controls';
 import { useSave } from '@/features/team/useSave';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatPeriod } from '@/lib/format';
 import { todayIso } from '@/lib/today';
 import { FormSheet, Section, Stack } from '@/ui/layout';
 import { ROW_ACTIONS_COLUMN, RowActions, RowActionsHeader, type RowAction } from '@/ui/RowActions';
@@ -22,7 +23,9 @@ import {
   functionText,
   maximumText,
   personMandateKey,
+  requestedGrantPeriod,
   withdrawSubMandate,
+  withoutGrantPeriod,
   type PersonMandate,
   type PersonMandateLink,
   type SubMandateOutsideChain,
@@ -61,10 +64,26 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
     retry: false,
   });
   const [open, setOpen] = useState<Open>(null);
-  const close = () => setOpen(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = requestedGrantPeriod(searchParams);
+  const close = () => {
+    setOpen(null);
+    if (requested) setSearchParams(withoutGrantPeriod(searchParams), { replace: true });
+  };
   const today = todayIso();
   const grant = useGrantForm(today, close);
   const withdraw = useWithdrawForm(today, close);
+  // A period in the address opens the grant sheet once, filled in with it.
+  const requestKey =
+    requested && query.data?.may_grant ? `${requested.from}/${requested.until}` : null;
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
+  if (requestKey !== openedFor) {
+    setOpenedFor(requestKey);
+    if (requested && requestKey) {
+      grant.reset(requested);
+      setOpen('grant');
+    }
+  }
 
   if (query.isError && cannotCalculate(query.error)) {
     return (
@@ -179,6 +198,7 @@ function useGrantForm(today: string, onDone: () => void) {
   const [amount, setAmount] = useState('');
   const [mayPassOn, setMayPassOn] = useState(false);
   const [from, setFrom] = useState(today);
+  const [until, setUntil] = useState('');
   const [reference, setReference] = useState('');
   const [withConsent, setWithConsent] = useState(false);
   const [consentFunction, setConsentFunction] = useState('');
@@ -203,6 +223,8 @@ function useGrantForm(today: string, onDone: () => void) {
     setMayPassOn,
     from,
     setFrom,
+    until,
+    setUntil,
     reference,
     setReference,
     withConsent,
@@ -214,13 +236,14 @@ function useGrantForm(today: string, onDone: () => void) {
     consentReference,
     setConsentReference,
     // The sheet stays mounted while closed, so every opening starts clean.
-    reset: () => {
+    reset: (period?: { from: string; until: string }) => {
       setGiverId(self);
       setGiverFunction(null);
       setReceiverFunction(null);
       setAmount('');
       setMayPassOn(false);
-      setFrom(today);
+      setFrom(period?.from ?? today);
+      setUntil(period?.until ?? '');
       setReference('');
       setWithConsent(false);
       setConsentFunction('');
@@ -279,9 +302,11 @@ function OutsideChainsTable({
             <nldd-text-cell
               text={functionText(item.receiver_function)}
               supporting-text={
-                item.reason === 'upcoming'
-                  ? `Gaat in op ${formatDate(item.effective_from)}`
-                  : 'Keten is verbroken'
+                item.reason === 'broken'
+                  ? 'Keten is verbroken'
+                  : item.effective_until
+                    ? `Geldt ${formatPeriod(item.effective_from, item.effective_until)}`
+                    : `Gaat in op ${formatDate(item.effective_from)}`
               }
             />
             <nldd-text-cell
@@ -370,14 +395,16 @@ function GrantSheet({
             ? 'Vul het bedrag in euro in, bijvoorbeeld 15.000, of laat het leeg.'
             : !form.from
               ? 'Vul de datum in waarop het ondermandaat ingaat.'
-              : !form.reference.trim()
-                ? 'Vul het kenmerk van het besluit in.'
-                : form.withConsent &&
-                    (!form.consentFunction.trim() ||
-                      !form.consentOn ||
-                      !form.consentReference.trim())
-                  ? 'Vul bij de instemming de functie, de datum en het kenmerk in.'
-                  : null;
+              : form.until && form.until < form.from
+                ? 'Vul bij Tot en met een dag op of na de ingangsdatum in, of laat het leeg.'
+                : !form.reference.trim()
+                  ? 'Vul het kenmerk van het besluit in.'
+                  : form.withConsent &&
+                      (!form.consentFunction.trim() ||
+                        !form.consentOn ||
+                        !form.consentReference.trim())
+                    ? 'Vul bij de instemming de functie, de datum en het kenmerk in.'
+                    : null;
     if (problem) {
       save.setError(problem);
       return;
@@ -390,6 +417,7 @@ function GrantSheet({
         maximum_cents: cents,
         may_pass_on: form.mayPassOn,
         effective_from: form.from,
+        effective_until: form.until || null,
         decision_reference: form.reference,
         consent: form.withConsent
           ? {
@@ -448,6 +476,13 @@ function GrantSheet({
         onChange={form.setMayPassOn}
       />
       <DateInput label="Gaat in op" value={form.from} onChange={form.setFrom} required />
+      <DateInput
+        label="Tot en met"
+        optional
+        hint="Leeg is zonder einde"
+        value={form.until}
+        onChange={form.setUntil}
+      />
       <TextInput
         label="Kenmerk van het besluit"
         value={form.reference}
