@@ -386,6 +386,26 @@ function reading(container: HTMLElement): string {
 
 const HEADING = 'Stand op 3 november 2026, 14:02';
 
+/** The toggle between the moments and the changes, as the reader meets it. */
+function toggle(container: HTMLElement) {
+  const control = container.querySelector('nldd-segmented-control');
+  if (!control) return null;
+  return {
+    label: control.getAttribute('accessible-label'),
+    value: control.getAttribute('value'),
+    options: [...control.querySelectorAll('nldd-segmented-control-item')].map((item) =>
+      item.getAttribute('text'),
+    ),
+  };
+}
+
+function choose(container: HTMLElement, value: string) {
+  const control = container.querySelector('nldd-segmented-control')!;
+  act(() => {
+    control.dispatchEvent(new CustomEvent('change', { detail: { value }, bubbles: true }));
+  });
+}
+
 /** What holds focus has this inside it. The body holds everything, so it does not count. */
 function focused(selector: string): Element | null {
   const active = document.activeElement;
@@ -393,17 +413,17 @@ function focused(selector: string): Element | null {
 }
 
 describe('the part Geschiedenis of an assignment', () => {
-  it('opens on the moments, oldest first, with one way to the changes', async () => {
+  it('opens on the moments, oldest first, with the toggle on Momenten', async () => {
     const { container, fetchMock } = renderTab('/opdrachten/a1/geschiedenis');
     await waitFor(() => expect(container.querySelector('nldd-list-item')).not.toBeNull());
     // A view is never a select.
     expect(container.querySelector('select')).toBeNull();
-    expect(
-      [...container.querySelectorAll('nldd-button')].map((button) => [
-        button.getAttribute('text'),
-        button.getAttribute('href'),
-      ]),
-    ).toEqual([['Bekijk de wijzigingen', '/opdrachten/a1/geschiedenis?toon=wijzigingen']]);
+    expect(container.querySelector('nldd-button')).toBeNull();
+    expect(toggle(container)).toEqual({
+      label: 'Weergave',
+      value: 'momenten',
+      options: ['Momenten', 'Wijzigingen'],
+    });
     const rows = [...container.querySelectorAll('nldd-list-item')];
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/opdrachten/a1/geschiedenis?moment=3',
@@ -430,12 +450,22 @@ describe('the part Geschiedenis of an assignment', () => {
     await waitFor(() =>
       expect(container.querySelector('[text="Nog niets gebeurd"]')).not.toBeNull(),
     );
-    expect(container.querySelector('nldd-button[text="Bekijk de momenten"]')).toHaveAttribute(
-      'href',
-      '/opdrachten/a1/geschiedenis',
-    );
+    expect(toggle(container)?.value).toBe('wijzigingen');
     expect(container.querySelector('nldd-list-item')).toBeNull();
     expect(requests(fetchMock).some((url) => url.startsWith('/api/events'))).toBe(true);
+  });
+
+  it('switches with the toggle', async () => {
+    const { container } = renderTab('/opdrachten/a1/geschiedenis');
+    await waitFor(() => expect(container.querySelector('nldd-list-item')).not.toBeNull());
+    choose(container, 'wijzigingen');
+    await waitFor(() =>
+      expect(container.querySelector('[text="Nog niets gebeurd"]')).not.toBeNull(),
+    );
+    expect(toggle(container)?.value).toBe('wijzigingen');
+    choose(container, 'momenten');
+    await waitFor(() => expect(container.querySelector('nldd-list-item')).not.toBeNull());
+    expect(toggle(container)?.value).toBe('momenten');
   });
 
   it('shows an old case without moments the existing list, with no way to moments', async () => {
@@ -444,6 +474,7 @@ describe('the part Geschiedenis of an assignment', () => {
       expect(container.querySelector('[text="Nog niets gebeurd"]')).not.toBeNull(),
     );
     expect(container.querySelector('nldd-button')).toBeNull();
+    expect(toggle(container)).toBeNull();
   });
 });
 
@@ -487,10 +518,9 @@ describe('how things stood at a moment', () => {
         item.getAttribute('status'),
       ),
     ).toEqual(['past', 'current', 'future']);
-    // The one button leads to the changes; nothing acts on the moment itself.
-    expect(
-      [...container.querySelectorAll('nldd-button')].map((button) => button.getAttribute('text')),
-    ).toEqual(['Bekijk de wijzigingen']);
+    // The toggle stays on Momenten; nothing acts on the moment itself.
+    expect(toggle(container)?.value).toBe('momenten');
+    expect(container.querySelector('nldd-button')).toBeNull();
     // The budget, with what changed marked in place.
     const rows = [
       ...container.querySelectorAll(

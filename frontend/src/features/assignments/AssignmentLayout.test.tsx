@@ -891,9 +891,9 @@ describe('Geschiedenis', () => {
     );
     expect(container.querySelector('h1')).toHaveTextContent('Geschiedenis');
     expect(document.title).toContain('Geschiedenis, Opdracht Alfa 2026');
-    expect(container.querySelector('nldd-button[text="Bekijk de wijzigingen"]')).toHaveAttribute(
-      'href',
-      '/opdrachten/a1/geschiedenis?toon=wijzigingen',
+    expect(container.querySelector('nldd-segmented-control')).toHaveAttribute(
+      'value',
+      'momenten',
     );
   });
 
