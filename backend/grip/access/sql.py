@@ -268,6 +268,57 @@ class SqlRelationSource:
         )
         return await self._exists(exists(uncovered))
 
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        return await self._exists(
+            exists(
+                select(CostItem.id).where(
+                    CostItem.id == cost_item_id,
+                    CostItem.executor_organisation_id.is_(None),
+                )
+            )
+        )
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return await self._exists(
+            exists(
+                select(CostItem.id).where(
+                    CostItem.id == cost_item_id, CostItem.responsible_id == person_id
+                )
+            )
+        )
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        from grip.models.purchase_invoice import PurchaseInvoice
+        from grip.services.purchase_invoice_overview import colleague_and_line
+
+        async def ask() -> bool:
+            invoices = (
+                await self._db.scalars(
+                    select(PurchaseInvoice).where(
+                        PurchaseInvoice.cost_item_id == cost_item_id
+                    )
+                )
+            ).all()
+            for invoice in invoices:
+                if invoice.follow_up_person_id == person_id:
+                    return True
+                _, line = await colleague_and_line(self._db, invoice)
+                if person_id in line:
+                    return True
+            for invoice in invoices:
+                if await self.invoice_authority(person_id, invoice.id):
+                    return True
+            return False
+
+        found: bool = await self._once(
+            ("invoice_of_cost_item", person_id, cost_item_id), ask
+        )
+        return found
+
     async def is_invited_signer(
         self,
         quote_id: UUID,

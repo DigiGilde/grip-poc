@@ -1152,7 +1152,7 @@
           "for": "overrule_notice",
           "when": [],
           "done_when": null,
-          "assignee": "invoice:colleague",
+          "assignee": "invoice:rejector",
           "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
         },
         {

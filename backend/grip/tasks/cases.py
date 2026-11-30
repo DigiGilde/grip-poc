@@ -1225,7 +1225,8 @@ class InvoiceInputs:
     # "joint_required", "unavailable"); both None without a colleague.
     approver_id: UUID | None
     approver_reason: str | None
-    # The mandate of the first approver no longer covers the invoice.
+    # The mandate of the first approver no longer covers the invoice, and
+    # his approval is not on it.
     first_lapsed: bool = False
 
 
@@ -1290,6 +1291,7 @@ def purchase_invoice_snapshot(inputs: InvoiceInputs) -> CaseSnapshot:
             "invoice:colleague": inputs.colleague_id,
             "invoice:approver": inputs.approver_id if approver_known else None,
             "invoice:follow_up": follow_up,
+            "invoice:rejector": inputs.rejected_by_id,
         },
     )
 
@@ -1332,7 +1334,11 @@ async def _invoice_inputs(
         )
         approver_id, reason = found.person_id, found.reason
         first = invoice.first_approver_id
-        if reason == "covered" and first is not None and first != approver_id:
+        if (
+            reason == "covered"
+            and first is not None
+            and first not in (approver_id, invoice.approved_by_id)
+        ):
             covers = await approval.may_approve_in_line(
                 db,
                 first,
