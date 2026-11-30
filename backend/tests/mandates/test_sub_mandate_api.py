@@ -13,7 +13,7 @@ from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
 from grip.core.auth import DEV_PERSON_COOKIE
 from grip.integrations import regelrecht
-from grip.mandates import service, sub_mandates
+from grip.mandates import grants, service, sub_mandates
 from grip.models.function_title import PersonFunctionTitle
 from grip.models.stream_event import StreamEvent
 from grip.models.sub_mandate import SubMandate
@@ -110,6 +110,8 @@ def _body(giver, giver_function, receiver_function, **kw):
     }
     if "part" in kw:
         body["organisation_part"] = kw["part"]
+    if "until" in kw:
+        body["effective_until"] = kw["until"].isoformat()
     return body
 
 
@@ -163,6 +165,7 @@ async def test_the_giver_grants_and_the_receiver_reads_his_chain(
         "maximum_cents": 500_000_000,
         "may_pass_on": True,
         "since": (clock.today() - timedelta(days=60)).isoformat(),
+        "until": None,
         "sub_mandate_id": None,
         "may_withdraw": False,
     }
@@ -257,6 +260,7 @@ async def test_a_sub_mandate_that_goes_in_later_shows_and_can_be_withdrawn(
             "organisation_part": "ODI",
             "maximum_cents": 100,
             "effective_from": tomorrow.isoformat(),
+            "effective_until": None,
             "reason": "upcoming",
             "may_withdraw": True,
         }
@@ -689,3 +693,44 @@ async def test_the_trial_reckons_with_a_persons_chain(
     resp = await client.post(url, json=trial)
     assert resp.status_code == 403
     assert "chain" not in resp.json()
+
+
+async def test_a_temporary_sub_mandate_shows_its_end_and_stops_after_it(
+    client, db_session, as_person, odi
+):
+    today = clock.today()
+    until = today + timedelta(days=3)
+    resp = await _give_manager(client, as_person, odi, until=until)
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    assert row.effective_until == until
+    as_person(odi.manager)
+    body = (await client.get(f"/api/people/{odi.manager.id}/mandate")).json()
+    assert body["chains"][0]["links"][1]["until"] == until.isoformat()
+    assert body["chains"][0]["links"][0]["until"] is None
+
+    last = await grants.chain_members(db_session, odi.manager.id, until)
+    after = await grants.chain_members(
+        db_session, odi.manager.id, until + timedelta(days=1)
+    )
+    assert [len(members) for members in last] == [2]
+    assert after == ()
+    service.clear_covers_cache()
+    again = await grants.chain_members(db_session, odi.manager.id, until)
+    assert [len(members) for members in again] == [2]
+    assert (
+        await grants.chain_members(
+            db_session, odi.manager.id, until + timedelta(days=1)
+        )
+        == ()
+    )
+
+
+async def test_an_end_before_the_start_is_refused_and_writes_nothing(
+    client, db_session, as_person, odi
+):
+    resp = await _give_manager(
+        client, as_person, odi, until=clock.today() - timedelta(days=1)
+    )
+    assert resp.status_code == 422
+    assert await _rows(db_session) == 0

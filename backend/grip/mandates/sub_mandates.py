@@ -32,6 +32,10 @@ class Consent:
     reference: str
 
 
+def is_temporary(row: SubMandate) -> bool:
+    return row.effective_until is not None
+
+
 def _values(row: SubMandate) -> dict[str, Any]:
     """What a fact and an audit row say of the row: no typed text."""
     return {
@@ -43,6 +47,7 @@ def _values(row: SubMandate) -> dict[str, Any]:
         "maximum_cents": row.maximum_cents,
         "may_pass_on": row.may_pass_on,
         "effective_from": row.effective_from,
+        "effective_until": row.effective_until,
         "consent_function": row.consent_function,
         "consent_on": row.consent_on,
         "recorded_by_id": row.recorded_by_id,
@@ -69,6 +74,7 @@ async def record_grant(
     decision_reference: str,
     consent: Consent | None,
     recorded_by: Person | None,
+    effective_until: date | None = None,
 ) -> SubMandate:
     row = await SubMandateRepository(session).add(
         SubMandate(
@@ -80,6 +86,7 @@ async def record_grant(
             maximum_cents=maximum_cents,
             may_pass_on=may_pass_on,
             effective_from=effective_from,
+            effective_until=effective_until,
             decision_reference=decision_reference,
             consent_function=consent.function if consent else None,
             consent_on=consent.on if consent else None,

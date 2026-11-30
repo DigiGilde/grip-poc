@@ -39,6 +39,7 @@ class Link:
     consent_recorded: bool
     sub_mandate_id: UUID | None
     since: date
+    until: date | None = None
 
 
 def named_link(link: Link) -> dict[str, Any]:
@@ -83,6 +84,7 @@ class _Step:
     consent_recorded: bool
     sub_mandate_id: UUID | None
     since: date
+    until: date | None = None
 
 
 async def chains_of(
@@ -146,6 +148,7 @@ async def chains_of(
                 consent_recorded=row.consent_function is not None,
                 sub_mandate_id=row.id,
                 since=row.effective_from,
+                until=row.effective_until,
             )
             for above in await upward(giver, given, below | {holder}, room - 1):
                 found.append([*above, step])
@@ -167,6 +170,7 @@ async def chains_of(
                 consent_recorded=step.consent_recorded,
                 sub_mandate_id=step.sub_mandate_id,
                 since=step.since,
+                until=step.until,
             )
             for position, step in enumerate(steps)
         )
