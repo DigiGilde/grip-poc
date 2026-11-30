@@ -11,14 +11,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from grip.core import clock
 from grip.dev.seed import SeedRefusedError, seed
 from grip.integrations import regelrecht
+from grip.mandates import grants, sub_mandates, substitution
 from grip.models.absence import Absence
 from grip.models.cost import CostItem, InvoiceLine
 from grip.models.person import Person
 from grip.models.purchase_invoice import INVOICE_STATUSES, PurchaseInvoice
 from grip.models.role import ADMINISTRATIE, PersonRole
 from grip.models.sub_mandate import SubMandate
+from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyDecision
 from grip.services import absences, events, purchase_invoices
+from grip.tasks import engine
+from tests.tasks.conftest import INSTANCE
 
 
 @pytest.fixture(autouse=True)
@@ -84,7 +88,11 @@ async def test_the_voorbeeld_absence_and_its_sub_mandates(db_session):
     arjan = await _person(db_session, "arjan.agentschap")
     dana = await _person(db_session, "dana.directie")
     today = clock.today()
-    (absence,) = (await db_session.execute(select(Absence))).scalars().all()
+    (absence,) = (
+        (await db_session.execute(select(Absence).where(Absence.person_id == arjan.id)))
+        .scalars()
+        .all()
+    )
     assert absence.person_id == arjan.id
     assert absence.substitute_id == dana.id
     assert absence.starts_on == today
@@ -98,13 +106,47 @@ async def test_the_voorbeeld_absence_and_its_sub_mandates(db_session):
         .scalars()
         .all()
     )
-    assert {row.giver_id for row in temporary} == {arjan.id}
-    assert len({row.receiver_id for row in temporary}) == 2
-    assert sorted(row.maximum_cents or 0 for row in temporary) == [0, 2_500_000]
+    from_arjan = [row for row in temporary if row.giver_id == arjan.id]
+    assert len({row.receiver_id for row in from_arjan}) == 2
+    assert sorted(row.maximum_cents or 0 for row in from_arjan) == [0, 2_500_000]
     assert all(row.effective_until == absence.ends_on for row in temporary)
     # Arjan heads the organisation: no manager in grip, so no approval needed.
     assert arjan.manager_id is None
-    assert not any(row.needs_approval for row in temporary)
+    assert not any(row.needs_approval for row in from_arjan)
+
+
+@pytest.mark.needs_regelrecht
+async def test_the_voorbeeld_sub_mandate_that_waits_on_arjan(db_session):
+    await seed(db_session, dataset="voorbeeld", reset=True)
+    await engine.evaluate_all(
+        db_session, today=clock.today(), instance_base_uri=INSTANCE
+    )
+    arjan = await _person(db_session, "arjan.agentschap")
+    dana = await _person(db_session, "dana.directie")
+    lotte = await _person(db_session, "lotte.leiding")
+    (row,) = (
+        (
+            await db_session.execute(
+                select(SubMandate).where(SubMandate.giver_id == dana.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert row.receiver_id == lotte.id
+    assert sub_mandates.approval_state(row) == "awaiting"
+    assert (row.consent_function, row.consent_on) == ("directeur", None)
+    (task,) = (
+        await db_session.scalars(
+            select(Task).where(
+                Task.case_kind == "sub_mandate", Task.subject_id == str(row.id)
+            )
+        )
+    ).all()
+    assert (task.assignee_person_id, task.status) == (arjan.id, "todo")
+    # Arjan is the directeur: his approval is also the consent.
+    await grants.approve_temporary(db_session, row, by=arjan)
+    assert row.consent_on == clock.today()
 
 
 @pytest.mark.needs_regelrecht
@@ -156,11 +198,23 @@ async def test_the_voorbeeld_vacancy_waits_on_the_absent_approver(db_session):
         .scalars()
         .all()
     }
-    assert decisions["approval"].person_id == arjan.id
+    lotte = await _person(db_session, "lotte.leiding")
+    sem = await _person(db_session, "sem.senior")
+    assert decisions["approval"].person_id == lotte.id
     assert decisions["approval"].agreed is None
     assert decisions["hr_advice"].agreed
     assert decisions["control_advice"].agreed
-    assert arjan.id in await absences.substituted_by(db_session, dana.id, clock.today())
+    today = clock.today()
+    assert arjan.id in await absences.substituted_by(db_session, dana.id, today)
+    # Sem replaces Lotte and sees the task, but only Dana, above her, decides.
+    assert lotte.id in await absences.substituted_by(db_session, sem.id, today)
+    assert (
+        await substitution.acts_for_absent(db_session, sem.id, lotte.id, today) is None
+    )
+    assert (
+        await substitution.acts_for_absent(db_session, dana.id, lotte.id, today)
+        == "line_above_absent"
+    )
 
 
 @pytest.mark.needs_regelrecht

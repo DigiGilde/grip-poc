@@ -201,6 +201,7 @@ MANDATE = MandateSetup(
             "arjan.agentschap",
             "dana.directie",
             "ODI-OM-2025-03",
+            may_pass_on=True,
             consent="directeur-generaal",
         ),
     ),
@@ -1429,29 +1430,30 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         )
     result.relate("arjan.agentschap", f"afwezig tot {back.isoformat()}, Dana vervangt")
 
-    # 5. The request that waits on the approval of the absent: it goes to
-    # Dana for as long as Arjan is away.
+    # 5. The request that waits on the approval of Lotte, who is away (see
+    # below): Sem, her substitute, sees it but does not decide; Dana, her
+    # manager, does.
     waiting = await vacancies.create_vacancy(
         db,
-        actor=lotte,
+        actor=pim,
         function_title="Beleidsadviseur",
         fte=Decimal("0.8"),
         declarable=False,
         contract_type="temporary_project",
         fgr_function_name="Adviseur (fictief)",
         scale=11,
-        addressee_name=arjan.name,
+        addressee_name=lotte.name,
     )
     await motivate(
         waiting.id,
-        lotte,
+        pim,
         (
-            "Fictief voorbeeld. De organisatie heeft een beleidsadviseur "
+            "Fictief voorbeeld. De vakgroep heeft een beleidsadviseur "
             "nodig voor het eigen werk; de rol is niet declarabel."
         ),
     )
     await vacancies.submit_request(
-        db, waiting.id, actor=lotte, requested_on=clock.today() - timedelta(days=6)
+        db, waiting.id, actor=pim, requested_on=clock.today() - timedelta(days=6)
     )
     await decide(
         waiting.id,
@@ -1469,9 +1471,9 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         db,
         waiting.id,
         "approval",
-        actor=lotte,
-        person_name=arjan.name,
-        person_id=arjan.id,
+        actor=pim,
+        person_name=lotte.name,
+        person_id=lotte.id,
     )
 
     # -- Purchase invoices ------------------------------------------------------
@@ -1518,11 +1520,48 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         kind="ict",
     )
     await purchase_invoices.declare_performance(db, own_mandate, actor=lotte)
+
+    # -- Lotte away for a few days, and a sub-mandate that waits ---------------
+    # After her approval above: the vacancy waits on her, Sem replaces her.
+    sem = result.people["sem.senior"]
+    lotte_back = clock.today() + timedelta(days=4)
+    await absences.record(
+        db,
+        person_id=lotte.id,
+        starts_on=clock.today(),
+        ends_on=lotte_back,
+        substitute_id=sem.id,
+        actor=lotte,
+    )
+    result.relate(
+        "lotte.leiding", f"afwezig tot {lotte_back.isoformat()}, Sem vervangt"
+    )
+    # Dana gives Lotte a temporary sub-mandate for the rest of Arjan's
+    # absence. It waits on Arjan, her manager; as directeur his approval is
+    # also the consent the decree asks for one link further (7.8 lid 2).
+    await grants.grant(
+        db,
+        giver_id=approver.id,
+        giver_function=titles["dana.directie"] or "",
+        receiver_id=lotte.id,
+        receiver_function=titles["lotte.leiding"] or "",
+        organisation_part=None,
+        maximum_cents=2_000_000,
+        may_pass_on=False,
+        effective_from=lotte_back + timedelta(days=1),
+        effective_until=back,
+        decision_reference="ODI-OM-2026-T3",
+        consent=Consent(function="directeur", on=None, reference=None),
+        recorded_by=approver,
+    )
+    result.relate(
+        "dana.directie", "gaf Lotte een tijdelijk ondermandaat dat wacht op Arjan"
+    )
     result.counts["cost_items"] = 3
     result.counts["invoice_lines"] = 6
     result.counts["purchase_invoices"] = 3
-    result.counts["absences"] = 1
-    result.counts["temporary_sub_mandates"] = 2
+    result.counts["absences"] = 2
+    result.counts["temporary_sub_mandates"] = 3
     result.counts["vacancies"] = 5
 
     result.counts.update(

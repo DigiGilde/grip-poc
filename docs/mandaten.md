@@ -101,7 +101,7 @@ Een tijdelijk ondermandaat telt pas als de leidinggevende van de gever het in gr
 
 Grip beslist niet zelf welke functie moet instemmen: dat noemt de gever. Of instemming nodig is, zegt de engine.
 
-In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig.
+In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig. Dana Directie geeft Lotte voor de rest van Arjans afwezigheid een tijdelijk ondermandaat van € 20.000 en noemt de directeur als functie die moet instemmen (BZK art. 7.8 lid 2). Het wacht op Arjan, haar leidinggevende; als directeur is zijn goedkeuring ook de instemming.
 
 ## De bronnen
 
