@@ -137,7 +137,6 @@ Een maand is een kalendermaand. De voorbeelden gebruiken fictieve bedragen. Verv
 | R12 | KPI-realisatie(persoon, jaar) = som van de inzetbedragen van die persoon in de maanden van dat jaar. Voorbeeld: 12 maanden 100%, categorie D → **€ 216.000** |
 | R13 | KPI-target(persoon, jaar) = `target_pct × som over de maanden van het jaar van rate(person, month)`. Voorbeeld: 90% × 12 × € 18.000 = **€ 194.400** |
 | R14 | Signaleer inzet van iemand die in een andere categorie declareert dan de begrotingsregel aanneemt: die regel gaat onder- of overschrijden |
-| R15 | Een inkoopfactuur past bij de begroting als de werkelijke regels van de kostenpost plus het factuurbedrag niet boven `budgeted` uitkomen |
 
 Reken in exacte decimalen; rond pas af op centen bij het tonen of vastleggen van een totaal.
 
@@ -198,7 +197,7 @@ Schaal- en KPI-gegevens zijn persoonsgegevens onder de AVG. Dwing toegang af op 
 ## 11. Technische basis (voorstel)
 
 - Node.js (actuele LTS) met TypeScript in strict mode; PostgreSQL.
-- De rekenregels zitten in één pure module (geen database, geen HTTP) met unittests voor R1 t/m R15. Databaseviews of de API mogen hem aanroepen; niets anders implementeert een regel opnieuw.
+- De rekenregels zitten in één pure module (geen database, geen HTTP) met unittests voor R1 t/m R14. Databaseviews of de API mogen hem aanroepen; niets anders implementeert een regel opnieuw.
 - UI in het Nederlands; code, schema en commits in het Engels.
 - UI op het NLDD Designsysteem (`@nldd/design-system`); toegankelijkheid minimaal WCAG 2.1 AA (EN 301 549).
 - Inloggen via OIDC bij de identity provider van de organisatie.
@@ -232,7 +231,7 @@ Elke vraag heeft een voorgestelde standaard; de bouwer gebruikt die, tenzij ande
 - Een maand prijzen zonder actieve tarievenkaart geeft een duidelijke foutmelding.
 - Een opdrachteigenaar kan de salarisschaal of KPI van een ander niet opvragen, niet via de UI en niet via de API; afgedekt met tests op API-niveau.
 - Een gegenereerde offerte telt op tot de begroting van de opdracht; een uitgegeven offerte verandert niet als tarieven worden aangepast.
-- Unittests dekken R1 t/m R15, inclusief de rekenvoorbeelden.
+- Unittests dekken R1 t/m R14, inclusief de rekenvoorbeelden.
 
 ## 14. Startprompt
 
@@ -244,7 +243,7 @@ Grist-document vervangt voor het plannen van opdrachten, begrotingen, inzet,
 kosten en declarabiliteits-KPI's. De volledige specificatie staat in
 docs/grip-2-foundation.md. Lees die helemaal voordat je iets doet; het is de
 bron van waarheid voor het domein, het datamodel, de rekenregels (R1 t/m
-R15), de toegangsregels en de acceptatiecriteria.
+R14), de toegangsregels en de acceptatiecriteria.
 
 Werk in fases. Stop na elke fase en geef me een korte samenvatting om te
 beoordelen.
@@ -256,7 +255,7 @@ Verwerk de besluiten in de specificatie.
 
 Fase 1 - Skelet en kern. Repository opzetten (TypeScript strict, PostgreSQL,
 Containerfile, compose.yml, CLAUDE.md), schema en migraties voor sectie 5, en
-de pure rekenmodule met unittests voor R1 t/m R15 op basis van de
+de pure rekenmodule met unittests voor R1 t/m R14 op basis van de
 rekenvoorbeelden.
 
 Fase 2 - Import. Herhaalbare Grist-import volgens sectie 10, inclusief de
