@@ -586,12 +586,15 @@ async def covers(
     amount_cents: int,
     day: date,
     kind: str = OTHER_KIND,
+    *,
+    through: UUID | None = None,
 ) -> MandateOutcome | None:
     """Whether one of the person's chains covers the amount; the highest wins.
 
-    None only while no version of any regulation was ever adopted. Once one
-    was, regulations without an adopted version for the day, or that cannot
-    be used (file changed, engine gone, unreadable answer), are a refusal with
+    ``through`` counts only the chains that end in that sub-mandate. None
+    only while no version of any regulation was ever adopted. Once one was,
+    regulations without an adopted version for the day, or that cannot be
+    used (file changed, engine gone, unreadable answer), are a refusal with
     reason `unavailable`, never a grant.
     """
     if not await has_adoption(session):
@@ -635,6 +638,7 @@ async def covers(
         judged = [
             (links, await judge(session, links, act, amount_cents, kind, day))
             for links in await chain.chains_of(session, person_id, day)
+            if through is None or links[-1].sub_mandate_id == through
         ]
     except _UNAVAILABLE:
         logger.warning("mandate check failed closed", exc_info=True)

@@ -239,8 +239,9 @@ def test_the_heads_of_service_follow_article_1():
     assert july == february
 
 
-def test_the_version_of_8_july_2026_changes_text_only():
+def test_the_version_of_8_july_2026_changes_text_and_adds_substitution():
     # Stcrt. 2026, 24094, onderdelen C and E, from the day after publication.
+    # Artikel 16 is executable from this version on.
     *_, (_, february), (july_version, july) = _documents(EZK)
     assert july_version.valid_from == date(2026, 7, 8)
     lid_6 = "6. Aan de directeur-generaal Bedrijfsleven en Innovatie"
@@ -252,6 +253,10 @@ def test_the_version_of_8_july_2026_changes_text_only():
         a["number"] for a in february["articles"]
     ]
     for old, new in zip(february["articles"], july["articles"], strict=True):
+        if old["number"] == "16":
+            assert "machine_readable" not in old
+            assert "machine_readable" in new
+            continue
         assert old.get("machine_readable") == new.get("machine_readable")
     assert july["grip_mandaat"] == february["grip_mandaat"]
     assert july["name"] == february["name"]
@@ -599,3 +604,50 @@ def test_without_the_other_regulations_the_engine_refuses():
             organisatieonderdeel=DSO,
             keten=[DSO_DG, link(1, "directeur", DSO, consent=True)],
         )
+
+
+@pytest.mark.needs_regelrecht
+@pytest.mark.parametrize(
+    ("functie", "part", "functions", "article", "sub_mandate"),
+    [
+        (
+            "secretaris-generaal",
+            LEADERSHIP,
+            ["plaatsvervangend secretaris-generaal"],
+            "16",
+            True,
+        ),
+        (
+            "plaatsvervangend secretaris-generaal",
+            LEADERSHIP,
+            ["secretaris-generaal"],
+            "16",
+            True,
+        ),
+        (
+            "directeur-generaal",
+            ED,
+            ["plaatsvervangend directeur-generaal"],
+            "16",
+            False,
+        ),
+        ("directeur", IV, ["plaatsvervangend directeur"], "16", False),
+        # Lid 4: the directeur FEZ is replaced outside this ministry, or per matter.
+        ("directeur", "directie financieel-economische zaken", [], None, False),
+        # A directeur within a directoraat-generaal is no hoofd van dienst.
+        ("directeur", ED, [], None, False),
+        ("directeur-generaal", DSO, [], None, False),
+    ],
+)
+def test_substitution_from_article_16(functie, part, functions, article, sub_mandate):
+    names = [
+        "vervangende_functies",
+        "vervangingsartikel",
+        "vervanger_mag_ondermandaat_verlenen",
+    ]
+    out = ask(LATER, functie=functie, organisatieonderdeel=part, outputs=names)
+    assert {name: out[name] for name in names} == {
+        "vervangende_functies": functions,
+        "vervangingsartikel": article,
+        "vervanger_mag_ondermandaat_verlenen": sub_mandate,
+    }

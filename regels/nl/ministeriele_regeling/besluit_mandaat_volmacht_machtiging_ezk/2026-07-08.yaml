@@ -792,3 +792,119 @@ articles:
       3. De uit dit besluit voor de hoofden van dienst voortvloeiende bevoegdheden gaan in geval van afwezigheid over op hun plaatsvervanger, met uitzondering van de bevoegdheid tot het verlenen van ondermandaat, volmacht en machtiging.
       4. De uit dit besluit voor de directeur Financieel-Economische Zaken voortvloeiende bevoegdheden gaan in geval van afwezigheid over op de directeur Financieel-Economische Zaken van het Ministerie van Klimaat en Groene Groei, behalve waar het gaat over aangelegenheden met betrekking tot de begroting van het Ministerie van Economische Zaken en Klimaat. Voor die aangelegenheden wordt de directeur Financieel-Economische Zaken vervangen door het MT-lid Begrotingszaken EZ en Control (BEC).
     url: https://wetten.overheid.nl/BWBR0052019/2026-07-08#Artikel16
+    machine_readable:
+      definitions:
+        secretaris_generaal: secretaris-generaal
+        plaatsvervangend_secretaris_generaal: plaatsvervangend secretaris-generaal
+        # Lid 4 replaces lid 3 for the directeur FEZ: his substitute works at another
+        # ministry, or depends on whether the matter concerns the budget. Grip names no
+        # substitute for him.
+        onderdeel_fez: directie financieel-economische zaken
+        # "Hun plaatsvervanger" (lid 3), read as the plaatsvervangend of each title of
+        # artikel 1, onder d.
+        plaatsvervangers:
+          value:
+            - {functie: directeur-generaal, plaatsvervanger: plaatsvervangend directeur-generaal}
+            - {functie: directeur, plaatsvervanger: plaatsvervangend directeur}
+            - {functie: programmadirecteur, plaatsvervanger: plaatsvervangend programmadirecteur}
+            - {functie: secretaris-directeur, plaatsvervanger: plaatsvervangend secretaris-directeur}
+            - {functie: algemeen directeur, plaatsvervanger: plaatsvervangend algemeen directeur}
+            - {functie: inspecteur-generaal der mijnen, plaatsvervanger: plaatsvervangend inspecteur-generaal der mijnen}
+            - {functie: inspecteur-generaal, plaatsvervanger: plaatsvervangend inspecteur-generaal}
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            description: De functie van wie afwezig is, in kleine letters.
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel, in kleine letters.
+        input:
+          - name: hoofden
+            type: array
+            source:
+              output: functies_hoofd_van_dienst
+        output:
+          - name: hoofd_van_dienst_met_plaatsvervanger
+            type: boolean
+            description: Of de functie in het onderdeel een hoofd van dienst is waarvoor lid 3 geldt.
+          - name: vervangende_functies
+            type: array
+            description: >-
+              Wie de functie bij afwezigheid vervangt, op volgorde. Leeg als dit besluit
+              geen vervanger noemt die grip kan vinden.
+          - name: vervangingsartikel
+            type: string
+            nullable: true
+            description: Het artikel dat de vervanging regelt; leeg zonder vervanger.
+          - name: vervanger_mag_ondermandaat_verlenen
+            type: boolean
+            description: Of de vervanger ook ondermandaat mag verlenen.
+        actions:
+          - output: hoofd_van_dienst_met_plaatsvervanger
+            value:
+              operation: AND
+              conditions:
+                - operation: NOT
+                  value: {operation: EQUALS, subject: $organisatieonderdeel, value: $onderdeel_fez}
+                - operation: FOREACH
+                  collection: $hoofden
+                  as: hoofd
+                  filter:
+                    operation: AND
+                    conditions:
+                      - {operation: EQUALS, subject: $hoofd.functie, value: $functie}
+                      - {operation: EQUALS, subject: $hoofd.organisatieonderdeel, value: $organisatieonderdeel}
+                  body: true
+                  combine: OR
+          # The second sentence of lid 1 and lid 2 names a directeur-generaal the
+          # secretaris-generaal designates, which grip does not know: only the first.
+          - output: vervangende_functies
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                  then:
+                    operation: LIST
+                    items: [$plaatsvervangend_secretaris_generaal]
+                - when: {operation: EQUALS, subject: $functie, value: $plaatsvervangend_secretaris_generaal}
+                  then:
+                    operation: LIST
+                    items: [$secretaris_generaal]
+                - when: {operation: EQUALS, subject: $hoofd_van_dienst_met_plaatsvervanger, value: true}
+                  then:
+                    operation: FOREACH
+                    collection: $plaatsvervangers
+                    as: rij
+                    filter: {operation: EQUALS, subject: $rij.functie, value: $functie}
+                    body: $rij.plaatsvervanger
+              default:
+                operation: LIST
+                items: []
+          - output: vervangingsartikel
+            value:
+              operation: IF
+              cases:
+                - when:
+                    operation: OR
+                    conditions:
+                      - {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                      - {operation: EQUALS, subject: $functie, value: $plaatsvervangend_secretaris_generaal}
+                      - {operation: EQUALS, subject: $hoofd_van_dienst_met_plaatsvervanger, value: true}
+                  then: '16'
+          - output: vervanger_mag_ondermandaat_verlenen
+            value:
+              operation: OR
+              conditions:
+                - {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                - {operation: EQUALS, subject: $functie, value: $plaatsvervangend_secretaris_generaal}
+            legal_basis:
+              law: Besluit mandaat, volmacht en machtiging EZK 2026
+              bwb_id: BWBR0052019
+              article: '16'
+              paragraph: '3'
+              explanation: >-
+                De bevoegdheden van de secretaris-generaal en de plaatsvervangend
+                secretaris-generaal gaan geheel over (lid 1 en 2); die van een hoofd van
+                dienst "met uitzondering van de bevoegdheid tot het verlenen van
+                ondermandaat, volmacht en machtiging" (lid 3).

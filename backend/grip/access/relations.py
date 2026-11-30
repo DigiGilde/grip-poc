@@ -148,6 +148,11 @@ class RelationSource(Protocol):
         him pass his mandate on. None when the regulation cannot say."""
         ...
 
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        """The person replaces someone away today under the decree. False when
+        the regulation cannot say."""
+        ...
+
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         """What the peer is to this instance. Empty for an unknown peer."""
         ...
@@ -296,6 +301,8 @@ class InMemoryRelationSource:
     passing_on: set[UUID] = field(default_factory=set)
     # Persons for whom the regulation cannot say now.
     passing_on_unknown: set[UUID] = field(default_factory=set)
+    # Persons who replace someone away today under the decree.
+    decree_substitutes: set[UUID] = field(default_factory=set)
     # (owner_id, peer_id): the person owns an assignment this instance gave
     # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
@@ -409,6 +416,9 @@ class InMemoryRelationSource:
         if person_id in self.passing_on_unknown:
             return None
         return person_id in self.passing_on
+
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        return person_id in self.decree_substitutes
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

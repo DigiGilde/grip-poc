@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.mandates.service import JOINT_REQUIRED, MandateOutcome, covers
 from grip.models.person import Person
+from grip.services import absences
 
 SPEND = "uitgave_doen"
 MAX_STEPS = 20
@@ -48,12 +49,26 @@ async def approver_for(
     kind: str,
     day: date,
 ) -> Approver:
+    """The lowest in the line whose mandate covers the amount.
+
+    For one who is away: a receiver of his covering temporary sub-mandate,
+    then his substitute under the decree, then the line goes on.
+    """
+    from grip.mandates import substitution
+
     for person_id in await line_of(session, colleague_id):
         outcome = await covers(session, person_id, SPEND, amount_cents, day, kind)
         if outcome is None or outcome.reason == "unavailable":
             return Approver(None, outcome, "unavailable")
         if outcome.covered:
-            return Approver(person_id, outcome, "covered")
+            if await absences.absent_on(session, person_id, day) is None:
+                return Approver(person_id, outcome, "covered")
+            found = await substitution.stand_in(
+                session, person_id, outcome, amount_cents, kind, day
+            )
+            if found is not None:
+                return found
+            continue
         if outcome.reason == JOINT_REQUIRED:
             return Approver(person_id, outcome, "joint_required")
     return Approver(None, None, "beyond_organisation")
