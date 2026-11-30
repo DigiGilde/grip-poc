@@ -325,10 +325,10 @@ async def approve_temporary(
 
     When the giver named a consenting function without a consent, the
     approval is that consent if the approver holds the function today;
-    otherwise it is refused. The chain is judged again first, on the day it
-    goes in or today if that is later. Raises `DomainValidationError` when it
-    no longer fits the decree, `insight.Unavailable` when the engine cannot
-    answer.
+    otherwise it is refused, unless the engine needs no consent. The chain is
+    judged again first, on the day it goes in or today if that is later.
+    Raises `DomainValidationError` when it no longer fits the decree,
+    `insight.Unavailable` when the engine cannot answer.
     """
     if not sub_mandates.is_pending(row):
         raise NotAwaitingApprovalError
@@ -337,16 +337,15 @@ async def approve_temporary(
     if giver is None or receiver is None:
         raise NotFoundError("Ondermandaat", row.id)
     today = clock.today()
-    consents = sub_mandates.consent_awaited(row)
-    if consents:
+    awaited = sub_mandates.consent_awaited(row)
+    fills = False
+    if awaited:
         held = await function_titles.held_on(session, by.id, today) if by else None
-        if held is None or normalised(held.title) != normalised(
+        fills = held is not None and normalised(held.title) == normalised(
             row.consent_function or ""
-        ):
-            raise DomainValidationError(
-                CONSENT_ELSEWHERE.format(function=row.consent_function)
-            )
-    try:
+        )
+
+    async def fits(consent_recorded: bool) -> None:
         await _fits_the_decree(
             session,
             giver=giver,
@@ -356,13 +355,27 @@ async def approve_temporary(
             part=row.organisation_part,
             maximum_cents=row.maximum_cents,
             may_pass_on=row.may_pass_on,
-            consent_recorded=row.consent_function is not None,
+            consent_recorded=consent_recorded,
             day=max(row.effective_from, today),
         )
+
+    try:
+        if awaited and not fills:
+            # The approver cannot give the consent: approve only when the
+            # engine does not ask for it; say whose it is when it does.
+            try:
+                await fits(False)
+            except DomainValidationError:
+                await fits(True)
+                raise DomainValidationError(
+                    CONSENT_ELSEWHERE.format(function=row.consent_function)
+                ) from None
+        else:
+            await fits(row.consent_function is not None)
     except service._UNAVAILABLE as exc:
         raise insight.Unavailable from exc
     return await sub_mandates.record_approval(
-        session, row, by=by, consent_on=today if consents else None
+        session, row, by=by, consent_on=today if fills else None
     )
 
 

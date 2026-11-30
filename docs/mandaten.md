@@ -95,13 +95,13 @@ Een tijdelijk ondermandaat telt pas als de leidinggevende van de gever het in gr
 
 **De goedkeuring als instemming.** Vraagt het besluit instemming, dan kan de gever van een tijdelijk ondermandaat dat goedkeuring vraagt alleen de functie noemen die moet instemmen, zonder datum en kenmerk. De engine toetst de keten dan bij het geven met instemming; het ondermandaat telt pas na de goedkeuring.
 
-- Heeft de leidinggevende die functie op de dag dat hij goedkeurt, dan is zijn goedkeuring de instemming: grip vult de datum van de instemming en een kenmerk dat naar de goedkeuring in grip verwijst. Het feit `tijdelijk_ondermandaat_goedgekeurd` noemt dan ook de functie en de datum van de instemming.
-- Heeft hij die functie niet, dan weigert grip de goedkeuring met de functie van wie de instemming moet komen. De gever legt de instemming dan zelf vast bij een nieuw ondermandaat, of trekt dit in.
+- Heeft de leidinggevende die functie op de dag dat hij goedkeurt, dan is zijn goedkeuring de instemming: grip vult de datum van de instemming en een kenmerk dat de goedkeuring van dit ondermandaat in grip noemt. Het feit `tijdelijk_ondermandaat_goedgekeurd` noemt dan ook de functie en de datum van de instemming.
+- Heeft hij die functie niet, dan toetst de engine de keten zonder instemming. Vraagt de keten geen instemming, dan gaat de goedkeuring door, zonder instemming. Vraagt ze die wel, dan weigert grip de goedkeuring met de functie van wie de instemming moet komen; de gever legt de instemming dan zelf vast bij een nieuw ondermandaat, of trekt dit in.
 - Een ondermandaat zonder einddatum, of van een gever zonder leidinggevende, vraagt de instemming bij het geven, met datum en kenmerk, zoals voorheen.
 
 Grip beslist niet zelf welke functie moet instemmen: dat noemt de gever. Of instemming nodig is, zegt de engine.
 
-In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig. Dana Directie geeft Lotte voor de rest van Arjans afwezigheid een tijdelijk ondermandaat van € 20.000 en noemt de directeur als functie die moet instemmen (BZK art. 7.8 lid 2). Het wacht op Arjan, haar leidinggevende; als directeur is zijn goedkeuring ook de instemming.
+In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig. Dana Directie is de week na Arjans terugkeer afwezig en geeft Lotte voor die week een tijdelijk ondermandaat van € 20.000; ze noemt de directeur als functie die moet instemmen (BZK art. 7.8 lid 2). Het wacht op Arjan, haar leidinggevende, die in die week aanwezig is; als directeur is zijn goedkeuring ook de instemming.
 
 ## De bronnen
 

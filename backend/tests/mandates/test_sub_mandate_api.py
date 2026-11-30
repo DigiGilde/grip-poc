@@ -813,7 +813,9 @@ async def test_the_approval_is_the_consent_when_the_manager_holds_the_function(
     assert chain["maximum_cents"] == 10_000_000
     await db_session.refresh(row)
     assert row.consent_on == clock.today()
-    assert row.consent_reference.startswith("Goedkeuring in grip")
+    assert row.consent_reference == (
+        f"Goedkeuring in grip van ondermandaat {row.id}, {clock.today().isoformat()}"
+    )
     (event,) = (
         await db_session.scalars(
             select(StreamEvent).where(
@@ -850,6 +852,31 @@ async def test_an_approver_without_the_consenting_function_is_refused(
     await db_session.refresh(row)
     assert row.approved_at is None
     assert row.consent_on is None
+
+
+async def test_without_the_function_the_approval_holds_where_no_consent_is_needed(
+    client, db_session, create_person, as_person, odi
+):
+    manager = await _with_manager(
+        db_session, create_person, odi, "plaatsvervangend secretaris-generaal"
+    )
+    # Up to EUR 50.000 a first sub-mandate needs no consent (7.8 lid 3).
+    resp = await _give_manager(
+        client,
+        as_person,
+        odi,
+        maximum=5_000_000,
+        until=clock.today() + timedelta(days=5),
+        consent=_named_consent(),
+    )
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    as_person(manager)
+    resp = await client.post(f"/api/sub-mandates/{row.id}/approval")
+    assert resp.status_code == 200, resp.text
+    await db_session.refresh(row)
+    assert row.approved_by_id == manager.id
+    assert (row.consent_on, row.consent_reference) == (None, None)
 
 
 async def test_only_a_temporary_sub_mandate_with_approval_leaves_the_consent_open(

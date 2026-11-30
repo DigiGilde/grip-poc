@@ -1536,9 +1536,21 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
     result.relate(
         "lotte.leiding", f"afwezig tot {lotte_back.isoformat()}, Sem vervangt"
     )
-    # Dana gives Lotte a temporary sub-mandate for the rest of Arjan's
-    # absence. It waits on Arjan, her manager; as directeur his approval is
-    # also the consent the decree asks for one link further (7.8 lid 2).
+    # The week after Arjan is back, Dana is away, with Lotte as her
+    # substitute, and gives Lotte a temporary sub-mandate for that week. It
+    # waits on Arjan, her manager, who is there then; as directeur his
+    # approval is also the consent the decree asks one link further (7.8
+    # lid 2).
+    dana_away = back + timedelta(days=1)
+    dana_back = back + timedelta(days=7)
+    await absences.record(
+        db,
+        person_id=approver.id,
+        starts_on=dana_away,
+        ends_on=dana_back,
+        substitute_id=lotte.id,
+        actor=approver,
+    )
     await grants.grant(
         db,
         giver_id=approver.id,
@@ -1548,19 +1560,22 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
         organisation_part=None,
         maximum_cents=2_000_000,
         may_pass_on=False,
-        effective_from=lotte_back + timedelta(days=1),
-        effective_until=back,
+        effective_from=dana_away,
+        effective_until=dana_back,
         decision_reference="ODI-OM-2026-T3",
         consent=Consent(function="directeur", on=None, reference=None),
         recorded_by=approver,
     )
     result.relate(
-        "dana.directie", "gaf Lotte een tijdelijk ondermandaat dat wacht op Arjan"
+        "dana.directie",
+        f"afwezig van {dana_away.isoformat()} tot {dana_back.isoformat()}, "
+        "Lotte vervangt; gaf Lotte daarvoor een tijdelijk ondermandaat dat wacht "
+        "op Arjan",
     )
     result.counts["cost_items"] = 3
     result.counts["invoice_lines"] = 6
     result.counts["purchase_invoices"] = 3
-    result.counts["absences"] = 2
+    result.counts["absences"] = 3
     result.counts["temporary_sub_mandates"] = 3
     result.counts["vacancies"] = 5
 

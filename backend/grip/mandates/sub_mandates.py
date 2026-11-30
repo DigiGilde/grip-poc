@@ -69,8 +69,13 @@ def consent_awaited(row: SubMandate) -> bool:
 
 
 def is_pending(row: SubMandate) -> bool:
-    """It waits on the approval and was not withdrawn."""
-    return approval_state(row) == AWAITING and row.withdrawn_on is None
+    """It waits on the approval, was not withdrawn and has not ended."""
+    return (
+        approval_state(row) == AWAITING
+        and row.withdrawn_on is None
+        and row.effective_until is not None
+        and row.effective_until >= clock.today()
+    )
 
 
 def _values(row: SubMandate) -> dict[str, Any]:
@@ -255,7 +260,7 @@ async def record_approval(
     if consent_on is not None:
         sub_mandate.consent_on = consent_on
         sub_mandate.consent_reference = (
-            f"Goedkeuring in grip door de leidinggevende van de gever, "
+            f"Goedkeuring in grip van ondermandaat {sub_mandate.id}, "
             f"{consent_on.isoformat()}"
         )
         fields |= {

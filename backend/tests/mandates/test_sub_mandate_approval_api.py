@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, time, timedelta
 from uuid import uuid4
 
 import pytest
@@ -185,6 +185,18 @@ async def test_a_refusal_closes_the_task_and_a_withdrawal_lapses_it(
     )
     found = {task.subject_id: task.status for task in await _tasks(db_session)}
     assert found == {str(refused.id): "done", str(withdrawn.id): "obsolete"}
+
+
+async def test_one_that_ended_while_waiting_lapses(db_session, waiting, as_person):
+    boss, _director, _receiver, row = waiting
+    (task,) = await _tasks(db_session)
+    assert task.status == "todo"
+    later = clock.today() + timedelta(days=8)
+    with clock.at(datetime.combine(later, time(9), tzinfo=UTC)):
+        (task,) = await _tasks(db_session)
+        assert task.status == "obsolete"
+        response = await as_person(boss).post(f"/api/sub-mandates/{row.id}/approval")
+        assert response.status_code == 409, response.text
 
 
 async def test_a_giver_without_manager_gives_no_task(

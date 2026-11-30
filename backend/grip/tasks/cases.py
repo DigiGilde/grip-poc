@@ -1457,13 +1457,17 @@ async def load_purchase_invoice_cases(
 # --- temporary sub-mandates ---------------------------------------------------
 
 
-def sub_mandate_snapshot(row: SubMandate, approver_id: UUID | None) -> CaseSnapshot:
+def sub_mandate_snapshot(
+    row: SubMandate, approver_id: UUID | None, today: date
+) -> CaseSnapshot:
     """The facts of one temporary sub-mandate that waits, or waited, on the
-    approval of the giver's manager. A withdrawn one has nothing left to do."""
+    approval of the giver's manager. A withdrawn or ended one has nothing left
+    to do."""
     from grip.mandates import sub_mandates
 
     subjects: dict[str, list[Subject]] = {}
-    if row.withdrawn_on is None:
+    ended = row.effective_until is not None and row.effective_until < today
+    if row.withdrawn_on is None and not ended:
         subjects["case"] = [
             Subject(
                 kind="case",
@@ -1486,11 +1490,11 @@ def sub_mandate_snapshot(row: SubMandate, approver_id: UUID | None) -> CaseSnaps
     )
 
 
-async def live_sub_mandate_ids(db: AsyncSession) -> set[UUID]:
+async def live_sub_mandate_ids(db: AsyncSession, *, today: date) -> set[UUID]:
     """Sub-mandates that wait on approval, and those with an open task."""
     from grip.repositories.sub_mandate import SubMandateRepository
 
-    ids = {row.id for row in await SubMandateRepository(db).awaiting_approval()}
+    ids = {row.id for row in await SubMandateRepository(db).awaiting_approval(today)}
     open_ids = await db.scalars(
         select(Task.subject_id)
         .where(
@@ -1507,7 +1511,7 @@ async def live_sub_mandate_ids(db: AsyncSession) -> set[UUID]:
 
 
 async def load_sub_mandate_cases(
-    db: AsyncSession, sub_mandate_ids: set[UUID]
+    db: AsyncSession, sub_mandate_ids: set[UUID], *, today: date
 ) -> list[CaseSnapshot]:
     """The sub-mandate cases. One that is gone is a case without subjects, so
     its open tasks lapse."""
@@ -1546,6 +1550,10 @@ async def load_sub_mandate_cases(
         # The receiver never approves his own: then nobody can, only withdraw.
         approver = managers.get(row.giver_id)
         snapshots.append(
-            sub_mandate_snapshot(row, approver if approver != row.receiver_id else None)
+            sub_mandate_snapshot(
+                row,
+                approver if approver != row.receiver_id else None,
+                today,
+            )
         )
     return snapshots

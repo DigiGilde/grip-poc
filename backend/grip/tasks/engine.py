@@ -632,12 +632,16 @@ async def evaluate_purchase_invoices(
 
 
 async def evaluate_sub_mandates(
-    db: AsyncSession, sub_mandate_ids: set[UUID], *, now: datetime | None = None
+    db: AsyncSession,
+    sub_mandate_ids: set[UUID],
+    *,
+    today: date | None = None,
+    now: datetime | None = None,
 ) -> Outcome:
     await db.flush()
 
     async def load(ids: set[UUID]) -> list[CaseSnapshot]:
-        return await load_sub_mandate_cases(db, ids)
+        return await load_sub_mandate_cases(db, ids, today=today or clock.today())
 
     cases, failed = await _load_each_if_needed(db, "sub_mandate", sub_mandate_ids, load)
     outcome = await _reconcile(db, cases, now=now or datetime.now(UTC))
@@ -674,7 +678,9 @@ async def evaluate_all(
         )
     )
     outcome.add(
-        await evaluate_sub_mandates(db, await live_sub_mandate_ids(db), now=moment)
+        await evaluate_sub_mandates(
+            db, await live_sub_mandate_ids(db, today=today), today=today, now=moment
+        )
     )
     await db.execute(
         pg_insert(TaskEngineRun)

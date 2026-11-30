@@ -109,7 +109,7 @@ async def test_the_voorbeeld_absence_and_its_sub_mandates(db_session):
     from_arjan = [row for row in temporary if row.giver_id == arjan.id]
     assert len({row.receiver_id for row in from_arjan}) == 2
     assert sorted(row.maximum_cents or 0 for row in from_arjan) == [0, 2_500_000]
-    assert all(row.effective_until == absence.ends_on for row in temporary)
+    assert all(row.effective_until == absence.ends_on for row in from_arjan)
     # Arjan heads the organisation: no manager in grip, so no approval needed.
     assert arjan.manager_id is None
     assert not any(row.needs_approval for row in from_arjan)
@@ -136,6 +136,10 @@ async def test_the_voorbeeld_sub_mandate_that_waits_on_arjan(db_session):
     assert row.receiver_id == lotte.id
     assert sub_mandates.approval_state(row) == "awaiting"
     assert (row.consent_function, row.consent_on) == ("directeur", None)
+    # It covers Dana's absence; Arjan, who approves, is there then.
+    for day in (row.effective_from, row.effective_until):
+        assert await absences.absent_on(db_session, dana.id, day) is not None
+        assert await absences.absent_on(db_session, arjan.id, day) is None
     (task,) = (
         await db_session.scalars(
             select(Task).where(

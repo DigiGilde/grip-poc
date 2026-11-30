@@ -255,7 +255,7 @@ Een tijdelijk ondermandaat dat op goedkeuring wacht, is een eigen soort zaak (`s
 |---|---|---|---|---|
 | Mandaat | Keur het tijdelijke ondermandaat aan (ontvanger) goed | Feit: het ondermandaat is goedgekeurd of geweigerd | De leidinggevende van de gever | |
 
-De taak ontstaat als de gever een leidinggevende heeft die niet de ontvanger is, en vervalt als de gever het ondermandaat intrekt. Wie de ketens van de ontvanger mag lezen, ziet de taak. De zaken van deze soort zijn nieuw, dus het plan kreeg er geen nieuwe versie voor.
+De taak ontstaat als de gever een leidinggevende heeft die niet de ontvanger is, en vervalt als de gever het ondermandaat intrekt of als de einddatum voorbij is zonder goedkeuring. Wie de ketens van de ontvanger mag lezen, ziet de taak. De zaken van deze soort zijn nieuw, dus het plan kreeg er geen nieuwe versie voor.
 
 ### De instantie zelf
 

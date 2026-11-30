@@ -62,13 +62,15 @@ class SubMandateRepository:
         )
         return list(result.scalars())
 
-    async def awaiting_approval(self) -> list[SubMandate]:
-        """Every sub-mandate that waits on the approval of the giver's manager."""
+    async def awaiting_approval(self, day: date) -> list[SubMandate]:
+        """Every sub-mandate that waits on the approval of the giver's manager
+        and has not ended by the day."""
         result = await self.db.execute(
             select(SubMandate)
             .where(
                 SubMandate.needs_approval.is_(True),
                 SubMandate.withdrawn_on.is_(None),
+                SubMandate.effective_until >= day,
                 SubMandate.approved_at.is_(None),
                 SubMandate.refused_at.is_(None),
             )
