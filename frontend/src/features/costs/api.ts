@@ -7,6 +7,7 @@ import {
   apiPut,
   getCsrfToken,
   type ProblemDetails,
+  type RequestHeaders,
 } from '@/api/client';
 import { ifMatch } from '@/ui/stale';
 
@@ -30,6 +31,8 @@ export interface InvoiceLine {
   amount_cents: number;
   period: string | null;
   attachments: Attachment[];
+  /** The purchase invoice the line comes from; null for a line entered by hand. */
+  purchase_invoice_id?: string | null;
 }
 
 /** An invoice line of a cost item another organisation keeps, as read there just now. */
@@ -97,6 +100,9 @@ export interface CostItem {
   /** The invoice lines of a found reference, read at the executor. */
   executor_lines: ExecutorLine[];
   coverages: Coverage[];
+  /** The colleague who declares the performance on its purchase invoices. */
+  responsible_id?: string | null;
+  responsible_name?: string | null;
   may_edit: boolean;
 }
 
@@ -161,6 +167,8 @@ export interface CostItemInput {
   budgeted_cents: number;
   /** Left out keeps the executor; a reference cannot change or lose it. */
   executor_organisation_id?: string;
+  /** Left out keeps the colleague; null removes them. */
+  responsible_id?: string | null;
 }
 
 /** `period` is the first day of the month of the expense, asked of the executor. */
@@ -303,3 +311,180 @@ export const KIND_CHOICES: Record<InvoiceLine['kind'], string> = {
   actual: 'Ontvangen factuur',
   estimate: 'Verwachte factuur',
 };
+
+export type InvoiceStatus =
+  'awaiting' | 'approved' | 'rejected' | 'paid' | 'withdrawn' | 'replaced';
+export type ObligationKind = 'ict' | 'overig';
+export type FollowUp = 'administratie' | 'colleague' | 'self';
+
+/** One fact in the course of a purchase invoice: who did what, and when. */
+export interface CourseEntry {
+  fact: string;
+  on: string;
+  by_name: string | null;
+  reason?: string | null;
+  argument?: string | null;
+  /** Whoever the actor stood in for, during an absence. */
+  substitutes_for_name?: string | null;
+}
+
+/** An invoice received on a cost item, on its way to approval and payment. */
+export interface PurchaseInvoice {
+  id: string;
+  version?: number;
+  cost_item_id: string;
+  supplier: string;
+  invoice_number: string;
+  invoice_date: string;
+  amount_cents: number;
+  obligation_kind: ObligationKind;
+  status: InvoiceStatus;
+  paid_on: string | null;
+  fits_budget: boolean;
+  approver_name: string | null;
+  /** Why nobody can approve, when that is so. */
+  approver_reason: string | null;
+  course: CourseEntry[];
+  document: { filename: string; size_bytes: number } | null;
+  may_declare_performance: boolean;
+  may_approve: boolean;
+  may_reject: boolean;
+  may_overrule: boolean;
+  may_retract_rejection: boolean;
+  may_request_approval: boolean;
+  may_withdraw: boolean;
+  may_pay: boolean;
+  may_replace: boolean;
+}
+
+export interface PurchaseInvoiceList {
+  items: PurchaseInvoice[];
+  /** The reader may record an invoice on this cost item. */
+  may_record: boolean;
+}
+
+export const purchaseInvoicesKey = (costItemId: string) =>
+  ['costs', 'purchase-invoices', costItemId] as const;
+
+const invoicesPath = (costItemId: string) => `/api/costs/${costItemId}/purchase-invoices`;
+const invoicePath = (invoice: Pick<PurchaseInvoice, 'id' | 'cost_item_id'>) =>
+  `${invoicesPath(invoice.cost_item_id)}/${invoice.id}`;
+
+export function fetchPurchaseInvoices(costItemId: string): Promise<PurchaseInvoiceList> {
+  return apiGet<PurchaseInvoiceList>(invoicesPath(costItemId));
+}
+
+/** The invoice itself; the server answers with a download. */
+export function purchaseInvoiceDocumentUrl(
+  invoice: Pick<PurchaseInvoice, 'id' | 'cost_item_id'>,
+): string {
+  return `${invoicePath(invoice)}/document`;
+}
+
+export interface PurchaseInvoiceInput {
+  supplier: string;
+  invoice_number: string;
+  invoice_date: string;
+  amount_cents: number;
+  obligation_kind: ObligationKind;
+  file: File;
+}
+
+/** A multipart post with the CSRF token: the shared client only sends JSON. */
+async function postForm<T>(path: string, form: FormData, headers?: RequestHeaders): Promise<T> {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json, application/problem+json',
+      'X-CSRF-Token': getCsrfToken(),
+      ...headers,
+    },
+    credentials: 'same-origin',
+    body: form,
+  });
+  const text = await response.text();
+  let parsed: unknown;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch {
+    parsed = text;
+  }
+  if (!response.ok) {
+    const problem =
+      typeof parsed === 'object' && parsed !== null ? (parsed as ProblemDetails) : null;
+    throw new ApiError(response.status, response.statusText, parsed, problem);
+  }
+  return parsed as T;
+}
+
+function invoiceForm(input: PurchaseInvoiceInput): FormData {
+  const form = new FormData();
+  form.append('supplier', input.supplier);
+  form.append('invoice_number', input.invoice_number);
+  form.append('invoice_date', input.invoice_date);
+  form.append('amount_cents', String(input.amount_cents));
+  form.append('obligation_kind', input.obligation_kind);
+  form.append('file', input.file, input.file.name);
+  return form;
+}
+
+export function recordPurchaseInvoice(
+  costItemId: string,
+  input: PurchaseInvoiceInput,
+): Promise<PurchaseInvoice> {
+  return postForm<PurchaseInvoice>(invoicesPath(costItemId), invoiceForm(input));
+}
+
+/** The corrected invoice that replaces a rejected one. */
+export function replacePurchaseInvoice(
+  old: PurchaseInvoice,
+  input: PurchaseInvoiceInput,
+): Promise<PurchaseInvoice> {
+  return postForm<PurchaseInvoice>(
+    `${invoicePath(old)}/replacement`,
+    invoiceForm(input),
+    ifMatch(old.id, old.version),
+  );
+}
+
+/** A step on the invoice, saved on top of the version the reader saw. */
+function step(invoice: PurchaseInvoice, path: string, body?: unknown): Promise<PurchaseInvoice> {
+  return apiPost<PurchaseInvoice>(
+    `${invoicePath(invoice)}/${path}`,
+    body,
+    ifMatch(invoice.id, invoice.version),
+  );
+}
+
+export const declarePerformance = (invoice: PurchaseInvoice) => step(invoice, 'performance');
+export const approvePurchaseInvoice = (invoice: PurchaseInvoice) => step(invoice, 'approval');
+export const retractRejection = (invoice: PurchaseInvoice) => step(invoice, 'retraction');
+export const requestApproval = (invoice: PurchaseInvoice) => step(invoice, 'approval-request');
+
+export function rejectPurchaseInvoice(
+  invoice: PurchaseInvoice,
+  body: { reason: string; follow_up: FollowUp; follow_up_person_id: string | null },
+): Promise<PurchaseInvoice> {
+  return step(invoice, 'rejection', body);
+}
+
+export function overruleRejection(
+  invoice: PurchaseInvoice,
+  argument: string,
+): Promise<PurchaseInvoice> {
+  return step(invoice, 'overrule', { argument });
+}
+
+export function withdrawPurchaseInvoice(
+  invoice: PurchaseInvoice,
+  reason: string,
+): Promise<PurchaseInvoice> {
+  return step(invoice, 'withdrawal', { reason });
+}
+
+export function markPurchaseInvoicePaid(
+  invoice: PurchaseInvoice,
+  paidOn: string,
+): Promise<PurchaseInvoice> {
+  return step(invoice, 'payment', { paid_on: paidOn });
+}
