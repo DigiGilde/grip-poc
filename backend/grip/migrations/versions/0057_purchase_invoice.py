@@ -1,5 +1,9 @@
 """Purchase invoices, absence and the function administratie.
 
+A downgrade with data keeps the actual lines that came from invoices, as
+manual lines, and leaves the stored documents of owner kind purchase_invoice
+without their invoice.
+
 Revision ID: 0057_purchase_invoice
 Revises: 0055_peer_owner_agency
 Create Date: 2026-11-29

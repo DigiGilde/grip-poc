@@ -50,7 +50,8 @@ Een inkoopfactuur volgt dezelfde ketens, met handeling `uitgave_doen` en de soor
 - **Het bedrag** is het totaal van de factuur, inclusief btw, zoals in het besluit; het mandaat geldt per factuur. Grip controleert niet of een verplichting over meer facturen is verdeeld.
 - **Geen akkoord.** Dekt niemand in de lijn het bedrag, dan blijft de factuur staan met de reden "boven het mandaat van de organisatie" en krijgt de administratie een taak. Vraagt het besluit een tweede handtekening, dan blijft ze staan tot samen tekenen bestaat. Kan de engine niet antwoorden, dan is er geen goedkeurder en zegt de taak dat.
 - **Bewijs.** Het feit `inkoopfactuur_goedgekeurd` legt de keten vast zoals het bewijs van een aanvaarde offerte: de functies, de data, het kenmerk van elk ondermandaat en de regeling met haar versie. De grondslag is `line`, `temporary_sub_mandate`, `decree` of `absence`.
-- **Overrulen.** Een goedkeurder strikt hoger in de lijn dan wie afkeurde, met dekkend mandaat, overrult de afkeuring met een verplichte argumentatie. De afkeurder krijgt een taak om het te lezen.
+- **Overrulen.** Een goedkeurder strikt hoger in de lijn dan wie afkeurde, met dekkend mandaat, overrult de afkeuring met een verplichte argumentatie. De afkeurder krijgt een taak om het te lezen. Keurde een vervanger af, dan telt de plaats in de lijn van wie hij verving; die mag de afkeuring na zijn terugkeer ook terugnemen.
+- **Functiescheiding in de lijn.** Wie de factuur opvoerde of betaald zette, slaat grip over als goedkeurder, als ontvanger van een tijdelijk ondermandaat en als vervanger volgens het besluit: de taak gaat naar de volgende.
 - **Vervalt een ondermandaat** terwijl een factuur wacht, dan is de volgende in de lijn de goedkeurder; hij krijgt de taak en een taak om te lezen dat het mandaat van zijn voorganger is vervallen.
 
 ## Vervanging uit het besluit
@@ -75,7 +76,7 @@ Grip leest het besluit op deze punten smal. Ze liggen bij de opdrachtgever in [w
 6. EZK art. 16 lid 3 ("hun plaatsvervanger") is gelezen als "plaatsvervangend" met de titel, per titel van artikel 1 onder d. Lid 4 geeft de directeur FEZ geen vervanger: zijn vervanger werkt bij KGG of hangt af van of de zaak de begroting raakt.
 7. Een functie in de volgorde die niemand heeft, stopt het zoeken: grip ziet geen verschil tussen een lege functie en een houder die het niet kent. De leidinggevende van een directeur vervangt dus alleen als er een plaatsvervangend directeur is die ook afwezig is. Van meer houders van één functie gaat de langstzittende voor.
 8. De verbinding met de afwezige: een directe medewerker, iemand met dezelfde leidinggevende, of de leidinggevende zelf (nodig voor de SG die een DG of AD vervangt, BZK art. 5.10 en 6.7, en de SG die de pSG vervangt, EZK art. 16 lid 2).
-9. De vervanger uit de afwezigheid die zelf een dekkende keten heeft, mag akkoord geven in de lijn van de afwezige (grondslag `absence`).
+9. De vervanger uit de afwezigheid die zelf een dekkende keten heeft, mag akkoord geven in de lijn van de afwezige (grondslag `absence`), alleen als het mandaat van de afwezige zelf het bedrag dekt. De vervanger van een collega zonder dekkend mandaat verklaart de prestatie, maar geeft geen akkoord op die grond.
 10. De verklaring bij een offerte noemt de afwezige met zijn id (`vervangt`), niet met zijn naam.
 
 ## Een tijdelijk ondermandaat
