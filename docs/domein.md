@@ -110,6 +110,14 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Vacature | `vacancy` | Een open rol op een begrotingsregel, met het soort vacature, het soort contract, de stappen van de procedure en een vacaturetekst. Een opengestelde vacature heet op het scherm vacature, geen open rol |
 | Open rol | `open_role` | Een rol zonder persoon: het deel van een personeelsregel dat niemand vult, ook als er een vacature voor loopt. Een vacature zonder begrotingsregel is geen open rol. De FTE van een open rol is het open deel van de regel, ook als de vacature om iets anders vraagt. Het bord toont alle open rollen, met de stand van hun vacature |
 | Standaardtekst | `vacancy_text_template` | De tekst per rol waarmee een vacaturetekst begint, met gedeelde onderdelen die een keer zijn opgeslagen. Zie [vacatureteksten](vacatureteksten.md) |
+| Inkoopfactuur | `purchase_invoice` | Een factuur van een leverancier op een kostenpost, die door een prestatieverklaring en een akkoord moet voordat ze betaald wordt. Een goedgekeurde factuur is een werkelijk bedrag van de kostenpost. Zie [mandaten](mandaten.md#een-inkoopfactuur-goedkeuren) |
+| Prestatieverklaring | `prestatie_verklaard` | De verklaring van de verantwoordelijke collega dat geleverd is wat gefactureerd wordt (RFB 2026, art. 10) |
+| Verantwoordelijke collega | `responsible_id` | De collega die een kostenpost verantwoordt: hij verklaart de prestatie op haar facturen. Zonder hem kan er geen factuur op |
+| Goedkeurder | `approver` | De laagste in de lijn van de collega wiens mandaat het bedrag van de factuur dekt. Wordt bij het lezen afgeleid en niet opgeslagen |
+| Overrulen | `afkeuring_overruled` | Een goedkeurder hoger in de lijn dan wie afkeurde, doet de afkeuring teniet, met een verplichte argumentatie. Wie afkeurde krijgt daar bericht van |
+| Afwezigheid | `absence` | Een periode waarin iemand weg is, met een vervanger. Leg je vast op de pagina van de persoon |
+| Vervanger | `substitute_id` | Wie in een afwezigheid de taken van bedrijfsvoering van de afwezige doet. Iets anders dan een vervanger volgens het besluit, die de bevoegdheid van de afwezige uitoefent |
+| Tijdelijk ondermandaat | `effective_until` | Een ondermandaat met een einddatum, dat iemand voor zijn afwezigheid geeft om zijn mandaat te verdelen |
 | Taak | `task` | Wat iemand moet doen, ontstaan uit een feit en gesloten door een feit. Op het scherm in twee groepen: "Te doen" en "Wacht op anderen" |
 | Stand | `course` | Waar een opdracht of vacature staat, wat de volgende stap is en wie aan zet is. De kolom in een lijst heet "Stand"; de zin begint met "Jij:" of "Wacht op" |
 | Stap overnemen | `takeover` | Een stap van een ander doen als je de zaak leidt en de handeling zelf al mag. Zie ADR 0048 |

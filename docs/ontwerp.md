@@ -181,7 +181,7 @@ Een bewaarde tekst wordt overal getoond met `RichText` uit `@/ui/RichText`, uit 
 | Offerte maken | De begroting vastleggen als offerte. Daarna wijzigt de offerte niet meer; ze krijgt een kenmerk |
 | Aanbieden | Een gemaakte offerte naar de opdrachtgever brengen |
 | Getekend, afgewezen | De beslissing van de opdrachtgever over een aangeboden offerte |
-| Rechten in grip | Wat iemand in grip mag: beheerder, planner, lezer, aanvrager, tekenbevoegde, interne goedkeurder van offertes. Nooit "functie" |
+| Rechten in grip | Wat iemand in grip mag: beheerder, planner, lezer, aanvrager, tekenbevoegde, interne goedkeurder van offertes, Administratie. Nooit "functie" |
 | Stel vast | Een concept definitief maken: een tarievenkaart, een maand, een tekst. Nooit "activeer" |
 | Naverrekening | Het verschil als de prijs van een aangeleverde maand verandert |
 | Factuurverzoek | Het document van een aanlevering aan de financiële administratie |

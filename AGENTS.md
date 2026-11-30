@@ -28,7 +28,7 @@ Onder `backend/grip/`:
 | `services` | Domeinlogica en statusovergangen |
 | `repositories` | Databasetoegang |
 | `models` | SQLAlchemy-modellen |
-| `calc` | Rekenregels R1 t/m R14 |
+| `calc` | Rekenregels R1 t/m R15 |
 | `access` | De beslisfunctie `decide`, relaties en gegevensklassen |
 | `chronicle` | De kroniek: feiten, `establish` en de leesmodellen |
 | `tasks` | Taken en het plan, afgeleid uit feiten |
