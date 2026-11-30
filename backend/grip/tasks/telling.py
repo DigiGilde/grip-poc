@@ -881,9 +881,11 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
             "Mensen, op de pagina van een persoon."
         )
     elif invoice is not None:
-        # Whose step it is, or else the reader's: the one held to the
-        # separation of duties.
-        held = task.assignee_person_id or access.subject.person_id
+        # Whose step it is, or else the reader's when the reader holds the
+        # role: the one held to the separation of duties.
+        held = task.assignee_person_id
+        if held is None and task.assignee_role in access.subject.functions:
+            held = access.subject.person_id
         refusal = invoice_refusal(task, invoice, held)
         if refusal:
             blocked = f"{refusal} {_INVOICE_OTHERS.get(task.closing_fact or '', '')}"

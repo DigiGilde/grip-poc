@@ -569,9 +569,9 @@
       "destination": "purchase_invoice"
     },
     "factuur.overrule_lezen": {
-      "title": "Lees waarom de afkeuring van de factuur van {leverancier} is overruled",
+      "title": "Lees waarom je afkeuring van de factuur van {leverancier} is overruled",
       "awaited": "Het overrulen van de afkeuring van de factuur van {leverancier}",
-      "do": "Een goedkeurder heeft de afkeuring van factuur {factuurnummer} van {leverancier} overruled; de factuur is goedgekeurd. Lees de argumentatie bij de factuur en rond deze taak daarna af.",
+      "do": "Iemand hoger in de lijn heeft je afkeuring van factuur {factuurnummer} van {leverancier} overruled; de factuur is goedgekeurd. Lees de argumentatie bij de factuur en rond deze taak daarna af.",
       "wait": "Je wacht op {wie}, die leest waarom de afkeuring van de factuur van {leverancier} is overruled. Jij hoeft nu niets te doen.",
       "action": "Argumentatie lezen",
       "why": "Wie hoger in de lijn een mandaat heeft dat {bedrag} dekt, mag een afkeuring overrulen, met een argumentatie.",

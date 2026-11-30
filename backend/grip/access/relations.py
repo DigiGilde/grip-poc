@@ -60,6 +60,25 @@ class RelationSource(Protocol):
         """No budget line carries any part of the cost item yet."""
         ...
 
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        """The cost item exists and this instance's organisation carries it out
+        itself (no other organisation is asked to)."""
+        ...
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        """The person is the responsible colleague of the cost item."""
+        ...
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        """The person may read one of the purchase invoices on the cost item:
+        in the line up to and including its approver, chosen to follow up its
+        rejection, or holding the authority to approve it."""
+        ...
+
     async def is_invited_signer(
         self,
         quote_id: UUID,
@@ -260,6 +279,10 @@ class InMemoryRelationSource:
     )
     # (person_id, invoice_id) -> the ground; absent means no authority.
     invoice_authorities: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
+    own_cost_items: set[UUID] = field(default_factory=set)
+    # Pairs of person_id, cost_item_id.
+    cost_item_responsibles: set[tuple[UUID, UUID]] = field(default_factory=set)
+    cost_item_invoice_readers: set[tuple[UUID, UUID]] = field(default_factory=set)
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
     # person_id -> the persons in each of his chains, from position 0 down.
@@ -307,6 +330,19 @@ class InMemoryRelationSource:
 
     async def cost_item_is_uncovered(self, cost_item_id: UUID) -> bool:
         return cost_item_id in self.uncovered_cost_items
+
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        return cost_item_id in self.own_cost_items
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return (person_id, cost_item_id) in self.cost_item_responsibles
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return (person_id, cost_item_id) in self.cost_item_invoice_readers
 
     async def is_invited_signer(
         self,

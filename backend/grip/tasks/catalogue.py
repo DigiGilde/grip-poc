@@ -262,10 +262,10 @@ VACANCY_PERSON_ROLES = frozenset(
     }
 )
 # The persons of an invoice: the responsible colleague of the cost item, the
-# approver derived today, and who follows up a rejection. Without such a
-# person the task is for the administratie.
+# approver derived today, who follows up a rejection, and who rejected it.
+# Without such a person the task is for the administratie.
 INVOICE_PERSON_ROLES = frozenset(
-    {"invoice:colleague", "invoice:approver", "invoice:follow_up"}
+    {"invoice:colleague", "invoice:approver", "invoice:follow_up", "invoice:rejector"}
 )
 # Roles that name a person of the case (``CaseSnapshot.people``).
 CASE_PERSON_ROLES = VACANCY_PERSON_ROLES | INVOICE_PERSON_ROLES

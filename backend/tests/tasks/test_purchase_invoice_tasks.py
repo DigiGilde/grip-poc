@@ -376,9 +376,28 @@ async def test_overrule_notice_for_colleague(db_session, org):
     assert set(await _open(db_session)) == {OVERRULED}
 
 
-async def test_lapsed_notice_when_sub_mandate_withdrawn(
-    db_session, create_person, mandates
-):
+async def test_overrule_notice_for_the_approver_who_rejected(db_session, org):
+    director, lead, clerk, admin = org
+    invoice = await _invoice(db_session, clerk, admin, 800_000)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    await purchase_invoices.reject(
+        db_session,
+        invoice,
+        reason="Te duur",
+        follow_up="administratie",
+        follow_up_person_id=None,
+        actor=lead,
+    )
+    await purchase_invoices.overrule(
+        db_session, invoice, argument="Zo afgesproken in het contract.", actor=director
+    )
+    await _evaluate(db_session, invoice)
+    (notice,) = await tasks(db_session, key=OVERRULED)
+    assert notice.assignee_person_id == lead.id
+    assert notice.assignee_person_id != clerk.id
+
+
+async def _sub_mandated_org(db_session, create_person):
     await _adopt(db_session)
     director = await _titled(db_session, create_person, "d@example.org", "directeur")
     head = await _titled(
@@ -407,6 +426,34 @@ async def test_lapsed_notice_when_sub_mandate_withdrawn(
         decision_reference="Besluit 2026/17 (voorbeeld)",
         consent=None,
         recorded_by=director,
+    )
+    return director, head, clerk, admin, granted
+
+
+async def test_no_lapsed_notice_once_the_first_approver_approved(
+    db_session, create_person, mandates
+):
+    director, head, clerk, admin, granted = await _sub_mandated_org(
+        db_session, create_person
+    )
+    invoice = await _invoice(db_session, clerk, admin, 800_000)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    await purchase_invoices.approve(db_session, invoice, actor=head)
+    await _evaluate(db_session, invoice)
+    await sub_mandates.record_withdrawal(
+        db_session, granted, on=clock.today(), by=director
+    )
+    service.clear_covers_cache()
+    await _evaluate(db_session, invoice)
+    assert set(await _open(db_session)) == {PAY}
+    assert await tasks(db_session, key=LAPSED) == []
+
+
+async def test_lapsed_notice_when_sub_mandate_withdrawn(
+    db_session, create_person, mandates
+):
+    director, head, clerk, admin, granted = await _sub_mandated_org(
+        db_session, create_person
     )
     invoice = await _invoice(db_session, clerk, admin, 800_000)
     await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
@@ -529,6 +576,72 @@ async def test_who_recorded_the_invoice_does_not_declare_it(
     assert item["needs_me"] is False
     assert item["blocked"].startswith(purchase_invoices.RECORDER_ON_APPROVAL_SIDE)
     assert str(task.id) not in str(await _mine(as_person(admin)))
+
+
+async def test_the_pay_separation_is_told_only_to_who_holds_the_role(
+    db_session, org, as_person, create_person
+):
+    director, _, clerk, admin = org
+    payer = await create_person(
+        "betaal@example.org", name="Voorbeeld Betaler", functions=["administratie"]
+    )
+    approving_admin = await create_person(
+        "aa@example.org", name="Voorbeeld Akkoord", functions=["administratie"]
+    )
+    invoice = await _invoice(db_session, clerk, admin, 1_200_000)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    await purchase_invoices.approve(db_session, invoice, actor=director)
+    # As if this holder of the function approved: she may not pay.
+    invoice.approved_by_id = approving_admin.id
+    await db_session.flush()
+    await _evaluate(db_session, invoice)
+    (task,) = await tasks(db_session, key=PAY)
+
+    async def told(person) -> dict:
+        response = await as_person(person).get(f"/api/tasks/{task.id}")
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    assert (await told(clerk)).get("blocked") is None
+    assert (await told(payer)).get("blocked") is None
+    assert (await told(payer))["needs_me"] is True
+    blocked = (await told(approving_admin)).get("blocked")
+    assert blocked is not None
+    assert blocked.startswith(purchase_invoices.APPROVER_PAYS)
+
+
+async def test_who_reads_an_invoice_reads_its_cost_item(
+    db_session, org, as_person, create_person
+):
+    director, lead, clerk, admin = org
+    outsider = await create_person("x@example.org", name="Voorbeeld Buitenstaander")
+    support = await create_person("mo@example.org", name="Voorbeeld Ondersteuning")
+    invoice = await _invoice(db_session, clerk, admin, 1_200_000)
+    path = f"/api/costs/{invoice.cost_item_id}"
+    for person in (clerk, lead, director, admin):
+        response = await as_person(person).get(path)
+        assert response.status_code == 200, (person.email, response.text)
+    for person in (outsider, support):
+        assert (await as_person(person).get(path)).status_code == 404, person.email
+    await purchase_invoices.reject(
+        db_session,
+        invoice,
+        reason="Niet geleverd",
+        follow_up="colleague",
+        follow_up_person_id=support.id,
+        actor=clerk,
+    )
+    await db_session.flush()
+    assert (await as_person(support).get(path)).status_code == 200
+    assert (await as_person(outsider).get(path)).status_code == 404
+    # Reading is not editing.
+    item = (await as_person(clerk).get(path)).json()
+    patched = await as_person(clerk).patch(
+        path,
+        json={"description": "Anders"},
+        headers={"If-Match": f'"{item["version"]}"'},
+    )
+    assert patched.status_code == 403, patched.text
 
 
 async def test_the_start_page_shows_each_invoice_as_its_own_case(

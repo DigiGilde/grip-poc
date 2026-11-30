@@ -11,6 +11,7 @@ from grip.access import (
     DataClass,
     InMemoryRelationSource,
     LocalDecider,
+    Resource,
     Subject,
     decide,
 )
@@ -129,6 +130,55 @@ async def test_the_colleague_chosen_to_follow_up_reads_class_b(world) -> None:
     assert "support" not in await world.who(Action.READ, data_class=B)
     for action in (Action.DECLARE_PERFORMANCE, Action.APPROVE_PURCHASE_INVOICE):
         assert "support" not in await world.who(action, resource)
+
+
+async def test_who_reads_a_cost_item_with_invoices() -> None:
+    own, external = uuid4(), uuid4()
+    colleague, approver, admin, nobody = uuid4(), uuid4(), uuid4(), uuid4()
+    relations = InMemoryRelationSource(
+        own_cost_items={own},
+        cost_item_responsibles={(colleague, own)},
+        cost_item_invoice_readers={(approver, own)},
+    )
+    decider = LocalDecider(relations)
+    subjects = {
+        "colleague": Subject.for_person(colleague),
+        "approver": Subject.for_person(approver),
+        "administratie": Subject.for_person(admin, {"administratie"}),
+        "nobody": Subject.for_person(nobody),
+    }
+
+    async def readers(resource) -> dict[str, str]:
+        found = {}
+        for name, subject in subjects.items():
+            decision = await decide(decider, subject, Action.READ, resource, B)
+            if decision.allowed:
+                found[name] = decision.reason
+        return found
+
+    assert await readers(Resource.cost_item(own)) == {
+        "colleague": "relation:responsible",
+        "approver": "relation:invoice_reader",
+        "administratie": "function:administratie",
+    }
+    # Not an own item, and no item at all: the administratie sees nothing more.
+    assert await readers(Resource.cost_item(external)) == {}
+    assert await readers(Resource.cost_item(uuid4())) == {}
+    for name, subject in subjects.items():
+        for resource in (Resource.cost_item(own), Resource.cost_item(None)):
+            assert not await decide(decider, subject, Action.EDIT, resource, B), name
+    for data_class in (DataClass.ASSIGNMENT_BASIC, DataClass.STAFFING):
+        assert await readers_of_class(decider, subjects, own, data_class) == set()
+
+
+async def readers_of_class(decider, subjects, item, data_class) -> set[str]:
+    return {
+        name
+        for name, subject in subjects.items()
+        if await decide(
+            decider, subject, Action.READ, Resource.cost_item(item), data_class
+        )
+    }
 
 
 @pytest.mark.parametrize("data_class", [c for c in DataClass if c is not B])

@@ -37,6 +37,7 @@ from grip.access.types import (
 BEHEERDER = "beheerder"
 PLANNER = "planner"
 LEZER = "lezer"
+ADMINISTRATIE = "administratie"
 AANVRAGER = "aanvrager"
 TEKENBEVOEGDE = "tekenbevoegde"
 HR = "hr"
@@ -576,6 +577,19 @@ class LocalDecider:
                 person_id, res.id
             ):
                 return allow("relation:manager")
+            # The purchase invoices on an own cost item: the administratie
+            # chooses the item when recording one, the responsible colleague
+            # and whoever reads one of its invoices reach the invoice there.
+            relations = self._relations
+            if res.id is not None:
+                if ADMINISTRATIE in functions and await relations.is_own_cost_item(
+                    res.id
+                ):
+                    return allow("function:administratie")
+                if await relations.is_cost_item_responsible(person_id, res.id):
+                    return allow("relation:responsible")
+                if await relations.reads_invoice_of_cost_item(person_id, res.id):
+                    return allow("relation:invoice_reader")
             # A cost item nothing covers yet is looking for a budget to carry
             # it: whoever owns or manages an assignment may read it, to let a
             # line of their own cover it. Without this an item the beheerder
