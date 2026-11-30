@@ -53,13 +53,12 @@ describe('Page', () => {
   it('puts the tabs in the head, with the title', () => {
     const { container } = renderApp(
       <Page
-        title="Begroting"
+        title="Opdrachten"
         kind="worksheet"
         tabs={{
-          label: 'Onderdelen van Alfa',
-          current: 'budget',
-          narrow: 'hide',
-          items: [{ key: 'budget', text: 'Begroting', href: '/a/begroting' }],
+          label: 'Weergaven van Opdrachten',
+          current: 'running',
+          items: [{ key: 'running', text: 'Lopend', href: '/opdrachten/lopend' }],
         }}
       >
         <div />
@@ -68,7 +67,7 @@ describe('Page', () => {
     const head = container.querySelector('[slot="header"]');
     expect(head?.querySelector('nldd-menu-bar')).toHaveAttribute(
       'accessible-label',
-      'Onderdelen van Alfa',
+      'Weergaven van Opdrachten',
     );
     expect(head?.querySelector('h1')).not.toBeNull();
   });

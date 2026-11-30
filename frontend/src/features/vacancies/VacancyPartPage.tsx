@@ -34,9 +34,9 @@ interface VacancyPartPageProps {
 }
 
 /**
- * One part of a vacancy as a page of its own: back to the vacancy, the name
- * of the part with the next step when it is done here, and on a wide screen
- * the bar to the other parts. The server decides which parts the reader has.
+ * One part of a vacancy as a page of its own: back to the vacancy, and the
+ * name of the part with the next step when it is done here. The other parts
+ * are rows on the landing. The server decides which parts the reader has.
  */
 export function VacancyPartPage({ part, kind, spacing, action, children }: VacancyPartPageProps) {
   const { vacancy, parts, tasksLink, step, instanceName } = useVacancyShell();
@@ -61,16 +61,6 @@ export function VacancyPartPage({ part, kind, spacing, action, children }: Vacan
       instanceName={instanceName}
       back={back}
       action={step ? <StepButton step={step} /> : action}
-      tabs={{
-        label: `Onderdelen van de vacature ${vacancy.function_title}`,
-        current: part,
-        narrow: 'hide',
-        items: parts.map((row) => ({
-          key: row.key,
-          text: row.label,
-          href: vacancyPartPath(vacancy.id, row.key),
-        })),
-      }}
     >
       <PrimaryTakenContext value={step !== null}>{children}</PrimaryTakenContext>
     </Page>

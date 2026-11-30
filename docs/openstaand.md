@@ -26,7 +26,7 @@ Beslissingen over wat grip moet doen.
 | Een heropende maand | Een maand die na het aanleveren is heropend wordt opnieuw volledig aangeleverd en vervangt het eerdere verzoek, ook als dat al gefactureerd was. Past dat, of moet het dan een verschil zijn? | ADR 0047, en de vraag aan de financiële administratie hieronder |
 | De definitie van investeerruimte | Er staan twee voorlopige lezingen, in geld en in tijd | [Begrippen](domein.md#begrippen) in domein |
 | Deeltijd | Iedereen telt als voltijds. Een factor per persoon ontbreekt | [Domein](domein.md) |
-| Het menu | De inrichting met vijf plekken en een smalle wisselbalk is gekozen en gebouwd, met Taken er sinds ADR 0059 weer bij. De aannames erachter zijn niet bij gebruikers getoetst | [ADR 0055](adr/0055-vijf-plekken-en-een-rustig-geopend-ding.md), en [gebruikers](#gebruikers) hieronder |
+| Het menu | De inrichting met vijf plekken is gekozen en gebouwd, met Taken er sinds ADR 0059 weer bij en sinds ADR 0068 zonder wisselbalk op een onderdeel. De aannames erachter zijn niet bij gebruikers getoetst | [ADR 0055](adr/0055-vijf-plekken-en-een-rustig-geopend-ding.md), en [gebruikers](#gebruikers) hieronder |
 | Een hoofd op Start | Een hoofd zonder rechten op personen of op het geld van alle opdrachten krijgt op Start geen bezetting en geen "Hoe staan we ervoor", en dus ook geen tegel die 0% zegt. Krijgt een hoofd de bezetting als totaal zonder namen, en de cijfers over alle opdrachten, of niet? | ADR 0055 |
 | De blokken van Start | Welk blok iemand krijgt volgt uit rechten en relaties: een planner Planning, een eigenaar of manager Mijn opdrachten, een leidinggevende Mijn mensen, wie het geld van alle opdrachten leest Hoe staan we ervoor. "Binnenkort" is deze maand en de drie maanden erna, het venster van Bezetting: daarbinnen waarschuwt Je werkt aan voor inzet die stopt, en telt Planning wie leeg valt, ook wie nu al geen inzet heeft. Kloppen de blokken per lezer, en is vier maanden de goede grens? | [Start](ontwerp.md#start) in het ontwerp van de schermen |
 | Vervullen zonder het recht om te wijzigen | De taak "Leg vast wie is aangenomen" is van de aanvrager, maar een aanvrager mag een vacature als zodanig niet wijzigen. Zonder dat recht staat de taak er zonder weg erheen en zonder rij Vervullen, tot iemand die het wel mag haar overneemt. Hoort de taak dan bij een ander, of mag de aanvrager de aanname vastleggen? | [Taken](taken.md), [toegang](toegang.md) |
@@ -179,7 +179,7 @@ Punten uit het bouwen van mandaten (ADR 0063 en 0065) en het onderzoek ernaar. Z
 
 Niemand die het werk doet heeft grip gebruikt. De inrichting met vijf plekken rust op persona's die zijn verzonnen en op frequenties die zijn afgeleid uit het domein en de taken ([ADR 0055](adr/0055-vijf-plekken-en-een-rustig-geopend-ding.md)). Vragen voor drie tot vijf mensen per rol:
 
-- Landt iemand vaker op een opdracht dan dat hij tussen haar onderdelen wisselt? Dat beslist of de wisselbalk nodig blijft.
+- Landt iemand vaker op een opdracht dan dat hij tussen haar onderdelen wisselt? Wisselt hij vaak, dan komt de wisselbalk misschien terug (ADR 0068).
 - Welke pagina opent iemand als eerste, en zegt Start dan genoeg?
 - Zoekt een planner het bord onder Mensen?
 - Vinden eigenaren en wie het geld leest het geld over opdrachten heen onder Geld, nu het niet meer op Start staat? Mist iemand de tabel per opdracht op Start?

@@ -12,7 +12,6 @@ export function vacancyViewTabs(current: VacancyView): PageTabs {
   return {
     label: 'Weergave van de vacatures',
     current,
-    narrow: 'bar',
     items: [
       { key: 'list', text: 'Alle vacatures', href: PATHS.vacancies },
       { key: 'published', text: 'Opengesteld', href: PATHS.vacancyPublished },

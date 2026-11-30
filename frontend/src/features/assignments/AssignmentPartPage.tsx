@@ -4,7 +4,7 @@ import { useInstance } from '@/layout/useInstance';
 import { Button } from '@/ui/Button';
 import { NoAccess, Page, type PageKind } from '@/ui/layout';
 import { PrimaryTakenContext } from '@/ui/primary';
-import { assignmentPartPath, assignmentPath, type AssignmentPartKey } from './paths';
+import { assignmentPath, type AssignmentPartKey } from './paths';
 import { stepOnPart, useAssignmentFrame, useAssignmentShell } from './shell';
 
 const TASKS_TITLE = 'Alle taken van deze opdracht';
@@ -19,8 +19,8 @@ interface AssignmentPartPageProps {
 
 /**
  * One part of an assignment as a page of its own: back to the assignment, the
- * part's name, the one button and on a wide screen the other parts. The server
- * says which parts the reader has; without a row there is no part.
+ * part's name and the one button. The other parts are rows on the landing. The
+ * server says which parts the reader has; without a row there is no part.
  */
 export function AssignmentPartPage({ part, kind, action, children }: AssignmentPartPageProps) {
   const assignment = useAssignmentShell();
@@ -65,16 +65,6 @@ export function AssignmentPartPage({ part, kind, action, children }: AssignmentP
           action
         )
       }
-      tabs={{
-        label: `Onderdelen van ${assignment.name}`,
-        current: part,
-        narrow: 'hide',
-        items: rows.map((row) => ({
-          key: row.key,
-          text: row.label,
-          href: assignmentPartPath(assignment.id, row.key),
-        })),
-      }}
     >
       <PrimaryTakenContext value={step !== null}>{children}</PrimaryTakenContext>
     </Page>

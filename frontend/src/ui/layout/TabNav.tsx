@@ -1,6 +1,5 @@
 /**
- * The tabs of one open thing (an assignment, a vacancy) or the views of a
- * list: each a page with its own address. They read as sides of the thing,
+ * The views of a list: each a page with its own address. They read as sides of the thing,
  * never as buttons: plain text on one line with a hairline under the row and
  * a line under the tab you are on. Nothing is filled; the only filled accent
  * on a page is its primary action. The bar stays a bar on every width; a row
@@ -20,23 +19,17 @@ export interface TabNavItem {
 }
 
 export interface TabNavProps {
-  /** Accessible name: "Onderdelen van <naam>". */
+  /** Accessible name, such as "Weergaven van Opdrachten". */
   label: string;
   items: readonly TabNavItem[];
   current: string;
-  /**
-   * What a narrow screen shows. 'hide' for the parts of a thing: switching
-   * between them goes through its landing. 'bar' for the views of a list.
-   */
-  narrow?: 'hide' | 'bar';
 }
 
-export function TabNav({ label, items, current, narrow = 'bar' }: TabNavProps) {
+export function TabNav({ label, items, current }: TabNavProps) {
   const ref = useRef<HTMLElement>(null);
   const isNarrow = useNarrow();
   useRouterLinks(ref);
 
-  if (isNarrow && narrow === 'hide') return null;
   // Each tab is a page with its own address, so this is navigation between
   // pages: links in a nav landmark, the current one marked `aria-current`.
   // The design system's menu bar draws exactly that, with a line under the

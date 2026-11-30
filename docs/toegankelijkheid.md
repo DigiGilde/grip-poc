@@ -65,7 +65,7 @@ Alles hieronder is gedaan met scripts die een echte browser bedienen met alleen 
 | Rijmenu | Openen met Enter, pijltjes, Escape | Focus op het eerste onderdeel, pijltjes lopen, Escape zet de focus terug. De knop heet "Meer acties voor" met de naam van de rij |
 | Menu op een smal scherm | Idem op 390 pixels | Werkt hetzelfde. De knop zegt waar je bent en hoeveel taken er zijn |
 | Teksteditor | Met Tab erin en eruit | Geen val: Tab verlaat de editor. Zie [de teksteditor](#de-teksteditor) |
-| Tweede navigatiebalk en tabs | Uitgelezen wat een schermlezer krijgt | Navigatie met een naam ("Pagina's van Team", "Onderdelen van" de opdracht), links, de huidige met `aria-current="page"`. Geen tabrollen |
+| Tweede navigatiebalk en tabs | Uitgelezen wat een schermlezer krijgt | Navigatie met een naam ("Pagina's van Team", "Weergave van de opdrachten"), links, de huidige met `aria-current="page"`. Geen tabrollen |
 | Verloop in stappen | Uitgelezen | Een lijst, elke stap met zijn toestand in woorden ("Akkoord, Afgerond", "Uitvoeren, Huidige stap"). Op een smal scherm een zin |
 | Tijdlijn en het bord Inzet | Uitgelezen en met pijltjes doorlopen | Een echte tabel: een kolomkop per maand, een rijkop per persoon, en in elke cel in woorden wat de balken tonen (totaal, vrij, per opdracht met rol en periode). Eén tabstop, pijltjes lopen de cellen af, Enter opent de maand |
 | Kerncijfers en dekkingsbalken | Uitgelezen | Kerncijfers als termen met waarden. Elke balk heeft een tekst met de bedragen en percentages, en ernaast een lijst met dezelfde waarden |

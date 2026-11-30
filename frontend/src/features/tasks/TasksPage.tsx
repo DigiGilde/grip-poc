@@ -217,7 +217,6 @@ export function TasksPage() {
         tabs={{
           label: 'Weergave van de taken',
           current: view,
-          narrow: 'bar',
           items: VIEW_TABS,
         }}
       >
