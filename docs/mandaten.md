@@ -41,6 +41,47 @@ Een ondermandaat dat in de Staatscourant staat, zoals het ondermandaatbesluit va
 
 Heeft de instantie ooit een versie vastgesteld, dan beslist het mandaat over een ontvangen offerte, met de handeling `offerte_aanvaarden` en het totaal van de offerte als bedrag. Een persoon aanvaardt als een van zijn ketens het bedrag dekt. Een bedrag gelijk aan het maximum is gedekt, een cent erboven niet. Een offerte kent nog geen soort verplichting, dus grip vraagt als `overig`; zegt de engine toch dat er een tweede handtekening nodig is, dan weigert grip, omdat samen tekenen nog niet bestaat. De reden van een toestemming is `mandate:<regeling>@<geldig-vanaf>`, en het [bewijs](bewijs.md#een-besluit-op-een-mandaat) noemt de keten. De regels voor toegang staan in [toegang](toegang.md).
 
+## Een inkoopfactuur goedkeuren
+
+Een inkoopfactuur volgt dezelfde ketens, met handeling `uitgave_doen` en de soort van de factuur (`ict` of `overig`). Het besluit staat in [ADR 0067](adr/0067-een-inkoopfactuur-volgt-de-lijn-en-het-mandaat.md), het ontwerp in de [spec](superpowers/specs/2026-11-29-inkoopfacturen-design.md).
+
+- **De prestatieverklaring** geeft de verantwoordelijke collega van de kostenpost. Daarna volgt het akkoord.
+- **De goedkeurder** is de laagste in de lijn van de collega (`manager_id`, de collega zelf eerst) van wie een keten het bedrag dekt. Wie daaronder staat ziet de factuur, maar tekent niet (optie B uit ADR 0065). Wie hoger staat en dekt, mag ook akkoord geven. Dekt het mandaat van de collega het bedrag zelf, dan is zijn prestatieverklaring ook het akkoord.
+- **Het bedrag** is het totaal van de factuur, inclusief btw, zoals in het besluit; het mandaat geldt per factuur. Grip controleert niet of een verplichting over meer facturen is verdeeld.
+- **Geen akkoord.** Dekt niemand in de lijn het bedrag, dan blijft de factuur staan met de reden "boven het mandaat van de organisatie" en krijgt de administratie een taak. Vraagt het besluit een tweede handtekening, dan blijft ze staan tot samen tekenen bestaat. Kan de engine niet antwoorden, dan is er geen goedkeurder en zegt de taak dat.
+- **Bewijs.** Het feit `inkoopfactuur_goedgekeurd` legt de keten vast zoals het bewijs van een aanvaarde offerte: de functies, de data, het kenmerk van elk ondermandaat en de regeling met haar versie. De grondslag is `line`, `temporary_sub_mandate`, `decree` of `absence`.
+- **Overrulen.** Een goedkeurder strikt hoger in de lijn dan wie afkeurde, met dekkend mandaat, overrult de afkeuring met een verplichte argumentatie. De afkeurder krijgt een taak om het te lezen.
+- **Vervalt een ondermandaat** terwijl een factuur wacht, dan is de volgende in de lijn de goedkeurder; hij krijgt de taak en een taak om te lezen dat het mandaat van zijn voorganger is vervallen.
+
+## Vervanging uit het besluit
+
+Bij afwezigheid kiest grip wie de taak krijgt, in deze volgorde: de ontvanger van een geldig tijdelijk ondermandaat van de afwezige (bij meer, die met het laagste dekkende maximum, en de anderen mogen ook akkoord geven), dan de vervanger volgens het besluit, dan de volgende in de lijn.
+
+Het besluit zegt wie vervangt. De regelingen hebben daarvoor twee uitvoer: `vervangende_functies` (per functie en organisatieonderdeel, op volgorde, met het artikel) en `vervangende_functies_in_besluit` (de titels die een besluit als vervanger noemt). De bronnen zijn het Mandaatbesluit BZK 2025 (BWBR0051453, art. 3.6, 4.7, 5.10, 6.7 en 7.10) en het Besluit mandaat, volmacht en machtiging EZK 2026 (BWBR0052019, art. 16). De engine rekent; grip zoekt de persoon, en doet dat strikt:
+
+- een vervanger volgens het besluit is verbonden aan de afwezige: een directe medewerker, iemand met dezelfde leidinggevende of de leidinggevende van de afwezige. Is er niet precies één, dan is er geen vervanger;
+- hij oefent de taken van de afwezige uit met diens ketens en bedrag, en het feit noemt dat hij vervangt, en volgens welk artikel;
+- een vervanger geeft nooit ondermandaat, ook niet als het besluit (EZK art. 16 lid 1 en 2) het de plaatsvervangend SG zou toestaan;
+- een titel die een besluit als vervanger noemt, legt alleen de eigenaar van de organisatie vast, omdat ze de bevoegdheid van de afwezige geeft;
+- kan de engine niet antwoorden, dan is er geen vervanger.
+
+Grip leest het besluit op deze punten smal. Ze liggen bij de opdrachtgever in [wat op iemand wacht](openstaand.md#de-opdrachtgever-van-grip):
+
+1. BZK art. 5.10 heette in eerdere versies 5.9; de versie van 23 februari 2026 (Stcrt. 2026, 24207) heeft het als 5.10.
+2. BZK art. 3.6, tweede zin (een directeur-generaal naar aanstelling) en EZK art. 16 lid 1 en 2, tweede zin (een directeur-generaal die de SG aanwijst): grip kan niet weten wie, dus alleen de eerste vervanger staat erin.
+3. BZK art. 4.7 noemt de clusterdirecteur Mensen en Middelen of Bestuursondersteuning zonder voorkeur; grip volgt de volgorde van de tekst. Lid 1 tweede zin en lid 2 (andere regelingen) staan er niet in.
+4. BZK art. 6.7 lid 4 en 7.10 lid 4 (een aangewezen functionaris bij een agentschap) staan er niet in.
+5. BZK art. 7.10 geldt alleen voor de functie directeur, niet voor een clusterdirecteur, de directeur SSO-CN of de directeur RBL.
+6. EZK art. 16 lid 3 ("hun plaatsvervanger") is gelezen als "plaatsvervangend" met de titel, per titel van artikel 1 onder d. Lid 4 geeft de directeur FEZ geen vervanger: zijn vervanger werkt bij KGG of hangt af van of de zaak de begroting raakt.
+7. Een functie in de volgorde die niemand heeft, stopt het zoeken: grip ziet geen verschil tussen een lege functie en een houder die het niet kent. De leidinggevende van een directeur vervangt dus alleen als er een plaatsvervangend directeur is die ook afwezig is. Van meer houders van één functie gaat de langstzittende voor.
+8. De verbinding met de afwezige: een directe medewerker, iemand met dezelfde leidinggevende, of de leidinggevende zelf (nodig voor de SG die een DG of AD vervangt, BZK art. 5.10 en 6.7, en de SG die de pSG vervangt, EZK art. 16 lid 2).
+9. De vervanger uit de afwezigheid die zelf een dekkende keten heeft, mag akkoord geven in de lijn van de afwezige (grondslag `absence`).
+10. De verklaring bij een offerte noemt de afwezige met zijn id (`vervangt`), niet met zijn naam.
+
+## Een tijdelijk ondermandaat
+
+Wie zijn mandaat voor een afwezigheid wil verdelen, geeft een ondermandaat met een einddatum (`effective_until`): per collega een maximum, het organisatieonderdeel en de periode. Zo kan collega A tot € 25.000 akkoord geven en collega B tot het volle bedrag. Bij het vastleggen van de afwezigheid biedt het scherm dat aan, voor dezelfde periode. Het is het gewone ondermandaat uit stap 1: of de afwezige mag doorgeven zegt de engine, en de einddatum mag niet voor de ingangsdatum liggen. Na de periode geldt het niet meer en gaat het werk terug naar de afwezige.
+
 ## De bronnen
 
 | Bron | Vindplaats | Wat grip ervan gebruikt |
@@ -147,8 +188,7 @@ Bij BZK staan ook Pieter Plaatsvervanger (plaatsvervangend secretaris-generaal, 
 
 ## Wat nog niet kan
 
-- **Inkoopfacturen** (stap 2): opvoeren, de prestatieverklaring, akkoord via de keten, afkeuren met een vervolgactie en overrulen.
-- **Samen tekenen** (stap 3): de engine rekent de gezamenlijke bevoegdheid uit, maar grip vraagt nog geen tweede handtekening. Een offerte die er een nodig heeft, weigert grip (`mandate_joint_required`). Te zien is het alleen in Proberen en in de scenario's.
+- **Samen tekenen** (stap 3): ook een inkoopfactuur die een tweede handtekening vraagt blijft staan met die reden. De engine rekent de gezamenlijke bevoegdheid uit, maar grip vraagt nog geen tweede handtekening. Een offerte die er een nodig heeft, weigert grip (`mandate_joint_required`). Te zien is het alleen in Proberen en in de scenario's.
 - **Een offerte uitgeven binnen het mandaat** (stap 4).
 - **De personele en overige bevoegdheden** uit het besluit, zoals mensen aannemen. Ze staan als tekst in de regeling (optie A, in [wat op iemand wacht](openstaand.md)).
 - **Vaststellen door een persoon** met het juiste mandaat. Nu doet het platform dat.

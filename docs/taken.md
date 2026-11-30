@@ -4,7 +4,7 @@ Dit document beschrijft de takenlaag van grip: welke feiten er zijn, welk plan w
 
 ## In het kort
 
-- Een **zaak** is een opdracht of een vacature, of de instantie zelf voor het werk van haar beheerder.
+- Een **zaak** is een opdracht, een vacature of een inkoopfactuur, of de instantie zelf voor het werk van haar beheerder.
 - Een **feit** is iets wat grip over een zaak weet uit de eigen gegevens.
 - Een **taak** ontstaat als haar voorwaarden gelden en sluit als haar feit geldt.
 - Het **plan** is de lijst sjablonen waaruit taken ontstaan.
@@ -57,6 +57,11 @@ Een sjabloon noemt een rol. Bij het lezen bepaalt grip wie die rol heeft.
 | `planner`, `beheerder`, `tekenbevoegde`, `aanvrager`, `offertegoedkeurder` | Iedereen met dat recht in grip |
 | `maker` | Wie om goedkeuring van de offerte vroeg; anders de eigenaar van de opdracht |
 | `requester` | De aanvrager van de vacature |
+| `administratie` | Iedereen met het recht Administratie |
+| `invoice:colleague` | De verantwoordelijke collega van de kostenpost van de factuur |
+| `invoice:approver` | De goedkeurder van de factuur: de laagste in de lijn van de collega wiens mandaat het bedrag dekt, of bij afwezigheid wie [taken bij afwezigheid](#taken-bij-afwezigheid) noemt |
+| `invoice:follow_up` | Wie bij het afkeuren is gekozen voor het vervolg: de administratie, een collega of de afkeurder zelf |
+| `invoice:rejector` | Wie afkeurde, voor het bericht dat de afkeuring is overruled |
 | `decision:hr_advice`, `decision:control_advice`, `decision:approval` | Wie op de vacature voor dat advies of akkoord is genoemd; voor het akkoord anders degene aan wie de aanvraag is gericht. Heeft die persoon geen account, dan is de taak van de aanvrager en staat ze op "wacht op een ander". |
 
 Bij advies en akkoord hangt wat de aanvrager leest af van wie er is genoemd:
@@ -92,6 +97,8 @@ Een sjabloon is voor de zaak als geheel, of herhaalt zich per onderwerp.
 | `month_to_close` | Verstreken maand met inzet die nog niet is afgesloten |
 | `closed_month` | Afgesloten maand |
 | `billing_period` | Factuurperiode van de opdracht waarin een maand is afgesloten: een maand of een kalenderkwartaal |
+| `overrule_notice` | Overrulen van een afkeuring, om te lezen |
+| `lapsed_notice` | Een factuur waarvan het mandaat van de eerste goedkeurder is vervallen, om te lezen |
 | `peer` | Andere instantie waaraan berichten niet aankomen; alleen bij de zaak van de instantie zelf |
 
 ### Feiten over een opdracht
@@ -168,7 +175,7 @@ De takenlaag luistert naar alle bestaande domeingebeurtenissen en doet bij elk h
 
 ## Het meegeleverde plan
 
-Versie 2026.6, in `backend/grip/data/tasks/plan.json`; 35 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
+Versie 2026.6, in `backend/grip/data/tasks/plan.json`; 42 sjablonen. De titels hieronder zijn die voor wie het werk doet, uit `guidance.json`.
 
 ### Opdracht
 
@@ -223,6 +230,22 @@ Een verzoek om goedkeuring bestaat alleen als de instantie interne goedkeuring v
 
 De taken voor het aanvraagformulier ontstaan alleen als de instantie een formulier in gebruik heeft. "Stel de nieuwe collega voor aan Wies" en "Vraag een account en e-mailadres aan" sluiten door hun feit en zijn ook af te vinken, omdat het werk buiten grip gebeurt. Een taak die iemand zelf toevoegt, sluit alleen met de hand.
 
+### Inkoopfactuur
+
+Een inkoopfactuur is een eigen soort zaak (`purchase_invoice`) met één spoor, Factuur. Ze heeft geen pagina: de taken linken naar de factuur op haar kostenpost (`/geld/kosten/{id}?factuur={id}`). De zaak is klaar als de factuur betaald, ingetrokken of vervangen is. De zaken van deze soort zijn nieuw, dus het plan kreeg er geen nieuwe versie voor.
+
+| Spoor | Taak | Sluit door | Voor | Termijn |
+|---|---|---|---|---|
+| Factuur | Verklaar de prestatie op de factuur | Feit: de prestatie is verklaard | De verantwoordelijke collega | |
+| Factuur | Geef akkoord op de factuur | Feit: de factuur is goedgekeurd | De goedkeurder | |
+| Factuur | Zoek uit wie beslist over de factuur | Feit: er is een goedkeurder | De administratie | |
+| Factuur | Handel de afgekeurde factuur af | Feit: de afkeuring is afgehandeld | De gekozen vervolgpersoon | |
+| Factuur | Zet de factuur op betaald | Feit: de factuur is betaald | De administratie | |
+| Factuur | Lees waarom de afkeuring is overruled | Niets: een taak om te lezen | Wie afkeurde | |
+| Factuur | Lees dat het mandaat is vervallen | Niets: een taak om te lezen | De nieuwe goedkeurder | |
+
+De taak voor het akkoord ontstaat zodra er een goedkeurder is en de prestatie verklaard is, of eerder als de administratie het akkoord vraagt. Dekt het mandaat van de collega het bedrag zelf, dan is zijn prestatieverklaring ook het akkoord en is er één taak. Wie de factuur opvoerde of betaald zet, krijgt geen taak voor de prestatieverklaring en het akkoord (functiescheiding). De goedkeurder wordt bij het lezen afgeleid uit de lijn en het mandaat (zie [mandaten](mandaten.md#een-inkoopfactuur-goedkeuren)); wijzigt de collega van de kostenpost, dan gaan de open taken mee.
+
 ### De instantie zelf
 
 | Spoor | Taak | Sluit door | Voor | Termijn |
@@ -255,13 +278,23 @@ Een sjabloon in het plan krijgt een vermelding met dezelfde sleutel in `backend/
 
 In een zin kunnen staan: `{opdracht}`, `{opdrachtgever}`, `{functie}`, `{aanvrager}`, `{ingediend_op}`, `{wie}`, `{kenmerk}`, `{maand}`, `{periode}`, `{rol}`, `{tekst}`, `{gevraagd_door}`, `{gevraagd_op}`, en voor een koppeling `{koppeling}`, `{sinds}`, `{berichten}`, `{reden}` en `{pogingen}`. Een nieuwe naam of een nieuwe stand komt erbij in `backend/grip/tasks/telling.py`.
 
+## Taken bij afwezigheid
+
+Legt iemand zijn afwezigheid vast met een vervanger, dan gaan in die periode de taken van bedrijfsvoering naar de vervanger, ook een taak die er al lag. De taak noemt dat hij vervangt. Het zijn:
+
+- alle taken van een inkoopfactuur;
+- bij een opdracht: het beoordelen van een ontvangen offerte, het afsluiten van een maand, het aanleveren en vastleggen van een factuurperiode en de naverrekening;
+- bij een vacature: het advies en het akkoord waarvoor de afwezige is genoemd.
+
+Andere taken, zoals een tekst nakijken of een rol bezetten, blijven bij de afwezige. De vervanger doet de taak in plaats van de afwezige; voor de rest krijgt hij geen rechten. Het akkoord op een factuur gaat niet naar de vervanger als zodanig maar volgens de volgorde in [vervanging uit het besluit](mandaten.md#vervanging-uit-het-besluit): een ontvanger van een tijdelijk ondermandaat, dan de vervanger volgens het besluit, dan de lijn. Een afwezigheid leg je vast onder Afwezigheid op de pagina van de persoon; de persoon zelf of zijn leidinggevende doet dat, en kiest de vervanger uit de actieve interne collega's die de server aanbiedt.
+
 ## Zaakgericht werken
 
 Grip gebruikt de woorden van zaakgericht werken en niet de componenten. Er is geen zakenregister en geen catalogus buiten grip.
 
 | Zaakgericht werken | In grip |
 |---|---|
-| Zaak | Een opdracht of een vacature, en de instantie zelf voor het werk van haar beheerder |
+| Zaak | Een opdracht, een vacature of een inkoopfactuur, en de instantie zelf voor het werk van haar beheerder |
 | Zaaktype | De soort zaak met haar deel van het plan, in een versie |
 | Statustype en status | De feiten van de zaak; de stand per spoor is de leesbare vorm |
 | Deelzaak | Een vacature die bij een begrotingsregel van een opdracht hoort |
