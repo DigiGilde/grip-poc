@@ -90,6 +90,10 @@ class RelationSource(Protocol):
         """There is an invitation to sign this quote for this identity."""
         ...
 
+    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
+        """The persons who are absent today and whom this person replaces."""
+        ...
+
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         """This instance is the client (opdrachtgever) of the assignment."""
         ...
@@ -279,6 +283,8 @@ class InMemoryRelationSource:
     )
     # (person_id, invoice_id) -> the ground; absent means no authority.
     invoice_authorities: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
+    # substitute_id -> the persons absent today whom he replaces.
+    substituting: dict[UUID, frozenset[UUID]] = field(default_factory=dict)
     own_cost_items: set[UUID] = field(default_factory=set)
     # Pairs of person_id, cost_item_id.
     cost_item_responsibles: set[tuple[UUID, UUID]] = field(default_factory=set)
@@ -361,6 +367,9 @@ class InMemoryRelationSource:
             if person_id is not None and inv_person == person_id:
                 return True
         return False
+
+    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
+        return self.substituting.get(person_id, frozenset())
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments
