@@ -984,6 +984,15 @@ articles:
         directeur_generaal: directeur-generaal
         algemeen_directeur: algemeen directeur
         directeur: directeur
+        # Every function 3.6, 4.7, 5.10, 6.7 and this article name as a substitute.
+        functies_die_vervangen:
+          - plaatsvervangend secretaris-generaal
+          - clusterdirecteur mensen & middelen
+          - clusterdirecteur bestuursondersteuning
+          - plaatsvervangend directeur-generaal
+          - secretaris-generaal
+          - plaatsvervangend algemeen directeur
+          - plaatsvervangend directeur
       execution:
         parameters:
           - name: functie
@@ -1026,9 +1035,16 @@ articles:
             type: string
             nullable: true
             description: Het artikel dat de vervanging regelt; leeg zonder vervanger.
+          - name: vervangende_functies_in_besluit
+            type: array
+            description: >-
+              Elke functie die dit besluit als vervanger noemt. Wie zo'n functie krijgt,
+              oefent bij afwezigheid het mandaat van een ander uit.
         actions:
           - output: vervangers_directeur
             value: $vervangers
+          - output: vervangende_functies_in_besluit
+            value: $functies_die_vervangen
           # Chapters 3 to 7 each name who replaces their functionary (3.6, 4.7, 5.10,
           # 6.7, 7.10); which applies to a function is answered here, after the last.
           - output: vervangende_functies

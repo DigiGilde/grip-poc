@@ -606,6 +606,23 @@ def test_without_the_other_regulations_the_engine_refuses():
         )
 
 
+def test_every_substitute_title_of_article_16_is_listed():
+    *_, (_, july) = _documents(EZK)
+    listed = _definition(july, "16", "functies_die_vervangen")
+    deputies = {
+        r["plaatsvervanger"] for r in _definition(july, "16", "plaatsvervangers")
+    }
+    assert (
+        set(listed)
+        == {
+            "secretaris-generaal",
+            "plaatsvervangend secretaris-generaal",
+        }
+        | deputies
+    )
+    assert len(listed) == len(set(listed))
+
+
 @pytest.mark.needs_regelrecht
 @pytest.mark.parametrize(
     ("functie", "part", "functions", "article", "sub_mandate"),
@@ -646,6 +663,14 @@ def test_substitution_from_article_16(functie, part, functions, article, sub_man
         "vervanger_mag_ondermandaat_verlenen",
     ]
     out = ask(LATER, functie=functie, organisatieonderdeel=part, outputs=names)
+    if functions:
+        listed = ask(
+            LATER,
+            functie="",
+            organisatieonderdeel=part,
+            outputs=["vervangende_functies_in_besluit"],
+        )["vervangende_functies_in_besluit"]
+        assert set(functions) <= set(listed)
     assert {name: out[name] for name in names} == {
         "vervangende_functies": functions,
         "vervangingsartikel": article,

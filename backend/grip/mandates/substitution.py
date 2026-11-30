@@ -16,8 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.mandates import service
 from grip.mandates.approval import SPEND, Approver, Authority
-from grip.mandates.chain import normalised
-from grip.mandates.service import LawsInForce, MandateOutcome
+from grip.mandates.service import MandateOutcome
 from grip.mandates.sub_mandates import is_temporary
 from grip.models.person import Person
 from grip.models.sub_mandate import SubMandate
@@ -29,44 +28,6 @@ logger = logging.getLogger(__name__)
 
 # In the decree's order not a function but a relation: the absent's manager.
 MANAGER = "leidinggevende"
-SUBSTITUTION_OUTPUTS = ["vervangende_functies", "vervangingsartikel"]
-
-
-async def _in_the_decree(
-    laws: LawsInForce, title: str, part: str, day: date
-) -> tuple[tuple[str, ...], str | None]:
-    """Who replaces the function in the part, in order, and the article.
-
-    Raises when the engine cannot say.
-    """
-    params: dict[str, object] = {
-        "functie": normalised(title),
-        "organisatieonderdeel": normalised(part),
-    }
-    key = (
-        "substitutes",
-        laws.key,
-        params["functie"],
-        params["organisatieonderdeel"],
-        day,
-    )
-    remembered = service._REMEMBERED.get(key)
-    if remembered is not None:
-        return remembered  # type: ignore[no-any-return]
-    evaluation = await service._ask(laws, SUBSTITUTION_OUTPUTS, params, day)
-    functions = evaluation.outputs["vervangende_functies"]
-    article = evaluation.outputs["vervangingsartikel"]
-    if not isinstance(functions, list) or not all(
-        isinstance(f, str) for f in functions
-    ):
-        raise ValueError("vervangende_functies is not a list of functions")
-    if article is not None and not isinstance(article, str):
-        raise ValueError("vervangingsartikel is not an article")
-    if functions and not article:
-        raise ValueError("a substitute without an article")
-    answer = (tuple(normalised(f) for f in functions), article)
-    service._REMEMBERED.put(key, answer)
-    return answer
 
 
 async def _present(session: AsyncSession, person_id: UUID, day: date) -> bool:
@@ -83,35 +44,52 @@ async def decree_substitute(
 ) -> tuple[UUID, str] | None:
     """Who replaces the absent person under the decree on the day, and the article.
 
-    The first in the decree's order who is active and not away; the next only
-    when every holder before is away. A function nobody holds stops the
-    search: grip cannot tell a vacancy from a holder it does not know. Raises
-    when the engine cannot say.
+    Per function in the decree's order the one holder tied to the absent: a
+    direct report, someone with the same manager, or his manager. The next
+    function only when that holder is away. A function without exactly one
+    such holder stops the search: grip cannot tell which deputy is his, nor a
+    vacancy from a holder it does not know. Raises when the engine cannot say.
     """
     held = await function_titles.held_on(session, absent_id, day)
-    if held is None:
+    absent = await session.get(Person, absent_id)
+    if held is None or absent is None:
         return None
     laws = await service.laws_in_force(session, day)
     if laws is None:
         return None
     part = await service.organisation_part(session)
-    functions, article = await _in_the_decree(laws, held.title, part, day)
+    functions, article = await service.substitutes_in_decree(
+        laws, held.title, part, day
+    )
     if not functions or article is None:
         return None
-    absent = await session.get(Person, absent_id)
     titles = FunctionTitleRepository(session)
     for function in functions:
         if function == MANAGER:
-            found = [absent.manager_id] if absent and absent.manager_id else []
+            candidate = absent.manager_id
         else:
-            found = await titles.holders_of(function, day)
-        candidates = [person_id for person_id in found if person_id != absent_id]
-        if not candidates:
+            tied = [
+                person_id
+                for person_id in await titles.holders_of(function, day)
+                if person_id != absent_id and await _tied(session, person_id, absent)
+            ]
+            candidate = tied[0] if len(tied) == 1 else None
+        if candidate is None:
             return None
-        for candidate in candidates:
-            if await _present(session, candidate, day):
-                return candidate, article
+        if await _present(session, candidate, day):
+            return candidate, article
     return None
+
+
+async def _tied(session: AsyncSession, person_id: UUID, absent: Person) -> bool:
+    person = await session.get(Person, person_id)
+    if person is None:
+        return False
+    return (
+        person.manager_id == absent.id
+        or person.id == absent.manager_id
+        or (absent.manager_id is not None and person.manager_id == absent.manager_id)
+    )
 
 
 async def temporary_receivers(
@@ -135,7 +113,7 @@ async def stands_in_by_decree(
     for absent_id in await absences.away_on(session, day):
         try:
             found = await decree_substitute(session, absent_id, day)
-        except service._UNAVAILABLE:
+        except service.UNAVAILABLE_ERRORS:
             logger.warning("decree substitution failed closed", exc_info=True)
             continue
         if found is not None and found[0] == person_id:
@@ -194,7 +172,7 @@ async def authority_for(
             continue
         try:
             found = await decree_substitute(session, absent_id, day)
-        except service._UNAVAILABLE:
+        except service.UNAVAILABLE_ERRORS:
             logger.warning("decree substitution failed closed", exc_info=True)
             continue
         if found is None or found[0] != person_id:
@@ -243,7 +221,7 @@ async def stand_in(
         return Approver(receiver, found, "covered")
     try:
         substitute = await decree_substitute(session, absent_id, day)
-    except service._UNAVAILABLE:
+    except service.UNAVAILABLE_ERRORS:
         logger.warning("decree substitution failed closed", exc_info=True)
         return Approver(None, None, "unavailable")
     if substitute is not None:

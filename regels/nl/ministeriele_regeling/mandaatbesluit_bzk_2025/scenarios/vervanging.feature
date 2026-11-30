@@ -56,3 +56,10 @@ Feature: Vervanging bij afwezigheid
     When I evaluate outputs "vervangende_functies,vervangingsartikel" of "mandaatbesluit_bzk_2025"
     Then output "vervangende_functies" equals '[]'
     And output "vervangingsartikel" is absent
+
+  Scenario: Elke functie die het besluit als vervanger noemt
+    # Wie zo'n functie krijgt, oefent het mandaat van een afwezige uit: alleen de
+    # eigenaar van de organisatie legt haar vast.
+    Given parameter "functie" is "teamleider"
+    When I evaluate outputs "vervangende_functies_in_besluit" of "mandaatbesluit_bzk_2025"
+    Then output "vervangende_functies_in_besluit" equals '["plaatsvervangend secretaris-generaal", "clusterdirecteur mensen & middelen", "clusterdirecteur bestuursondersteuning", "plaatsvervangend directeur-generaal", "secretaris-generaal", "plaatsvervangend algemeen directeur", "plaatsvervangend directeur"]'
