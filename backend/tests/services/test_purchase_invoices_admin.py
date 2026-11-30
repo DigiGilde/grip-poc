@@ -73,6 +73,34 @@ async def test_record_writes_row_fact_and_document(db_session, create_person):
     assert [d.filename for d in docs[invoice.id]] == ["factuur.pdf"]
 
 
+async def test_stored_events_hold_no_supplier_number_or_reason(
+    db_session, create_person
+):
+    admin, _, item = await _setup(db_session, create_person)
+    invoice = await _record(db_session, item, admin, invoice_number="LB-77-0412")
+    await purchase_invoices.withdraw(
+        db_session, invoice, reason="Dubbel opgevoerd", actor=admin
+    )
+    stored = {
+        event.type: event
+        for event in await db_session.scalars(
+            select(StreamEvent).where(
+                StreamEvent.type.in_(
+                    ("purchase_invoice.recorded", "purchase_invoice.withdrawn")
+                )
+            )
+        )
+    }
+    assert set(stored) == {"purchase_invoice.recorded", "purchase_invoice.withdrawn"}
+    for event in stored.values():
+        payload = event.payload or {}
+        assert payload["purchase_invoice_id"] == str(invoice.id)
+        assert not {"supplier", "invoice_number", "reason"} & set(payload)
+        text = str(payload) + str(event.new_value or {}) + str(event.old_value or {})
+        for typed in ("Leverancier BV", "LB-77-0412", "Dubbel opgevoerd"):
+            assert typed not in text
+
+
 async def test_record_needs_responsible(db_session, create_person):
     admin = await create_person("admin@example.org", name="Ada Administratie")
     item = await costs.create_cost_item(db_session, description="Hosting", actor=admin)

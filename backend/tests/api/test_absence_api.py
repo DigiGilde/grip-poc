@@ -184,9 +184,11 @@ async def test_colleague_gets_the_substitutes_for_his_own_absence(
 
 
 async def test_stranger_gets_no_substitutes(client, team, as_person):
-    _boss, mine, cover, stranger, _beheerder = team
+    boss, mine, cover, stranger, beheerder = team
     for asker in (stranger, cover):
         as_person(asker)
         resp = await client.get(f"/api/people/{mine.id}/absence-substitutes")
         assert resp.status_code == 403
-        assert "Olaf" not in resp.text
+        assert "items" not in resp.json()
+        for colleague in (boss, mine, cover, stranger, beheerder):
+            assert colleague.name not in resp.text

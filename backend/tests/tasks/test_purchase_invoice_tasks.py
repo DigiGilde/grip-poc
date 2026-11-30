@@ -636,6 +636,61 @@ async def test_the_pay_separation_is_told_only_to_who_holds_the_role(
     assert blocked.startswith(purchase_invoices.APPROVER_PAYS)
 
 
+async def test_who_declared_or_approved_has_no_pay_task(
+    db_session, org, as_person, create_person
+):
+    director, lead, _, admin = org
+    declarer = await create_person(
+        "ad@example.org",
+        name="Voorbeeld Administratie Verklaart",
+        functions=["administratie"],
+        manager_id=lead.id,
+    )
+    approver = await create_person(
+        "ak@example.org",
+        name="Voorbeeld Administratie Keurt Goed",
+        functions=["administratie"],
+        manager_id=director.id,
+    )
+    await function_titles.record(
+        db_session,
+        approver.id,
+        "teamleider",
+        clock.today() - timedelta(days=30),
+        None,
+        actor=approver,
+    )
+    clerk = await create_person(
+        "c2@example.org", name="Voorbeeld Collega Twee", manager_id=approver.id
+    )
+    declared = await _invoice(db_session, declarer, admin, 100_000)
+    await purchase_invoices.declare_performance(db_session, declared, actor=declarer)
+    await purchase_invoices.approve(db_session, declared, actor=lead)
+    approved = await _invoice(db_session, clerk, admin, 100_000, invoice_number="2")
+    await purchase_invoices.declare_performance(db_session, approved, actor=clerk)
+    await purchase_invoices.approve(db_session, approved, actor=approver)
+    assert (declared.status, approved.status) == ("approved", "approved")
+    await engine.evaluate_purchase_invoices(db_session, {declared.id, approved.id})
+    pay = {
+        task.subject_id: task
+        for task in await tasks(db_session, key=PAY)
+        if task.is_open
+    }
+    assert set(pay) == {str(declared.id), str(approved.id)}
+
+    async def mine(person) -> set[str]:
+        return {item["id"] for item in await _mine(as_person(person))}
+
+    assert {str(task.id) for task in pay.values()} <= await mine(admin)
+    assert str(pay[str(declared.id)].id) not in await mine(declarer)
+    assert str(pay[str(approved.id)].id) not in await mine(approver)
+    for person, invoice in ((declarer, declared), (approver, approved)):
+        response = await as_person(person).get(f"/api/tasks/{pay[str(invoice.id)].id}")
+        assert response.status_code == 200, response.text
+        assert response.json()["needs_me"] is False
+        assert response.json()["blocked"].startswith(purchase_invoices.APPROVER_PAYS)
+
+
 async def test_who_reads_an_invoice_reads_its_cost_item(
     db_session, org, as_person, create_person
 ):
