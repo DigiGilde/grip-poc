@@ -26,7 +26,7 @@ from grip.mandates.chain import named_link
 from grip.models.person import Person
 from grip.models.purchase_invoice import FOLLOW_UPS, OBLIGATION_KINDS, PurchaseInvoice
 from grip.repositories.purchase_invoice import PurchaseInvoiceRepository
-from grip.services import absences, costs, events
+from grip.services import absences, costs, events, internal_judges
 from grip.services.errors import DomainValidationError, NotFoundError
 from grip.services.stored_documents import PURCHASE_INVOICE, store_document
 
@@ -520,6 +520,12 @@ async def approve(
     await events.emit(
         session, events.PURCHASE_INVOICE_APPROVED, _payload(invoice, actor)
     )
+
+
+async def follow_up_options(session: AsyncSession) -> list[tuple[UUID, str]]:
+    """Who can pick up a rejected invoice: an active colleague with an account
+    who is not in grip for a client-side right only."""
+    return await internal_judges.judge_options(session)
 
 
 async def reject(

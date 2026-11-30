@@ -227,6 +227,18 @@ async def of_person(session: AsyncSession, person_id: UUID) -> list[Absence]:
     return await AbsenceRepository(session).of_person(person_id)
 
 
+async def substitute_options(
+    session: AsyncSession, person_id: UUID
+) -> list[tuple[UUID, str]]:
+    """Who can substitute for the person: an active colleague with an account
+    who is not in grip for a client-side right only, not the person himself."""
+    return [
+        (option_id, name)
+        for option_id, name in await internal_judges.judge_options(session)
+        if option_id != person_id
+    ]
+
+
 async def absent_on(
     session: AsyncSession, person_id: UUID, day: date
 ) -> Absence | None:

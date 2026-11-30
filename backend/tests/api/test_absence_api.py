@@ -157,3 +157,36 @@ async def test_cancelled_absence_is_hidden_from_the_substitute(client, team, as_
     as_person(cover)
     resp = await client.get(f"/api/people/{mine.id}/absences")
     assert resp.status_code == 403
+
+
+async def test_colleague_gets_the_substitutes_for_his_own_absence(
+    client, team, as_person, create_person
+):
+    boss, mine, cover, stranger, beheerder = team
+    await create_person(
+        "teken@example.org", name="Tes Tekenaar", functions=["tekenbevoegde"]
+    )
+    as_person(mine)
+    resp = await client.get(f"/api/people/{mine.id}/absence-substitutes")
+    assert resp.status_code == 200, resp.text
+    items = resp.json()["items"]
+    names = [item["name"] for item in items]
+    for colleague in (boss, cover, stranger, beheerder):
+        assert colleague.name in names
+    assert mine.name not in names
+    assert "Tes Tekenaar" not in names
+    assert all(set(item) == {"id", "name"} for item in items)
+    # The manager records for his report and gets the same list.
+    as_person(boss)
+    resp = await client.get(f"/api/people/{mine.id}/absence-substitutes")
+    assert resp.status_code == 200
+    assert mine.name not in [item["name"] for item in resp.json()["items"]]
+
+
+async def test_stranger_gets_no_substitutes(client, team, as_person):
+    _boss, mine, cover, stranger, _beheerder = team
+    for asker in (stranger, cover):
+        as_person(asker)
+        resp = await client.get(f"/api/people/{mine.id}/absence-substitutes")
+        assert resp.status_code == 403
+        assert "Olaf" not in resp.text

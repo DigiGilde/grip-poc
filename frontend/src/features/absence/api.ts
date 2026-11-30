@@ -3,6 +3,7 @@
  * them is the server's; a reader who may not see them gets a 403.
  */
 import { apiGet, apiPatch, apiPost } from '@/api/client';
+import type { ColleagueChoice } from '@/features/team/api';
 import { ifMatch } from '@/ui/stale';
 
 export interface Absence {
@@ -34,6 +35,14 @@ export const absencesKey = (personId: string) => ['team', 'person', personId, 'a
 
 export function fetchAbsences(personId: string): Promise<AbsenceList> {
   return apiGet(`/api/people/${personId}/absences`);
+}
+
+export const substitutesKey = (personId: string) =>
+  ['team', 'person', personId, 'absence-substitutes'] as const;
+
+/** Whom the reader can name as substitute; only for a reader who may record the absence. */
+export function fetchSubstitutes(personId: string): Promise<{ items: ColleagueChoice[] }> {
+  return apiGet(`/api/people/${personId}/absence-substitutes`);
 }
 
 export function recordAbsence(personId: string, input: AbsenceInput): Promise<Absence> {

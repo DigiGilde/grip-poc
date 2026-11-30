@@ -39,6 +39,7 @@ from grip.api.reference_support import may
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.models.purchase_invoice import PurchaseInvoice
+from grip.schema.people import ColleagueChoiceOut
 from grip.schema.purchase_invoices import (
     CourseEntryOut,
     InvoiceDocumentOut,
@@ -391,6 +392,27 @@ async def reject_purchase_invoice(
         actor=actor,
     )
     return await _one(db, decider, subject, invoice)
+
+
+@router.get(_ONE + "/follow-up-candidates", response_model=None)
+async def list_follow_up_candidates(
+    cost_item_id: UUID,
+    invoice_id: UUID,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Who can pick up the invoice after a rejection, for whoever may reject
+    it: names only."""
+    view = await _load(db, decider, subject, cost_item_id, invoice_id)
+    await require(decider, subject, Action.DECLARE_PERFORMANCE, _resource(view))
+    permitted = frozenset({DataClass.STAFFING_ROSTER})
+    return {
+        "items": [
+            build_response(ColleagueChoiceOut(id=option_id, name=name), permitted)
+            for option_id, name in await purchase_invoices.follow_up_options(db)
+        ]
+    }
 
 
 @router.post(_ONE + "/overrule", response_model=None)

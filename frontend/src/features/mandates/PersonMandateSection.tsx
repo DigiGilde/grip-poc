@@ -75,7 +75,7 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
   const withdraw = useWithdrawForm(today, close);
   // A period in the address opens the grant sheet once, filled in with it.
   const requestKey =
-    requested && query.data?.may_grant ? `${requested.from}/${requested.until}` : null;
+    requested && query.data?.may_grant ? `${personId}/${requested.from}/${requested.until}` : null;
   const [openedFor, setOpenedFor] = useState<string | null>(null);
   if (requestKey !== openedFor) {
     setOpenedFor(requestKey);

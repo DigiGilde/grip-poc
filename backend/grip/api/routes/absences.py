@@ -30,6 +30,7 @@ from grip.core.database import get_db
 from grip.models.absence import Absence
 from grip.models.person import Person
 from grip.schema.absences import AbsenceChange, AbsenceCreate, AbsenceOut
+from grip.schema.people import ColleagueChoiceOut
 from grip.services import absences, function_titles
 
 router = APIRouter(tags=["people"])
@@ -112,6 +113,29 @@ async def list_absences(
         "may_record": await may(
             decider, subject, Action.RECORD_ABSENCE, Resource.absence(None, person_id)
         ),
+    }
+
+
+@router.get("/people/{person_id}/absence-substitutes", response_model=None)
+async def list_absence_substitutes(
+    person_id: UUID,
+    subject: CurrentSubject,
+    decider: AccessDecider,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Whom the asker can name as substitute, for whoever may record an
+    absence of the person: names only."""
+    await require(
+        decider, subject, Action.RECORD_ABSENCE, Resource.absence(None, person_id)
+    )
+    if not await function_titles.person_exists(db, person_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Niet gevonden")
+    permitted = frozenset({DataClass.STAFFING_ROSTER})
+    return {
+        "items": [
+            build_response(ColleagueChoiceOut(id=option_id, name=name), permitted)
+            for option_id, name in await absences.substitute_options(db, person_id)
+        ]
     }
 
 
