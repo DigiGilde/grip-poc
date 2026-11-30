@@ -9,6 +9,11 @@ each name in Dutch.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from grip.tasks.plan import Template
+
 # "instance": the instance itself, one case without a page of its own, for
 # the work of keeping it (ADR 0061). "purchase_invoice": one invoice on a cost
 # item, on its way to approval and payment.
@@ -345,6 +350,35 @@ FACT_LABELS: dict[str, str] = {
     "rejection_handled": "de afkeuring is afgehandeld",
     "approver_known": "er is een goedkeurder",
 }
+
+
+# The work of running the organisation that goes to the substitute of an
+# absent person: every step of a purchase invoice, these subjects of an
+# assignment, and an advice or approval on a vacancy. Anything else, such as
+# reviewing a text or staffing a role, stays with the absent.
+SUBSTITUTE_SUBJECTS = frozenset(
+    {
+        "received_quote",
+        "month_to_close",
+        "closed_month",
+        "billing_period",
+        "period_correction",
+    }
+)
+
+
+def substitutable(case_kind: str, template: Template | None) -> bool:
+    """Whether a task of this template goes to the substitute of the absent
+    person it is for."""
+    if template is None:
+        return False
+    if case_kind == "purchase_invoice":
+        return True
+    if case_kind == "assignment":
+        return template.subject in SUBSTITUTE_SUBJECTS
+    if case_kind == "vacancy":
+        return template.assignee.startswith("decision:")
+    return False
 
 
 def facts_for(case_kind: str, subject: str) -> frozenset[str]:

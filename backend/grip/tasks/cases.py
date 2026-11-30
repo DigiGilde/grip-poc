@@ -1323,7 +1323,7 @@ async def _invoice_inputs(
     colleague_id: UUID | None,
     today: date,
 ) -> InvoiceInputs:
-    from grip.mandates import approval
+    from grip.mandates import approval, substitution
 
     approver_id: UUID | None = None
     reason: str | None = None
@@ -1336,18 +1336,24 @@ async def _invoice_inputs(
         first = invoice.first_approver_id
         if (
             reason == "covered"
+            and approver_id is not None
             and first is not None
             and first not in (approver_id, invoice.approved_by_id)
         ):
-            covers = await approval.may_approve_in_line(
+            covers = await substitution.authority_for(
                 db,
                 first,
-                colleague_id,
+                approval.SPEND,
                 invoice.amount_cents,
                 invoice.obligation_kind,
                 today,
+                within=await approval.line_of(db, colleague_id),
             )
-            lapsed = covers is None
+            # The first approver stood in for one who is back: the step went
+            # back to him, no mandate lapsed.
+            lapsed = covers is None and not await _back_since(
+                db, approver_id, clock.local_date(invoice.recorded_at), today
+            )
     return InvoiceInputs(
         invoice_id=invoice.id,
         cost_item_id=invoice.cost_item_id,
@@ -1364,6 +1370,18 @@ async def _invoice_inputs(
         approver_id=approver_id,
         approver_reason=reason,
         first_lapsed=lapsed,
+    )
+
+
+async def _back_since(
+    db: AsyncSession, person_id: UUID, since: date, today: date
+) -> bool:
+    """Whether an absence of the person ended between ``since`` and today."""
+    from grip.services import absences
+
+    return any(
+        not absence.cancelled and since <= absence.ends_on < today
+        for absence in await absences.of_person(db, person_id)
     )
 
 

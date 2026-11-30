@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import uuid4
 
 import pytest
@@ -26,7 +26,9 @@ from grip.services import (
     purchase_invoices,
 )
 from grip.services.purchase_invoices import UploadedDocument
+from grip.tasks import engine
 from tests.mandates.stub_engine import contract_engine
+from tests.tasks.test_engine import tasks
 
 pytestmark = pytest.mark.usefixtures("example_regulation")
 REGULATION = "mandaatregeling_voorbeeld"
@@ -248,6 +250,31 @@ async def test_after_absence_back_to_director(db_session, org, create_person):
     for amount in (1_200_000, 6_000_000):
         found = await _approver(db_session, clerk, amount, after)
         assert (found.reason, found.person_id) == ("covered", director.id)
+
+
+async def test_no_lapsed_notice_when_the_director_is_back(
+    db_session, org, create_person
+):
+    _, director, clerk = org
+    a = await _titled(db_session, create_person, "a@example.org", "afdelingshoofd")
+    await _temporary(db_session, director, a, 2_500_000)
+    await _away(db_session, director, a)
+    invoice = await _invoice(db_session, clerk, 1_200_000)
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    assert invoice.first_approver_id == a.id
+    await engine.evaluate_purchase_invoices(db_session, {invoice.id})
+
+    after = clock.today() + timedelta(days=8)
+    service.clear_covers_cache()
+    with clock.at(datetime.combine(after, time(9), tzinfo=UTC)):
+        await engine.evaluate_purchase_invoices(db_session, {invoice.id}, today=after)
+    found = {
+        task.template_key: task
+        for task in await tasks(db_session)
+        if task.case_kind == "purchase_invoice" and task.is_open
+    }
+    assert set(found) == {"factuur.akkoord_geven"}
+    assert found["factuur.akkoord_geven"].assignee_person_id == director.id
 
 
 async def test_substitute_without_mandate_task_goes_on_in_line(

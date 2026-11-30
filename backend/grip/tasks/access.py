@@ -20,6 +20,9 @@ this module only remembers the answers for the length of one request.
   B). Its steps keep the separation of duties: whoever recorded or paid the
   invoice is not the one to declare or approve, whoever declared or
   approved is not the one to pay.
+- A task of running the organisation (``catalogue.substitutable``) that is
+  for an absent person is also for his substitute, while the absence lasts.
+  Seeing it still asks the right to read its case.
 """
 
 from __future__ import annotations
@@ -37,6 +40,7 @@ from grip.access.quote_approval import quote_resource
 from grip.access.vacancies import vacancy_resource
 from grip.core import clock
 from grip.models.assignment import AssignmentRole, BudgetLine
+from grip.models.person import Person
 from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
@@ -146,6 +150,9 @@ class TaskAccess:
         self._invoice_rights: dict[str, CaseRights] = {}
         self._deciders: dict[str, frozenset[UUID] | None] = {}
         self._decides_received: bool | None = None
+        self._substituted: dict[UUID, str] | None = None
+        self._roles_of: dict[UUID, dict[UUID, str]] = {}
+        self._stands_in: dict[UUID, UUID | None] = {}
 
     async def _may(
         self, action: Action, resource: Resource, data_class: DataClass | None = None
@@ -299,6 +306,7 @@ class TaskAccess:
                     recorded_by_id=invoice.recorded_by_id,
                     paid_by_id=invoice.paid_by_id,
                     follow_up_person_id=invoice.follow_up_person_id,
+                    status=invoice.status,
                 )
                 read = await self._may(
                     Action.READ, resource, DataClass.ASSIGNMENT_FINANCIAL
@@ -365,13 +373,35 @@ class TaskAccess:
         if self._roles is None:
             self._roles = {}
             if self.subject.person_id is not None:
-                rows = await self._db.execute(
-                    select(AssignmentRole.assignment_id, AssignmentRole.role).where(
-                        AssignmentRole.person_id == self.subject.person_id
-                    )
-                )
-                self._roles = {row[0]: row[1] for row in rows}
+                self._roles = await self.assignment_roles_of(self.subject.person_id)
         return self._roles
+
+    async def assignment_roles_of(self, person_id: UUID) -> dict[UUID, str]:
+        """The assignments a person owns or manages, with the role."""
+        if person_id not in self._roles_of:
+            rows = await self._db.execute(
+                select(AssignmentRole.assignment_id, AssignmentRole.role).where(
+                    AssignmentRole.person_id == person_id
+                )
+            )
+            self._roles_of[person_id] = {row[0]: row[1] for row in rows}
+        return self._roles_of[person_id]
+
+    async def substituted(self) -> dict[UUID, str]:
+        """Whom the reader replaces today, by id, with their names."""
+        if self._substituted is None:
+            self._substituted = {}
+            person_id = self.subject.person_id
+            if person_id is not None:
+                from grip.services import absences
+
+                ids = await absences.substituted_by(self._db, person_id, clock.today())
+                if ids:
+                    rows = await self._db.execute(
+                        select(Person.id, Person.name).where(Person.id.in_(ids))
+                    )
+                    self._substituted = {row[0]: row[1] for row in rows}
+        return self._substituted
 
     async def may_take_over(self, task: Task) -> bool:
         """Whether the reader may do this step for the one whose move it is.
@@ -501,7 +531,8 @@ class TaskAccess:
         return self._deciders[key]
 
     async def is_for_reader(self, task: Task) -> bool:
-        """Whether this task is the reader's to do."""
+        """Whether this task is the reader's to do: his own, or for someone
+        he replaces today."""
         person_id = self.subject.person_id
         if person_id is None:
             return False
@@ -509,6 +540,43 @@ class TaskAccess:
             task, await self._invoice(task), person_id
         ):
             return False
+        if await self._is_own(task, person_id):
+            return True
+        return await self.stands_in_for(task) is not None
+
+    async def stands_in_for(self, task: Task) -> UUID | None:
+        """The absent person this task is for whom the reader replaces today,
+        when the task is not the reader's own."""
+        if task.id not in self._stands_in:
+            found = None
+            person_id = self.subject.person_id
+            if (
+                person_id is not None
+                and catalogue.substitutable(task.case_kind, _template_of(task))
+                and not await self._is_own(task, person_id)
+            ):
+                for absent_id in sorted(await self.substituted(), key=str):
+                    if await self._is_for_absent(task, absent_id):
+                        found = absent_id
+                        break
+            self._stands_in[task.id] = found
+        return self._stands_in[task.id]
+
+    async def _is_for_absent(self, task: Task, absent_id: UUID) -> bool:
+        """Whether the task is for this person by name, by a role he holds on
+        the assignment, or by the mandate that decides a received quote."""
+        if task.assignee_person_id is not None:
+            return task.assignee_person_id == absent_id
+        role = task.assignee_role
+        if role == "tekenbevoegde" and task.subject_kind == "received_quote":
+            deciders = await self._received_quote_deciders(task)
+            return deciders is not None and absent_id in deciders
+        if role in catalogue.ASSIGNMENT_ROLES and task.assignment_id is not None:
+            held = (await self.assignment_roles_of(absent_id)).get(task.assignment_id)
+            return held == "owner" if role == "owner" else held is not None
+        return False
+
+    async def _is_own(self, task: Task, person_id: UUID) -> bool:
         if task.assignee_person_id is not None:
             return task.assignee_person_id == person_id
         role = task.assignee_role

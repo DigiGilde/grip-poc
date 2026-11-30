@@ -72,6 +72,8 @@ class TaskView:
     may_name: bool = True
     note_count: int = 0
     notes: list[NoteView] = field(default_factory=list)
+    # The name of the absent person the reader does this task for.
+    substitutes_for: str | None = None
     # What this reader must hear about the task; set by ``telling.tell``.
     telling: telling.Telling | None = None
 
@@ -178,6 +180,7 @@ async def _views(
     for task in visible:
         rights = await access.of_task(task)
         mine = await access.is_for_reader(task)
+        stands_in = await access.stands_in_for(task) if mine else None
         plan = plan_for(task.plan_version)
         fact_only = closes_by_fact_only(task)
         vacancy_title = (
@@ -258,6 +261,9 @@ async def _views(
                 may_name=may_name,
                 note_count=len(task.notes),
                 notes=notes,
+                substitutes_for=(await access.substituted()).get(stands_in)
+                if stands_in
+                else None,
             )
         )
     await telling.tell(db, access, views, today=today)
@@ -315,6 +321,25 @@ async def _mine_condition(access: TaskAccess) -> Any:
         # whoever may record it; the telling decides whether that is her.
         conditions.append(
             (Task.case_kind == "vacancy") & Task.template_key.in_(_DECISION_TASKS)
+        )
+    absent = sorted(await access.substituted(), key=str)
+    if absent:
+        # The work of whom she replaces today; ``is_for_reader`` says which
+        # of it goes to her.
+        conditions.append(Task.assignee_person_id.in_(absent))
+        theirs = set()
+        for absent_id in absent:
+            theirs |= set(await access.assignment_roles_of(absent_id))
+        if theirs:
+            conditions.append(
+                by_role
+                & Task.assignee_role.in_(sorted(catalogue.ASSIGNMENT_ROLES))
+                & Task.assignment_id.in_(sorted(theirs, key=str))
+            )
+        conditions.append(
+            by_role
+            & (Task.assignee_role == "tekenbevoegde")
+            & (Task.subject_kind == "received_quote")
         )
     return or_(*conditions)
 

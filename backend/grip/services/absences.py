@@ -11,6 +11,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.chronicle.effects import plain
@@ -18,6 +19,7 @@ from grip.chronicle.writer import record_without_rows
 from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.models.absence import Absence
+from grip.models.assignment import AssignmentRole
 from grip.models.person import Person
 from grip.repositories.absence import AbsenceRepository
 from grip.services import events, stale
@@ -235,3 +237,27 @@ async def substituted_by(
     """The persons the substitute replaces on the day."""
     rows = await AbsenceRepository(session).covered_by(substitute_id, day)
     return [row.person_id for row in rows]
+
+
+async def stands_in_on_assignment(
+    session: AsyncSession, person_id: UUID, assignment_id: UUID, day: date
+) -> UUID | None:
+    """The absent owner or manager of the assignment whom the person replaces
+    on the day. None when the person holds a role on it himself."""
+    holders = set(
+        await session.scalars(
+            select(AssignmentRole.person_id).where(
+                AssignmentRole.assignment_id == assignment_id
+            )
+        )
+    )
+    if person_id in holders:
+        return None
+    return next(
+        (
+            absent_id
+            for absent_id in await substituted_by(session, person_id, day)
+            if absent_id in holders
+        ),
+        None,
+    )

@@ -634,6 +634,15 @@ async def test_who_reads_an_invoice_reads_its_cost_item(
     await db_session.flush()
     assert (await as_person(support).get(path)).status_code == 200
     assert (await as_person(outsider).get(path)).status_code == 404
+    # Once the rejection is dealt with, the follow-up is not his any more.
+    await purchase_invoices.withdraw(
+        db_session, invoice, reason="Dubbel opgevoerd", actor=admin
+    )
+    await db_session.flush()
+    assert invoice.follow_up_person_id == support.id
+    invoice_path = f"{path}/purchase-invoices/{invoice.id}"
+    for where in (path, invoice_path):
+        assert (await as_person(support).get(where)).status_code == 404, where
     # Reading is not editing.
     item = (await as_person(clerk).get(path)).json()
     patched = await as_person(clerk).patch(

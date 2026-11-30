@@ -125,7 +125,7 @@ async def test_reading_class_b(world) -> None:
 async def test_the_colleague_chosen_to_follow_up_reads_class_b(world) -> None:
     support = uuid4()
     world.subjects["support"] = Subject.for_person(support)
-    resource = world.resource(follow_up_person_id=support)
+    resource = world.resource(follow_up_person_id=support, status="rejected")
     assert "support" in await world.who(Action.READ, resource, B)
     assert "support" not in await world.who(Action.READ, data_class=B)
     for action in (Action.DECLARE_PERFORMANCE, Action.APPROVE_PURCHASE_INVOICE):

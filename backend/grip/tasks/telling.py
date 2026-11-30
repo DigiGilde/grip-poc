@@ -896,6 +896,10 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
     else:
         instruction = _fill(told.wait, values) or told.wait
         headline = _fill(told.awaited, values) or told.awaited
+    if view.substitutes_for:
+        instruction = (
+            f"{instruction} Je vervangt {view.substitutes_for}, die afwezig is."
+        )
     return Telling(
         headline=headline,
         title=_fill(told.title, values) or told.title,

@@ -75,6 +75,7 @@ def _resource(view: InvoiceView) -> Resource:
         recorded_by_id=invoice.recorded_by_id,
         paid_by_id=invoice.paid_by_id,
         follow_up_person_id=invoice.follow_up_person_id,
+        status=invoice.status,
     )
 
 
