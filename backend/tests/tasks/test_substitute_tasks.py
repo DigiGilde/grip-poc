@@ -18,7 +18,9 @@ from sqlalchemy import select
 from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
 from grip.integrations import regelrecht
+from grip.models.assignment import AssignmentRole
 from grip.models.audit_log import AuditLog
+from grip.models.person import Person
 from grip.models.stream_event import StreamEvent
 from grip.models.task import Task
 from grip.models.vacancy import StepKind, VacancyDecision, VacancyStep
@@ -139,11 +141,16 @@ async def test_vacancy_approval_task_and_right_for_substitute(
         )
     ).one()
     assert decision.agreed is True
+    # Who is named stays named; the decision says who decided for him.
     assert (decision.person_id, decision.person_name) == (
-        substitute.id,
-        "Voorbeeld Vervanger",
+        approver.id,
+        "Voorbeeld Directeur",
     )
-    assert decision.substitutes_for_id == approver.id
+    assert (decision.decided_by_id, decision.substitutes_for_id) == (
+        substitute.id,
+        approver.id,
+    )
+    assert decision.recorded_by_id == substitute.id
     audit = (
         await db_session.scalars(
             select(AuditLog).where(
@@ -153,6 +160,34 @@ async def test_vacancy_approval_task_and_right_for_substitute(
         )
     ).all()
     assert audit[-1].new_value["substitutes_for"] == str(approver.id)
+
+    # After the absence the right is the named person's again, not his.
+    with _after():
+        repeated = await as_person(substitute).put(path, json=body)
+        assert repeated.status_code in (403, 404), repeated.text
+        back = await as_person(approver).put(
+            path, json={**body, "note": "Gezien na terugkomst."}
+        )
+        assert back.status_code == 200, back.text
+    await db_session.refresh(decision)
+    assert (decision.person_id, decision.decided_by_id) == (approver.id, None)
+    assert decision.substitutes_for_id is None
+
+
+async def test_a_substitute_who_requested_does_not_approve(
+    db_session, build, evaluate, create_person, as_person
+):
+    vacancy, approver = await _vacancy_awaiting_approval(
+        db_session, build, evaluate, create_person
+    )
+    requester = await db_session.get(Person, vacancy.requester_id)
+    await _away(db_session, approver, requester)
+    response = await as_person(requester).put(
+        f"/api/vacancies/{vacancy.id}/decisions/approval",
+        json={"person_name": "Voorbeeld Directeur", "agreed": True},
+    )
+    assert response.status_code == 422, response.text
+    assert "aanvrager kan niet zelf" in response.json()["detail"]
 
 
 async def test_text_review_stays_with_absent(
@@ -180,10 +215,17 @@ async def test_text_review_stays_with_absent(
     await _away(db_session, approver, substitute)
 
     assert _item(await _mine(as_person(approver)), review) is not None
+    approval = await one(db_session, "werving.akkoord")
     mine = await _mine(as_person(substitute))
     assert _item(mine, review) is None
     # The approval of the same vacancy does go along.
-    assert _item(mine, await one(db_session, "werving.akkoord")) is not None
+    assert _item(mine, approval) is not None
+    # The board, only my tasks, the same.
+    board = await as_person(substitute).get("/api/tasks", params={"mine": "true"})
+    assert board.status_code == 200, board.text
+    items = board.json()["items"]
+    assert _item(items, review) is None
+    assert _item(items, approval) is not None
 
 
 # --- the monthly close ---------------------------------------------------------------
@@ -283,6 +325,26 @@ async def test_month_close_by_substitute_of_manager(db_session, closing, as_pers
         f"/api/assignments/{assignment.id}", json={"name": "Anders"}
     )
     assert edit.status_code in (403, 404, 428), edit.text
+
+
+async def test_own_right_to_close_is_no_substitution(db_session, closing, as_person):
+    assignment, owner, substitute, _ = closing
+    db_session.add(
+        AssignmentRole(
+            assignment_id=assignment.id, person_id=substitute.id, role="manager"
+        )
+    )
+    await db_session.flush()
+    await _away(db_session, owner, substitute)
+    base = f"/api/assignments/{assignment.id}/months/2026-01"
+    closed = await as_person(substitute).post(f"{base}/close", json={})
+    assert closed.status_code == 200, closed.text
+    record = (
+        await db_session.scalars(
+            select(AuditLog).where(AuditLog.entity == "month_close")
+        )
+    ).one()
+    assert "substitutes_for" not in record.new_value
 
 
 async def test_substitute_does_not_get_the_owners_other_work(

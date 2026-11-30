@@ -90,8 +90,8 @@ class RelationSource(Protocol):
         """There is an invitation to sign this quote for this identity."""
         ...
 
-    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
-        """The persons who are absent today and whom this person replaces."""
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
+        """The persons who are absent on the day and whom this person replaces."""
         ...
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
@@ -375,7 +375,8 @@ class InMemoryRelationSource:
                 return True
         return False
 
-    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:  # noqa: ARG002
+        # Held without periods: the same answer on every day.
         return self.substituting.get(person_id, frozenset())
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:

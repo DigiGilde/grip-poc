@@ -115,14 +115,22 @@ async def test_the_substitute_reads_what_the_close_shows(world) -> None:
         B,
         DataClass.STAFFING,
         DataClass.STAFFING_ROSTER,
-        DataClass.PERSON_RATE,
     ):
         assert await world.who(Action.READ, resource, data_class) == {
             "absent": "relation:manager",
             "substitute": "relation:substitute",
         }, data_class
-    for data_class in (DataClass.PERSON_COST, DataClass.PERSON_KPI):
+    # Not the rate or cost of a person: closing a month does not need it.
+    for data_class in (
+        DataClass.PERSON_RATE,
+        DataClass.RATE_MISMATCH_SIGNAL,
+        DataClass.PERSON_COST,
+        DataClass.PERSON_KPI,
+    ):
         assert "substitute" not in await world.who(Action.READ, resource, data_class)
+    allocation = Resource.allocation(world.assignment, uuid4())
+    for data_class in (DataClass.STAFFING, DataClass.PERSON_RATE):
+        assert "substitute" not in await world.who(Action.READ, allocation, data_class)
     # Another assignment, or a quote of this one: nothing.
     elsewhere = Resource.assignment(uuid4())
     assert "substitute" not in await world.who(

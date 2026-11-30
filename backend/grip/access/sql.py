@@ -305,7 +305,8 @@ class SqlRelationSource:
                     )
                 )
             ).all()
-            absent = await self.substitutes(person_id)
+            # The question about the cost item carries no request context.
+            absent = await self.substitutes(person_id, clock.today())
             for invoice in invoices:
                 if (
                     invoice.follow_up_person_id == person_id
@@ -362,11 +363,10 @@ class SqlRelationSource:
             .where(Assignment.id == assignment_id)
         )
 
-    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
-        today = clock.today()
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
         covered: frozenset[UUID] = await self._once(
-            ("substitutes", person_id, today),
-            lambda: self._substitutes(person_id, today),
+            ("substitutes", person_id, day),
+            lambda: self._substitutes(person_id, day),
         )
         return covered
 

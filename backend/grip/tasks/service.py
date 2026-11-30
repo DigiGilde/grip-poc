@@ -488,6 +488,10 @@ async def all_tasks(
     rows = await db.scalars(query)
     tasks = sorted(rows.all(), key=_sort_key)
     views = await _views(db, access, tasks, today=today)
+    if only_mine:
+        # As in ``my_tasks``: the query finds by role, the access model says
+        # whose a task is.
+        views = [view for view in views if view.is_mine or view.needs_me]
     if include_closed:
         # The board shows what was finished lately, not the whole history.
         done = [v for v in views if v.task.status == "done"]

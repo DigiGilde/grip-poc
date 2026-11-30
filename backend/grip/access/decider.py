@@ -89,6 +89,8 @@ PROPERTY_PEER_ID = "peer_id"
 PROPERTY_BACKDATED = "backdated"
 BACKDATED = "backdated"
 SUBSTITUTE_GIVES_NO_SUB_MANDATE = "substitute_gives_no_sub_mandate"
+# The reason when the subject acts for an absent owner or manager.
+SUBSTITUTE = "relation:substitute"
 
 
 class Decider(Protocol):
@@ -364,12 +366,14 @@ class LocalDecider:
         person_id = req.subject.person_id
         if assignment_id is None or person_id is None:
             return None
-        for absent_id in await self._relations.substitutes(person_id):
+        for absent_id in await self._relations.substitutes(
+            person_id, req.context.effective_today()
+        ):
             if (
                 await self._relations.assignment_role(absent_id, assignment_id)
                 is not None
             ):
-                return "relation:substitute"
+                return SUBSTITUTE
         return None
 
     async def _as_manager_or_substitute(self, req: AccessRequest) -> Decision:
@@ -748,9 +752,12 @@ class LocalDecider:
             return allow("function:planner")
 
         if res.kind is not ResourceKind.PERSON:
-            reason = await self._manager_reason(req) or await self._substitute_reason(
-                req
-            )
+            reason = await self._manager_reason(req)
+            if reason:
+                return allow(reason)
+        if res.kind is ResourceKind.ASSIGNMENT:
+            # The monthly close: who is on it, at which percentage.
+            reason = await self._substitute_reason(req)
             if reason:
                 return allow(reason)
 
@@ -829,8 +836,6 @@ class LocalDecider:
             return deny(_NO_GRANT)
 
         reason = await self._manager_reason(req)
-        if reason is None and data_class is not DataClass.PERSON_COST:
-            reason = await self._substitute_reason(req)
         if reason is None:
             return deny(_NO_GRANT)
         assignment_id = res.assignment_id

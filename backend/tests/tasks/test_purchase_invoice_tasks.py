@@ -13,6 +13,7 @@ import pytest
 from grip.core import clock
 from grip.integrations import regelrecht
 from grip.mandates import regulations, service, sub_mandates
+from grip.models.absence import Absence
 from grip.models.mandate_adoption import MandateAdoption
 from grip.repositories.mandate_adoption import MandateAdoptionRepository
 from grip.services import costs, function_titles, instance_settings, purchase_invoices
@@ -477,6 +478,31 @@ async def test_lapsed_notice_when_sub_mandate_withdrawn(
     await purchase_invoices.approve(db_session, invoice, actor=director)
     await _evaluate(db_session, invoice)
     assert set(await _open(db_session)) == {LAPSED, PAY}
+
+
+async def test_an_earlier_absence_hides_no_lapse(db_session, create_person, mandates):
+    director, head, clerk, admin, granted = await _sub_mandated_org(
+        db_session, create_person
+    )
+    invoice = await _invoice(db_session, clerk, admin, 800_000)
+    invoice.recorded_at = clock.now() - timedelta(days=30)
+    # The director was away before the statement, not when the head was set.
+    db_session.add(
+        Absence(
+            person_id=director.id,
+            starts_on=clock.today() - timedelta(days=20),
+            ends_on=clock.today() - timedelta(days=15),
+            substitute_id=admin.id,
+        )
+    )
+    await purchase_invoices.declare_performance(db_session, invoice, actor=clerk)
+    assert invoice.first_approver_id == head.id
+    await sub_mandates.record_withdrawal(
+        db_session, granted, on=clock.today(), by=director
+    )
+    service.clear_covers_cache()
+    await _evaluate(db_session, invoice)
+    assert set(await _open(db_session)) == {APPROVAL, LAPSED}
 
 
 async def test_a_gone_invoice_leaves_no_open_task(db_session, org):
