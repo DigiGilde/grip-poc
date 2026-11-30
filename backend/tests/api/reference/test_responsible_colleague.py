@@ -177,3 +177,62 @@ async def test_reference_refuses_a_responsible(db_session, world):
             responsible_id=world.owner.id,
             require_connection=False,
         )
+
+
+async def test_executor_with_responsible_refused(client, world, as_person, db_session):
+    item = await _item(db_session, world)
+    as_person(world.beheerder)
+    resp = await client.patch(
+        f"/api/costs/{item.id}",
+        json={
+            "executor_organisation_id": str(uuid4()),
+            "responsible_id": str(world.owner.id),
+        },
+    )
+    assert resp.status_code == 422
+    assert "geen verantwoordelijke" in resp.text
+    await db_session.refresh(item)
+    assert (item.executor_organisation_id, item.responsible_id) == (None, None)
+
+
+async def test_executor_on_item_with_responsible_refused(
+    client, world, as_person, db_session
+):
+    item = await _item(db_session, world, responsible_id=world.owner.id)
+    as_person(world.beheerder)
+    resp = await client.patch(
+        f"/api/costs/{item.id}", json={"executor_organisation_id": str(uuid4())}
+    )
+    assert resp.status_code == 422
+    assert "Een kostenpost met een verantwoordelijke collega" in resp.text
+    await db_session.refresh(item)
+    assert item.executor_organisation_id is None
+    assert item.responsible_id == world.owner.id
+
+
+async def test_executor_on_item_with_purchase_invoice_refused(
+    client, world, as_person, db_session
+):
+    item = await _item(db_session, world, responsible_id=world.owner.id)
+    db_session.add(
+        PurchaseInvoice(
+            cost_item_id=item.id,
+            supplier="Voorbeeld Leverancier",
+            invoice_number="F-1",
+            invoice_date=date(2026, 3, 1),
+            amount_cents=5000,
+            obligation_kind="overig",
+            status="awaiting",
+        )
+    )
+    await db_session.flush()
+    as_person(world.beheerder)
+    # Clearing the colleague in the same save does not lift it: the invoice stays.
+    resp = await client.patch(
+        f"/api/costs/{item.id}",
+        json={"executor_organisation_id": str(uuid4()), "responsible_id": None},
+    )
+    assert resp.status_code == 422
+    assert "Een kostenpost met inkoopfacturen" in resp.text
+    await db_session.refresh(item)
+    assert item.executor_organisation_id is None

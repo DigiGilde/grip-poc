@@ -531,6 +531,19 @@ describe('CostItemPage', () => {
     expect(calls.some((call) => call.url.startsWith('/api/costs/executor-options'))).toBe(false);
   });
 
+  it('offers no executor for an own item with a responsible colleague', async () => {
+    const { page, calls } = await renderPage({
+      ...ITEM,
+      invoice_lines: [],
+      responsible_id: 'p-1',
+      responsible_name: 'Priya Projectleider',
+    });
+    fireEvent.click(button(page, 'Wijzig gegevens') as Element);
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    expect(openSheet()?.querySelector('nldd-form-field[label="Uitgevoerd door"]')).toBeNull();
+    expect(calls.some((call) => call.url.startsWith('/api/costs/executor-options'))).toBe(false);
+  });
+
   it('says on the executor side who asked for the item, and keeps it an own item', async () => {
     const { page } = await renderPage({ ...ITEM, requested_by_name: 'Voorbeeldprogramma' });
     expect(page.textContent).toContain('Gevraagd door Voorbeeldprogramma');
