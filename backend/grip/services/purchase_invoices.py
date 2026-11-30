@@ -20,7 +20,7 @@ from grip.chronicle.effects import plain
 from grip.chronicle.writer import record_without_rows
 from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
-from grip.mandates import approval
+from grip.mandates import approval, substitution
 from grip.mandates.approval import Authority
 from grip.mandates.chain import named_link
 from grip.models.person import Person
@@ -322,15 +322,15 @@ async def authority(
     colleague_id = await responsible_id(session, invoice)
     if colleague_id is None:
         return None
-    outcome = await approval.may_approve_in_line(
+    return await substitution.authority_for(
         session,
         person_id,
-        colleague_id,
+        approval.SPEND,
         invoice.amount_cents,
         invoice.obligation_kind,
         day,
+        within=await approval.line_of(session, colleague_id),
     )
-    return Authority(outcome) if outcome is not None else None
 
 
 async def responsible_id(

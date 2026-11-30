@@ -43,6 +43,7 @@ from grip.proof.jose import sha256_hex
 from grip.proof.nonce import compute_nonce, new_salt, nonce_inputs
 from grip.proof.statement import (
     BASIS_MANDATE,
+    SUBSTITUTION_TERMS,
     Authentication,
     Authority,
     build_statement,
@@ -249,16 +250,29 @@ async def _mandate(
     day passed), the decision is refused rather than put on the right.
     """
     from grip.mandates import service as mandates
+    from grip.mandates import substitution
 
     quote = await db.get(Quote, intent.quote_id)
     if quote is None:
         return None
-    outcome = await mandates.covers(
-        db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
+    found = await substitution.authority_for(
+        db,
+        person.id,
+        mandates.ACCEPT_QUOTE,
+        quote.total_cents,
+        mandates.OTHER_KIND,
+        day,
+    )
+    outcome = (
+        found.outcome
+        if found is not None
+        else await mandates.covers(
+            db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
+        )
     )
     if outcome is None:
         return None
-    if not outcome.covered:
+    if found is None or not outcome.covered:
         if outcome.reason == "unavailable":
             intent.failure = "mandate_unavailable"
             raise ProofRefusedError(
@@ -292,6 +306,11 @@ async def _mandate(
         regulation_sha256=outcome.regulation_sha256,
         engine_version=outcome.engine_version or None,
         chain=tuple(named_link(link) for link in outcome.chain),
+        substitutes_for=str(found.substitutes_for) if found.substitutes_for else None,
+        substitution_basis=SUBSTITUTION_TERMS[found.basis]
+        if found.substitutes_for
+        else None,
+        substitution_article=found.article,
     )
 
 

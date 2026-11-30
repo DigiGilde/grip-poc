@@ -224,6 +224,11 @@ async def absent_on(
     return await AbsenceRepository(session).on_day(person_id, day)
 
 
+async def away_on(session: AsyncSession, day: date) -> list[UUID]:
+    """Who is away on the day."""
+    return await AbsenceRepository(session).away_on(day)
+
+
 async def substituted_by(
     session: AsyncSession, substitute_id: UUID, day: date
 ) -> list[UUID]:

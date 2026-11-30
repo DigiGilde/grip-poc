@@ -88,6 +88,7 @@ PROPERTY_PEER_ID = "peer_id"
 # A sub-mandate that goes in before today: only the owner records one.
 PROPERTY_BACKDATED = "backdated"
 BACKDATED = "backdated"
+SUBSTITUTE_GIVES_NO_SUB_MANDATE = "substitute_gives_no_sub_mandate"
 
 
 class Decider(Protocol):
@@ -429,6 +430,10 @@ class LocalDecider:
         if passes is None:
             return deny("mandate_unavailable")
         if not passes:
+            # A substitute under the decree acts on the absent's mandate, which
+            # he never passes on (EZK art. 16 lid 3).
+            if await self._relations.stands_in_by_decree(person_id):
+                return deny(SUBSTITUTE_GIVES_NO_SUB_MANDATE)
             return deny(_NO_GRANT)
         if res.property(PROPERTY_BACKDATED) == "true":
             return deny(BACKDATED)

@@ -51,6 +51,19 @@ class AbsenceRepository:
     async def on_day(self, person_id: UUID, day: date) -> Absence | None:
         return await self.overlapping(person_id, day, day, except_id=None)
 
+    async def away_on(self, day: date) -> list[UUID]:
+        """The persons with a not cancelled absence on the day."""
+        result = await self.db.execute(
+            select(Absence.person_id)
+            .where(
+                Absence.cancelled.is_(False),
+                Absence.starts_on <= day,
+                Absence.ends_on >= day,
+            )
+            .order_by(Absence.starts_on, Absence.id)
+        )
+        return list(result.scalars())
+
     async def covered_by(self, substitute_id: UUID, day: date) -> list[Absence]:
         result = await self.db.execute(
             select(Absence)

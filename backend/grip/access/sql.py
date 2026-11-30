@@ -448,7 +448,7 @@ class SqlRelationSource:
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID
     ) -> MandateOutcome | None:
-        from grip.mandates import service
+        from grip.mandates import service, substitution
 
         async def ask() -> MandateOutcome | None:
             total = await self._db.scalar(
@@ -456,8 +456,19 @@ class SqlRelationSource:
             )
             if total is None:
                 return None
+            today = clock.today()
+            found = await substitution.authority_for(
+                self._db,
+                person_id,
+                service.ACCEPT_QUOTE,
+                total,
+                service.OTHER_KIND,
+                today,
+            )
+            if found is not None:
+                return found.outcome
             return await service.covers(
-                self._db, person_id, service.ACCEPT_QUOTE, total, clock.today()
+                self._db, person_id, service.ACCEPT_QUOTE, total, today
             )
 
         outcome: MandateOutcome | None = await self._once(
@@ -507,6 +518,17 @@ class SqlRelationSource:
         found: bool | None = await self._once(
             ("passes_mandate_on", person_id),
             lambda: grants.passes_on(self._db, person_id, clock.today()),
+        )
+        return found
+
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        from grip.mandates import substitution
+
+        found: bool = await self._once(
+            ("stands_in_by_decree", person_id),
+            lambda: substitution.stands_in_by_decree(
+                self._db, person_id, clock.today()
+            ),
         )
         return found
 
