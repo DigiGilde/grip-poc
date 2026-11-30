@@ -4,6 +4,7 @@ import pytest
 
 from grip.access import unclassified_fields
 from grip.schema import (
+    absences,
     allocations,
     assignments,
     budget_lines,
@@ -38,6 +39,7 @@ _SCHEMAS = [
     purchase_invoices.CourseEntryOut,
     purchase_invoices.InvoiceDocumentOut,
     purchase_invoices.PurchaseInvoiceOut,
+    absences.AbsenceOut,
 ]
 
 

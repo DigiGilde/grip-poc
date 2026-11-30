@@ -165,6 +165,11 @@ class Action(StrEnum):
     # Approve a purchase invoice, and overrule a rejection of it: whoever the
     # mandate lets approve this amount.
     APPROVE_PURCHASE_INVOICE = "approve_purchase_invoice"
+    # Record, change or cancel an absence with a substitute: the person
+    # himself and his line manager.
+    RECORD_ABSENCE = "record_absence"
+    # Read an absence: those two, the substitute and the beheerder.
+    READ_ABSENCE = "read_absence"
 
 
 class SubjectKind(StrEnum):
@@ -206,6 +211,8 @@ class ResourceKind(StrEnum):
     # A purchase invoice on a cost item, decided in
     # ``grip.access.purchase_invoices``.
     PURCHASE_INVOICE = "purchase_invoice"
+    # An absence; ``person_id`` is the absent person.
+    ABSENCE = "absence"
 
 
 class PeerRole(StrEnum):
@@ -323,6 +330,21 @@ class Resource:
             ResourceKind.PURCHASE_INVOICE,
             id=invoice_id,
             properties=(("cost_item_id", str(cost_item_id)), *properties),
+        )
+
+    @classmethod
+    def absence(
+        cls,
+        absence_id: UUID | None,
+        person_id: UUID,
+        substitute_id: UUID | None = None,
+    ) -> Resource:
+        properties = (("substitute_id", str(substitute_id)),) if substitute_id else ()
+        return cls(
+            ResourceKind.ABSENCE,
+            id=absence_id,
+            person_id=person_id,
+            properties=properties,
         )
 
     @classmethod

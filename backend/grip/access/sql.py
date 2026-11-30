@@ -25,6 +25,7 @@ from grip.access.relations import (
 from grip.access.types import AssignmentRole, PeerRole
 from grip.core import changes, clock
 from grip.federation.models import PEER_ROLE_AGENCY, Peer
+from grip.models.absence import Absence
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.assignment import AssignmentRole as AssignmentRoleRow
 from grip.models.cost import CostCoverage, CostItem
@@ -353,6 +354,25 @@ class SqlRelationSource:
             .join(Assignment, column == Organisation.id)
             .where(Assignment.id == assignment_id)
         )
+
+    async def substitutes(self, person_id: UUID) -> frozenset[UUID]:
+        today = clock.today()
+        covered: frozenset[UUID] = await self._once(
+            ("substitutes", person_id, today),
+            lambda: self._substitutes(person_id, today),
+        )
+        return covered
+
+    async def _substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
+        rows = await self._db.execute(
+            select(Absence.person_id).where(
+                Absence.substitute_id == person_id,
+                Absence.cancelled.is_(False),
+                Absence.starts_on <= day,
+                Absence.ends_on >= day,
+            )
+        )
+        return frozenset(row[0] for row in rows)
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         client_uri = await self._organisation_instance_uri(
