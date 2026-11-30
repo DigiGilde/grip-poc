@@ -20,6 +20,7 @@ from grip.models.cost import (
     InvoiceLine,
 )
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.repositories.domain import CostRepository
 from grip.services import cost_references, stale
 from grip.services.errors import DomainValidationError, NotFoundError
@@ -40,6 +41,13 @@ _ITEM_FIELDS = (
 )
 RESPONSIBLE_NOT_ON_REFERENCE = (
     "Een kostenpost die een andere organisatie uitvoert, krijgt geen verantwoordelijke."
+)
+EXECUTOR_WITH_RESPONSIBLE = (
+    "Een kostenpost met een verantwoordelijke collega kan geen uitvoerder krijgen."
+)
+EXECUTOR_WITH_PURCHASE_INVOICES = (
+    "Een kostenpost met inkoopfacturen kan geen uitvoerder krijgen. "
+    "Voeg een nieuwe kostenpost toe."
 )
 FROM_INVOICE = "Deze regel komt uit een factuur."
 ACTUALS_FROM_INVOICES = (
@@ -132,6 +140,15 @@ async def _invoice_line_count(session: AsyncSession, cost_item_id: UUID) -> int:
     return len(await CostRepository(session).invoice_lines([cost_item_id]))
 
 
+async def _has_purchase_invoices(session: AsyncSession, cost_item_id: UUID) -> bool:
+    found = await session.scalar(
+        select(PurchaseInvoice.id)
+        .where(PurchaseInvoice.cost_item_id == cost_item_id)
+        .limit(1)
+    )
+    return found is not None
+
+
 async def update_cost_item(
     session: AsyncSession,
     cost_item_id: UUID,
@@ -212,6 +229,10 @@ async def update_cost_item(
                 "Een kostenpost met facturen kan geen uitvoerder krijgen. "
                 "Voeg een nieuwe kostenpost toe."
             )
+        if await _has_purchase_invoices(session, item.id):
+            raise DomainValidationError(EXECUTOR_WITH_PURCHASE_INVOICES)
+        if item.responsible_id is not None:
+            raise DomainValidationError(EXECUTOR_WITH_RESPONSIBLE)
         assert isinstance(executor, UUID)
         await cost_references.require_possible_executor(session, executor)
         item.executor_organisation_id = executor

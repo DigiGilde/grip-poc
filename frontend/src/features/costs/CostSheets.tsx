@@ -144,10 +144,14 @@ export function ItemSheet({ target, onClose, onCreated }: ItemSheetProps) {
   // A change to a reference is a request; its executor applies it.
   const reference = item !== null && item.reference_state !== null;
   // Another organisation can take on a new item, or an own one without
-  // invoices; not one that was asked for here by another organisation.
+  // invoices or a responsible colleague; not one that was asked for here by
+  // another organisation.
   const mayGetExecutor =
     item === null ||
-    (!reference && item.invoice_lines.length === 0 && item.requested_by_name === null);
+    (!reference &&
+      item.invoice_lines.length === 0 &&
+      !item.responsible_id &&
+      item.requested_by_name === null);
   const executors = useQuery({
     queryKey: EXECUTOR_OPTIONS_KEY,
     queryFn: fetchExecutorOptions,
