@@ -174,8 +174,10 @@ class PersonMandateOut(BaseModel):
 
 class ConsentIn(BaseModel):
     function: str = Field(min_length=1, max_length=200)
-    on: date
-    reference: str = Field(min_length=1, max_length=500)
+    # Both empty: the giver only names who must consent; the approval of a
+    # temporary sub-mandate by his manager gives it.
+    on: date | None = None
+    reference: str | None = Field(default=None, max_length=500)
 
 
 class SubMandateIn(BaseModel):

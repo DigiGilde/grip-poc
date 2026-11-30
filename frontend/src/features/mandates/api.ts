@@ -172,7 +172,8 @@ export interface SubMandateInput {
   /** The last day it counts; null: it has no end. */
   effective_until: string | null;
   decision_reference: string;
-  consent: { function: string; on: string; reference: string } | null;
+  /** Without date and reference: the approval of a temporary sub-mandate gives the consent. */
+  consent: { function: string; on: string | null; reference: string | null } | null;
 }
 
 const BASE = '/api/instance-settings/mandate-regulation';

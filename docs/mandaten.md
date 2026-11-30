@@ -93,7 +93,13 @@ Een tijdelijk ondermandaat telt pas als de leidinggevende van de gever het in gr
 - Goedkeuren en weigeren zijn feiten in de kroniek: `tijdelijk_ondermandaat_goedgekeurd` en `tijdelijk_ondermandaat_geweigerd`, met wie besliste. De reden van een weigering staat alleen in de rij. Het feit `ondermandaat_verleend` zegt sinds deze aanvulling of goedkeuring nodig is.
 - De pagina van de ontvanger toont een wachtend ondermandaat onder "Nog niet of niet meer in een keten" met "Wacht op goedkeuring", een geweigerd met "Geweigerd" en de reden.
 
-Een leidinggevende met de functie waarvan het besluit instemming vraagt: dat zijn goedkeuring ook als die instemming geldt, is nog niet gebouwd. De instemming wordt zoals voorheen bij het geven vastgelegd.
+**De goedkeuring als instemming.** Vraagt het besluit instemming, dan kan de gever van een tijdelijk ondermandaat dat goedkeuring vraagt alleen de functie noemen die moet instemmen, zonder datum en kenmerk. De engine toetst de keten dan bij het geven met instemming; het ondermandaat telt pas na de goedkeuring.
+
+- Heeft de leidinggevende die functie op de dag dat hij goedkeurt, dan is zijn goedkeuring de instemming: grip vult de datum van de instemming en een kenmerk dat naar de goedkeuring in grip verwijst. Het feit `tijdelijk_ondermandaat_goedgekeurd` noemt dan ook de functie en de datum van de instemming.
+- Heeft hij die functie niet, dan weigert grip de goedkeuring met de functie van wie de instemming moet komen. De gever legt de instemming dan zelf vast bij een nieuw ondermandaat, of trekt dit in.
+- Een ondermandaat zonder einddatum, of van een gever zonder leidinggevende, vraagt de instemming bij het geven, met datum en kenmerk, zoals voorheen.
+
+Grip beslist niet zelf welke functie moet instemmen: dat noemt de gever. Of instemming nodig is, zegt de engine.
 
 In het voorbeeld van DigiGilde is Arjan Agentschap het hoofd van de organisatie: zijn tijdelijke ondermandaten aan Lotte Leiding en Pim Planner hebben geen goedkeuring nodig.
 

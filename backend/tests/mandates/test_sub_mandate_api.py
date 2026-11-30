@@ -772,3 +772,104 @@ async def test_a_temporary_sub_mandate_counts_once_the_givers_manager_approved(
     # The consent the decree asks stays as given: up to EUR 50.000 none.
     await db_session.refresh(row)
     assert row.consent_function is None
+
+
+async def _with_manager(db_session, create_person, odi, title):
+    boss = await _holding(
+        db_session, create_person, "dg@example.org", title, name="Dora Voorbeeld"
+    )
+    odi.director.manager_id = boss.id
+    await db_session.flush()
+    return boss
+
+
+def _named_consent(function="directeur-generaal"):
+    return {"function": function, "on": None, "reference": None}
+
+
+async def test_the_approval_is_the_consent_when_the_manager_holds_the_function(
+    client, db_session, create_person, as_person, odi
+):
+    dg = await _with_manager(db_session, create_person, odi, "directeur-generaal")
+    resp = await _give_manager(
+        client,
+        as_person,
+        odi,
+        maximum=10_000_000,
+        until=clock.today() + timedelta(days=5),
+        consent=_named_consent(),
+    )
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    assert (row.consent_function, row.consent_on, row.consent_reference) == (
+        "directeur-generaal",
+        None,
+        None,
+    )
+    as_person(dg)
+    resp = await client.post(f"/api/sub-mandates/{row.id}/approval")
+    assert resp.status_code == 200, resp.text
+    (chain,) = resp.json()["chains"]
+    assert chain["maximum_cents"] == 10_000_000
+    await db_session.refresh(row)
+    assert row.consent_on == clock.today()
+    assert row.consent_reference.startswith("Goedkeuring in grip")
+    (event,) = (
+        await db_session.scalars(
+            select(StreamEvent).where(
+                StreamEvent.type == event_type(sub_mandates.APPROVED)
+            )
+        )
+    ).all()
+    fields = event.new_value["fields"]
+    assert fields["consent_function"] == "directeur-generaal"
+    assert fields["consent_on"] == clock.today().isoformat()
+    assert "consent_reference" not in fields
+
+
+async def test_an_approver_without_the_consenting_function_is_refused(
+    client, db_session, create_person, as_person, odi
+):
+    manager = await _with_manager(
+        db_session, create_person, odi, "plaatsvervangend secretaris-generaal"
+    )
+    resp = await _give_manager(
+        client,
+        as_person,
+        odi,
+        maximum=10_000_000,
+        until=clock.today() + timedelta(days=5),
+        consent=_named_consent(),
+    )
+    assert resp.status_code == 201, resp.text
+    row = await db_session.scalar(select(SubMandate))
+    as_person(manager)
+    resp = await client.post(f"/api/sub-mandates/{row.id}/approval")
+    assert resp.status_code == 422, resp.text
+    assert "instemming van de directeur-generaal" in resp.json()["detail"]
+    await db_session.refresh(row)
+    assert row.approved_at is None
+    assert row.consent_on is None
+
+
+async def test_only_a_temporary_sub_mandate_with_approval_leaves_the_consent_open(
+    client, db_session, as_person, odi
+):
+    # Without an end, or without a manager of the giver: the consent now.
+    for kw in ({}, {"until": clock.today() + timedelta(days=5)}):
+        resp = await _give_manager(
+            client, as_person, odi, maximum=10_000_000, consent=_named_consent(), **kw
+        )
+        assert resp.status_code == 422, resp.text
+        assert "datum en het kenmerk van de instemming" in resp.json()["detail"]
+    half = {"function": "directeur-generaal", "on": clock.today().isoformat()}
+    resp = await _give_manager(
+        client,
+        as_person,
+        odi,
+        maximum=10_000_000,
+        until=clock.today() + timedelta(days=5),
+        consent=half,
+    )
+    assert resp.status_code == 422, resp.text
+    assert await _rows(db_session) == 0

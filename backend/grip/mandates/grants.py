@@ -25,6 +25,16 @@ from grip.services import function_titles
 from grip.services.errors import DomainError, DomainValidationError, NotFoundError
 
 NOT_IN_DECREE = "Dit ondermandaat past niet in het besluit."
+CONSENT_NOW = (
+    "Vul de datum en het kenmerk van de instemming in. Alleen bij een tijdelijk "
+    "ondermandaat dat de leidinggevende van de gever goedkeurt, kan de "
+    "instemming met die goedkeuring komen."
+)
+CONSENT_ELSEWHERE = (
+    "Dit ondermandaat vraagt instemming van de {function}, en die functie heb "
+    "jij vandaag niet. De gever legt de instemming zelf vast bij een nieuw "
+    "ondermandaat, of trekt dit ondermandaat in."
+)
 
 
 class AlreadyWithdrawnError(DomainError):
@@ -190,9 +200,16 @@ async def grant(
         consent = Consent(
             function=_required(consent.function, "Vul de functie in die instemde."),
             on=consent.on,
-            reference=consent.reference.strip(),
+            reference=(consent.reference or "").strip() or None,
         )
-        if not consent.reference:
+        if consent.on is None and consent.reference is None:
+            # The giver names who must consent; the approval of his manager,
+            # when that manager holds the function, records it.
+            if not sub_mandates.needs_approval(giver, effective_until):
+                raise DomainValidationError(CONSENT_NOW)
+        elif consent.on is None:
+            raise DomainValidationError("Vul de datum van de instemming in.")
+        elif consent.reference is None:
             raise DomainValidationError("Vul het kenmerk van de instemming in.")
     held = await function_titles.held_on(session, receiver.id, effective_from)
     if held is None or normalised(held.title) != receiver_key:
@@ -306,9 +323,12 @@ async def approve_temporary(
 ) -> SubMandate:
     """The giver's manager approves a temporary sub-mandate that waits on it.
 
-    The chain is judged again first, on the day it goes in or today if that
-    is later. Raises `DomainValidationError` when it no longer fits the
-    decree, `insight.Unavailable` when the engine cannot answer.
+    When the giver named a consenting function without a consent, the
+    approval is that consent if the approver holds the function today;
+    otherwise it is refused. The chain is judged again first, on the day it
+    goes in or today if that is later. Raises `DomainValidationError` when it
+    no longer fits the decree, `insight.Unavailable` when the engine cannot
+    answer.
     """
     if not sub_mandates.is_pending(row):
         raise NotAwaitingApprovalError
@@ -316,6 +336,16 @@ async def approve_temporary(
     receiver = await session.get(Person, row.receiver_id)
     if giver is None or receiver is None:
         raise NotFoundError("Ondermandaat", row.id)
+    today = clock.today()
+    consents = sub_mandates.consent_awaited(row)
+    if consents:
+        held = await function_titles.held_on(session, by.id, today) if by else None
+        if held is None or normalised(held.title) != normalised(
+            row.consent_function or ""
+        ):
+            raise DomainValidationError(
+                CONSENT_ELSEWHERE.format(function=row.consent_function)
+            )
     try:
         await _fits_the_decree(
             session,
@@ -327,11 +357,13 @@ async def approve_temporary(
             maximum_cents=row.maximum_cents,
             may_pass_on=row.may_pass_on,
             consent_recorded=row.consent_function is not None,
-            day=max(row.effective_from, clock.today()),
+            day=max(row.effective_from, today),
         )
     except service._UNAVAILABLE as exc:
         raise insight.Unavailable from exc
-    return await sub_mandates.record_approval(session, row, by=by)
+    return await sub_mandates.record_approval(
+        session, row, by=by, consent_on=today if consents else None
+    )
 
 
 async def refuse_temporary(

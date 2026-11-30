@@ -145,7 +145,8 @@ async def chains_of(
                 maximum_cents=row.maximum_cents,
                 may_pass_on=row.may_pass_on,
                 direct_report=person.manager_id == giver,
-                consent_recorded=row.consent_function is not None,
+                consent_recorded=row.consent_function is not None
+                and row.consent_on is not None,
                 sub_mandate_id=row.id,
                 since=row.effective_from,
                 until=row.effective_until,

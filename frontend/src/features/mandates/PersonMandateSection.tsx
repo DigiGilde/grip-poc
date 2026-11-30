@@ -342,6 +342,21 @@ function useDecisionForm(onDone: () => void) {
   };
 }
 
+/**
+ * What is missing from the consent. A temporary sub-mandate may name only the
+ * function: the approval by the giver's manager then gives the consent.
+ */
+function consentProblem(form: ReturnType<typeof useGrantForm>): string | null {
+  const dated = form.consentOn !== '';
+  const referenced = form.consentReference.trim() !== '';
+  if (!form.consentFunction.trim()) return 'Vul bij de instemming de functie in.';
+  if (dated && referenced) return null;
+  if (form.until && !dated && !referenced) return null;
+  return form.until
+    ? 'Vul bij de instemming de datum en het kenmerk allebei in, of laat ze allebei leeg.'
+    : 'Vul bij de instemming de functie, de datum en het kenmerk in.';
+}
+
 function useWithdrawForm(today: string, onDone: () => void) {
   const save = useSave(onDone);
   const [on, setOn] = useState(today);
@@ -494,11 +509,8 @@ function GrantSheet({
                 ? 'Vul bij Tot en met een dag op of na de ingangsdatum in, of laat het leeg.'
                 : !form.reference.trim()
                   ? 'Vul het kenmerk van het besluit in.'
-                  : form.withConsent &&
-                      (!form.consentFunction.trim() ||
-                        !form.consentOn ||
-                        !form.consentReference.trim())
-                    ? 'Vul bij de instemming de functie, de datum en het kenmerk in.'
+                  : form.withConsent && consentProblem(form)
+                    ? consentProblem(form)
                     : null;
     if (problem) {
       save.setError(problem);
@@ -517,8 +529,8 @@ function GrantSheet({
         consent: form.withConsent
           ? {
               function: form.consentFunction,
-              on: form.consentOn,
-              reference: form.consentReference,
+              on: form.consentOn || null,
+              reference: form.consentReference.trim() || null,
             }
           : null,
       }),
@@ -599,15 +611,20 @@ function GrantSheet({
           />
           <DateInput
             label="Datum van de instemming"
+            {...(form.until
+              ? {
+                  optional: true,
+                  hint: 'Leeg bij een tijdelijk ondermandaat: de goedkeuring door de leidinggevende van de gever is dan de instemming',
+                }
+              : { required: true })}
             value={form.consentOn}
             onChange={form.setConsentOn}
-            required
           />
           <TextInput
             label="Kenmerk van de instemming"
+            {...(form.until ? { optional: true } : { required: true })}
             value={form.consentReference}
             onChange={form.setConsentReference}
-            required
           />
         </>
       ) : null}

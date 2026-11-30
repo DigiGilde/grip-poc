@@ -31,11 +31,15 @@ REFUSED_STATE = "refused"
 
 @dataclass(frozen=True)
 class Consent:
-    """The approval a sub-mandate needed from a higher function."""
+    """The approval a sub-mandate needed from a higher function.
+
+    Without ``on`` and ``reference`` the giver only named the function: the
+    approval of a temporary sub-mandate by his manager then gives it.
+    """
 
     function: str
-    on: date
-    reference: str
+    on: date | None
+    reference: str | None
 
 
 def is_temporary(row: SubMandate) -> bool:
@@ -57,6 +61,11 @@ def approval_state(row: SubMandate) -> str | None:
     if row.approved_at is not None:
         return APPROVED_STATE
     return AWAITING
+
+
+def consent_awaited(row: SubMandate) -> bool:
+    """The giver named who must consent, and the consent is not there yet."""
+    return row.consent_function is not None and row.consent_on is None
 
 
 def is_pending(row: SubMandate) -> bool:
@@ -229,20 +238,31 @@ async def _decided(
 
 
 async def record_approval(
-    session: AsyncSession, sub_mandate: SubMandate, *, by: Person | None
+    session: AsyncSession,
+    sub_mandate: SubMandate,
+    *,
+    by: Person | None,
+    consent_on: date | None = None,
 ) -> SubMandate:
-    """The giver's manager approved the temporary sub-mandate: it counts now."""
+    """The giver's manager approved the temporary sub-mandate: it counts now.
+
+    With ``consent_on`` the approval is also the consent the giver named.
+    """
     old = _audit_values(sub_mandate)
     sub_mandate.approved_by_id = by.id if by else None
     sub_mandate.approved_at = clock.now()
-    return await _decided(
-        session,
-        sub_mandate,
-        APPROVED,
-        {"approved_by_id": sub_mandate.approved_by_id},
-        by,
-        old,
-    )
+    fields: dict[str, Any] = {"approved_by_id": sub_mandate.approved_by_id}
+    if consent_on is not None:
+        sub_mandate.consent_on = consent_on
+        sub_mandate.consent_reference = (
+            f"Goedkeuring in grip door de leidinggevende van de gever, "
+            f"{consent_on.isoformat()}"
+        )
+        fields |= {
+            "consent_function": sub_mandate.consent_function,
+            "consent_on": consent_on,
+        }
+    return await _decided(session, sub_mandate, APPROVED, fields, by, old)
 
 
 async def record_refusal(
