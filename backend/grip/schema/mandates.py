@@ -101,6 +101,8 @@ class MandateLinkOut(BaseModel):
     maximum_cents: Annotated[int | None, R]
     may_pass_on: Annotated[bool, R]
     since: Annotated[date, R]
+    # The last day a sub-mandate counts; None when it has no end.
+    until: Annotated[date | None, R] = None
     # Empty for the link with mandate from the decree itself.
     sub_mandate_id: Annotated[UUID | None, R]
 
@@ -142,6 +144,7 @@ class SubMandateOutsideChainOut(BaseModel):
     # None: the most the decree and the giver's chain allow.
     maximum_cents: Annotated[int | None, R]
     effective_from: Annotated[date, R]
+    effective_until: Annotated[date | None, R] = None
     # upcoming: it goes in later; broken: no chain runs through it today.
     reason: Annotated[Literal["upcoming", "broken"], R]
     may_withdraw: Annotated[bool, R]
@@ -173,8 +176,19 @@ class SubMandateIn(BaseModel):
     maximum_cents: int | None = Field(default=None, gt=0, le=10**13)
     may_pass_on: bool = False
     effective_from: date
+    # The last day the sub-mandate counts; None: it has no end.
+    effective_until: date | None = None
     decision_reference: str = Field(min_length=1, max_length=500)
     consent: ConsentIn | None = None
+
+    @model_validator(mode="after")
+    def _until_not_before_from(self) -> SubMandateIn:
+        if (
+            self.effective_until is not None
+            and self.effective_until < self.effective_from
+        ):
+            raise ValueError("De einddatum ligt niet vóór de ingangsdatum.")
+        return self
 
 
 class SubMandateWithdrawalIn(BaseModel):

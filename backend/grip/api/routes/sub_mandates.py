@@ -96,6 +96,7 @@ async def _mandate_out(
                     maximum_cents=shown.maximum_cents,
                     may_pass_on=link.may_pass_on,
                     since=link.since,
+                    until=link.until,
                     sub_mandate_id=link.sub_mandate_id,
                     may_withdraw=withdrawable,
                 )
@@ -110,6 +111,7 @@ async def _mandate_out(
             organisation_part=found.row.organisation_part,
             maximum_cents=found.row.maximum_cents,
             effective_from=found.row.effective_from,
+            effective_until=found.row.effective_until,
             reason="upcoming" if found.upcoming else "broken",
             may_withdraw=await may(
                 decider,
@@ -223,6 +225,7 @@ async def grant_sub_mandate(
             maximum_cents=body.maximum_cents,
             may_pass_on=body.may_pass_on,
             effective_from=body.effective_from,
+            effective_until=body.effective_until,
             decision_reference=body.decision_reference,
             consent=consent,
             recorded_by=actor,
