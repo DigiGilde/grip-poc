@@ -164,6 +164,12 @@ export const FUNCTIONS = [
       'Keurt een gemaakte offerte intern goed of stuurt haar terug, voordat zij naar de opdrachtgever gaat',
     farReaching: false,
   },
+  {
+    id: 'administratie',
+    label: 'Administratie',
+    description: 'Voert inkoopfacturen op en zet ze betaald',
+    farReaching: false,
+  },
 ] as const;
 
 export function functionLabel(id: string): string {

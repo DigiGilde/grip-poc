@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { orUndef, useNlddEvent } from '@/components/nldd/events';
 import { formatDate } from '@/lib/format';
+import { todayIso } from '@/lib/today';
+import { fetchPeople, peopleKey } from '@/features/team/api';
 import { Button, DateField, FileField, SelectField, TextField } from '@/features/team/ui/controls';
 import { centsToEuroInput, eurosToCents, percentInput } from '@/features/team/ui/money';
 import { ConfirmDialog } from '@/features/team/ui/overlays';
@@ -115,6 +117,8 @@ interface ItemFields {
   executor: string;
   /** A day in the month of the expense, asked of the executor. */
   period: string;
+  /** Person id of the responsible colleague; empty for none. */
+  responsible: string;
 }
 
 const itemFields = (item: CostItem | null): ItemFields => ({
@@ -122,7 +126,10 @@ const itemFields = (item: CostItem | null): ItemFields => ({
   budgeted: item ? centsToEuroInput(item.budgeted_cents) : '',
   executor: item?.executor_organisation_id ?? '',
   period: '',
+  responsible: item?.responsible_id ?? '',
 });
+
+const NO_RESPONSIBLE = 'Geen';
 
 /** "2026-03-17" as the month it is in: "2026-03-01". */
 const firstOfMonth = (day: string) => `${day.slice(0, 7)}-01`;
@@ -154,11 +161,36 @@ export function ItemSheet({ target, onClose, onCreated }: ItemSheetProps) {
   const offersExecutor = mayGetExecutor && executorOptions.length > 0;
   const executorName = (id: string) =>
     executorOptions.find((option) => option.value === id)?.label ?? OWN_ORGANISATION;
+  // Only an item this organisation makes and keeps has a responsible colleague.
+  const offersResponsible = !reference && !form.executor;
+  const day = todayIso();
+  const people = useQuery({
+    queryKey: peopleKey(day, false),
+    queryFn: () => fetchPeople(day, false),
+    enabled: target !== null && offersResponsible,
+    retry: false,
+  });
+  const responsibleOptions = (people.data?.items ?? []).map((person) => ({
+    value: person.id,
+    label: person.name,
+  }));
+  // The colleague named now stays a choice, also when the list does not show them.
+  if (item?.responsible_id && !responsibleOptions.some((o) => o.value === item.responsible_id)) {
+    responsibleOptions.unshift({
+      value: item.responsible_id,
+      label: item.responsible_name ?? item.responsible_id,
+    });
+  }
+  const responsibleName = (id: string) =>
+    responsibleOptions.find((option) => option.value === id)?.label ?? NO_RESPONSIBLE;
 
   const describeItem = (values: ItemFields) => [
     { label: 'Omschrijving', value: values.description },
     { label: 'Begroot', value: values.budgeted },
     ...(offersExecutor ? [{ label: 'Uitgevoerd door', value: executorName(values.executor) }] : []),
+    ...(offersResponsible
+      ? [{ label: 'Verantwoordelijke collega', value: responsibleName(values.responsible) }]
+      : []),
   ];
   const theirItem = sheet.theirs?.record ?? null;
   const theirForm = theirItem ? itemFields(theirItem) : null;
@@ -180,6 +212,7 @@ export function ItemSheet({ target, onClose, onCreated }: ItemSheetProps) {
         description: form.description.trim(),
         budgeted_cents: cents,
         ...(offersExecutor && form.executor ? { executor_organisation_id: form.executor } : {}),
+        ...(offersResponsible ? { responsible_id: form.responsible || null } : {}),
       };
       const saved = item
         ? await updateCostItem(item.id, body, onTopOf)
@@ -255,6 +288,16 @@ export function ItemSheet({ target, onClose, onCreated }: ItemSheetProps) {
           options={executorOptions}
         />
       )}
+      {offersResponsible && (
+        <SelectField
+          label="Verantwoordelijke collega"
+          supportingLabel="Verklaart de prestatie op de facturen van deze kostenpost"
+          value={form.responsible}
+          onChange={(responsible) => sheet.patch({ responsible })}
+          emptyLabel={NO_RESPONSIBLE}
+          options={responsibleOptions}
+        />
+      )}
       {!item && offersExecutor && form.executor && (
         <DateField
           label="Periode"
@@ -310,18 +353,20 @@ async function uploadAll(itemId: string, lineId: string, files: File[]): Promise
 interface InvoiceSheetProps {
   item: CostItem;
   target: InvoiceTarget | null;
+  /** The item takes purchase invoices: by hand only an expected invoice. */
+  expectedOnly?: boolean;
   onClose: () => void;
 }
 
 /** One invoice: its fields and the invoice itself as a file, in one step. */
-export function InvoiceSheet({ item, target, onClose }: InvoiceSheetProps) {
+export function InvoiceSheet({ item, target, expectedOnly = false, onClose }: InvoiceSheetProps) {
   const refresh = useRefreshCosts();
   const find = (lineId: string | null) =>
     item.invoice_lines.find((line) => line.id === lineId) ?? null;
   const sheet = useSheetForm(target, ({ lineId }): InvoiceFields => {
     const line = find(lineId);
     return {
-      kind: line?.kind ?? 'actual',
+      kind: line?.kind ?? (expectedOnly ? 'estimate' : 'actual'),
       amount: line ? centsToEuroInput(line.amount_cents) : '',
       reference: line?.reference ?? '',
       description: line?.description ?? '',
@@ -406,8 +451,16 @@ export function InvoiceSheet({ item, target, onClose }: InvoiceSheetProps) {
     <>
       <FormSheet
         open={target !== null}
-        title={line ? `Factuur ${lineLabel(line)}` : 'Nieuwe factuur'}
-        submitText={line ? 'Bewaar factuur' : 'Leg factuur vast'}
+        title={
+          line
+            ? `Factuur ${lineLabel(line)}`
+            : expectedOnly
+              ? 'Nieuwe verwachte factuur'
+              : 'Nieuwe factuur'
+        }
+        submitText={
+          line ? 'Bewaar factuur' : expectedOnly ? 'Leg verwachte factuur vast' : 'Leg factuur vast'
+        }
         onSubmit={() => void submit()}
         onClose={onClose}
         busy={sheet.busy}
@@ -430,15 +483,19 @@ export function InvoiceSheet({ item, target, onClose }: InvoiceSheetProps) {
             busy={sheet.busy}
           />
         ) : null}
-        <SelectField
-          label="Soort"
-          value={form?.kind ?? 'actual'}
-          onChange={(value) => sheet.patch({ kind: value === 'estimate' ? 'estimate' : 'actual' })}
-          options={[
-            { value: 'actual', label: KIND_CHOICES.actual },
-            { value: 'estimate', label: KIND_CHOICES.estimate },
-          ]}
-        />
+        {!expectedOnly && (
+          <SelectField
+            label="Soort"
+            value={form?.kind ?? 'actual'}
+            onChange={(value) =>
+              sheet.patch({ kind: value === 'estimate' ? 'estimate' : 'actual' })
+            }
+            options={[
+              { value: 'actual', label: KIND_CHOICES.actual },
+              { value: 'estimate', label: KIND_CHOICES.estimate },
+            ]}
+          />
+        )}
         <TextField
           label="Bedrag"
           supportingLabel="In euro"
