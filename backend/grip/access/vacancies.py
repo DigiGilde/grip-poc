@@ -216,7 +216,9 @@ async def _substitutes_named(
     named = {req.resource.property(_named_property(kind)) for kind in kinds} - {None}
     if not named:
         return False
-    absent = await relations.substitutes(req.subject.person_id)
+    absent = await relations.substitutes(
+        req.subject.person_id, req.context.effective_today()
+    )
     return any(str(person_id) in named for person_id in absent)
 
 

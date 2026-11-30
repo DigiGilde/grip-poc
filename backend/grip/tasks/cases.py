@@ -1352,7 +1352,7 @@ async def _invoice_inputs(
             # The first approver stood in for one who is back: the step went
             # back to him, no mandate lapsed.
             lapsed = covers is None and not await _back_since(
-                db, approver_id, clock.local_date(invoice.recorded_at), today
+                db, approver_id, _first_set_on(invoice), today
             )
     return InvoiceInputs(
         invoice_id=invoice.id,
@@ -1373,14 +1373,29 @@ async def _invoice_inputs(
     )
 
 
+def _first_set_on(invoice: PurchaseInvoice) -> date:
+    """The day the first approver was set: the first statement, approval or
+    overrule on the invoice."""
+    moments = [
+        moment
+        for moment in (
+            invoice.performance_at,
+            invoice.approved_at,
+            invoice.overruled_at,
+        )
+        if moment is not None
+    ]
+    return clock.local_date(min(moments) if moments else invoice.recorded_at)
+
+
 async def _back_since(
-    db: AsyncSession, person_id: UUID, since: date, today: date
+    db: AsyncSession, person_id: UUID, day: date, today: date
 ) -> bool:
-    """Whether an absence of the person ended between ``since`` and today."""
+    """Whether the person was away on the day, in an absence over before today."""
     from grip.services import absences
 
     return any(
-        not absence.cancelled and since <= absence.ends_on < today
+        not absence.cancelled and absence.starts_on <= day <= absence.ends_on < today
         for absence in await absences.of_person(db, person_id)
     )
 

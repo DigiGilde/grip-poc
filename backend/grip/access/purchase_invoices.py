@@ -114,7 +114,7 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
         if req.action is Action.DECLARE_PERFORMANCE:
             if resource.property(COLLEAGUE) == me:
                 return allow("relation:colleague")
-            if await _substitutes_colleague(relations, person_id, resource):
+            if await _substitutes_colleague(relations, req):
                 return allow("relation:substitute")
         reason = await relations.invoice_authority(person_id, resource.id)
         return allow(reason) if reason else deny(_NO_GRANT)
@@ -132,9 +132,7 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
         status = resource.property(STATUS)
         if resource.property(FOLLOW_UP) == me and status == FOLLOW_UP_OPEN:
             return allow("relation:follow_up")
-        if status in SUBSTITUTE_READS and await _substitutes_colleague(
-            relations, person_id, resource
-        ):
+        if status in SUBSTITUTE_READS and await _substitutes_colleague(relations, req):
             return allow("relation:substitute")
         if await relations.is_organisation_owner(person_id):
             return allow("relation:organisation_owner")
@@ -148,10 +146,10 @@ async def evaluate(relations: RelationSource, req: AccessRequest) -> Decision:
     return deny("not_applicable")
 
 
-async def _substitutes_colleague(
-    relations: RelationSource, person_id: UUID, resource: Resource
-) -> bool:
-    colleague = resource.property(COLLEAGUE)
-    return colleague is not None and colleague in {
-        str(absent) for absent in await relations.substitutes(person_id)
-    }
+async def _substitutes_colleague(relations: RelationSource, req: AccessRequest) -> bool:
+    colleague = req.resource.property(COLLEAGUE)
+    assert req.subject.person_id is not None
+    absent = await relations.substitutes(
+        req.subject.person_id, req.context.effective_today()
+    )
+    return colleague is not None and colleague in {str(a) for a in absent}
