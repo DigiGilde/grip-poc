@@ -60,6 +60,26 @@ class RelationSource(Protocol):
         """No budget line carries any part of the cost item yet."""
         ...
 
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        """The cost item exists and this instance's organisation carries it out
+        itself (no other organisation is asked to)."""
+        ...
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        """The person is the responsible colleague of the cost item."""
+        ...
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        """The person may read one of the purchase invoices on the cost item:
+        the owner of the organisation, in the line up to and including its
+        approver, chosen to follow up its rejection, or holding the authority
+        to approve it."""
+        ...
+
     async def is_invited_signer(
         self,
         quote_id: UUID,
@@ -69,6 +89,10 @@ class RelationSource(Protocol):
         person_id: UUID | None = None,
     ) -> bool:
         """There is an invitation to sign this quote for this identity."""
+        ...
+
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
+        """The persons who are absent on the day and whom this person replaces."""
         ...
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
@@ -103,6 +127,11 @@ class RelationSource(Protocol):
         """
         ...
 
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        """Why the person may approve the purchase invoice today (the ground of
+        the mandate), or None when they may not or the engine cannot say."""
+        ...
+
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         """The person's mandate today for accepting a quote, with its maximum.
 
@@ -118,6 +147,11 @@ class RelationSource(Protocol):
     async def passes_mandate_on(self, person_id: UUID) -> bool | None:
         """One of the person's chains today, allowed by the regulation, lets
         him pass his mandate on. None when the regulation cannot say."""
+        ...
+
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        """The person replaces someone away today under the decree. False when
+        the regulation cannot say."""
         ...
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
@@ -253,6 +287,14 @@ class InMemoryRelationSource:
     quote_mandates: dict[tuple[UUID, UUID], MandateOutcome] = field(
         default_factory=dict
     )
+    # (person_id, invoice_id) -> the ground; absent means no authority.
+    invoice_authorities: dict[tuple[UUID, UUID], str] = field(default_factory=dict)
+    # substitute_id -> the persons absent today whom he replaces.
+    substituting: dict[UUID, frozenset[UUID]] = field(default_factory=dict)
+    own_cost_items: set[UUID] = field(default_factory=set)
+    # Pairs of person_id, cost_item_id.
+    cost_item_responsibles: set[tuple[UUID, UUID]] = field(default_factory=set)
+    cost_item_invoice_readers: set[tuple[UUID, UUID]] = field(default_factory=set)
     # person_id -> outcome; absent means no regulation in force.
     mandate_reaches: dict[UUID, MandateOutcome] = field(default_factory=dict)
     # person_id -> the persons in each of his chains, from position 0 down.
@@ -260,6 +302,8 @@ class InMemoryRelationSource:
     passing_on: set[UUID] = field(default_factory=set)
     # Persons for whom the regulation cannot say now.
     passing_on_unknown: set[UUID] = field(default_factory=set)
+    # Persons who replace someone away today under the decree.
+    decree_substitutes: set[UUID] = field(default_factory=set)
     # (owner_id, peer_id): the person owns an assignment this instance gave
     # the organisation of the child peer and agreed.
     child_client_owners: set[tuple[UUID, str]] = field(default_factory=set)
@@ -301,6 +345,19 @@ class InMemoryRelationSource:
     async def cost_item_is_uncovered(self, cost_item_id: UUID) -> bool:
         return cost_item_id in self.uncovered_cost_items
 
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        return cost_item_id in self.own_cost_items
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return (person_id, cost_item_id) in self.cost_item_responsibles
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return (person_id, cost_item_id) in self.cost_item_invoice_readers
+
     async def is_invited_signer(
         self,
         quote_id: UUID,
@@ -318,6 +375,10 @@ class InMemoryRelationSource:
             if person_id is not None and inv_person == person_id:
                 return True
         return False
+
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:  # noqa: ARG002
+        # Held without periods: the same answer on every day.
+        return self.substituting.get(person_id, frozenset())
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         return assignment_id in self.client_assignments
@@ -344,6 +405,9 @@ class InMemoryRelationSource:
     ) -> MandateOutcome | None:
         return self.quote_mandates.get((person_id, quote_id))
 
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        return self.invoice_authorities.get((person_id, invoice_id))
+
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         return self.mandate_reaches.get(person_id)
 
@@ -354,6 +418,9 @@ class InMemoryRelationSource:
         if person_id in self.passing_on_unknown:
             return None
         return person_id in self.passing_on
+
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        return person_id in self.decree_substitutes
 
     async def peer_roles(self, peer_id: str) -> frozenset[PeerRole]:
         return self.peers.get(peer_id, frozenset())

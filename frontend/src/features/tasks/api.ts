@@ -26,8 +26,11 @@ export interface Task {
   id: string;
   /** Counts what people changed about the task; sent back with a change. */
   version?: number;
-  /** 'instance': about the instance itself, for the beheerder; it has no case page. */
-  case_kind: CaseKind | 'instance';
+  /**
+   * 'instance': about the instance itself, for the beheerder; it has no case page.
+   * 'purchase_invoice': one invoice, shown on the page of its cost item.
+   */
+  case_kind: CaseKind | 'instance' | 'purchase_invoice';
   assignment_id?: string | null;
   /** Present when the reader may see the assignment. */
   assignment_name?: string | null;

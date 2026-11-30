@@ -251,3 +251,9 @@ __all__ += ["MandateAdoption"]
 from grip.models.sub_mandate import SubMandate  # noqa: E402
 
 __all__ += ["SubMandate"]
+
+# Purchase invoices and absence (migration 0057_purchase_invoice).
+from grip.models.absence import Absence  # noqa: E402
+from grip.models.purchase_invoice import PurchaseInvoice  # noqa: E402
+
+__all__ += ["Absence", "PurchaseInvoice"]

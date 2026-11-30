@@ -161,13 +161,15 @@ async def close_month(
     closed_at: datetime | None = None,
     allow_closed_year: bool = False,
     options: PricingOptions = DEFAULT_OPTIONS,
+    substitutes_for: UUID | None = None,
 ) -> MonthClose:
     """Close a month of an assignment.
 
     ``established`` gives the actual FTE percentage per allocation id where
     it differs from the plan; every other allocation that runs in the month
     is established at its planned percentage. The percentage counts over the
-    whole month.
+    whole month. ``substitutes_for`` is the absent owner or manager the actor
+    closes for, when that is his right to close.
     """
     await ensure_dossier_open(session, assignment_id)
     await ensure_month_can_close(session, assignment_id)
@@ -231,6 +233,7 @@ async def close_month(
                 k: str(established.get(k, planned_pct[k])) for k in sorted(planned)
             },
             **({"closed_year_override": closed_years} if closed_years else {}),
+            **({"substitutes_for": str(substitutes_for)} if substitutes_for else {}),
         },
     )
     in_force = await repo.in_force(assignment_id, month.first_day)

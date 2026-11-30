@@ -3,7 +3,16 @@
 import pytest
 
 from grip.access import unclassified_fields
-from grip.schema import allocations, assignments, budget_lines, organisations, overview
+from grip.schema import (
+    absences,
+    allocations,
+    assignments,
+    budget_lines,
+    organisations,
+    overview,
+    people,
+    purchase_invoices,
+)
 
 _SCHEMAS = [
     organisations.OrganisationOut,
@@ -28,6 +37,12 @@ _SCHEMAS = [
     overview.LineCostOut,
     overview.LineOverviewOut,
     overview.AssignmentOverviewOut,
+    purchase_invoices.CourseEntryOut,
+    purchase_invoices.InvoiceDocumentOut,
+    purchase_invoices.PurchaseInvoiceOut,
+    absences.AbsenceOut,
+    people.ColleagueChoiceOut,
+    people.ColleagueChoicesOut,
 ]
 
 

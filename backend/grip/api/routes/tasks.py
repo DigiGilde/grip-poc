@@ -388,6 +388,8 @@ async def get_task(
     # Look at the case first: whoever just did the work sees the task closed.
     if task.case_kind == "instance":
         await engine.evaluate_instance(db)
+    elif task.case_kind == "purchase_invoice" and task.subject_id is not None:
+        await engine.evaluate_purchase_invoices(db, {UUID(task.subject_id)})
     elif task.case_kind == "vacancy" and task.vacancy_id is not None:
         await engine.evaluate_vacancies(db, {task.vacancy_id})
     elif task.assignment_id is not None:

@@ -77,9 +77,7 @@ async def _to_do(
         groups.append(
             ToDoGroupOut(
                 case_kind=task.case_kind,
-                case_id=task.vacancy_id
-                if task.case_kind == "vacancy"
-                else task.assignment_id,
+                case_id=start.case_id_of(task),
                 case_label=case.head.case_label,
                 task_id=task.id,
                 headline=told.headline if told else task.title,

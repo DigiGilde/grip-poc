@@ -1,5 +1,5 @@
 import { DocumentLink } from '@/ui/Icon';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '@/api/client';
@@ -19,6 +19,7 @@ import {
 } from '@/ui/RowActions';
 import {
   ErrorNotice,
+  Facts,
   LoadError,
   Loading,
   Page,
@@ -35,7 +36,9 @@ import {
   deleteInvoiceLine,
   fetchCostItem,
   fetchCoverageOptions,
+  fetchPurchaseInvoices,
   formatBytes,
+  purchaseInvoicesKey,
   removeCoverage,
   type CostItem,
   type ExecutorLine,
@@ -53,6 +56,7 @@ import {
 import {
   ALL_YEARS,
   COST_LABELS,
+  INVOICE_PARAM,
   YEAR_PARAM,
   addCoverageText,
   attachmentCount,
@@ -65,7 +69,10 @@ import {
   lacksDocument,
   lineDetail,
   lineLabel,
+  linesBesideInvoices,
+  linesNotFromInvoices,
   parseYear,
+  purchaseInvoicePath,
   referenceStateText,
   requestedByText,
   varianceWord,
@@ -73,6 +80,8 @@ import {
   yearOptions,
   type CountedItem,
 } from './costText';
+import { PurchaseInvoiceTable } from './PurchaseInvoices';
+import { InvoicePanel, RecordSheet, type RecordTarget } from './PurchaseInvoiceSheets';
 import './costs.css';
 
 if (import.meta.env.MODE !== 'test') void import('./register');
@@ -80,7 +89,8 @@ if (import.meta.env.MODE !== 'test') void import('./register');
 /**
  * One cost item: whether it stays within its budget and who pays for it,
  * then its invoices in the order of time, then the budget lines that cover
- * it.
+ * it. With a responsible colleague the invoices are purchase invoices on
+ * their way to approval, and the expected costs stand apart.
  *
  * A page of its own rather than a side sheet: three parts with two tables do
  * not fit a narrow panel, and a page can be linked to. Nothing that adds or
@@ -106,7 +116,47 @@ export function CostItemPage() {
   const [editingItem, setEditingItem] = useState<ItemTarget | null>(null);
   const [invoice, setInvoice] = useState<InvoiceTarget | null>(null);
   const [coverage, setCoverage] = useState<CoverageTarget | null>(null);
+  const [recording, setRecording] = useState<RecordTarget | null>(null);
   const removal = useRemoval(year);
+
+  const own = item?.reference_state === null;
+  const purchase = useQuery({
+    queryKey: purchaseInvoicesKey(costItemId),
+    queryFn: () => fetchPurchaseInvoices(costItemId),
+    enabled: own,
+    retry: false,
+  });
+  const invoices = purchase.data?.items ?? [];
+  const mayRecord = purchase.data?.may_record ?? false;
+  // The server records an invoice only on an item with a responsible colleague.
+  const withColleague = own && Boolean(item.responsible_id);
+  // The layout and the actions wait for the invoices, so nothing jumps.
+  const ready = item !== undefined && (!own || !purchase.isPending);
+  const invoiceFailure = purchase.isError
+    ? { error: purchase.error, retry: () => void purchase.refetch() }
+    : null;
+  const openId = searchParams.get(INVOICE_PARAM);
+  const openInvoice = invoices.find((candidate) => candidate.id === openId) ?? null;
+  const openPurchase = (invoiceId: string | null) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (invoiceId === null) next.delete(INVOICE_PARAM);
+        else next.set(INVOICE_PARAM, invoiceId);
+        return next;
+      },
+      { replace: true },
+    );
+
+  const purchased = item ? (
+    <PurchaseInvoiceTable
+      description={item.description}
+      invoices={invoices}
+      failure={invoiceFailure}
+      hrefOf={(invoice) => purchaseInvoicePath(item.id, invoice.id, year)}
+      onOpen={(invoice) => openPurchase(invoice.id)}
+    />
+  ) : null;
 
   const setYear = (value: string) =>
     setSearchParams(
@@ -127,13 +177,22 @@ export function CostItemPage() {
         instanceName={instance?.name}
         back={{ href: costsPath(year), text: 'Terug naar Kosten' }}
         spacing="sections"
+        action={
+          ready && withColleague && mayRecord ? (
+            <Button
+              text="Factuur opvoeren"
+              appearance="primary"
+              onClick={() => setRecording({ replaces: null })}
+            />
+          ) : undefined
+        }
       >
         <Stack gap="group">
           {notFound ? (
             <NotFound what="Deze kostenpost" />
           ) : query.isError ? (
             <LoadError error={query.error} retry={() => void query.refetch()} />
-          ) : !item ? (
+          ) : !item || !ready ? (
             <Loading />
           ) : (
             <>
@@ -151,22 +210,31 @@ export function CostItemPage() {
                 actions={
                   !item.may_edit
                     ? []
-                    : item.reference_state !== null
+                    : withColleague
                       ? [
-                          {
-                            text: 'Wijzig gegevens',
-                            onClick: () => setEditingItem({ item }),
-                            primary: true,
-                          },
-                        ]
-                      : [
                           { text: 'Wijzig gegevens', onClick: () => setEditingItem({ item }) },
                           {
-                            text: 'Voeg factuur toe',
+                            text: 'Voeg verwachte factuur toe',
                             onClick: () => setInvoice({ lineId: null }),
-                            primary: true,
+                            primary: !mayRecord,
                           },
                         ]
+                      : item.reference_state !== null
+                        ? [
+                            {
+                              text: 'Wijzig gegevens',
+                              onClick: () => setEditingItem({ item }),
+                              primary: true,
+                            },
+                          ]
+                        : [
+                            { text: 'Wijzig gegevens', onClick: () => setEditingItem({ item }) },
+                            {
+                              text: 'Voeg factuur toe',
+                              onClick: () => setInvoice({ lineId: null }),
+                              primary: true,
+                            },
+                          ]
                 }
                 {...(item.may_edit && item.reference_state !== null
                   ? {
@@ -194,13 +262,34 @@ export function CostItemPage() {
               {standing(item) && <Quiet>{standing(item)}</Quiet>}
               {!item.may_edit && <Quiet>{whoCanEdit(item)}</Quiet>}
               {isCounted(item) ? <State item={item} /> : <Asked item={item} />}
+              {item.responsible_name && (
+                <Facts
+                  label={`Gegevens van ${item.description}`}
+                  facts={[{ label: 'Verantwoordelijke collega', value: item.responsible_name }]}
+                />
+              )}
             </>
           )}
         </Stack>
-        {item && !notFound && !query.isError && (
+        {item && ready && !notFound && !query.isError && (
           <>
-            {item.reference_state === null ? (
-              <Invoices item={item} onOpen={(lineId) => setInvoice({ lineId })} />
+            {withColleague ? (
+              <InvoiceParts
+                item={item}
+                purchased={purchased}
+                onOpenLine={(lineId) => setInvoice({ lineId })}
+              />
+            ) : item.reference_state === null ? (
+              <Invoices
+                item={item}
+                title="Facturen"
+                lines={linesNotFromInvoices(item.invoice_lines)}
+                empty="Nog geen facturen vastgelegd"
+                onOpen={(lineId) => setInvoice({ lineId })}
+              >
+                {/* Recorded while a colleague was responsible: still listed, no longer added. */}
+                {(invoices.length > 0 || invoiceFailure) && purchased}
+              </Invoices>
             ) : (
               item.reference_state === 'found' && <ExecutorInvoices item={item} />
             )}
@@ -211,8 +300,27 @@ export function CostItemPage() {
       {item && (
         <>
           <ItemSheet target={editingItem} onClose={() => setEditingItem(null)} />
-          <InvoiceSheet item={item} target={invoice} onClose={() => setInvoice(null)} />
+          <InvoiceSheet
+            item={item}
+            target={invoice}
+            expectedOnly={withColleague}
+            onClose={() => setInvoice(null)}
+          />
           <CoverageSheet item={item} target={coverage} onClose={() => setCoverage(null)} />
+          <RecordSheet
+            costItemId={item.id}
+            target={recording}
+            onClose={() => setRecording(null)}
+            onRecorded={(recorded) => openPurchase(recorded.id)}
+          />
+          <InvoicePanel
+            invoice={openInvoice}
+            onClose={() => openPurchase(null)}
+            onReplace={(old) => {
+              openPurchase(null);
+              setRecording({ replaces: old });
+            }}
+          />
         </>
       )}
     </div>
@@ -325,94 +433,139 @@ function removalText(line: InvoiceLine): string {
     : `De factuur verdwijnt uit de bedragen van deze kostenpost, en ${attachmentCount(count)} wordt mee verwijderd. Dat is niet terug te halen.`;
 }
 
+interface InvoicePartsProps {
+  item: CostItem;
+  /** The table of the purchase invoices, or why it could not be read. */
+  purchased: ReactNode;
+  onOpenLine: (lineId: string) => void;
+}
+
+/**
+ * A cost item that takes purchase invoices: the invoices, then the expected
+ * costs, then the actual amounts entered by hand before the colleague came.
+ * Those stay to remove, not to change: an actual amount now comes from an
+ * approved invoice.
+ */
+function InvoiceParts({ item, purchased, onOpenLine }: InvoicePartsProps) {
+  const { expected, byHand } = linesBesideInvoices(item.invoice_lines);
+  return (
+    <>
+      <Section title="Facturen">{purchased}</Section>
+      {(expected.length > 0 || item.may_edit) && (
+        <Invoices
+          item={item}
+          title="Verwachte kosten"
+          lines={expected}
+          empty="Nog geen verwachte kosten"
+          onOpen={onOpenLine}
+        />
+      )}
+      {byHand.length > 0 && (
+        <Invoices item={item} title="Met de hand vastgelegd" lines={byHand} empty="" />
+      )}
+    </>
+  );
+}
+
 interface InvoicesProps {
   item: CostItem;
-  onOpen: (lineId: string) => void;
+  title: string;
+  lines: InvoiceLine[];
+  /** What the table says without lines. */
+  empty: string;
+  /** Leave out for lines that are not to be changed. */
+  onOpen?: (lineId: string) => void;
+  /** What stands above the lines in the same part. */
+  children?: ReactNode;
 }
 
 /**
  * The invoices in the order of time. One that has come in shows its document
  * as a download; one that is still expected carries a label and steps back.
  */
-function Invoices({ item, onOpen }: InvoicesProps) {
+function Invoices({ item, title, lines: unordered, empty, onOpen, children }: InvoicesProps) {
   const change = useChange();
-  const lines = inTimeOrder(item.invoice_lines);
+  const lines = inTimeOrder(unordered);
   const actions = item.may_edit ? ` ${ROW_ACTIONS_COLUMN}` : '';
   return (
-    <Section title="Facturen">
+    <Section title={title}>
       {change.error && <ErrorNotice message={change.error} />}
-      <nldd-table
-        accessible-label={`Facturen van ${item.description}`}
-        columns={`minmax(200px,1.2fr) minmax(160px,1fr) 130px${actions}`}
-        sm-columns={`minmax(140px,1fr) 110px${actions}`}
-      >
-        <nldd-table-row slot="header">
-          <nldd-text-cell text="Factuur" />
-          <nldd-text-cell text="Bijlage" hide-below="md" />
-          <nldd-text-cell text="Bedrag" horizontal-alignment="right" />
-          {item.may_edit && <RowActionsHeader />}
-        </nldd-table-row>
-        {lines.map((line) => {
-          const name = lineLabel(line);
-          const open = item.may_edit ? () => onOpen(line.id) : undefined;
-          const expected = line.kind === 'estimate';
-          return (
-            <OpenRow key={line.id} {...(open ? { onOpen: open } : {})}>
-              <OpenCell
-                text={name}
-                supportingText={lineDetail(line)}
-                {...(open ? { onOpen: open, accessibleLabel: `Bewerk factuur ${name}` } : {})}
-              >
-                {expected && <nldd-badge size="sm" color="neutral" text="Verwacht" />}
-              </OpenCell>
-              {line.attachments.length > 0 ? (
-                <nldd-cell hide-below="md">
-                  <nldd-container gap="4">
-                    {line.attachments.map((attachment) => (
-                      <DocumentLink
-                        key={attachment.id}
-                        kind="download"
-                        size="sm"
-                        href={attachmentUrl(item.id, line.id, attachment.id)}
-                        text={attachment.filename}
-                        accessibleLabel={`Download ${attachment.filename}, ${formatBytes(attachment.size_bytes)}`}
-                      />
-                    ))}
-                  </nldd-container>
-                </nldd-cell>
-              ) : (
+      {children}
+      {/* Under the purchase invoices an empty table would say there are no invoices. */}
+      {(lines.length > 0 || !children) && (
+        <nldd-table
+          accessible-label={`${title} van ${item.description}`}
+          columns={`minmax(200px,1.2fr) minmax(160px,1fr) 130px${actions}`}
+          sm-columns={`minmax(140px,1fr) 110px${actions}`}
+        >
+          <nldd-table-row slot="header">
+            <nldd-text-cell text="Factuur" />
+            <nldd-text-cell text="Bijlage" hide-below="md" />
+            <nldd-text-cell text="Bedrag" horizontal-alignment="right" />
+            {item.may_edit && <RowActionsHeader />}
+          </nldd-table-row>
+          {lines.map((line) => {
+            const name = lineLabel(line);
+            const open = item.may_edit && onOpen ? () => onOpen(line.id) : undefined;
+            const expected = line.kind === 'estimate';
+            return (
+              <OpenRow key={line.id} {...(open ? { onOpen: open } : {})}>
+                <OpenCell
+                  text={name}
+                  supportingText={lineDetail(line)}
+                  {...(open ? { onOpen: open, accessibleLabel: `Bewerk factuur ${name}` } : {})}
+                >
+                  {expected && <nldd-badge size="sm" color="neutral" text="Verwacht" />}
+                </OpenCell>
+                {line.attachments.length > 0 ? (
+                  <nldd-cell hide-below="md">
+                    <nldd-container gap="4">
+                      {line.attachments.map((attachment) => (
+                        <DocumentLink
+                          key={attachment.id}
+                          kind="download"
+                          size="sm"
+                          href={attachmentUrl(item.id, line.id, attachment.id)}
+                          text={attachment.filename}
+                          accessibleLabel={`Download ${attachment.filename}, ${formatBytes(attachment.size_bytes)}`}
+                        />
+                      ))}
+                    </nldd-container>
+                  </nldd-cell>
+                ) : (
+                  <nldd-text-cell
+                    hide-below="md"
+                    size="sm"
+                    text={lacksDocument(line) ? 'Bijlage ontbreekt' : ''}
+                  />
+                )}
                 <nldd-text-cell
-                  hide-below="md"
-                  size="sm"
-                  text={lacksDocument(line) ? 'Bijlage ontbreekt' : ''}
-                />
-              )}
-              <nldd-text-cell
                 text={formatEuro(line.amount_cents)}
                 horizontal-alignment="right"
               />
-              {item.may_edit && (
-                <RowActions
-                  name={`factuur ${name}`}
-                  actions={[
-                    {
-                      text: 'Verwijder',
-                      destructive: true,
-                      confirm: {
-                        text: `Factuur '${name}' verwijderen?`,
-                        supportingText: removalText(line),
-                        confirmText: 'Verwijder factuur',
+                {item.may_edit && (
+                  <RowActions
+                    name={`factuur ${name}`}
+                    actions={[
+                      {
+                        text: 'Verwijder',
+                        destructive: true,
+                        confirm: {
+                          text: `Factuur '${name}' verwijderen?`,
+                          supportingText: removalText(line),
+                          confirmText: 'Verwijder factuur',
+                        },
+                        onSelect: () => change.run(() => deleteInvoiceLine(item.id, line.id)),
                       },
-                      onSelect: () => change.run(() => deleteInvoiceLine(item.id, line.id)),
-                    },
-                  ]}
-                />
-              )}
-            </OpenRow>
-          );
-        })}
-        <nldd-inline-dialog slot="empty" text="Nog geen facturen vastgelegd" />
-      </nldd-table>
+                    ]}
+                  />
+                )}
+              </OpenRow>
+            );
+          })}
+          <nldd-inline-dialog slot="empty" text={empty} />
+        </nldd-table>
+      )}
     </Section>
   );
 }

@@ -13,6 +13,7 @@ def _active_on(day: date) -> tuple[ColumnElement[bool], ...]:
     return (
         SubMandate.effective_from <= day,
         or_(SubMandate.withdrawn_on.is_(None), SubMandate.withdrawn_on > day),
+        or_(SubMandate.effective_until.is_(None), SubMandate.effective_until >= day),
     )
 
 

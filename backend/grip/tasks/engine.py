@@ -41,9 +41,11 @@ from grip.tasks.cases import (
     CaseSnapshot,
     Subject,
     live_assignment_ids,
+    live_purchase_invoice_ids,
     live_vacancy_ids,
     load_assignment_cases,
     load_instance_cases,
+    load_purchase_invoice_cases,
     load_vacancy_cases,
 )
 from grip.tasks.plan import Plan, Template, current_plan, plan_for
@@ -147,10 +149,13 @@ def _assignee(
                 return requester, None, None, False
             return None, "planner", None, False
         return None, "owner", None, False
-    if role in catalogue.VACANCY_PERSON_ROLES:
+    if role in catalogue.CASE_PERSON_ROLES:
         person_id = case.people.get(role)
         if person_id is not None:
             return person_id, None, None, False
+        if case.case_kind == "purchase_invoice":
+            # Nobody to name: the administratie keeps the invoice going.
+            return None, "administratie", None, False
         # Nobody with an account is named: the requester keeps an eye on it.
         requester = case.people.get("requester")
         waits = role != "requester"
@@ -440,6 +445,19 @@ async def _reconcile(
             select(Task).where(Task.case_kind == "instance", Task.origin == "plan")
         )
         tasks[("instance", instance[0].case_id)] = list(rows)
+    invoice_ids = [str(c.case_id) for c in cases if c.case_kind == "purchase_invoice"]
+    if invoice_ids:
+        rows = await db.scalars(
+            select(Task).where(
+                Task.case_kind == "purchase_invoice",
+                Task.origin == "plan",
+                Task.subject_id.in_(invoice_ids),
+            )
+        )
+        for task in rows:
+            if task.subject_id is not None:
+                key = ("purchase_invoice", UUID(task.subject_id))
+                tasks.setdefault(key, []).append(task)
     for case in cases:
         outcome.add(
             await _reconcile_case(
@@ -588,6 +606,27 @@ async def evaluate_instance(
     return outcome
 
 
+async def evaluate_purchase_invoices(
+    db: AsyncSession,
+    invoice_ids: set[UUID],
+    *,
+    today: date | None = None,
+    now: datetime | None = None,
+) -> Outcome:
+    await db.flush()
+
+    async def load(ids: set[UUID]) -> list[CaseSnapshot]:
+        return await load_purchase_invoice_cases(db, ids, today=today or clock.today())
+
+    cases, failed = await _load_each_if_needed(
+        db, "purchase_invoice", invoice_ids, load
+    )
+    outcome = await _reconcile(db, cases, now=now or datetime.now(UTC))
+    outcome.snapshots = cases
+    outcome.failed = failed
+    return outcome
+
+
 async def evaluate_all(
     db: AsyncSession,
     *,
@@ -610,6 +649,11 @@ async def evaluate_all(
         )
     )
     outcome.add(await evaluate_instance(db, now=moment))
+    outcome.add(
+        await evaluate_purchase_invoices(
+            db, await live_purchase_invoice_ids(db), today=today, now=moment
+        )
+    )
     await db.execute(
         pg_insert(TaskEngineRun)
         .values(id=1, last_run_at=moment)

@@ -19,6 +19,7 @@ Toekennen en intrekken zijn elk een eigen handeling, nooit het gevolg van het aa
 | Lezer | Opdrachten en totalen inzien |
 | Aanvrager | Aanvragen doen als opdrachtgever |
 | Tekenbevoegde | Offertes accepteren namens de eenheid, zolang de instantie nooit een mandaatregeling heeft vastgesteld (zie Nadere regels) |
+| Administratie | Een inkoopfactuur opvoeren, vervangen, intrekken en betaald zetten, en het akkoord erop vragen. Leest de facturen en kostenposten van de eigen instantie. Keurt dezelfde factuur nooit goed |
 | HR | Vastleggen welke functie iemand in de organisatie heeft, en de functie beëindigen, behalve de functie van het hoofd en een functie met mandaat uit het mandaatbesluit. Leest het rosterbeeld van een andere persoon. Nooit de eigen functie |
 | Eigenaar van de organisatie | Geen recht maar een functie: wie vandaag de functie van het hoofd van het organisatieonderdeel heeft (instelling `mandate.head_function`, ADR 0065). Kent het recht HR toe en trekt het in (`grant_hr`, ook bij zichzelf), legt de functie van het hoofd en elke functie met mandaat uit het besluit vast, en legt voor elke gever een ondermandaat vast of trekt het in. Leest de mandaatregeling in Beheer, Mandaatregeling (`/beheer/mandaatregeling`, zie [mandaten en RegelRecht](mandaten.md)), en het rosterbeeld van een andere persoon, om op diens pagina HR toe te kennen. Kiest en stelt geen regeling vast: dat doet het platform. De beheerder heeft hierin geen uitzondering |
 | Interne goedkeurder van offertes | Een gemaakte offerte goedkeuren of terugsturen voordat ze wordt aangeboden. Alleen van belang als de instantie interne goedkeuring heeft aangezet |
@@ -32,6 +33,8 @@ Een relatie wordt niet toegekend. Ze volgt uit de gegevens.
 | Eigenaar of manager van een opdracht | De rol op de opdracht: een eigenaar, een of meer managers |
 | Lid van een opdracht | Een inzet op die opdracht |
 | Leidinggevende van een persoon | `manager_id` |
+| Verantwoordelijke collega van een kostenpost | `responsible_id` van de kostenpost: verklaart de prestatie op haar facturen |
+| Vervanger | Een geldige afwezigheid waarin de persoon als vervanger staat: hij doet de taken van bedrijfsvoering van de afwezige (reden `relation:substitute`) |
 | Zelf | Het eigen persoonsrecord |
 | Gast-ondertekenaar | Een uitnodiging voor een offerte |
 | Tegenpartij (peer) | Het peer-id is opdrachtgever van die opdracht |
@@ -92,6 +95,23 @@ Functies en relaties tellen op. Wie planner is en ook leidinggevende, heeft de r
 | Teamleider | Leidinggevende van eigen medewerkers, meestal ook planner |
 | Planner zonder team | Alleen de functie planner |
 | Medewerker | Zelf, en lid van de opdrachten waar hij op is ingezet |
+
+## Inkoopfacturen en afwezigheid
+
+Elke beslissing loopt via `decide`. De acties:
+
+| Actie | Wie |
+|---|---|
+| `record_purchase_invoice` (opvoeren, vervangen, akkoord vragen, intrekken, betaald zetten) | De functie Administratie |
+| `declare_performance` (ook afkeuren en een afkeuring terugnemen) | De verantwoordelijke collega, zijn vervanger tijdens een afwezigheid, of wie het bedrag mag goedkeuren |
+| `approve_purchase_invoice` (ook overrulen) | Wie een keten heeft die het bedrag dekt: de goedkeurder, iemand hoger in de lijn, een ontvanger van een tijdelijk ondermandaat van de afwezige, of de vervanger volgens het besluit |
+| `record_absence`, `read_absence` | De persoon zelf en zijn leidinggevende; lezen ook de vervanger en de beheerder |
+
+Functiescheiding: wie een factuur opvoert of betaald zet, verklaart er geen prestatie, keurt haar niet goed of af, neemt geen afkeuring terug en overrult niet; wie de prestatie verklaarde of akkoord gaf, zet haar niet betaald. De weigering heet `separation_of_duties`.
+
+**Wie een factuur ziet.** De bedragen van een factuur zijn gegevensklasse B, zoals de kostenpost. Een factuur lezen mag de administratie en de beheerder, de verantwoordelijke collega, iedereen in de lijn tot en met de goedkeurder, wie het bedrag mag goedkeuren, de eigenaar van de organisatie, de vervolgpersoon van een afkeuring zolang die openstaat, en de vervanger van de collega zolang de factuur wacht of is afgekeurd. Wie een factuur leest, leest ook de kostenpost met haar factuurregels; elke andere inkoopfactuur erop ziet hij alleen als hij die factuur zelf mag lezen.
+
+**Wat een vervanger krijgt.** Alleen de taken van bedrijfsvoering gaan mee (zie [taken bij afwezigheid](taken.md#taken-bij-afwezigheid)); voor de rest krijgt hij geen rechten. Om ze te kunnen doen leest hij tijdens de afwezigheid de klassen A, B en C van de opdrachten waarvan de afwezige eigenaar of manager is, de vacature waarvoor de afwezige is genoemd, en de open facturen van de afwezige collega met hun kostenpost. Een persoon die alleen aan de opdrachtgeverskant staat, kan geen vervanger zijn. Wie een vervanger werd en beslist, blijft na de afwezigheid niet de genoemde persoon: het feit noemt hem apart.
 
 ## Waarom zo
 

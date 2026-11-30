@@ -25,6 +25,7 @@ from grip.access.relations import (
 from grip.access.types import AssignmentRole, PeerRole
 from grip.core import changes, clock
 from grip.federation.models import PEER_ROLE_AGENCY, Peer
+from grip.models.absence import Absence
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.assignment import AssignmentRole as AssignmentRoleRow
 from grip.models.cost import CostCoverage, CostItem
@@ -268,6 +269,67 @@ class SqlRelationSource:
         )
         return await self._exists(exists(uncovered))
 
+    async def is_own_cost_item(self, cost_item_id: UUID) -> bool:
+        return await self._exists(
+            exists(
+                select(CostItem.id).where(
+                    CostItem.id == cost_item_id,
+                    CostItem.executor_organisation_id.is_(None),
+                )
+            )
+        )
+
+    async def is_cost_item_responsible(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        return await self._exists(
+            exists(
+                select(CostItem.id).where(
+                    CostItem.id == cost_item_id, CostItem.responsible_id == person_id
+                )
+            )
+        )
+
+    async def reads_invoice_of_cost_item(
+        self, person_id: UUID, cost_item_id: UUID
+    ) -> bool:
+        from grip.access.purchase_invoices import FOLLOW_UP_OPEN, SUBSTITUTE_READS
+        from grip.models.purchase_invoice import PurchaseInvoice
+        from grip.services.purchase_invoice_overview import colleague_and_line
+
+        async def ask() -> bool:
+            invoices = (
+                await self._db.scalars(
+                    select(PurchaseInvoice).where(
+                        PurchaseInvoice.cost_item_id == cost_item_id
+                    )
+                )
+            ).all()
+            if invoices and await self.is_organisation_owner(person_id):
+                return True
+            # The question about the cost item carries no request context.
+            absent = await self.substitutes(person_id, clock.today())
+            for invoice in invoices:
+                if (
+                    invoice.follow_up_person_id == person_id
+                    and invoice.status == FOLLOW_UP_OPEN
+                ):
+                    return True
+                colleague, line = await colleague_and_line(self._db, invoice)
+                if person_id in line:
+                    return True
+                if invoice.status in SUBSTITUTE_READS and colleague in absent:
+                    return True
+            for invoice in invoices:
+                if await self.invoice_authority(person_id, invoice.id):
+                    return True
+            return False
+
+        found: bool = await self._once(
+            ("invoice_of_cost_item", person_id, cost_item_id), ask
+        )
+        return found
+
     async def is_invited_signer(
         self,
         quote_id: UUID,
@@ -302,6 +364,24 @@ class SqlRelationSource:
             .join(Assignment, column == Organisation.id)
             .where(Assignment.id == assignment_id)
         )
+
+    async def substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
+        covered: frozenset[UUID] = await self._once(
+            ("substitutes", person_id, day),
+            lambda: self._substitutes(person_id, day),
+        )
+        return covered
+
+    async def _substitutes(self, person_id: UUID, day: date) -> frozenset[UUID]:
+        rows = await self._db.execute(
+            select(Absence.person_id).where(
+                Absence.substitute_id == person_id,
+                Absence.cancelled.is_(False),
+                Absence.starts_on <= day,
+                Absence.ends_on >= day,
+            )
+        )
+        return frozenset(row[0] for row in rows)
 
     async def instance_is_client(self, assignment_id: UUID) -> bool:
         client_uri = await self._organisation_instance_uri(
@@ -377,7 +457,7 @@ class SqlRelationSource:
     async def quote_mandate(
         self, person_id: UUID, quote_id: UUID
     ) -> MandateOutcome | None:
-        from grip.mandates import service
+        from grip.mandates import service, substitution
 
         async def ask() -> MandateOutcome | None:
             total = await self._db.scalar(
@@ -385,14 +465,43 @@ class SqlRelationSource:
             )
             if total is None:
                 return None
+            today = clock.today()
+            found = await substitution.authority_for(
+                self._db,
+                person_id,
+                service.ACCEPT_QUOTE,
+                total,
+                service.OTHER_KIND,
+                today,
+            )
+            if found is not None:
+                return found.outcome
             return await service.covers(
-                self._db, person_id, service.ACCEPT_QUOTE, total, clock.today()
+                self._db, person_id, service.ACCEPT_QUOTE, total, today
             )
 
         outcome: MandateOutcome | None = await self._once(
             ("quote_mandate", person_id, quote_id), ask
         )
         return outcome
+
+    async def invoice_authority(self, person_id: UUID, invoice_id: UUID) -> str | None:
+        from grip.models.purchase_invoice import PurchaseInvoice
+        from grip.services import purchase_invoices
+
+        async def ask() -> str | None:
+            invoice = await self._db.get(PurchaseInvoice, invoice_id)
+            if invoice is None:
+                return None
+            found = await purchase_invoices.authority(
+                self._db, invoice, person_id, clock.today()
+            )
+            return f"mandate:{found.basis}" if found is not None else None
+
+        reason: str | None = await self._once(
+            ("invoice_authority", person_id, invoice_id), ask
+        )
+        return reason
 
     async def mandate_reach(self, person_id: UUID) -> MandateOutcome | None:
         from grip.mandates import service
@@ -418,6 +527,17 @@ class SqlRelationSource:
         found: bool | None = await self._once(
             ("passes_mandate_on", person_id),
             lambda: grants.passes_on(self._db, person_id, clock.today()),
+        )
+        return found
+
+    async def stands_in_by_decree(self, person_id: UUID) -> bool:
+        from grip.mandates import substitution
+
+        found: bool = await self._once(
+            ("stands_in_by_decree", person_id),
+            lambda: substitution.stands_in_by_decree(
+                self._db, person_id, clock.today()
+            ),
         )
         return found
 

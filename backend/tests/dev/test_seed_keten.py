@@ -295,7 +295,7 @@ async def test_moza_names_bzk_as_parent_and_client(db_session: AsyncSession):
 
 async def test_the_gilde_runs_the_work_of_nldd(db_session: AsyncSession):
     result = await seed(db_session)
-    assert result.counts["people"] == 21
+    assert result.counts["people"] == 22
     assert result.counts["assignments"] == 8
     assert result.counts["organisations"] == 5
     assert result.counts["hires"] == 2

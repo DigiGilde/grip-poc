@@ -1064,6 +1064,108 @@
           "link": "/beheer/koppelingen/{subject_id}"
         }
       ]
+    },
+    "purchase_invoice": {
+      "tracks": [
+        {
+          "key": "factuur",
+          "label": "Factuur"
+        }
+      ],
+      "templates": [
+        {
+          "key": "factuur.prestatie_verklaren",
+          "track": "factuur",
+          "title": "Verklaar de prestatie op de factuur",
+          "for": "case",
+          "when": [
+            "not colleague_missing",
+            "not rejected",
+            "not closed"
+          ],
+          "done_when": "performance_declared",
+          "assignee": "invoice:colleague",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}",
+          "separation": true
+        },
+        {
+          "key": "factuur.akkoord_geven",
+          "track": "factuur",
+          "title": "Geef akkoord op de factuur",
+          "for": "case",
+          "when": [
+            "approver_known",
+            "approval_due",
+            "not rejected",
+            "not closed"
+          ],
+          "done_when": "approved",
+          "assignee": "invoice:approver",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}",
+          "separation": true
+        },
+        {
+          "key": "factuur.boven_mandaat",
+          "track": "factuur",
+          "title": "Zoek een goedkeurder voor de factuur",
+          "for": "case",
+          "when": [
+            "not approver_known",
+            "not approved",
+            "not rejected",
+            "not closed"
+          ],
+          "done_when": "approver_known",
+          "assignee": "administratie",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+        },
+        {
+          "key": "factuur.vervolg",
+          "track": "factuur",
+          "title": "Handel de afgekeurde factuur af",
+          "for": "case",
+          "when": [
+            "rejected"
+          ],
+          "done_when": "rejection_handled",
+          "assignee": "invoice:follow_up",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+        },
+        {
+          "key": "factuur.betalen",
+          "track": "factuur",
+          "title": "Zet de factuur op betaald",
+          "for": "case",
+          "when": [
+            "approved",
+            "performance_declared",
+            "not closed"
+          ],
+          "done_when": "paid",
+          "assignee": "administratie",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+        },
+        {
+          "key": "factuur.overrule_lezen",
+          "track": "factuur",
+          "title": "Lees waarom de afkeuring van de factuur is overruled",
+          "for": "overrule_notice",
+          "when": [],
+          "done_when": null,
+          "assignee": "invoice:rejector",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+        },
+        {
+          "key": "factuur.mandaat_vervallen_lezen",
+          "track": "factuur",
+          "title": "Lees dat het mandaat voor de factuur is vervallen",
+          "for": "lapsed_notice",
+          "when": [],
+          "done_when": null,
+          "assignee": "invoice:approver",
+          "link": "/geld/kosten/{cost_item_id}?factuur={subject_id}"
+        }
+      ]
     }
   }
 }

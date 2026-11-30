@@ -23,6 +23,9 @@ OFFERTEGOEDKEURDER = "offertegoedkeurder"
 # Records the function title a person holds in the organisation.
 HR = "hr"
 
+# Records purchase invoices and marks them paid.
+ADMINISTRATIE = "administratie"
+
 FUNCTIONS = (
     BEHEERDER,
     PLANNER,
@@ -31,6 +34,7 @@ FUNCTIONS = (
     TEKENBEVOEGDE,
     OFFERTEGOEDKEURDER,
     HR,
+    ADMINISTRATIE,
 )
 
 

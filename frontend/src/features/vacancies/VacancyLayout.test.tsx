@@ -883,6 +883,37 @@ describe('the part Advies en akkoord', () => {
     expect(primaryOnPage(container)).toEqual(['Leg advies HR vast']);
     expect(tabsOf(container).find(([, current]) => current)?.[0]).toBe('Advies en akkoord');
   });
+
+  it('says a substitute decided on behalf of the named person', async () => {
+    const decided: Vacancy = {
+      ...REQUESTED,
+      decisions: [
+        {
+          kind: 'approval',
+          label: 'Akkoord',
+          agreed: true,
+          decided_on: '2026-10-02',
+          person_name: 'Fictief Directielid',
+          has_account: true,
+          decided_by_name: 'Fictieve Vervanger',
+          substitutes_for_name: 'Fictief Directielid',
+        },
+      ],
+    };
+    const { container } = renderVacancy(decided, 'advies');
+    await waitFor(() =>
+      expect(
+        container.querySelector('nldd-table[accessible-label="Advies en akkoord"]'),
+      ).not.toBeNull(),
+    );
+    const rows = [...container.querySelectorAll('nldd-table-row:not([slot])')].map((row) =>
+      [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text')),
+    );
+    expect(rows[2]).toEqual([
+      'Akkoord',
+      'Fictieve Vervanger namens Fictief Directielid · 2 okt 2026',
+    ]);
+  });
 });
 
 const TEXT_WORK = {

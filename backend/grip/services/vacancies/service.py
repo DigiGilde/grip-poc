@@ -39,7 +39,7 @@ from grip.models.vacancy import (
     VacancyType,
 )
 from grip.repositories.vacancy import FormTemplateRepository, VacancyRepository
-from grip.services import events, internal_judges, stale
+from grip.services import absences, events, internal_judges, stale
 from grip.services import function_framework as framework
 from grip.services.errors import DomainError, DomainValidationError, NotFoundError
 from grip.services.llm import ChatClient, get_chat_client
@@ -875,7 +875,9 @@ async def record_decision(
     """Record who advises or approves, and their decision once it is there.
 
     ``agreed=None`` records only the name, so the form can be generated with
-    the adviser filled in and the decision left open.
+    the adviser filled in and the decision left open. The substitute of the
+    absent person named decides for that person: who is named stays, the
+    decision says who decided.
     """
     kind = DecisionKind(kind)
     if not person_name.strip():
@@ -887,15 +889,25 @@ async def record_decision(
         raise DomainValidationError(
             "Advies en akkoord kunnen pas na de aanvraag worden vastgelegd."
         )
+    substitute = None
+    if (
+        agreed is not None
+        and actor is not None
+        and person_id is not None
+        and person_id != actor.id
+        and person_id in await absences.substituted_by(db, actor.id, clock.today())
+    ):
+        substitute = actor.id
 
     # Advice and approval come from inside the own organisation.
     await internal_judges.require_internal(db, person_id)
+    await internal_judges.require_internal(db, substitute)
 
     # Advice and approval are someone else's than the requester's.
     if (
         agreed is not None
-        and person_id is not None
-        and person_id == vacancy.requester_id
+        and vacancy.requester_id is not None
+        and vacancy.requester_id in (person_id, substitute)
     ):
         raise DomainValidationError(
             "De aanvrager kan niet zelf adviseren of akkoord geven op de eigen "
@@ -923,6 +935,8 @@ async def record_decision(
     decision.note = note
     decision.decided_at = decided_at
     decision.recorded_by_id = actor.id if actor else None
+    decision.decided_by_id = substitute
+    decision.substitutes_for_id = person_id if substitute else None
 
     if kind is DecisionKind.approval and agreed is not None:
         vacancy.status = (
@@ -936,7 +950,11 @@ async def record_decision(
         entity="vacancy_decision",
         entity_id=decision.id,
         old_value=old,
-        new_value={"kind": kind.value, "agreed": agreed},
+        new_value={
+            "kind": kind.value,
+            "agreed": agreed,
+            **({"substitutes_for": str(person_id)} if substitute else {}),
+        },
     )
     return decision
 

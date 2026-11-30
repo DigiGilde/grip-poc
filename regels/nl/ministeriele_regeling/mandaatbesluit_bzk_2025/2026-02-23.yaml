@@ -383,6 +383,25 @@ articles:
       De secretaris-generaal verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 3.4, derde lid, beschreven situatie, na advies van de directeur Constitutionele Zaken en Wetgeving, de directeur FEZ en de directeur P&O.
     url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel3.5
 
+  - number: '3.6'
+    text: |-
+      Bij tijdelijke afwezigheid of verhindering van de secretaris-generaal worden diens taken uitgeoefend door de plaatsvervangend secretaris-generaal. Bij diens afwezigheid wordt één van de directeuren-generaal belast, naar anciënniteit van de benoeming in de functie van directeur-generaal binnen BZK Kerndepartement.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel3.6
+    machine_readable:
+      definitions:
+        # The second sentence picks a directeur-generaal by the seniority of his
+        # appointment, which grip does not know: only the first sentence is here.
+        vervangers:
+          - plaatsvervangend secretaris-generaal
+      execution:
+        output:
+          - name: vervangers_secretaris_generaal
+            type: array
+            description: Wie de secretaris-generaal vervangt, op volgorde.
+        actions:
+          - output: vervangers_secretaris_generaal
+            value: $vervangers
+
   - number: '4.4'
     text: |-
       1. Het mandaat van de plaatsvervangend secretaris-generaal met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de plaatsvervangend secretaris-generaal ter beschikking is gesteld op basis van een door de secretaris-generaal en de directeur FEZ goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de plaatsvervangend secretaris-generaal verantwoordelijk is, met een maximumbedrag per (meerjarige) verplichting als vermeld in bijlage 1 van dit besluit.
@@ -405,6 +424,29 @@ articles:
       1. De plaatsvervangend secretaris-generaal verleent ondermandaat bij schriftelijk besluit, met uitzondering van de in artikel 4.5, vierde lid, beschreven situatie, in overeenstemming met de secretaris-generaal en na advies van de directeur FEZ en de directeur P&O.
       2. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de plaatsvervangend secretaris-generaal aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
     url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel4.6
+
+  - number: '4.7'
+    text: |-
+      1. Bij tijdelijke afwezigheid of verhindering van de plaatsvervangend secretaris-generaal worden diens taken uitgeoefend door de clusterdirecteur Mensen & Middelen of de clusterdirecteur Bestuursondersteuning. Bij diens afwezigheid geschiedt de aanwijzing van een plaatsvervanger voor de plaatsvervangend secretaris-generaal door de plaatsvervangend secretaris-generaal in overeenstemming met de secretaris-generaal.
+      2. Van het eerste lid kan worden afgeweken indien de plaatsvervangend secretaris-generaal daartoe overeenstemming heeft bereikt met de secretaris-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel4.7
+    machine_readable:
+      definitions:
+        # Lid 1 names two clusterdirecteuren without preference; grip takes them in the
+        # order of the text. A plaatsvervanger the plaatsvervangend secretaris-generaal
+        # designates (lid 1, second sentence) or another arrangement (lid 2) grip does
+        # not know.
+        vervangers:
+          - clusterdirecteur mensen & middelen
+          - clusterdirecteur bestuursondersteuning
+      execution:
+        output:
+          - name: vervangers_plaatsvervangend_secretaris_generaal
+            type: array
+            description: Wie de plaatsvervangend secretaris-generaal vervangt, op volgorde.
+        actions:
+          - output: vervangers_plaatsvervangend_secretaris_generaal
+            value: $vervangers
 
   - number: '5.7'
     text: |-
@@ -432,6 +474,28 @@ articles:
       2. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de directeur-generaal aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
     url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel5.9
 
+  - number: '5.10'
+    text: |-
+      1. Bij tijdelijke afwezigheid of verhindering van de directeur-generaal worden diens taken volledig uitgeoefend door de plaatsvervangend directeur-generaal.
+      2. De aanwijzing van een plaatsvervangend directeur-generaal geschiedt door de directeur-generaal met inachtneming van het Organisatiebesluit BZK 2025 en in overeenstemming met de secretaris-generaal.
+      3. Bij gelijktijdige tijdelijke afwezigheid of verhindering van de directeur-generaal en de plaatsvervangend directeur-generaal worden de taken van de directeur-generaal bij wijze van plaatsvervanging uitgeoefend door de secretaris-generaal.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel5.10
+    machine_readable:
+      definitions:
+        # Lid 1, then lid 3: the secretaris-generaal only when the plaatsvervangend
+        # directeur-generaal is away too.
+        vervangers:
+          - plaatsvervangend directeur-generaal
+          - secretaris-generaal
+      execution:
+        output:
+          - name: vervangers_directeur_generaal
+            type: array
+            description: Wie de directeur-generaal vervangt, op volgorde.
+        actions:
+          - output: vervangers_directeur_generaal
+            value: $vervangers
+
   - number: '6.4'
     text: |-
       1. Het mandaat van de algemeen directeur met betrekking tot het aangaan van financiële verplichtingen en het doen van uitgaven is beperkt tot het budget dat aan de algemeen directeur ter beschikking is gesteld op basis van een door de secretaris-generaal en de directeur FEZ goedgekeurde budgettaire uitwerking van dat deel van de begroting waarvoor de algemeen directeur verantwoordelijk is, met een maximumbedrag per (meerjarige) verplichting als vermeld in de bijlage 1 van dit besluit.
@@ -455,6 +519,50 @@ articles:
       2. De door de algemeen directeur gemandateerde, bedoeld in artikel 6.6, eerste lid, verleent ondermandaat bij schriftelijk besluit, in overeenstemming met de algemeen directeur en na advies van de directeur P&O en de directeur FEZ.
       3. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de algemeen directeur aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
     url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel6.6
+
+  - number: '6.7'
+    text: |-
+      1. Bij tijdelijke afwezigheid of verhindering van de algemeen directeur worden diens taken volledig uitgeoefend door de plaatsvervangend algemeen directeur.
+      2. De aanwijzing van een plaatsvervangend algemeen directeur geschiedt door de algemeen directeur met inachtneming van het Organisatiebesluit BZK 2025 en in overeenstemming met de secretaris-generaal.
+      3. Bij gelijktijdige tijdelijke afwezigheid of verhindering van de algemeen directeur en de plaatsvervangend algemeen directeur worden de taken van de algemeen directeur bij wijze van plaatsvervanging uitgeoefend door de secretaris-generaal. Dit lid is niet van toepassing op de dienst Nationaal Coördinator Groningen.
+      4. In afwijking van het vorige lid kan de plaatsvervanging van de algemeen directeur die leiding geeft aan een agentschap volledig worden uitgeoefend door de functionaris die daartoe door de algemeen directeur in overeenstemming met de leidinggevende van de algemeen directeur is aangewezen.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel6.7
+    machine_readable:
+      definitions:
+        # Lid 1, then lid 3 (not for NCG, as Stcrt. 2026, 8144 added). A functionary
+        # designated under lid 4 grip does not know.
+        plaatsvervangend_algemeen_directeur: plaatsvervangend algemeen directeur
+        secretaris_generaal: secretaris-generaal
+        onderdeel_ncg: ncg
+      execution:
+        parameters:
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel zoals Bijlage 1 het noemt, in kleine letters.
+        output:
+          - name: vervangers_algemeen_directeur
+            type: array
+            description: Wie de algemeen directeur vervangt, op volgorde.
+        actions:
+          - output: vervangers_algemeen_directeur
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $organisatieonderdeel, value: $onderdeel_ncg}
+                  then:
+                    operation: LIST
+                    items: [$plaatsvervangend_algemeen_directeur]
+              default:
+                operation: LIST
+                items: [$plaatsvervangend_algemeen_directeur, $secretaris_generaal]
+            legal_basis:
+              law: Mandaatbesluit BZK 2025
+              bwb_id: BWBR0051453
+              article: '6.7'
+              paragraph: '3'
+              explanation: >-
+                De secretaris-generaal vervangt pas als ook de plaatsvervangend algemeen
+                directeur afwezig is, en niet bij de dienst Nationaal Coördinator Groningen.
 
   - number: '7.6'
     text: |-
@@ -854,6 +962,122 @@ articles:
       2. De door de directeur gemandateerde, bedoeld in artikel 7.9, eerste lid, verleent ondermandaat bij schriftelijk besluit, in overeenstemming met de directeur en na advies van de directeur P&O en de directeur FEZ.
       3. De voorgeschreven overeenstemming uit het eerste lid is niet van toepassing op het verlenen van financieel ondermandaat door de directeur aan de in bijlage 1 van dit besluit genoemde onder hem ressorterende functionarissen voor zover dit een bedrag van € 50.000 niet te boven gaat.
     url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel7.8
+
+  - number: '7.10'
+    text: |-
+      1. Bij tijdelijke afwezigheid of verhindering van de directeur worden diens taken volledig uitgeoefend door de plaatsvervangend directeur.
+      2. De aanwijzing van een plaatsvervangend directeur geschiedt door de directeur met inachtneming van het Organisatiebesluit BZK 2025 en in overeenstemming met de leidinggevende van de directeur.
+      3. Bij gelijktijdige tijdelijke afwezigheid of verhindering van de directeur en de plaatsvervangend directeur worden de taken van de directeur bij wijze van plaatsvervanging uitgeoefend door de leidinggevende van de directeur.
+      4. In afwijking van het vorige lid kan de plaatsvervanging van de directeur die leiding geeft aan een agentschap volledig worden uitgeoefend door de functionaris die daartoe door de directeur in overeenstemming met de leidinggevende van de directeur is aangewezen.
+    url: https://wetten.overheid.nl/BWBR0051453/2026-02-23#Artikel7.10
+    machine_readable:
+      definitions:
+        # Lid 1, then lid 3. "De leidinggevende" is no function but a relation: the word
+        # tells grip to look up the person. Only the function directeur: 7.10 names the
+        # plaatsvervangend directeur, not a deputy of another title. A functionary
+        # designated under lid 4 grip does not know.
+        vervangers:
+          - plaatsvervangend directeur
+          - leidinggevende
+        secretaris_generaal: secretaris-generaal
+        plaatsvervangend_secretaris_generaal: plaatsvervangend secretaris-generaal
+        directeur_generaal: directeur-generaal
+        algemeen_directeur: algemeen directeur
+        directeur: directeur
+        # Every function 3.6, 4.7, 5.10, 6.7 and this article name as a substitute.
+        functies_die_vervangen:
+          - plaatsvervangend secretaris-generaal
+          - clusterdirecteur mensen & middelen
+          - clusterdirecteur bestuursondersteuning
+          - plaatsvervangend directeur-generaal
+          - secretaris-generaal
+          - plaatsvervangend algemeen directeur
+          - plaatsvervangend directeur
+      execution:
+        parameters:
+          - name: functie
+            type: string
+            description: De functie van wie afwezig is, in kleine letters.
+          - name: organisatieonderdeel
+            type: string
+            description: Het organisatieonderdeel zoals Bijlage 1 het noemt, in kleine letters.
+        input:
+          - name: vervangers_sg
+            type: array
+            source:
+              output: vervangers_secretaris_generaal
+          - name: vervangers_psg
+            type: array
+            source:
+              output: vervangers_plaatsvervangend_secretaris_generaal
+          - name: vervangers_dg
+            type: array
+            source:
+              output: vervangers_directeur_generaal
+          - name: vervangers_ad
+            type: array
+            source:
+              output: vervangers_algemeen_directeur
+              parameters:
+                organisatieonderdeel: $organisatieonderdeel
+        output:
+          - name: vervangers_directeur
+            type: array
+            description: Wie de directeur vervangt, op volgorde.
+          - name: vervangende_functies
+            type: array
+            description: >-
+              Wie de functie bij afwezigheid vervangt, op volgorde: een functie, of het
+              woord leidinggevende. Grip neemt de eerste die niet afwezig is; een volgende
+              alleen als iedereen ervoor afwezig is. Leeg als dit besluit geen vervanger
+              noemt.
+          - name: vervangingsartikel
+            type: string
+            nullable: true
+            description: Het artikel dat de vervanging regelt; leeg zonder vervanger.
+          - name: vervangende_functies_in_besluit
+            type: array
+            description: >-
+              Elke functie die dit besluit als vervanger noemt. Wie zo'n functie krijgt,
+              oefent bij afwezigheid het mandaat van een ander uit.
+        actions:
+          - output: vervangers_directeur
+            value: $vervangers
+          - output: vervangende_functies_in_besluit
+            value: $functies_die_vervangen
+          # Chapters 3 to 7 each name who replaces their functionary (3.6, 4.7, 5.10,
+          # 6.7, 7.10); which applies to a function is answered here, after the last.
+          - output: vervangende_functies
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                  then: $vervangers_sg
+                - when: {operation: EQUALS, subject: $functie, value: $plaatsvervangend_secretaris_generaal}
+                  then: $vervangers_psg
+                - when: {operation: EQUALS, subject: $functie, value: $directeur_generaal}
+                  then: $vervangers_dg
+                - when: {operation: EQUALS, subject: $functie, value: $algemeen_directeur}
+                  then: $vervangers_ad
+                - when: {operation: EQUALS, subject: $functie, value: $directeur}
+                  then: $vervangers_directeur
+              default:
+                operation: LIST
+                items: []
+          - output: vervangingsartikel
+            value:
+              operation: IF
+              cases:
+                - when: {operation: EQUALS, subject: $functie, value: $secretaris_generaal}
+                  then: '3.6'
+                - when: {operation: EQUALS, subject: $functie, value: $plaatsvervangend_secretaris_generaal}
+                  then: '4.7'
+                - when: {operation: EQUALS, subject: $functie, value: $directeur_generaal}
+                  then: '5.10'
+                - when: {operation: EQUALS, subject: $functie, value: $algemeen_directeur}
+                  then: '6.7'
+                - when: {operation: EQUALS, subject: $functie, value: $directeur}
+                  then: '7.10'
 
   - number: '9.4'
     text: |-

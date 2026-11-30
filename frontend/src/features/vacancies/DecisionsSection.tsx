@@ -58,8 +58,12 @@ function outcome(decision: Decision | undefined): string {
 
 function supporting(decision: Decision | undefined): string | undefined {
   if (!decision) return undefined;
+  const who =
+    decision.decided_by_name && decision.substitutes_for_name
+      ? `${decision.decided_by_name} namens ${decision.substitutes_for_name}`
+      : decision.person_name;
   const parts = [
-    decision.person_name,
+    who,
     decision.decided_on ? formatDate(decision.decided_on) : null,
     decision.note,
   ].filter(Boolean);

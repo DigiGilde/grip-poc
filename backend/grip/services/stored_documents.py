@@ -63,6 +63,11 @@ RECEIVED_INVOICE = DocumentUse(
         "scan of foto (png of jpg) of een e-factuur (xml)."
     ),
 )
+PURCHASE_INVOICE = DocumentUse(
+    owner_kind="purchase_invoice",
+    content_types=frozenset({PDF, PNG, JPEG, XML}),
+    accepted_text=RECEIVED_INVOICE.accepted_text,
+)
 # The allowed types for a signed quote; kept under its old name for callers.
 ALLOWED_CONTENT_TYPES = tuple(SIGNED_QUOTE.content_types)
 

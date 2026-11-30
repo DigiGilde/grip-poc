@@ -100,7 +100,6 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Keten | `chain`, `Link` | De schakels van de functie met mandaat uit het besluit tot wie handelt, via elk ondermandaat. De engine zegt of de keten mag en tot welk bedrag ze reikt; nooit boven de gever |
 | Instemming | `consent_function`, `consent_on` | Het akkoord van een hogere functie met een ondermandaat, waar het besluit dat vraagt, zoals boven € 50.000 (Mandaatbesluit BZK 2025, art. 7.8) |
 | Gezamenlijke bevoegdheid | `joint_required`, `co_signers` | Twee functies tekenen samen, zoals de secretaris-generaal met de plaatsvervangend secretaris-generaal of de betreffende DG bij ICT boven € 10 miljoen (Mandaatbesluit BZK 2025, art. 3.3 lid 2). Grip rekent het uit en vraagt nog geen tweede handtekening |
-| Prestatieverklaring | nog geen | De verklaring dat geleverd is wat gefactureerd wordt, voordat er wordt betaald ([Regeling financieel beheer van het Rijk 2026](https://wetten.overheid.nl/BWBR0051547), art. 10). Nog niet in grip |
 | Vaststellen (een regeling) | `adopt`, `mandate_adoption` | Een versie van een regeling in grip laten gelden vanaf een datum, met de SHA-256 van het bestand. Nu doet het platform dat. Iets anders dan Stel vast bij een concept |
 | Staatscourant | `stcrt_id` | Het blad waarin een besluit van een minister wordt gepubliceerd, aangehaald als "Stcrt. 2025, 29696". Te vinden op zoek.officielebekendmakingen.nl |
 | BWB-nummer | `bwb_id` | Het nummer van een regeling in het Basiswettenbestand, zoals BWBR0051453. Onder dat nummer staat de geldende tekst op wetten.overheid.nl |
@@ -110,6 +109,14 @@ UI-termen zijn Nederlands; code en schema gebruiken de Engelse naam.
 | Vacature | `vacancy` | Een open rol op een begrotingsregel, met het soort vacature, het soort contract, de stappen van de procedure en een vacaturetekst. Een opengestelde vacature heet op het scherm vacature, geen open rol |
 | Open rol | `open_role` | Een rol zonder persoon: het deel van een personeelsregel dat niemand vult, ook als er een vacature voor loopt. Een vacature zonder begrotingsregel is geen open rol. De FTE van een open rol is het open deel van de regel, ook als de vacature om iets anders vraagt. Het bord toont alle open rollen, met de stand van hun vacature |
 | Standaardtekst | `vacancy_text_template` | De tekst per rol waarmee een vacaturetekst begint, met gedeelde onderdelen die een keer zijn opgeslagen. Zie [vacatureteksten](vacatureteksten.md) |
+| Inkoopfactuur | `purchase_invoice` | Een factuur van een leverancier op een kostenpost, die door een prestatieverklaring en een akkoord moet voordat ze betaald wordt. Een goedgekeurde factuur is een werkelijk bedrag van de kostenpost. Zie [mandaten](mandaten.md#een-inkoopfactuur-goedkeuren) |
+| Prestatieverklaring | `prestatie_verklaard` | De verklaring van de verantwoordelijke collega dat geleverd is wat gefactureerd wordt, voordat er wordt betaald ([Regeling financieel beheer van het Rijk 2026](https://wetten.overheid.nl/BWBR0051547), art. 10) |
+| Verantwoordelijke collega | `responsible_id` | De collega die een kostenpost verantwoordt: hij verklaart de prestatie op haar facturen. Zonder hem kan er geen factuur op |
+| Goedkeurder | `approver` | De laagste in de lijn van de collega wiens mandaat het bedrag van de factuur dekt. Wordt bij het lezen afgeleid en niet opgeslagen |
+| Overrulen | `afkeuring_overruled` | Een goedkeurder hoger in de lijn dan wie afkeurde, doet de afkeuring teniet, met een verplichte argumentatie. Wie afkeurde krijgt daar bericht van |
+| Afwezigheid | `absence` | Een periode waarin iemand weg is, met een vervanger. Leg je vast op de pagina van de persoon |
+| Vervanger | `substitute_id` | Wie in een afwezigheid de taken van bedrijfsvoering van de afwezige doet. Iets anders dan een vervanger volgens het besluit, die de bevoegdheid van de afwezige uitoefent |
+| Tijdelijk ondermandaat | `effective_until` | Een ondermandaat met een einddatum, dat iemand voor zijn afwezigheid geeft om zijn mandaat te verdelen |
 | Taak | `task` | Wat iemand moet doen, ontstaan uit een feit en gesloten door een feit. Op het scherm in twee groepen: "Te doen" en "Wacht op anderen" |
 | Stand | `course` | Waar een opdracht of vacature staat, wat de volgende stap is en wie aan zet is. De kolom in een lijst heet "Stand"; de zin begint met "Jij:" of "Wacht op" |
 | Stap overnemen | `takeover` | Een stap van een ander doen als je de zaak leidt en de handeling zelf al mag. Zie ADR 0048 |
@@ -330,6 +337,7 @@ Een maand is een kalendermaand. Het tarief volgt de dag: `card(day)` is de tarie
 | R12 | KPI-realisatie(persoon, jaar) = som van de inzetbedragen van die persoon in de maanden van dat jaar |
 | R13 | KPI-target(persoon, jaar) = `target_pct ×` som over de maanden van het kalenderjaar van `rate(person, ...)`, binnen een maand met een wijziging per dag. Het target blijft een afspraak per jaar; het bedrag kan uit meer kaarten komen |
 | R14 | Signaleer inzet van iemand die in een andere categorie declareert dan de begrotingsregel aanneemt: die regel gaat onder- of overschrijden. Het signaal noemt de dag vanaf wanneer en de oorzaak: een promotie, een nieuwe tarievenkaart, of iemand die van begin af aan anders declareert |
+| R15 | Een inkoopfactuur past bij de begroting als de som van de werkelijke regels van de kostenpost, over alle perioden, plus het factuurbedrag niet boven `budgeted` van de kostenpost uitkomt. Inschattingen tellen niet mee; een bedrag van nul of minder is ongeldig |
 
 Reken in exacte decimalen en rond pas af op centen bij het tonen of vastleggen van een totaal.
 
@@ -343,6 +351,7 @@ Alle voorbeelden gaan uit van categorie D met een maandtarief van € 18.000 in 
 | R7 | 30% van een hostingcontract met een prognose van € 15.000 | € 4.500 |
 | R12 | 12 maanden 100% inzet, categorie D | € 216.000 |
 | R13 | Target 90%: 90% × 12 × € 18.000 | € 194.400 |
+| R15 | Kostenpost begroot € 15.000, werkelijk € 3.000 en € 4.500, ingeschat € 6.000: een factuur van € 7.500 past, van € 7.501 niet | € 7.500 ruimte |
 
 ### Maandafsluiting
 
@@ -428,7 +437,7 @@ Opdrachten die in Grist per jaar zijn geknipt blijven bij de import zoals ze zij
 - Een offerte heeft een hash: op het document, in een akkoord van elke vorm en in het bericht tussen instanties staat dezelfde waarde, de SHA-256 over de opgeslagen canonieke vorm.
 - Een offerte die instantie B uitgeeft en instantie A ontvangt heeft aan beide kanten dezelfde bytes en dezelfde hash.
 - Na het uitgeven van een offerte is er niets verstuurd. Een offerte gaat naar de opdrachtgever wanneer ze wordt aangeboden, via het kanaal dat dan wordt gekozen.
-- Unittests dekken R1 t/m R14, inclusief de rekenvoorbeelden.
+- Unittests dekken R1 t/m R15, inclusief de rekenvoorbeelden.
 
 ## Open vragen die de import beantwoordt
 

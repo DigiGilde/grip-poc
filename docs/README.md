@@ -79,7 +79,7 @@ Dezelfde pagina's, de besluiten en het personaboek staan ook opgemaakt en doorzo
 |---|---|
 | [Architectuur](architectuur.md) | Domeinen, identiteit, opdrachtverkeer, context uit het corpus, tekenen, en hoe de delen van grip samenhangen |
 | [Bouwstenen](bouwstenen.md) | Welke standaarden en bouwstenen grip toepast, waar, en de bron: FSC, FTV, API Design Rules, CloudEvents, Logboek Dataverwerkingen en meer |
-| [Domein](domein.md) | Begrippen, datamodel, rekenregels R1 t/m R14, tarieven in de tijd, migratie vanuit Grist |
+| [Domein](domein.md) | Begrippen, datamodel, rekenregels R1 t/m R15, tarieven in de tijd, migratie vanuit Grist |
 | [Toegang](toegang.md) | Rechten, relaties, gegevensklassen, de matrix, scheiding van taken, wat het scherm zegt als iets niet mag |
 | [Plan](plan.md) | De stand per stap van het plan, en wat er buiten het plan is gebouwd |
 | [Wat op iemand wacht](openstaand.md) | Wat op een beslissing of antwoord wacht, per persoon of partij |

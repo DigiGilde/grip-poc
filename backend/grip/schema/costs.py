@@ -33,6 +33,7 @@ class InvoiceLineOut(BaseModel):
     kind: Annotated[str, _FIN]
     amount_cents: Annotated[int, _FIN]
     period: Annotated[date | None, _FIN]
+    purchase_invoice_id: Annotated[UUID | None, _FIN] = None
     attachments: Annotated[list[AttachmentOut], nested()]
 
 
@@ -87,6 +88,8 @@ class CostItemOut(BaseModel):
     # and what the item stands for now: waiting, refused, undelivered,
     # found or unreachable. For a found one, what became of a later request
     # to change it, while the executor has not applied it.
+    responsible_id: Annotated[UUID | None, _FIN] = None
+    responsible_name: Annotated[str | None, _FIN] = None
     executor_organisation_id: Annotated[UUID | None, _FIN] = None
     executor_name: Annotated[str | None, _FIN] = None
     reference_state: Annotated[str | None, _FIN] = None
@@ -120,6 +123,7 @@ class CostItemCreate(BaseModel):
     budgeted_cents: int = Field(default=0, ge=0)
     # Another organisation makes the expense and keeps the cost item.
     executor_organisation_id: UUID | None = None
+    responsible_id: UUID | None = None
     # A day in the period of the expense, asked of the executor.
     period: date | None = None
 
@@ -130,6 +134,8 @@ class CostItemUpdate(BaseModel):
     # Left out keeps the executor. An own item without invoices can get one;
     # a reference keeps the one it has.
     executor_organisation_id: UUID | None = None
+    # Left out keeps the person; null removes them.
+    responsible_id: UUID | None = None
 
 
 class InvoiceLineCreate(BaseModel):

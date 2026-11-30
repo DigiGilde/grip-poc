@@ -17,7 +17,7 @@ from grip.core.audit import CREATE, DELETE, UPDATE, record_audit
 from grip.models.cost import INVOICE_LINE_KINDS, InvoiceLine
 from grip.models.person import Person
 from grip.models.stored_document import StoredDocument
-from grip.services import stale, stored_documents
+from grip.services import costs, stale, stored_documents
 from grip.services.errors import DomainValidationError, NotFoundError
 from grip.services.guards import audit_fields
 from grip.services.stored_documents import RECEIVED_INVOICE
@@ -61,6 +61,13 @@ async def update_invoice_line(
         raise DomainValidationError(f"Onbekende velden: {sorted(unknown)}")
     line = await get_invoice_line(session, cost_item_id, invoice_line_id)
     await stale.check(session, line, "deze factuur")
+    costs.ensure_not_from_invoice(line)
+    if (changes.get("kind") or line.kind) == "actual" and (
+        {"kind", "amount_cents", "period"} & changes.keys()
+    ):
+        item = await costs.get_cost_item(session, cost_item_id)
+        if item.responsible_id is not None:
+            raise DomainValidationError(costs.ACTUALS_FROM_INVOICES)
     old = audit_fields(line, _AUDIT_FIELDS)
     if "kind" in changes:
         if changes["kind"] not in INVOICE_LINE_KINDS:
@@ -171,9 +178,8 @@ async def delete_invoice_line_with_attachments(
     actor: Person | None,
 ) -> int:
     """Delete a line and every file attached to it. Returns how many files."""
-    from grip.services import costs
-
     line = await get_invoice_line(session, cost_item_id, invoice_line_id)
+    costs.ensure_not_from_invoice(line)
     documents = (
         await stored_documents.documents_of(session, RECEIVED_INVOICE, [line.id])
     ).get(line.id, [])

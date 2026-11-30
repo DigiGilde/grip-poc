@@ -20,6 +20,7 @@ from grip.models.cost import (
     InvoiceLine,
 )
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.repositories.domain import CostRepository
 from grip.services import cost_references, stale
 from grip.services.errors import DomainValidationError, NotFoundError
@@ -32,7 +33,27 @@ def _plain_pct(value: Decimal) -> str:
     return text.replace(".", ",")
 
 
-_ITEM_FIELDS = ("description", "budgeted_cents", "executor_organisation_id")
+_ITEM_FIELDS = (
+    "description",
+    "budgeted_cents",
+    "executor_organisation_id",
+    "responsible_id",
+)
+RESPONSIBLE_NOT_ON_REFERENCE = (
+    "Een kostenpost die een andere organisatie uitvoert, krijgt geen verantwoordelijke."
+)
+EXECUTOR_WITH_RESPONSIBLE = (
+    "Een kostenpost met een verantwoordelijke collega kan geen uitvoerder krijgen."
+)
+EXECUTOR_WITH_PURCHASE_INVOICES = (
+    "Een kostenpost met inkoopfacturen kan geen uitvoerder krijgen. "
+    "Voeg een nieuwe kostenpost toe."
+)
+FROM_INVOICE = "Deze regel komt uit een factuur."
+ACTUALS_FROM_INVOICES = (
+    "Deze kostenpost krijgt facturen. "
+    "Het werkelijke bedrag komt uit goedgekeurde facturen."
+)
 # Leaves the executor of a cost item as it is.
 UNCHANGED: object = object()
 _INVOICE_FIELDS = (
@@ -53,6 +74,17 @@ async def get_cost_item(session: AsyncSession, cost_item_id: UUID) -> CostItem:
     return item
 
 
+def ensure_not_from_invoice(line: InvoiceLine) -> None:
+    if line.purchase_invoice_id is not None:
+        raise DomainValidationError(FROM_INVOICE)
+
+
+async def _require_active_person(session: AsyncSession, person_id: UUID) -> None:
+    person = await session.get(Person, person_id)
+    if person is None or not person.is_active:
+        raise DomainValidationError("Kies een collega die meedoet.")
+
+
 async def create_cost_item(
     session: AsyncSession,
     *,
@@ -60,6 +92,7 @@ async def create_cost_item(
     actor: Person | None,
     budgeted_cents: int = 0,
     executor_organisation_id: UUID | None = None,
+    responsible_id: UUID | None = None,
     period: date | None = None,
     require_connection: bool = True,
 ) -> CostItem:
@@ -75,11 +108,16 @@ async def create_cost_item(
         await cost_references.require_possible_executor(
             session, executor_organisation_id
         )
+    if responsible_id is not None:
+        if executor_organisation_id is not None:
+            raise DomainValidationError(RESPONSIBLE_NOT_ON_REFERENCE)
+        await _require_active_person(session, responsible_id)
     item = CostItem(
         description=description,
         budgeted_cents=budgeted_cents,
         created_by_id=actor.id if actor is not None else None,
         executor_organisation_id=executor_organisation_id,
+        responsible_id=responsible_id,
     )
     if executor_organisation_id is not None:
         item.request_sequence = 1
@@ -102,6 +140,15 @@ async def _invoice_line_count(session: AsyncSession, cost_item_id: UUID) -> int:
     return len(await CostRepository(session).invoice_lines([cost_item_id]))
 
 
+async def _has_purchase_invoices(session: AsyncSession, cost_item_id: UUID) -> bool:
+    found = await session.scalar(
+        select(PurchaseInvoice.id)
+        .where(PurchaseInvoice.cost_item_id == cost_item_id)
+        .limit(1)
+    )
+    return found is not None
+
+
 async def update_cost_item(
     session: AsyncSession,
     cost_item_id: UUID,
@@ -110,6 +157,7 @@ async def update_cost_item(
     description: str | None = None,
     budgeted_cents: int | None = None,
     executor_organisation_id: UUID | object | None = UNCHANGED,
+    responsible_id: UUID | object | None = UNCHANGED,
 ) -> CostItem:
     """Change a cost item.
 
@@ -131,6 +179,8 @@ async def update_cost_item(
     if cost_references.is_reference(item):
         if executor != item.executor_organisation_id:
             raise DomainValidationError(cost_references.EXECUTOR_FIXED)
+        if responsible_id is not UNCHANGED and responsible_id is not None:
+            raise DomainValidationError(RESPONSIBLE_NOT_ON_REFERENCE)
         if description is None and budgeted_cents is None:
             return item
         asked_description = description or item.description
@@ -163,6 +213,14 @@ async def update_cost_item(
         item.description = description
     if budgeted_cents is not None:
         item.budgeted_cents = budgeted_cents
+    if responsible_id is not UNCHANGED:
+        if responsible_id is not None:
+            if executor is not None:
+                raise DomainValidationError(RESPONSIBLE_NOT_ON_REFERENCE)
+            if not isinstance(responsible_id, UUID):
+                raise DomainValidationError("Onbekende verantwoordelijke.")
+            await _require_active_person(session, responsible_id)
+        item.responsible_id = responsible_id
     if executor is not None:
         if item.reference_uri is not None:
             raise DomainValidationError(cost_references.REQUESTED_HERE)
@@ -171,6 +229,10 @@ async def update_cost_item(
                 "Een kostenpost met facturen kan geen uitvoerder krijgen. "
                 "Voeg een nieuwe kostenpost toe."
             )
+        if await _has_purchase_invoices(session, item.id):
+            raise DomainValidationError(EXECUTOR_WITH_PURCHASE_INVOICES)
+        if item.responsible_id is not None:
+            raise DomainValidationError(EXECUTOR_WITH_RESPONSIBLE)
         assert isinstance(executor, UUID)
         await cost_references.require_possible_executor(session, executor)
         item.executor_organisation_id = executor
@@ -248,6 +310,8 @@ async def add_invoice_line(
     item = await get_cost_item(session, cost_item_id)
     if cost_references.is_reference(item):
         raise DomainValidationError(cost_references.LINES_AT_EXECUTOR)
+    if kind == "actual" and item.responsible_id is not None:
+        raise DomainValidationError(ACTUALS_FROM_INVOICES)
     line = InvoiceLine(
         cost_item_id=cost_item_id,
         reference=reference,
@@ -269,12 +333,70 @@ async def add_invoice_line(
     return line
 
 
+async def add_invoice_line_from_invoice(
+    session: AsyncSession,
+    cost_item_id: UUID,
+    *,
+    purchase_invoice_id: UUID,
+    amount_cents: int,
+    period: date,
+    reference: str,
+    actor: Person | None,
+) -> InvoiceLine:
+    """The actual line an approved purchase invoice writes."""
+    line = InvoiceLine(
+        cost_item_id=cost_item_id,
+        reference=reference,
+        kind="actual",
+        amount_cents=amount_cents,
+        period=period,
+        purchase_invoice_id=purchase_invoice_id,
+    )
+    session.add(line)
+    await session.flush()
+    record_audit(
+        session,
+        actor=actor,
+        action=CREATE,
+        entity="invoice_line",
+        entity_id=line.id,
+        new_value=audit_fields(line, _INVOICE_FIELDS),
+    )
+    return line
+
+
 async def delete_invoice_line(
     session: AsyncSession, invoice_line_id: UUID, *, actor: Person | None
 ) -> None:
     line = await session.get(InvoiceLine, invoice_line_id)
     if line is None:
         raise NotFoundError("Factuurregel", invoice_line_id)
+    ensure_not_from_invoice(line)
+    record_audit(
+        session,
+        actor=actor,
+        action=DELETE,
+        entity="invoice_line",
+        entity_id=line.id,
+        old_value=audit_fields(line, _INVOICE_FIELDS),
+    )
+    await session.delete(line)
+    await session.flush()
+
+
+async def drop_invoice_line_of(
+    session: AsyncSession, purchase_invoice_id: UUID, *, actor: Person | None
+) -> None:
+    """Remove the line a purchase invoice wrote, when it has written one."""
+    line = (
+        await session.execute(
+            select(InvoiceLine).where(
+                InvoiceLine.purchase_invoice_id == purchase_invoice_id
+            )
+        )
+    ).scalar_one_or_none()
+    if line is None:
+        return
     record_audit(
         session,
         actor=actor,

@@ -615,6 +615,7 @@ describe('what the beheerder can do', () => {
       'aanvrager',
       'tekenbevoegde',
       'offertegoedkeurder',
+      'administratie',
     ],
   };
 
@@ -752,6 +753,7 @@ describe('what the beheerder can do', () => {
       'aanvrager',
       'tekenbevoegde',
       'offertegoedkeurder',
+      'administratie',
     ]);
     fireEvent.change(select, { target: { value: 'tekenbevoegde' } });
     await waitFor(() =>

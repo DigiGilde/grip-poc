@@ -494,6 +494,92 @@ FACTS: dict[str, Fact] = {
             _nothing,
             moment=False,
         ),
+        # Filed under the purchase invoice (or the absence), not under a case.
+        # Supplier, number, reasons and arguments stay in the row only.
+        Fact(
+            "inkoopfactuur_opgevoerd",
+            EXECUTOGRAM,
+            "Inkoopfactuur opgevoerd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "prestatie_verklaard",
+            DECRETOGRAM,
+            "Prestatie verklaard",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "inkoopfactuur_goedgekeurd",
+            DECRETOGRAM,
+            "Inkoopfactuur goedgekeurd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "inkoopfactuur_afgekeurd",
+            DECRETOGRAM,
+            "Inkoopfactuur afgekeurd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "afkeuring_overruled",
+            DECRETOGRAM,
+            "Afkeuring overruled",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "akkoord_gevraagd",
+            EXECUTOGRAM,
+            "Akkoord gevraagd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "inkoopfactuur_vervangen",
+            EXECUTOGRAM,
+            "Inkoopfactuur vervangen",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "inkoopfactuur_betaald",
+            EXECUTOGRAM,
+            "Inkoopfactuur betaald",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "inkoopfactuur_ingetrokken",
+            EXECUTOGRAM,
+            "Inkoopfactuur ingetrokken",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "afkeuring_teruggenomen",
+            DECRETOGRAM,
+            "Afkeuring teruggenomen",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "afwezigheid_vastgelegd",
+            GENERAL,
+            "Afwezigheid vastgelegd",
+            _nothing,
+            moment=False,
+        ),
+        Fact(
+            "afwezigheid_gewijzigd",
+            GENERAL,
+            "Afwezigheid gewijzigd",
+            _nothing,
+            moment=False,
+        ),
     )
 }
 

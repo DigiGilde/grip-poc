@@ -45,6 +45,20 @@ BILLING_CORRECTION_AROSE = "billing_correction.arose"
 # This instance, as client, gave new billing details for an assignment.
 CLIENT_BILLING_DETAILS_GIVEN = "client_billing_details.given"
 
+# A purchase invoice on a cost item, and who is away and who covers.
+PURCHASE_INVOICE_RECORDED = "purchase_invoice.recorded"
+PURCHASE_INVOICE_PERFORMANCE_DECLARED = "purchase_invoice.performance_declared"
+PURCHASE_INVOICE_APPROVED = "purchase_invoice.approved"
+PURCHASE_INVOICE_REJECTED = "purchase_invoice.rejected"
+PURCHASE_INVOICE_OVERRULED = "purchase_invoice.overruled"
+PURCHASE_INVOICE_APPROVAL_REQUESTED = "purchase_invoice.approval_requested"
+PURCHASE_INVOICE_REPLACED = "purchase_invoice.replaced"
+PURCHASE_INVOICE_PAID = "purchase_invoice.paid"
+PURCHASE_INVOICE_WITHDRAWN = "purchase_invoice.withdrawn"
+PURCHASE_INVOICE_REJECTION_RETRACTED = "purchase_invoice.rejection_retracted"
+ABSENCE_RECORDED = "absence.recorded"
+ABSENCE_CHANGED = "absence.changed"
+
 EVENT_TYPES = (
     ASSIGNMENT_REQUEST_CREATED,
     QUOTE_ISSUED,
@@ -63,6 +77,18 @@ EVENT_TYPES = (
     PERSON_SCALE_CHANGED,
     BILLING_CORRECTION_AROSE,
     CLIENT_BILLING_DETAILS_GIVEN,
+    PURCHASE_INVOICE_RECORDED,
+    PURCHASE_INVOICE_PERFORMANCE_DECLARED,
+    PURCHASE_INVOICE_APPROVED,
+    PURCHASE_INVOICE_REJECTED,
+    PURCHASE_INVOICE_OVERRULED,
+    PURCHASE_INVOICE_APPROVAL_REQUESTED,
+    PURCHASE_INVOICE_REPLACED,
+    PURCHASE_INVOICE_PAID,
+    PURCHASE_INVOICE_WITHDRAWN,
+    PURCHASE_INVOICE_REJECTION_RETRACTED,
+    ABSENCE_RECORDED,
+    ABSENCE_CHANGED,
 )
 
 # What stays out of the stored event, because the row holds it: names, addresses
@@ -74,6 +100,16 @@ _NOT_STORED: dict[str, frozenset[str]] = {
     QUOTE_ACCEPTED: frozenset({"signer", "jws"}),
     QUOTE_REJECTED: frozenset({"reason"}),
     ASSIGNMENT_STATUS_CHANGED: frozenset({"reason"}),
+    **{
+        event_type: frozenset({"supplier", "invoice_number", "reason", "argument"})
+        for event_type in (
+            PURCHASE_INVOICE_RECORDED,
+            PURCHASE_INVOICE_REJECTED,
+            PURCHASE_INVOICE_OVERRULED,
+            PURCHASE_INVOICE_WITHDRAWN,
+            PURCHASE_INVOICE_REJECTION_RETRACTED,
+        )
+    },
 }
 
 Handler = Callable[[AsyncSession, str, dict[str, Any]], Awaitable[None]]

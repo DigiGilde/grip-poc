@@ -29,3 +29,7 @@ De opdrachtgever wil dat grip het echte besluit uitvoert, de keten volgt, en daa
 - Grip kent geen btw; het besluit rekent inclusief btw. Die vraag staat al bij de juristen.
 - NLDD valt onder het DG DSO van EZK, dat nog geen eigen besluit heeft; tot dan geldt het tijdelijke besluit voor digitale zaken (Stcrt. 2026, 24099). GDI valt onder de DG Digitalisering en Overheidsorganisatie van BZK.
 - Personele bevoegdheden uit het besluit (zoals mensen aannemen) zijn niet uitvoerbaar; ze zijn een kandidaat voor later.
+
+## Later gewijzigd (2026-11-30)
+
+[ADR 0067](0067-een-inkoopfactuur-volgt-de-lijn-en-het-mandaat.md) werkt punt 6 uit: de stroom van een inkoopfactuur, de factuur als werkelijk bedrag en afwezigheid met een vervanger. Daarvoor krijgen de regelingen een uitvoer voor vervanging, en kan een afwezige een tijdelijk ondermandaat geven.

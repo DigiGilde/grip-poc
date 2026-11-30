@@ -113,6 +113,7 @@ async def grant(
     decision_reference: str,
     consent: Consent | None,
     recorded_by: Person | None,
+    effective_until: date | None = None,
 ) -> SubMandate:
     """Record a sub-mandate when the new chain fits the decree.
 
@@ -133,6 +134,10 @@ async def grant(
         raise DomainValidationError("Deze persoon werkt hier niet meer.")
     giver_key = _required(giver_function, "Vul de functie van de gever in.")
     receiver_key = _required(receiver_function, "Vul de functie van de ontvanger in.")
+    if effective_until is not None and effective_until < effective_from:
+        raise DomainValidationError(
+            "De einddatum van een ondermandaat mag niet vóór de ingangsdatum liggen."
+        )
     reference = decision_reference.strip()
     if not reference:
         raise DomainValidationError("Vul het kenmerk van het besluit in.")
@@ -164,6 +169,7 @@ async def grant(
             and normalised(row.receiver_function) == receiver_key
             and normalised(row.organisation_part) == normalised(part)
             and (row.withdrawn_on is None or row.withdrawn_on > effective_from)
+            and (row.effective_until is None or row.effective_until >= effective_from)
         ):
             raise DuplicateGrantError
     try:
@@ -225,6 +231,7 @@ async def grant(
         decision_reference=reference,
         consent=consent,
         recorded_by=recorded_by,
+        effective_until=effective_until,
     )
 
 
@@ -316,7 +323,9 @@ async def outside_chains(
     found = []
     repo = SubMandateRepository(session)
     for row in await repo.not_withdrawn_for_receiver(person_id):
-        if row.id in in_chain:
+        if row.id in in_chain or (
+            row.effective_until is not None and row.effective_until < day
+        ):
             continue
         giver = await session.get(Person, row.giver_id)
         found.append(

@@ -75,6 +75,10 @@ class CostItem(Versioned, Base):
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("person.id", ondelete="SET NULL"), index=True
     )
+    # The person who answers for the item and approves its invoices.
+    responsible_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("person.id", ondelete="SET NULL"), index=True
+    )
     # The organisation that makes the expense and owns the item.
     executor_organisation_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("organisation.id", ondelete="RESTRICT"), index=True
@@ -129,6 +133,11 @@ class InvoiceLine(Versioned, Base):
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     kind: Mapped[str] = mapped_column(String(10))
     amount_cents: Mapped[int] = mapped_column(BigInteger)
+    purchase_invoice_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("purchase_invoice.id", ondelete="CASCADE"),
+        unique=True,
+    )
     # Any day in the period the amount belongs to; used for the year filter.
     period: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = created_at()

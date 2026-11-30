@@ -1,10 +1,12 @@
 import { fireEvent, waitFor } from '@testing-library/react';
+import { useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { texts } from '@/features/team/ui/testing';
 import { renderApp } from '@/test/utils';
-import type { CostItem } from './api';
+import type { CostItem, PurchaseInvoice, PurchaseInvoiceList } from './api';
 import { CostItemPage } from './CostItemPage';
+import { ItemSheet } from './CostSheets';
 
 const RECEIVED = {
   id: 'l-1',
@@ -143,7 +145,16 @@ interface Call {
   body?: string;
 }
 
-async function renderPage(item: CostItem, refuse?: { status: number; detail: string }) {
+const NO_INVOICES: PurchaseInvoiceList = { items: [], may_record: false };
+
+async function renderPage(
+  item: CostItem,
+  refuse?: { status: number; detail: string },
+  {
+    invoices = NO_INVOICES,
+    path = '/geld/kosten/c-1',
+  }: { invoices?: PurchaseInvoiceList | 'fail'; path?: string } = {},
+) {
   const calls: Call[] = [];
   vi.stubGlobal(
     'fetch',
@@ -151,6 +162,14 @@ async function renderPage(item: CostItem, refuse?: { status: number; detail: str
       const url = String(input);
       const method = init?.method ?? 'GET';
       calls.push({ method, url, body: typeof init?.body === 'string' ? init.body : undefined });
+      if (invoices === 'fail' && url.startsWith('/api/costs/c-1/purchase-invoices')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ title: 'Fout', status: 500, detail: 'Kapot' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/problem+json' },
+          }),
+        );
+      }
       if (method === 'PUT' && refuse) {
         return Promise.resolve(
           new Response(
@@ -166,7 +185,9 @@ async function renderPage(item: CostItem, refuse?: { status: number; detail: str
         ? OPTIONS
         : url.startsWith('/api/costs/executor-options')
           ? EXECUTORS
-          : item;
+          : url.startsWith('/api/costs/c-1/purchase-invoices')
+            ? invoices
+            : item;
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,
@@ -179,7 +200,7 @@ async function renderPage(item: CostItem, refuse?: { status: number; detail: str
     <Routes>
       <Route path="/geld/kosten/:costItemId" element={<CostItemPage />} />
     </Routes>,
-    { path: '/geld/kosten/c-1' },
+    { path },
   );
   await waitFor(() => expect(view.container.querySelector('nldd-table')).not.toBeNull());
   return { page: view.container, calls };
@@ -510,6 +531,19 @@ describe('CostItemPage', () => {
     expect(calls.some((call) => call.url.startsWith('/api/costs/executor-options'))).toBe(false);
   });
 
+  it('offers no executor for an own item with a responsible colleague', async () => {
+    const { page, calls } = await renderPage({
+      ...ITEM,
+      invoice_lines: [],
+      responsible_id: 'p-1',
+      responsible_name: 'Priya Projectleider',
+    });
+    fireEvent.click(button(page, 'Wijzig gegevens') as Element);
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    expect(openSheet()?.querySelector('nldd-form-field[label="Uitgevoerd door"]')).toBeNull();
+    expect(calls.some((call) => call.url.startsWith('/api/costs/executor-options'))).toBe(false);
+  });
+
   it('says on the executor side who asked for the item, and keeps it an own item', async () => {
     const { page } = await renderPage({ ...ITEM, requested_by_name: 'Voorbeeldprogramma' });
     expect(page.textContent).toContain('Gevraagd door Voorbeeldprogramma');
@@ -518,5 +552,364 @@ describe('CostItemPage', () => {
     expect(
       page.querySelector('nldd-icon-button[accessible-label^="Verwijder kostenpost"]'),
     ).toBeNull();
+  });
+});
+
+const INVOICE: PurchaseInvoice = {
+  id: 'pi-1',
+  version: 2,
+  cost_item_id: 'c-1',
+  supplier: 'Voorbeeld Hosting',
+  invoice_number: 'VH-2026-031',
+  invoice_date: '2026-03-02',
+  amount_cents: 300000,
+  obligation_kind: 'ict',
+  status: 'awaiting',
+  paid_on: null,
+  fits_budget: true,
+  approver_name: 'Dina Directeur',
+  approver_reason: null,
+  course: [
+    { fact: 'inkoopfactuur_opgevoerd', on: '2026-03-03T09:00:00Z', by_name: 'Ada Administratie' },
+  ],
+  document: { filename: 'VH-2026-031.pdf', size_bytes: 86016 },
+  may_declare_performance: true,
+  may_approve: false,
+  may_reject: true,
+  may_overrule: false,
+  may_retract_rejection: false,
+  may_request_approval: false,
+  may_withdraw: false,
+  may_pay: false,
+  may_replace: false,
+};
+
+const REJECTED: PurchaseInvoice = {
+  ...INVOICE,
+  id: 'pi-2',
+  supplier: 'Voorbeeld Licenties',
+  invoice_number: 'VL-17',
+  amount_cents: 1800000,
+  status: 'rejected',
+  fits_budget: false,
+  course: [
+    ...INVOICE.course,
+    {
+      fact: 'inkoopfactuur_afgekeurd',
+      on: '2026-03-04T10:00:00Z',
+      by_name: 'Kim Kosten',
+      reason: 'De licenties zijn niet geleverd.',
+    },
+    {
+      fact: 'afkeuring_overruled',
+      on: '2026-03-05T10:00:00Z',
+      by_name: 'Dina Directeur',
+      argument: 'Geleverd volgens de leverancier.',
+      substitutes_for_name: 'Sem Secretaris',
+    },
+  ],
+  may_declare_performance: false,
+  may_reject: false,
+};
+
+/** A cost item with a responsible colleague: its actual amount comes from purchase invoices. */
+const WITH_COLLEAGUE: CostItem = {
+  ...ITEM,
+  responsible_id: 'p-1',
+  responsible_name: 'Kim Kosten',
+  invoice_lines: [
+    ...ITEM.invoice_lines,
+    {
+      ...RECEIVED,
+      id: 'l-9',
+      reference: 'VH-2026-030',
+      period: '2026-02-01',
+      attachments: [],
+      purchase_invoice_id: 'pi-9',
+    },
+  ],
+};
+
+const sectionTitles = (page: HTMLElement) => texts(page, 'nldd-title[heading-level="2"]');
+const rowsOf = (table: Element | null | undefined) => [
+  ...(table?.querySelectorAll('nldd-table-row:not([slot])') ?? []),
+];
+
+describe('CostItemPage with a responsible colleague', () => {
+  it('names the colleague and splits invoices from expected costs', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE], may_record: false },
+    });
+    await waitFor(() => expect(sectionTitles(page)).toContain('Verwachte kosten'));
+    expect(page.innerHTML).toContain('Verantwoordelijke collega');
+    expect(page.innerHTML).toContain('Kim Kosten');
+    expect(sectionTitles(page)).toEqual([
+      'Facturen',
+      'Verwachte kosten',
+      'Met de hand vastgelegd',
+      'Dekking',
+    ]);
+    const [invoices, expected, byHand] = [...page.querySelectorAll('nldd-table')];
+    const [row] = rowsOf(invoices);
+    expect(rowsOf(invoices)).toHaveLength(1);
+    const name = row?.querySelector('nldd-link');
+    expect(name?.getAttribute('text')).toBe('Voorbeeld Hosting');
+    expect(name?.getAttribute('href')).toBe('/geld/kosten/c-1?factuur=pi-1');
+    expect(row?.querySelector('nldd-badge')?.getAttribute('text')).toBe(
+      'Wacht op prestatieverklaring',
+    );
+    expect(row?.textContent).toContain('VH-2026-031 · 2 mrt 2026');
+    const amount = row?.querySelector('nldd-text-cell[horizontal-alignment="right"]');
+    expect(plain(amount?.getAttribute('text'))).toBe('€ 3.000');
+    expect(amount?.getAttribute('supporting-text')).toBe('Past bij de begroting');
+    // The actual line an approved invoice wrote is not shown a second time.
+    expect(page.innerHTML).not.toContain('VH-2026-030');
+    expect(texts(expected as HTMLElement, 'nldd-table-row:not([slot]) nldd-link')).toEqual([
+      'HOST-26-03',
+    ]);
+    // Entered by hand before the colleague came: it stays, to remove but not to change.
+    expect(rowsOf(byHand).map((r) => r.querySelector('nldd-text')?.textContent)).toEqual([
+      'HOST-26-01',
+      'HOST-26-02',
+    ]);
+    expect(byHand?.querySelector('nldd-link[href="#"]')).toBeNull();
+  });
+
+  it('records an invoice from the title line when the server allows it, with one primary button', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE], may_record: true },
+    });
+    await waitFor(() => expect(button(page, 'Factuur opvoeren')).toBeDefined());
+    const primary = [...page.querySelectorAll('nldd-button[appearance="primary"]')];
+    expect(primary.map((el) => el.getAttribute('text'))).toEqual(['Factuur opvoeren']);
+    expect(button(page, 'Voeg verwachte factuur toe')).toBeDefined();
+    expect(button(page, 'Voeg factuur toe')).toBeUndefined();
+    expect(openSheet()).toBeNull();
+  });
+
+  it('offers no recording without the right to record', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE], may_record: false },
+    });
+    await waitFor(() => expect(sectionTitles(page)).toContain('Verwachte kosten'));
+    expect(button(page, 'Factuur opvoeren')).toBeUndefined();
+    const primary = [...page.querySelectorAll('nldd-button[appearance="primary"]')];
+    expect(primary.map((el) => el.getAttribute('text'))).toEqual(['Voeg verwachte factuur toe']);
+  });
+
+  it('says when an invoice does not fit the budget', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [REJECTED], may_record: false },
+    });
+    await waitFor(() => expect(page.innerHTML).toContain('Voorbeeld Licenties'));
+    const [row] = rowsOf(page.querySelector('nldd-table'));
+    expect(
+      row
+        ?.querySelector('nldd-text-cell[horizontal-alignment="right"]')
+        ?.getAttribute('supporting-text'),
+    ).toBe('Past niet bij de begroting');
+    expect(row?.querySelector('nldd-badge')?.getAttribute('text')).toBe('Afgekeurd');
+  });
+
+  it('opens the invoice named in the address, with its course', async () => {
+    await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE, REJECTED], may_record: false },
+      path: '/geld/kosten/c-1?factuur=pi-2',
+    });
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    const sheet = openSheet() as HTMLElement;
+    const bar = sheet.querySelector('nldd-top-title-bar');
+    expect(bar?.getAttribute('text')).toBe('Factuur VL-17');
+    expect(bar?.getAttribute('dismiss-text')).toBe('Sluit');
+    const course = [
+      ...sheet.querySelectorAll(
+        'nldd-list[accessible-label="Verloop van factuur VL-17"] nldd-text-cell',
+      ),
+    ];
+    expect(course.map((el) => el.getAttribute('text'))).toEqual([
+      'Opgevoerd door Ada Administratie',
+      'Afgekeurd door Kim Kosten',
+      'Afkeuring overruled door Dina Directeur, als vervanger van Sem Secretaris',
+    ]);
+    const supporting = course.map((el) => el.getAttribute('supporting-text') ?? '');
+    expect(supporting[1]).toContain('Reden: De licenties zijn niet geleverd.');
+    expect(supporting[2]).toContain('Argumentatie: Geleverd volgens de leverancier.');
+    expect(sheet.querySelector('nldd-link[start-icon="download"]')?.getAttribute('href')).toBe(
+      '/api/costs/c-1/purchase-invoices/pi-2/document',
+    );
+    // The server allows this reader nothing on this invoice: no buttons at all.
+    expect(sheet.querySelector('nldd-button')).toBeNull();
+  });
+
+  it('offers the steps the server allows, the next one as the only primary button', async () => {
+    await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE], may_record: false },
+      path: '/geld/kosten/c-1?factuur=pi-1',
+    });
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    const sheet = openSheet() as HTMLElement;
+    expect(texts(sheet, 'nldd-button')).toEqual(['Verklaar prestatie', 'Keur af']);
+    expect(
+      [...sheet.querySelectorAll('nldd-button[appearance="primary"]')].map((el) =>
+        el.getAttribute('text'),
+      ),
+    ).toEqual(['Verklaar prestatie']);
+    expect(sheet.innerHTML).toContain('Wacht op prestatieverklaring');
+    expect(sheet.innerHTML).toContain('Dina Directeur');
+  });
+
+  it('makes no primary button of a step that does not take the invoice on', async () => {
+    await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: {
+        items: [{ ...INVOICE, may_declare_performance: false, may_withdraw: true }],
+        may_record: false,
+      },
+      path: '/geld/kosten/c-1?factuur=pi-1',
+    });
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    const sheet = openSheet() as HTMLElement;
+    expect(texts(sheet, 'nldd-button')).toEqual(['Keur af', 'Trek factuur in']);
+    expect(sheet.querySelector('nldd-button[appearance="primary"]')).toBeNull();
+  });
+
+  it('says why nobody can approve, when the server says so', async () => {
+    await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: {
+        items: [
+          {
+            ...INVOICE,
+            approver_name: null,
+            approver_reason: 'De mandaatregeling is nu niet te raadplegen.',
+          },
+        ],
+        may_record: false,
+      },
+      path: '/geld/kosten/c-1?factuur=pi-1',
+    });
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    expect(openSheet()?.querySelector('nldd-banner')?.getAttribute('text')).toBe(
+      'De mandaatregeling is nu niet te raadplegen.',
+    );
+  });
+
+  it('opens nothing for an invoice the reader cannot see', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: { items: [INVOICE], may_record: false },
+      path: '/geld/kosten/c-1?factuur=pi-unknown',
+    });
+    await waitFor(() => expect(sectionTitles(page)).toContain('Verwachte kosten'));
+    expect(openSheet()).toBeNull();
+  });
+
+  it('says the invoices could not be read, and claims no empty list', async () => {
+    const { page } = await renderPage(WITH_COLLEAGUE, undefined, {
+      invoices: 'fail',
+      path: '/geld/kosten/c-1?factuur=pi-1',
+    });
+    await waitFor(() => expect(sectionTitles(page)).toContain('Facturen'));
+    expect(page.innerHTML).not.toContain('Nog geen facturen opgevoerd');
+    expect(page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]')).toBeNull();
+    expect(button(page, 'Probeer opnieuw')).toBeDefined();
+    expect(button(page, 'Factuur opvoeren')).toBeUndefined();
+    expect(openSheet()).toBeNull();
+  });
+});
+
+describe('CostItemPage after the responsible colleague was removed', () => {
+  const WITHOUT: CostItem = { ...WITH_COLLEAGUE, responsible_id: null, responsible_name: null };
+
+  it('falls back to the plain invoices and still lists the recorded ones in Facturen', async () => {
+    const { page } = await renderPage(WITHOUT, undefined, {
+      invoices: { items: [INVOICE], may_record: true },
+    });
+    await waitFor(() =>
+      expect(
+        page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]'),
+      ).not.toBeNull(),
+    );
+    expect(sectionTitles(page)).toEqual(['Facturen', 'Dekking']);
+    const purchased = page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]');
+    expect(
+      rowsOf(purchased).map((r) => r.querySelector('nldd-link')?.getAttribute('text')),
+    ).toEqual(['Voorbeeld Hosting']);
+    const lines = page.querySelector('nldd-table[accessible-label="Facturen van Hostingcontract"]');
+    expect(rowsOf(lines).map((r) => r.querySelector('nldd-link')?.getAttribute('text'))).toEqual([
+      'HOST-26-01',
+      'HOST-26-02',
+      'HOST-26-03',
+    ]);
+    // Recording needs a responsible colleague; entering by hand is open again.
+    expect(button(page, 'Factuur opvoeren')).toBeUndefined();
+    const primary = [...page.querySelectorAll('nldd-button[appearance="primary"]')];
+    expect(primary.map((el) => el.getAttribute('text'))).toEqual(['Voeg factuur toe']);
+  });
+
+  it('keeps the plain layout for an item that never had invoices', async () => {
+    const { page } = await renderPage(WITHOUT);
+    await waitFor(() => expect(sectionTitles(page)).toEqual(['Facturen', 'Dekking']));
+    expect(page.querySelector('nldd-table[accessible-label^="Opgevoerde facturen"]')).toBeNull();
+    expect(page.innerHTML).toContain('Facturen van Hostingcontract');
+  });
+});
+
+describe('the responsible colleague in the form of a cost item', () => {
+  const PEOPLE = {
+    items: [
+      { id: 'p-2', name: 'Mo Ondersteuning', is_active: true },
+      { id: 'p-3', name: 'Ada Administratie', is_active: true },
+    ],
+    may_manage: false,
+  };
+
+  /** The sheet as the page has it: in the document while closed, then opened. */
+  function Opened({ item }: { item: CostItem }) {
+    const [target, setTarget] = useState<{ item: CostItem } | null>(null);
+    useEffect(() => queueMicrotask(() => setTarget({ item })), [item]);
+    return <ItemSheet target={target} onClose={() => {}} />;
+  }
+
+  function renderSheet(item: CostItem) {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        const body = url.startsWith('/api/people') ? PEOPLE : EXECUTORS;
+        return Promise.resolve(
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }),
+    );
+    renderApp(<Opened item={item} />);
+    return { calls };
+  }
+
+  const field = () =>
+    openSheet()?.querySelector<HTMLSelectElement>(
+      'nldd-form-field[label="Verantwoordelijke collega"] select',
+    ) ?? null;
+
+  it('offers the colleagues, keeps the one named now and can name none', async () => {
+    renderSheet(WITH_COLLEAGUE);
+    await waitFor(() => expect(field()?.options.length).toBe(4));
+    const select = field() as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Geen',
+      'Kim Kosten',
+      'Mo Ondersteuning',
+      'Ada Administratie',
+    ]);
+    expect(select.value).toBe('p-1');
+  });
+
+  it('offers none on a cost item another organisation keeps', async () => {
+    const { calls } = renderSheet(REFERENCE);
+    await waitFor(() => expect(openSheet()).not.toBeNull());
+    expect(field()).toBeNull();
+    expect(calls.some((url) => url.startsWith('/api/people'))).toBe(false);
   });
 });

@@ -50,7 +50,7 @@ async def test_seeding_an_empty_database_succeeds(db_session, seeded):
     assert statuses["Opdracht Gamma 2025"] == "completed"
     assert statuses["Opdracht Epsilon 2027"] == "quoted"
     assert statuses["Interne opdracht Kennisdeling 2026"] == "in_progress"
-    assert seeded.counts["vacancies"] == 4
+    assert seeded.counts["vacancies"] == 5
     # Everything went through the services, so the audit log is filled.
     audit_rows = (
         await db_session.execute(select(func.count()).select_from(AuditLog))

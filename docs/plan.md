@@ -31,7 +31,7 @@ De sporen lopen tegelijk. Spoor A vervangt Grist, spoor B bouwt de federatie. Wa
 | Stap | Stand | Toelichting |
 |---|---|---|
 | 1. Skelet | Deels | Applicatie, configuratie, aanmelden, sessies, CSRF, justfile, compose en CI staan. Uitrol naar het hostingplatform is niet gedaan |
-| 2. Kern | Klaar | Schema met migraties; de rekenmodule met tests voor R1 t/m R14. Tarieven gelden sindsdien per periode en de prijs volgt de dag (ADR 0027) |
+| 2. Kern | Klaar | Schema met migraties; de rekenmodule met tests voor R1 t/m R15. Tarieven gelden sindsdien per periode en de prijs volgt de dag (ADR 0027) |
 | 3. Import | Deels | Gebouwd en getest op een nagemaakt document. Het echte document is niet gelezen; de koppeling van kolommen en de formules zijn daardoor onbevestigd ([import uit Grist](import-grist.md)) |
 | 4. Toegang | Deels | De beslisfunctie, antwoorden per gegevensklasse, lektests en een meting die elke pagina als elke soort lezer opent. SSO Rijk zelf is niet beproefd |
 | 5. Schermen | Klaar | Alle genoemde schermen, en meer: zie [wat het plan niet voorzag](#wat-het-plan-niet-voorzag) |
@@ -108,7 +108,7 @@ Stand: de drie wijzigingen zijn gebouwd op een lokale branch van Wies en lokaal 
 
 ## Verificatie
 
-- Unittests voor R1 t/m R14 met de rekenvoorbeelden, daarna met gevallen uit de echte Grist-export.
+- Unittests voor R1 t/m R15 met de rekenvoorbeelden, daarna met gevallen uit de echte Grist-export.
 - Het aansluitrapport: elk totaal gelijk aan Grist, tot op de euro.
 - Lektests per gegevensklasse en per relatie.
 - Lokaal twee instanties plus FSC-componenten in compose. Een geautomatiseerde test doorloopt aanvraag, offerte, akkoord en inzage.

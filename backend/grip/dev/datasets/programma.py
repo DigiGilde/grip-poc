@@ -419,6 +419,10 @@ async def fill(db: AsyncSession, settings: Settings) -> SeedResult:
         await costs.set_coverage(
             db, item.id, covering[spec["line"]].id, Decimal("100"), actor=fenna
         )
+        if executor is None:
+            await costs.update_cost_item(
+                db, item.id, actor=fenna, responsible_id=fenna.id
+            )
     await db.flush()
     result.counts.update(
         cost_items=len(COST_ITEMS),
