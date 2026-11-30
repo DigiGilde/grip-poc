@@ -706,8 +706,7 @@ function ApproveSheet({
     >
       {shown ? (
         <nldd-text>
-          <p>{shown.sentence}</p>
-          <p>Na je goedkeuring telt het ondermandaat.</p>
+          <p>{shown.sentence} Na je goedkeuring telt het.</p>
         </nldd-text>
       ) : null}
     </FormSheet>
