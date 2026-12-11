@@ -114,6 +114,8 @@ ALLOWED_ADDRESSES: dict[str, frozenset[str]] = {
     "/goedkeuren/x": frozenset(),
     "/aanvragen/offerte/x": frozenset(),
     "/beheer/koppelingen/x": frozenset(),
+    "/geld/kosten/x": frozenset({"factuur"}),
+    "/mensen/x": frozenset({"ondermandaat"}),
 }
 
 

@@ -6,6 +6,7 @@
  */
 import { ApiError, apiGet, apiPost } from '@/api/client';
 import { formatEuro } from '@/lib/format';
+import { PATHS } from '@/paths';
 
 export interface MandateVersion {
   valid_from: string;
@@ -91,6 +92,8 @@ export interface MandateLink {
   maximum_cents: number | null;
   may_pass_on: boolean;
   since: string;
+  /** The last day a temporary sub-mandate counts; null when it has no end. */
+  until?: string | null;
   /** Null for the link with mandate from the decree itself. */
   sub_mandate_id: string | null;
 }
@@ -112,8 +115,13 @@ export interface MandateTrial {
   co_signer_functions: string[];
 }
 
+/** Where the approval of a temporary sub-mandate by the giver's manager stands. */
+export type ApprovalState = 'awaiting' | 'approved' | 'refused';
+
 export interface PersonMandateLink extends MandateLink {
   may_withdraw: boolean;
+  /** Null when the sub-mandate of this link needed no approval. */
+  approval?: ApprovalState | null;
 }
 
 export interface MandateChain {
@@ -131,9 +139,17 @@ export interface SubMandateOutsideChain {
   /** Null: the most the decree and the giver's chain allow. */
   maximum_cents: number | null;
   effective_from: string;
+  /** The last day it counts; null when it has no end. */
+  effective_until?: string | null;
   /** upcoming: it goes in later; broken: its chain no longer holds. */
   reason: 'upcoming' | 'broken';
   may_withdraw: boolean;
+  /** Null when it needs no approval; awaiting or refused, it does not count. */
+  approval?: ApprovalState | null;
+  /** Why the giver's manager refused it. */
+  refusal_reason?: string | null;
+  /** Whether the reader may approve or refuse it now. */
+  may_approve?: boolean;
 }
 
 export interface PersonMandate {
@@ -153,8 +169,11 @@ export interface SubMandateInput {
   maximum_cents: number | null;
   may_pass_on: boolean;
   effective_from: string;
+  /** The last day it counts; null: it has no end. */
+  effective_until: string | null;
   decision_reference: string;
-  consent: { function: string; on: string; reference: string } | null;
+  /** Without date and reference: the approval of a temporary sub-mandate gives the consent. */
+  consent: { function: string; on: string | null; reference: string | null } | null;
 }
 
 const BASE = '/api/instance-settings/mandate-regulation';
@@ -195,6 +214,56 @@ export function grantSubMandate(personId: string, input: SubMandateInput): Promi
 
 export function withdrawSubMandate(subMandateId: string, on: string): Promise<void> {
   return apiPost(`/api/sub-mandates/${subMandateId}/withdrawal`, { on });
+}
+
+export function approveSubMandate(subMandateId: string): Promise<void> {
+  return apiPost(`/api/sub-mandates/${subMandateId}/approval`);
+}
+
+export function refuseSubMandate(subMandateId: string, reason: string): Promise<void> {
+  return apiPost(`/api/sub-mandates/${subMandateId}/refusal`, { reason });
+}
+
+const GRANT_FROM = 'ondermandaat-van';
+const GRANT_UNTIL = 'ondermandaat-tot';
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The person page of the receiver, with the grant sheet open for this period. */
+export function subMandatePath(receiverId: string, from: string, until: string): string {
+  const query = new URLSearchParams({ [GRANT_FROM]: from, [GRANT_UNTIL]: until });
+  return `${PATHS.person.replace(':personId', receiverId)}?${query.toString()}`;
+}
+
+/** The period in the address that the grant sheet opens with, or null. */
+export function requestedGrantPeriod(
+  params: URLSearchParams,
+): { from: string; until: string } | null {
+  const from = params.get(GRANT_FROM) ?? '';
+  const until = params.get(GRANT_UNTIL) ?? '';
+  if (!ISO_DAY.test(from) || !ISO_DAY.test(until) || until < from) return null;
+  return { from, until };
+}
+
+const APPROVAL = 'ondermandaat';
+
+/** The sub-mandate whose approval the address asks to open: where a task leads. */
+export function requestedApproval(params: URLSearchParams): string | null {
+  return params.get(APPROVAL) || null;
+}
+
+/** The address without the sub-mandate of `requestedApproval`. */
+export function withoutApproval(params: URLSearchParams): URLSearchParams {
+  const next = new URLSearchParams(params);
+  next.delete(APPROVAL);
+  return next;
+}
+
+/** The address without the period of `subMandatePath`. */
+export function withoutGrantPeriod(params: URLSearchParams): URLSearchParams {
+  const next = new URLSearchParams(params);
+  next.delete(GRANT_FROM);
+  next.delete(GRANT_UNTIL);
+  return next;
 }
 
 /** The engine could not run: the server then shows no amount at all. */

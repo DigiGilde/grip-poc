@@ -25,6 +25,16 @@ from grip.services import function_titles
 from grip.services.errors import DomainError, DomainValidationError, NotFoundError
 
 NOT_IN_DECREE = "Dit ondermandaat past niet in het besluit."
+CONSENT_NOW = (
+    "Vul de datum en het kenmerk van de instemming in. Alleen bij een tijdelijk "
+    "ondermandaat dat de leidinggevende van de gever goedkeurt, kan de "
+    "instemming met die goedkeuring komen."
+)
+CONSENT_ELSEWHERE = (
+    "Dit ondermandaat vraagt instemming van de {function}, en die functie heb "
+    "jij vandaag niet. De gever legt de instemming zelf vast bij een nieuw "
+    "ondermandaat, of trekt dit ondermandaat in."
+)
 
 
 class AlreadyWithdrawnError(DomainError):
@@ -92,6 +102,51 @@ async def _in_the_decree(laws: service.LawsInForce, part: str, day: date) -> boo
     )
 
 
+async def _fits_the_decree(
+    session: AsyncSession,
+    *,
+    giver: Person,
+    giver_key: str,
+    receiver: Person,
+    receiver_key: str,
+    part: str,
+    maximum_cents: int | None,
+    may_pass_on: bool,
+    consent_recorded: bool,
+    day: date,
+) -> None:
+    """Raise `DomainValidationError` unless one of the giver's chains on the
+    day, with the new link under it, is allowed by the engine."""
+    article = None
+    for given in await chain.chains_of(session, giver.id, day):
+        if given[-1].function_title != giver_key:
+            continue
+        links = (
+            *given,
+            Link(
+                position=len(given),
+                person_id=receiver.id,
+                function_title=receiver_key,
+                organisation_part=part,
+                maximum_cents=maximum_cents,
+                may_pass_on=may_pass_on,
+                direct_report=receiver.manager_id == giver.id,
+                consent_recorded=consent_recorded,
+                sub_mandate_id=None,
+                since=day,
+            ),
+        )
+        judged = await service.judge(
+            session, links, service.ACCEPT_QUOTE, 1, service.OTHER_KIND, day
+        )
+        if judged.chain_allowed:
+            return
+        article = article or insight.article_of(judged.receipt, "keten_toegestaan")
+    raise DomainValidationError(
+        f"{NOT_IN_DECREE} Zie artikel {article}." if article else NOT_IN_DECREE
+    )
+
+
 def _required(value: str, message: str) -> str:
     key = normalised(value)
     if not key:
@@ -113,6 +168,7 @@ async def grant(
     decision_reference: str,
     consent: Consent | None,
     recorded_by: Person | None,
+    effective_until: date | None = None,
 ) -> SubMandate:
     """Record a sub-mandate when the new chain fits the decree.
 
@@ -133,6 +189,10 @@ async def grant(
         raise DomainValidationError("Deze persoon werkt hier niet meer.")
     giver_key = _required(giver_function, "Vul de functie van de gever in.")
     receiver_key = _required(receiver_function, "Vul de functie van de ontvanger in.")
+    if effective_until is not None and effective_until < effective_from:
+        raise DomainValidationError(
+            "De einddatum van een ondermandaat mag niet vóór de ingangsdatum liggen."
+        )
     reference = decision_reference.strip()
     if not reference:
         raise DomainValidationError("Vul het kenmerk van het besluit in.")
@@ -140,9 +200,16 @@ async def grant(
         consent = Consent(
             function=_required(consent.function, "Vul de functie in die instemde."),
             on=consent.on,
-            reference=consent.reference.strip(),
+            reference=(consent.reference or "").strip() or None,
         )
-        if not consent.reference:
+        if consent.on is None and consent.reference is None:
+            # The giver names who must consent; the approval of his manager,
+            # when that manager holds the function, records it.
+            if not sub_mandates.needs_approval(giver, effective_until):
+                raise DomainValidationError(CONSENT_NOW)
+        elif consent.on is None:
+            raise DomainValidationError("Vul de datum van de instemming in.")
+        elif consent.reference is None:
             raise DomainValidationError("Vul het kenmerk van de instemming in.")
     held = await function_titles.held_on(session, receiver.id, effective_from)
     if held is None or normalised(held.title) != receiver_key:
@@ -160,10 +227,12 @@ async def grant(
     part = own if normalised(named) in ("", normalised(own)) else named
     for row in await SubMandateRepository(session).between(giver.id, receiver.id):
         if (
-            normalised(row.giver_function) == giver_key
+            row.refused_at is None
+            and normalised(row.giver_function) == giver_key
             and normalised(row.receiver_function) == receiver_key
             and normalised(row.organisation_part) == normalised(part)
             and (row.withdrawn_on is None or row.withdrawn_on > effective_from)
+            and (row.effective_until is None or row.effective_until >= effective_from)
         ):
             raise DuplicateGrantError
     try:
@@ -176,40 +245,18 @@ async def grant(
             raise DomainValidationError(
                 "Dit organisatieonderdeel staat niet in het besluit."
             )
-        article = None
-        for given in await chain.chains_of(session, giver.id, effective_from):
-            if given[-1].function_title != giver_key:
-                continue
-            links = (
-                *given,
-                Link(
-                    position=len(given),
-                    person_id=receiver.id,
-                    function_title=receiver_key,
-                    organisation_part=part,
-                    maximum_cents=maximum_cents,
-                    may_pass_on=may_pass_on,
-                    direct_report=receiver.manager_id == giver.id,
-                    consent_recorded=consent is not None,
-                    sub_mandate_id=None,
-                    since=effective_from,
-                ),
-            )
-            judged = await service.judge(
-                session,
-                links,
-                service.ACCEPT_QUOTE,
-                1,
-                service.OTHER_KIND,
-                effective_from,
-            )
-            if judged.chain_allowed:
-                break
-            article = article or insight.article_of(judged.receipt, "keten_toegestaan")
-        else:
-            raise DomainValidationError(
-                f"{NOT_IN_DECREE} Zie artikel {article}." if article else NOT_IN_DECREE
-            )
+        await _fits_the_decree(
+            session,
+            giver=giver,
+            giver_key=giver_key,
+            receiver=receiver,
+            receiver_key=receiver_key,
+            part=part,
+            maximum_cents=maximum_cents,
+            may_pass_on=may_pass_on,
+            consent_recorded=consent is not None,
+            day=effective_from,
+        )
     except service._UNAVAILABLE as exc:
         raise insight.Unavailable from exc
     return await sub_mandates.record_grant(
@@ -225,7 +272,21 @@ async def grant(
         decision_reference=reference,
         consent=consent,
         recorded_by=recorded_by,
+        effective_until=effective_until,
     )
+
+
+async def rows_of(
+    session: AsyncSession, sub_mandate_ids: set[UUID]
+) -> list[SubMandate]:
+    repo = SubMandateRepository(session)
+    return [
+        row
+        for row in [
+            await repo.get(row_id) for row_id in sorted(sub_mandate_ids, key=str)
+        ]
+        if row is not None
+    ]
 
 
 async def get(session: AsyncSession, sub_mandate_id: UUID) -> SubMandate:
@@ -248,6 +309,86 @@ async def withdraw(
             "Een ondermandaat kan niet worden ingetrokken vóór de ingangsdatum."
         )
     return await sub_mandates.record_withdrawal(session, row, on=on, by=by)
+
+
+class NotAwaitingApprovalError(DomainError):
+    http_status = 409
+
+    def __init__(self) -> None:
+        super().__init__("Dit ondermandaat wacht niet op goedkeuring.")
+
+
+async def approve_temporary(
+    session: AsyncSession, row: SubMandate, *, by: Person | None
+) -> SubMandate:
+    """The giver's manager approves a temporary sub-mandate that waits on it.
+
+    When the giver named a consenting function without a consent, the
+    approval is that consent if the approver holds the function today;
+    otherwise it is refused, unless the engine needs no consent. The chain is
+    judged again first, on the day it goes in or today if that is later.
+    Raises `DomainValidationError` when it no longer fits the decree,
+    `insight.Unavailable` when the engine cannot answer.
+    """
+    if not sub_mandates.is_pending(row):
+        raise NotAwaitingApprovalError
+    giver = await session.get(Person, row.giver_id)
+    receiver = await session.get(Person, row.receiver_id)
+    if giver is None or receiver is None:
+        raise NotFoundError("Ondermandaat", row.id)
+    today = clock.today()
+    awaited = sub_mandates.consent_awaited(row)
+    fills = False
+    if awaited:
+        held = await function_titles.held_on(session, by.id, today) if by else None
+        fills = held is not None and normalised(held.title) == normalised(
+            row.consent_function or ""
+        )
+
+    async def fits(consent_recorded: bool) -> None:
+        await _fits_the_decree(
+            session,
+            giver=giver,
+            giver_key=normalised(row.giver_function),
+            receiver=receiver,
+            receiver_key=normalised(row.receiver_function),
+            part=row.organisation_part,
+            maximum_cents=row.maximum_cents,
+            may_pass_on=row.may_pass_on,
+            consent_recorded=consent_recorded,
+            day=max(row.effective_from, today),
+        )
+
+    try:
+        if awaited and not fills:
+            # The approver cannot give the consent: approve only when the
+            # engine does not ask for it; say whose it is when it does.
+            try:
+                await fits(False)
+            except DomainValidationError:
+                await fits(True)
+                raise DomainValidationError(
+                    CONSENT_ELSEWHERE.format(function=row.consent_function)
+                ) from None
+        else:
+            await fits(row.consent_function is not None)
+    except service._UNAVAILABLE as exc:
+        raise insight.Unavailable from exc
+    return await sub_mandates.record_approval(
+        session, row, by=by, consent_on=today if fills else None
+    )
+
+
+async def refuse_temporary(
+    session: AsyncSession, row: SubMandate, *, reason: str, by: Person | None
+) -> SubMandate:
+    """The giver's manager refuses a temporary sub-mandate that waits on it."""
+    if not sub_mandates.is_pending(row):
+        raise NotAwaitingApprovalError
+    text = reason.strip()
+    if not text:
+        raise DomainValidationError("Vul in waarom je het ondermandaat weigert.")
+    return await sub_mandates.record_refusal(session, row, reason=text, by=by)
 
 
 @dataclass(frozen=True)
@@ -316,7 +457,9 @@ async def outside_chains(
     found = []
     repo = SubMandateRepository(session)
     for row in await repo.not_withdrawn_for_receiver(person_id):
-        if row.id in in_chain:
+        if row.id in in_chain or (
+            row.effective_until is not None and row.effective_until < day
+        ):
             continue
         giver = await session.get(Person, row.giver_id)
         found.append(

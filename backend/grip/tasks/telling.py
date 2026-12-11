@@ -38,14 +38,17 @@ from grip.models.billing_correction import BillingCorrection
 from grip.models.delivery_trouble import DeliveryTrouble
 from grip.models.organisation import Organisation
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.quote import Quote, QuoteApproval, QuoteRejection
 from grip.models.role import PersonRole
+from grip.models.sub_mandate import SubMandate
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
 from grip.services import billing_corrections, delivery_trouble, quote_approval
 from grip.services.reports.labels import day
 from grip.services.vacancies import service as vacancy_service
 from grip.tasks import catalogue
+from grip.tasks.access import invoice_refusal
 from grip.tasks.cases import period_words
 from grip.tasks.plan import Template, known_plans, plan_for
 
@@ -89,6 +92,12 @@ VARIABLES = frozenset(
         "berichten",
         "reden",
         "pogingen",
+        # A purchase invoice: who sent it and its number.
+        "leverancier",
+        "factuurnummer",
+        # A temporary sub-mandate: who gave it and to whom.
+        "gever",
+        "ontvanger",
     }
 )
 # What stands in for a name the reader may not see or grip does not have.
@@ -109,10 +118,22 @@ _STAND_INS = {
     "bedrag": "nog niet berekend",
     "oorzaak": "de prijs van een aangeleverde maand is veranderd",
     "koppeling": "de andere instantie",
+    "leverancier": "de leverancier",
+    "factuurnummer": "",
+    "gever": "de gever",
+    "ontvanger": "de ontvanger",
 }
-# What a destination may name between braces: ids the task itself carries.
+# What a destination may name between braces: ids the task itself carries,
+# the cost item of an invoice and the receiver of a sub-mandate.
 DESTINATION_VARIABLES = frozenset(
-    {"assignment_id", "vacancy_id", "subject_id", "repeat_key"}
+    {
+        "assignment_id",
+        "vacancy_id",
+        "subject_id",
+        "repeat_key",
+        "cost_item_id",
+        "receiver_id",
+    }
 )
 
 # A stand that grip recognises and that changes what must be done.
@@ -151,6 +172,7 @@ _ROLE_WORDS = {
     "aanvrager": "een aanvrager",
     "offertegoedkeurder": "een interne goedkeurder van offertes",
     "maker": "de maker van de offerte",
+    "administratie": "de administratie",
 }
 
 
@@ -179,6 +201,15 @@ _MONTHS = (
     "december",
 )
 _TEXT_WORDS = {"vacancy_text": "vacaturetekst", "motivation": "motivatie"}
+# Who else may take a step of an invoice, by the fact that closes it.
+_INVOICE_OTHERS = {
+    "performance_declared": "De goedkeurder kan de prestatie ook verklaren.",
+    "approved": (
+        "Iemand hoger in de lijn met een mandaat dat dit bedrag dekt, kan wel "
+        "akkoord geven."
+    ),
+    "paid": "Een andere collega van de administratie zet de factuur op betaald.",
+}
 
 
 class GuidanceError(ValueError):
@@ -382,6 +413,10 @@ class _Context:
     no_second: set[str] = field(default_factory=set)
     # Messages that do not arrive, by peer.
     troubles: dict[str, DeliveryTrouble] = field(default_factory=dict)
+    # Purchase invoices, by id.
+    invoices: dict[str, PurchaseInvoice] = field(default_factory=dict)
+    # Temporary sub-mandates that wait on approval, by id.
+    sub_mandates: dict[str, SubMandate] = field(default_factory=dict)
 
 
 def _as_uuid(value: str | None) -> UUID | None:
@@ -558,6 +593,26 @@ async def _load_context(
         )
         context.troubles = {str(row.peer_id): row for row in troubles}
 
+    invoice_ids = {
+        _as_uuid(t.subject_id) for t in tasks if t.case_kind == "purchase_invoice"
+    } - {None}
+    if invoice_ids:
+        invoices = await db.scalars(
+            select(PurchaseInvoice).where(PurchaseInvoice.id.in_(invoice_ids))
+        )
+        context.invoices = {str(row.id): row for row in invoices}
+
+    sub_mandate_ids = {
+        _as_uuid(t.subject_id) for t in tasks if t.case_kind == "sub_mandate"
+    } - {None}
+    if sub_mandate_ids:
+        given = await db.scalars(
+            select(SubMandate).where(SubMandate.id.in_(sub_mandate_ids))
+        )
+        context.sub_mandates = {str(each.id): each for each in given}
+        for each in context.sub_mandates.values():
+            person_ids |= {each.giver_id, each.receiver_id}
+
     if person_ids:
         rows = await db.execute(
             select(Person.id, Person.name).where(Person.id.in_(person_ids))
@@ -672,12 +727,18 @@ def page_of(href: str | None) -> str | None:
     return href.split("?", 1)[0] if href else href
 
 
-def step_href(task: Task) -> str | None:
+def step_href(
+    task: Task,
+    cost_item_id: UUID | None = None,
+    receiver_id: UUID | None = None,
+) -> str | None:
     """Where the step of a task is done, from its guidance or else its plan.
 
     The query of such an address asks the page to open the step (the panel
     of an advice, the sheet of a month): where the one button in the head of
-    a case leads. A task itself leads to the page (``page_of``).
+    a case leads. A task itself leads to the page (``page_of``). The task
+    does not carry the cost item of an invoice nor the receiver of a
+    sub-mandate: the caller knows them.
     """
     guide = _guide_of(task)
     if guide is None:
@@ -687,6 +748,8 @@ def step_href(task: Task) -> str | None:
         "vacancy_id": str(task.vacancy_id or ""),
         "subject_id": task.subject_id or "",
         "repeat_key": task.repeat_key or "",
+        "cost_item_id": str(cost_item_id or ""),
+        "receiver_id": str(receiver_id or ""),
     }
     path = guidance().destinations[guide.destination]
     if any(not values[name] for name in _names_in(path)):
@@ -716,7 +779,21 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
     mine = view.is_mine
     # A name of a person only where the reader runs the case or does the work.
     may_name = rights.edit or mine
-    step = step_href(task)
+    invoice = (
+        context.invoices.get(task.subject_id or "")
+        if task.case_kind == "purchase_invoice"
+        else None
+    )
+    sub_mandate = (
+        context.sub_mandates.get(task.subject_id or "")
+        if task.case_kind == "sub_mandate"
+        else None
+    )
+    step = step_href(
+        task,
+        invoice.cost_item_id if invoice else None,
+        sub_mandate.receiver_id if sub_mandate else None,
+    )
     if step is not None and not await access.may_open(task, destination_of(task)):
         step = None
     href = page_of(step)
@@ -763,6 +840,7 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
     can_act = mine and task.status != "waiting"
     checklist: list[ChecklistItem] = []
     vacancy = context.vacancies.get(task.vacancy_id) if task.vacancy_id else None
+    not_deciding: str | None = None
 
     kind = _decision_kind(template)
     if kind is not None and vacancy is not None:
@@ -783,6 +861,17 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
             # the one at move, whoever the task was first given to.
             can_act = may_record
             values["wie"] = name if may_name else role_words
+        elif mine and view.substitutes_for and not may_record:
+            # The freely chosen substitute: no mandate regulation covers the
+            # decision, so he sees it but does not decide (owner, 30 Nov 2026).
+            can_act = False
+            values["wie"] = (
+                f"de vervanger volgens het besluit of iemand boven {name} in de lijn"
+            )
+            not_deciding = (
+                f"Je beslist niet in plaats van {name}: je bent niet de vervanger "
+                f"volgens het besluit en staat niet boven {name} in de lijn."
+            )
         elif not mine:
             values["wie"] = name if may_name else role_words
     elif (
@@ -845,12 +934,28 @@ async def _tell_one(access: TaskAccess, view: TaskView, context: _Context) -> Te
             "geeft een collega het recht Interne goedkeurder van offertes onder "
             "Mensen, op de pagina van een persoon."
         )
+    elif invoice is not None:
+        # Whose step it is, or else the reader's when the reader holds the
+        # role: the one held to the separation of duties.
+        held = task.assignee_person_id
+        if held is None and task.assignee_role in access.subject.functions:
+            held = access.subject.person_id
+        refusal = invoice_refusal(task, invoice, held)
+        if refusal:
+            blocked = f"{refusal} {_INVOICE_OTHERS.get(task.closing_fact or '', '')}"
+            blocked = blocked.strip()
+    if blocked is None:
+        blocked = not_deciding
     if can_act:
         instruction = _fill(told.do, values) or told.do
         headline = _fill(told.title, values) or told.title
     else:
         instruction = _fill(told.wait, values) or told.wait
         headline = _fill(told.awaited, values) or told.awaited
+    if view.substitutes_for:
+        instruction = (
+            f"{instruction} Je vervangt {view.substitutes_for}, die afwezig is."
+        )
     return Telling(
         headline=headline,
         title=_fill(told.title, values) or told.title,
@@ -1029,6 +1134,30 @@ def _values(
         trouble = context.troubles.get(task.subject_id or "")
         if trouble is not None:
             values.update(_trouble_values(trouble))
+    invoice = (
+        context.invoices.get(task.subject_id or "")
+        if task.case_kind == "purchase_invoice"
+        else None
+    )
+    if invoice is not None:
+        values["leverancier"] = invoice.supplier
+        values["factuurnummer"] = invoice.invoice_number
+        values["bedrag"] = _euros(invoice.amount_cents)
+        if invoice.status == "rejected" and invoice.rejection_reason and may_name:
+            reason = " ".join(invoice.rejection_reason.split()).rstrip(".")
+            values["reden_afwijzing"] = f' De reden: "{reason}".'
+    sub_mandate = (
+        context.sub_mandates.get(task.subject_id or "")
+        if task.case_kind == "sub_mandate"
+        else None
+    )
+    if sub_mandate is not None and may_name:
+        for name, person_id in (
+            ("gever", sub_mandate.giver_id),
+            ("ontvanger", sub_mandate.receiver_id),
+        ):
+            if person_id in context.people:
+                values[name] = context.people[person_id]
     quote = context.quotes.get(task.subject_id or "")
     if quote is not None and quote.reference:
         values["kenmerk"] = quote.reference

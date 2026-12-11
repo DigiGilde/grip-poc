@@ -104,7 +104,7 @@ claude plugin install playwright@claude-plugins-official --scope project
 | `backend/grip/access` | De beslisfunctie en de gegevensklassen |
 | `backend/grip/api/routes`, `schema` | De HTTP-routes en hun verzoeken en antwoorden |
 | `backend/grip/services` | Domeinlogica en statusovergangen |
-| `backend/grip/calc` | De rekenregels R1 t/m R14, zonder database of klok |
+| `backend/grip/calc` | De rekenregels R1 t/m R15, zonder database of klok |
 | `backend/grip/events` | De stroom van gebeurtenissen, de geschiedenis en "wat is er gebeurd" |
 | `backend/grip/tasks` | Feiten, taken, het plan en het verloop van een zaak |
 | `backend/grip/proof` | Het bewijs van een besluit en de controle daarvan |

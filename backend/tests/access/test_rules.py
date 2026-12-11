@@ -52,6 +52,7 @@ def test_function_ids_match_the_seeded_roles() -> None:
         TEKENBEVOEGDE,
         HR,
         OFFERTEGOEDKEURDER,
+        role_model.ADMINISTRATIE,
     } == set(role_model.FUNCTIONS)
 
 
@@ -1299,6 +1300,59 @@ async def test_sub_mandate_rules():
     first = Resource.person(newcomer.person_id)
     assert await reason(director, read, first, roster) == "relation:line_manager"
     assert await reason(manager, read, first, roster) is None
+
+
+async def test_approve_sub_mandate_rule():
+    """Only the giver's line manager approves a temporary sub-mandate; never
+    the receiver, not the giver, not the owner or the beheerder."""
+    from dataclasses import replace
+
+    from grip.access import InMemoryRelationSource, LocalDecider
+    from grip.access.decider import PROPERTY_RECEIVER
+
+    def person(*functions):
+        return Subject.for_person(uuid4(), frozenset(functions))
+
+    boss, director, receiver = person(), person(), person()
+    owner, beheerder, stranger = person(), person("beheerder"), person("hr")
+    relations = InMemoryRelationSource(
+        organisation_owners={owner.person_id},
+        line_managers={
+            (boss.person_id, director.person_id),
+            (director.person_id, receiver.person_id),
+        },
+        sub_mandate_approvers={(boss.person_id, receiver.person_id)},
+    )
+    decider = LocalDecider(relations)
+    approve = Action.APPROVE_SUB_MANDATE
+    given = replace(
+        Resource.sub_mandate(uuid4(), director.person_id),
+        properties=((PROPERTY_RECEIVER, str(receiver.person_id)),),
+    )
+
+    async def reason(subject, action, resource, data_class=None):
+        got = await decide(decider, subject, action, resource, data_class)
+        return got.reason if got.allowed else None
+
+    assert await reason(boss, approve, given) == "relation:line_manager"
+    for subject in (director, receiver, owner, beheerder, stranger):
+        assert await reason(subject, approve, given) is None
+    # The receiver who happens to manage the giver still does not approve.
+    own = replace(
+        Resource.sub_mandate(uuid4(), director.person_id),
+        properties=((PROPERTY_RECEIVER, str(boss.person_id)),),
+    )
+    assert await reason(boss, approve, own) is None
+    assert (
+        await reason(boss, approve, Resource.sub_mandate(None, director.person_id))
+        is None
+    )
+    # The approver reads the receiver's chains, to decide.
+    read = Action.READ_PERSON_MANDATE
+    about = Resource.person(receiver.person_id)
+    roster = DataClass.STAFFING_ROSTER
+    assert await reason(boss, read, about, roster) == "relation:sub_mandate_approver"
+    assert await reason(stranger, read, about, roster) is None
 
 
 async def test_record_function_title_rule_for_an_adopting_title():

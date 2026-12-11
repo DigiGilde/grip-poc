@@ -60,6 +60,13 @@ def pytest_configure(config):
     )
 
 
+def _without_engine() -> None:
+    message = "RegelRecht evaluate is not available (set REGELRECHT_EVALUATE)"
+    if get_settings().REGELRECHT_REQUIRED:
+        pytest.fail(message, pytrace=False)
+    pytest.skip(message)
+
+
 def pytest_runtest_setup(item):
     if item.get_closest_marker("needs_regelrecht") is None:
         return
@@ -67,10 +74,29 @@ def pytest_runtest_setup(item):
 
     if engine_available():
         return
-    message = "RegelRecht evaluate is not available (set REGELRECHT_EVALUATE)"
-    if get_settings().REGELRECHT_REQUIRED:
-        pytest.fail(message, pytrace=False)
-    pytest.skip(message)
+    _without_engine()
+
+
+# The example data approves invoices on mandate: a test that seeds it needs the
+# engine without saying so, and is held to it like one that does.
+@pytest.hookimpl(wrapper=True)
+def pytest_fixture_setup(fixturedef, request):
+    from grip.dev.seed import EngineMissingError
+
+    try:
+        return (yield)
+    except EngineMissingError:
+        _without_engine()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_pyfunc_call(pyfuncitem):
+    from grip.dev.seed import EngineMissingError
+
+    try:
+        return (yield)
+    except EngineMissingError:
+        _without_engine()
 
 
 # A small fictional regulation for tests, beside the real ones of grip.

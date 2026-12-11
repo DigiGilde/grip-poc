@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/auth/context';
 import { parseEuroToCents } from '@/features/assignments/money';
 import { DateInput, SelectInput, TextInput } from '@/features/assignments/ui';
@@ -11,18 +12,25 @@ import {
 } from '@/features/team/api';
 import { Button, CheckboxField } from '@/features/team/ui/controls';
 import { useSave } from '@/features/team/useSave';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatPeriod } from '@/lib/format';
 import { todayIso } from '@/lib/today';
+import { MultiLineField } from '@/ui/fields';
 import { FormSheet, Section, Stack } from '@/ui/layout';
 import { ROW_ACTIONS_COLUMN, RowActions, RowActionsHeader, type RowAction } from '@/ui/RowActions';
 import {
+  approveSubMandate,
   cannotCalculate,
   fetchPersonMandate,
   grantSubMandate,
   functionText,
   maximumText,
   personMandateKey,
+  refuseSubMandate,
+  requestedApproval,
+  requestedGrantPeriod,
   withdrawSubMandate,
+  withoutApproval,
+  withoutGrantPeriod,
   type PersonMandate,
   type PersonMandateLink,
   type SubMandateOutsideChain,
@@ -38,7 +46,13 @@ interface Withdrawal {
   earliest: string;
 }
 
-type Open = null | 'grant' | { withdraw: Withdrawal };
+/** A temporary sub-mandate that waits on the reader's approval, as the sheets name it. */
+interface Pending {
+  id: string;
+  sentence: string;
+}
+
+type Open = null | 'grant' | { withdraw: Withdrawal } | { approve: Pending } | { refuse: Pending };
 
 /** The function in which a person holds mandate: the last link of each of their chains. */
 function functionsHeld(mandate: PersonMandate | undefined, personId: string): string[] {
@@ -61,10 +75,44 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
     retry: false,
   });
   const [open, setOpen] = useState<Open>(null);
-  const close = () => setOpen(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = requestedGrantPeriod(searchParams);
+  const asked = requestedApproval(searchParams);
+  const close = () => {
+    setOpen(null);
+    let next = searchParams;
+    if (requested) next = withoutGrantPeriod(next);
+    if (asked) next = withoutApproval(next);
+    if (next !== searchParams) setSearchParams(next, { replace: true });
+  };
   const today = todayIso();
   const grant = useGrantForm(today, close);
   const withdraw = useWithdrawForm(today, close);
+  const decide = useDecisionForm(close);
+  // A sub-mandate in the address, from the task, opens its approval once.
+  const askedItem = query.data?.outside_chains.find(
+    (item) => item.sub_mandate_id === asked && item.may_approve,
+  );
+  const [approvalFor, setApprovalFor] = useState<string | null>(null);
+  const approvalKey = askedItem ? `${personId}/${askedItem.sub_mandate_id}` : null;
+  if (approvalKey !== approvalFor) {
+    setApprovalFor(approvalKey);
+    if (askedItem) {
+      decide.reset();
+      setOpen({ approve: pendingOf(askedItem, name) });
+    }
+  }
+  // A period in the address opens the grant sheet once, filled in with it.
+  const requestKey =
+    requested && query.data?.may_grant ? `${personId}/${requested.from}/${requested.until}` : null;
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
+  if (requestKey !== openedFor) {
+    setOpenedFor(requestKey);
+    if (requested && requestKey) {
+      grant.reset(requested);
+      setOpen('grant');
+    }
+  }
 
   if (query.isError && cannotCalculate(query.error)) {
     return (
@@ -97,14 +145,36 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
           earliest: today,
         })
       : [];
-  const outsideActions = (item: SubMandateOutsideChain) =>
-    item.may_withdraw
+  const decisionActions = (item: SubMandateOutsideChain): RowAction[] => {
+    if (!item.may_approve) return [];
+    const pending = pendingOf(item, name);
+    return [
+      {
+        text: 'Keur goed',
+        onSelect: () => {
+          decide.reset();
+          setOpen({ approve: pending });
+        },
+      },
+      {
+        text: 'Weiger',
+        onSelect: () => {
+          decide.reset();
+          setOpen({ refuse: pending });
+        },
+      },
+    ];
+  };
+  const outsideActions = (item: SubMandateOutsideChain) => [
+    ...decisionActions(item),
+    ...(item.may_withdraw
       ? withdrawAction({
           id: item.sub_mandate_id,
           sentence: `Het ondermandaat van ${name} als ${item.receiver_function}, van ${item.giver_name} vanaf ${formatDate(item.effective_from)}, telt vanaf deze datum niet meer.`,
           earliest: item.effective_from > today ? item.effective_from : today,
         })
-      : [];
+      : []),
+  ];
   return (
     <>
       <Section title="Mandaat">
@@ -159,12 +229,35 @@ export function PersonMandateSection({ personId, name }: { personId: string; nam
         />
       ) : null}
       <WithdrawSheet
-        withdrawal={open !== null && open !== 'grant' ? open.withdraw : null}
+        withdrawal={open !== null && open !== 'grant' && 'withdraw' in open ? open.withdraw : null}
         form={withdraw}
+        onClose={close}
+      />
+      <ApproveSheet
+        pending={open !== null && open !== 'grant' && 'approve' in open ? open.approve : null}
+        form={decide}
+        onClose={close}
+      />
+      <RefuseSheet
+        pending={open !== null && open !== 'grant' && 'refuse' in open ? open.refuse : null}
+        form={decide}
         onClose={close}
       />
     </>
   );
+}
+
+/** What the approval sheets say of a temporary sub-mandate. */
+function pendingOf(item: SubMandateOutsideChain, name: string): Pending {
+  const period = item.effective_until
+    ? formatPeriod(item.effective_from, item.effective_until)
+    : `vanaf ${formatDate(item.effective_from)}`;
+  const amount =
+    item.maximum_cents === null ? 'zoveel als de gever mag' : maximumText(item.maximum_cents);
+  return {
+    id: item.sub_mandate_id,
+    sentence: `${item.giver_name} gaf ${name} een tijdelijk ondermandaat als ${item.receiver_function}, ${period}, tot ${amount}.`,
+  };
 }
 
 function useGrantForm(today: string, onDone: () => void) {
@@ -179,6 +272,7 @@ function useGrantForm(today: string, onDone: () => void) {
   const [amount, setAmount] = useState('');
   const [mayPassOn, setMayPassOn] = useState(false);
   const [from, setFrom] = useState(today);
+  const [until, setUntil] = useState('');
   const [reference, setReference] = useState('');
   const [withConsent, setWithConsent] = useState(false);
   const [consentFunction, setConsentFunction] = useState('');
@@ -203,6 +297,8 @@ function useGrantForm(today: string, onDone: () => void) {
     setMayPassOn,
     from,
     setFrom,
+    until,
+    setUntil,
     reference,
     setReference,
     withConsent,
@@ -214,13 +310,14 @@ function useGrantForm(today: string, onDone: () => void) {
     consentReference,
     setConsentReference,
     // The sheet stays mounted while closed, so every opening starts clean.
-    reset: () => {
+    reset: (period?: { from: string; until: string }) => {
       setGiverId(self);
       setGiverFunction(null);
       setReceiverFunction(null);
       setAmount('');
       setMayPassOn(false);
-      setFrom(today);
+      setFrom(period?.from ?? today);
+      setUntil(period?.until ?? '');
       setReference('');
       setWithConsent(false);
       setConsentFunction('');
@@ -229,6 +326,35 @@ function useGrantForm(today: string, onDone: () => void) {
       save.setError(null);
     },
   };
+}
+
+function useDecisionForm(onDone: () => void) {
+  const save = useSave(onDone);
+  const [reason, setReason] = useState('');
+  return {
+    save,
+    reason,
+    setReason,
+    reset: () => {
+      setReason('');
+      save.setError(null);
+    },
+  };
+}
+
+/**
+ * What is missing from the consent. A temporary sub-mandate may name only the
+ * function: the approval by the giver's manager then gives the consent.
+ */
+function consentProblem(form: ReturnType<typeof useGrantForm>): string | null {
+  const dated = form.consentOn !== '';
+  const referenced = form.consentReference.trim() !== '';
+  if (!form.consentFunction.trim()) return 'Vul bij de instemming de functie in.';
+  if (dated && referenced) return null;
+  if (form.until && !dated && !referenced) return null;
+  return form.until
+    ? 'Vul bij de instemming de datum en het kenmerk allebei in, of laat ze allebei leeg.'
+    : 'Vul bij de instemming de functie, de datum en het kenmerk in.';
 }
 
 function useWithdrawForm(today: string, onDone: () => void) {
@@ -245,9 +371,22 @@ function useWithdrawForm(today: string, onDone: () => void) {
   };
 }
 
+/** Where a sub-mandate outside a chain stands: its approval first, then its period. */
+function standing(item: SubMandateOutsideChain): string {
+  if (item.approval === 'refused') {
+    return item.refusal_reason ? `Geweigerd: ${item.refusal_reason}` : 'Geweigerd';
+  }
+  if (item.approval === 'awaiting') return 'Wacht op goedkeuring';
+  if (item.reason === 'broken') return 'Keten is verbroken';
+  return item.effective_until
+    ? `Geldt ${formatPeriod(item.effective_from, item.effective_until)}`
+    : `Gaat in op ${formatDate(item.effective_from)}`;
+}
+
 /**
  * The person's sub-mandates that no chain runs through today: one that goes
- * in later, or one whose chain broke above it.
+ * in later, one whose chain broke above it, or a temporary one that waits on
+ * the approval of the giver's manager or was refused.
  */
 function OutsideChainsTable({
   name,
@@ -278,11 +417,7 @@ function OutsideChainsTable({
           <nldd-table-row key={item.sub_mandate_id}>
             <nldd-text-cell
               text={functionText(item.receiver_function)}
-              supporting-text={
-                item.reason === 'upcoming'
-                  ? `Gaat in op ${formatDate(item.effective_from)}`
-                  : 'Keten is verbroken'
-              }
+              supporting-text={standing(item)}
             />
             <nldd-text-cell
               text={item.giver_name}
@@ -370,14 +505,13 @@ function GrantSheet({
             ? 'Vul het bedrag in euro in, bijvoorbeeld 15.000, of laat het leeg.'
             : !form.from
               ? 'Vul de datum in waarop het ondermandaat ingaat.'
-              : !form.reference.trim()
-                ? 'Vul het kenmerk van het besluit in.'
-                : form.withConsent &&
-                    (!form.consentFunction.trim() ||
-                      !form.consentOn ||
-                      !form.consentReference.trim())
-                  ? 'Vul bij de instemming de functie, de datum en het kenmerk in.'
-                  : null;
+              : form.until && form.until < form.from
+                ? 'Vul bij Tot en met een dag op of na de ingangsdatum in, of laat het leeg.'
+                : !form.reference.trim()
+                  ? 'Vul het kenmerk van het besluit in.'
+                  : form.withConsent && consentProblem(form)
+                    ? consentProblem(form)
+                    : null;
     if (problem) {
       save.setError(problem);
       return;
@@ -390,12 +524,13 @@ function GrantSheet({
         maximum_cents: cents,
         may_pass_on: form.mayPassOn,
         effective_from: form.from,
+        effective_until: form.until || null,
         decision_reference: form.reference,
         consent: form.withConsent
           ? {
               function: form.consentFunction,
-              on: form.consentOn,
-              reference: form.consentReference,
+              on: form.consentOn || null,
+              reference: form.consentReference.trim() || null,
             }
           : null,
       }),
@@ -448,6 +583,13 @@ function GrantSheet({
         onChange={form.setMayPassOn}
       />
       <DateInput label="Gaat in op" value={form.from} onChange={form.setFrom} required />
+      <DateInput
+        label="Tot en met"
+        optional
+        hint="Leeg is zonder einde"
+        value={form.until}
+        onChange={form.setUntil}
+      />
       <TextInput
         label="Kenmerk van het besluit"
         value={form.reference}
@@ -469,15 +611,20 @@ function GrantSheet({
           />
           <DateInput
             label="Datum van de instemming"
+            {...(form.until
+              ? {
+                  optional: true,
+                  hint: 'Leeg bij een tijdelijk ondermandaat: de goedkeuring door de leidinggevende van de gever is dan de instemming',
+                }
+              : { required: true })}
             value={form.consentOn}
             onChange={form.setConsentOn}
-            required
           />
           <TextInput
             label="Kenmerk van de instemming"
+            {...(form.until ? { optional: true } : { required: true })}
             value={form.consentReference}
             onChange={form.setConsentReference}
-            required
           />
         </>
       ) : null}
@@ -526,6 +673,83 @@ function WithdrawSheet({
         </nldd-text>
       ) : null}
       <DateInput label="Vanaf" value={on} onChange={setOn} required />
+    </FormSheet>
+  );
+}
+
+function ApproveSheet({
+  pending,
+  form,
+  onClose,
+}: {
+  pending: Pending | null;
+  form: ReturnType<typeof useDecisionForm>;
+  onClose: () => void;
+}) {
+  const { save } = form;
+  // The sheet keeps its last text while it animates out.
+  const [shown, setShown] = useState<Pending | null>(pending);
+  if (pending && pending !== shown) setShown(pending);
+  return (
+    <FormSheet
+      open={pending !== null}
+      title="Tijdelijk ondermandaat goedkeuren"
+      submitText="Keur goed"
+      busy={save.pending}
+      error={save.error}
+      onClose={onClose}
+      onSubmit={() => {
+        if (!shown) return;
+        const id = shown.id;
+        save.run(() => approveSubMandate(id));
+      }}
+    >
+      {shown ? (
+        <nldd-text>
+          <p>{shown.sentence} Na je goedkeuring telt het.</p>
+        </nldd-text>
+      ) : null}
+    </FormSheet>
+  );
+}
+
+function RefuseSheet({
+  pending,
+  form,
+  onClose,
+}: {
+  pending: Pending | null;
+  form: ReturnType<typeof useDecisionForm>;
+  onClose: () => void;
+}) {
+  const { save, reason, setReason } = form;
+  const [shown, setShown] = useState<Pending | null>(pending);
+  if (pending && pending !== shown) setShown(pending);
+  return (
+    <FormSheet
+      open={pending !== null}
+      title="Tijdelijk ondermandaat weigeren"
+      submitText="Weiger"
+      busy={save.pending}
+      error={save.error}
+      onClose={onClose}
+      onSubmit={() => {
+        if (!shown) return;
+        const text = reason.trim();
+        if (!text) {
+          save.setError('Geef een reden.');
+          return;
+        }
+        const id = shown.id;
+        save.run(() => refuseSubMandate(id, text));
+      }}
+    >
+      {shown ? (
+        <nldd-text>
+          <p>{shown.sentence}</p>
+        </nldd-text>
+      ) : null}
+      <MultiLineField label="Reden" value={reason} onChange={setReason} required />
     </FormSheet>
   );
 }

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 
+from grip.api.routes.absences import router as absences_router
 from grip.api.routes.allocations import router as allocations_router
 from grip.api.routes.assignment_finance import router as assignment_finance_router
 from grip.api.routes.assignment_parts import router as assignment_parts_router
@@ -34,6 +35,7 @@ from grip.api.routes.passkeys import router as passkeys_router
 from grip.api.routes.peers import router as peers_router
 from grip.api.routes.people import router as people_router
 from grip.api.routes.person_roles import router as person_roles_router
+from grip.api.routes.purchase_invoices import router as purchase_invoices_router
 from grip.api.routes.quote_approvals import router as quote_approvals_router
 from grip.api.routes.quote_drafts import router as quote_drafts_router
 from grip.api.routes.quotes import router as quotes_router
@@ -78,6 +80,8 @@ api_router.include_router(rates_router)
 api_router.include_router(people_router)
 api_router.include_router(kpi_router)
 api_router.include_router(costs_router)
+api_router.include_router(purchase_invoices_router)
+api_router.include_router(absences_router)
 api_router.include_router(vacancy_request_forms_router)
 api_router.include_router(vacancies_router)
 api_router.include_router(vacancy_hire_router)

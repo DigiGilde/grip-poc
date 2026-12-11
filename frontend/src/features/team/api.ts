@@ -73,6 +73,12 @@ export interface FunctionGrant {
   granted_by_name: string | null;
 }
 
+/** A colleague the server offers for a choice, such as a substitute: the name only. */
+export interface ColleagueChoice {
+  id: string;
+  name: string;
+}
+
 export interface PersonList {
   items: Person[];
   may_manage: boolean;
@@ -162,6 +168,12 @@ export const FUNCTIONS = [
     label: 'Interne goedkeurder van offertes',
     description:
       'Keurt een gemaakte offerte intern goed of stuurt haar terug, voordat zij naar de opdrachtgever gaat',
+    farReaching: false,
+  },
+  {
+    id: 'administratie',
+    label: 'Administratie',
+    description: 'Voert inkoopfacturen op en zet ze betaald',
     farReaching: false,
   },
 ] as const;

@@ -87,7 +87,9 @@ Dataset `voorbeeld`, de standaarddataset. Daarin heet de eigen organisatie Voorb
 
 **Kostenposten:** Hostingcontract (€ 15.000) en Licenties ontwerptooling (€ 6.000).
 
-**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel ODI, met de directeur als hoofd: DigiGilde is een merk van ODI. Arjan Agentschap is eigenaar van de organisatie en gaf Dana Directie, manager organisatie-eenheid, ondermandaat tot € 500.000. Pim Planner en Lotte Leiding hebben een functie maar geen ondermandaat. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
+**Mandaat:** het Mandaatbesluit BZK 2025, onderdeel ODI, met de directeur als hoofd: DigiGilde is een merk van ODI. Arjan Agentschap is eigenaar van de organisatie en gaf Dana Directie, manager organisatie-eenheid, ondermandaat tot € 500.000; zij mag het doorgeven. Zie [de voorbeelden](../mandaten.md#de-voorbeelden) in mandaten en RegelRecht.
+
+**Afwezigheid:** Arjan is vanaf de dag van laden twee weken afwezig, met Dana als vervanger. Hij verdeelde zijn mandaat met een tijdelijk ondermandaat aan Lotte Leiding (tot € 25.000) en Pim Planner (het volle bedrag); als hoofd van de organisatie heeft hij daarvoor geen goedkeuring nodig. Lotte is vijf dagen afwezig, met Sem Senior als vervanger. Een vacature wacht op haar akkoord: Sem ziet de taak maar beslist niet, Dana als haar leidinggevende wel. Dana is de week na Arjans terugkeer afwezig, met Lotte als vervanger, en gaf Lotte voor die week een tijdelijk ondermandaat dat op de goedkeuring van Arjan wacht (zie [goedkeuring](../mandaten.md#goedkeuring) in mandaten).
 
 **Organisaties:** Voorbeeldgilde met ODI voorbeeld als moeder, NLDD voorbeeld, het Ministerie van BZK voorbeeld en Voorbeelddienst Uitvoering.
 

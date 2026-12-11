@@ -20,7 +20,9 @@
     "vacancy.decision.hr": "/vacatures/{vacancy_id}/advies?besluit=hr_advice",
     "vacancy.decision.control": "/vacatures/{vacancy_id}/advies?besluit=control_advice",
     "vacancy.decision.approval": "/vacatures/{vacancy_id}/advies?besluit=approval",
-    "peer": "/beheer/koppelingen/{subject_id}"
+    "peer": "/beheer/koppelingen/{subject_id}",
+    "purchase_invoice": "/geld/kosten/{cost_item_id}?factuur={subject_id}",
+    "sub_mandate": "/mensen/{receiver_id}?ondermandaat={subject_id}"
   },
   "templates": {
     "offerte.aanvraag_uitwerken": {
@@ -495,6 +497,105 @@
           "action": "Opnieuw versturen"
         }
       }
+    },
+    "factuur.prestatie_verklaren": {
+      "title": "Verklaar de prestatie op de factuur van {leverancier}",
+      "awaited": "De prestatieverklaring op de factuur van {leverancier}",
+      "do": "Kijk of {leverancier} heeft geleverd wat op factuur {factuurnummer} staat. Verklaar de prestatie, of keur de factuur af met een reden.",
+      "wait": "Je wacht op {wie}, die de prestatie op de factuur van {leverancier} verklaart. Jij hoeft nu niets te doen.",
+      "action": "Prestatie verklaren",
+      "why": "De administratie heeft factuur {factuurnummer} van {leverancier} van {bedrag} opgevoerd. De verantwoordelijke collega van de kostenpost verklaart of geleverd is wat gefactureerd wordt.",
+      "then": "Daarna geeft de goedkeurder akkoord. Dekt jouw mandaat het bedrag, dan is je prestatieverklaring ook het akkoord.",
+      "destination": "purchase_invoice"
+    },
+    "factuur.akkoord_geven": {
+      "title": "Geef akkoord op de factuur van {leverancier}",
+      "awaited": "Het akkoord op de factuur van {leverancier}",
+      "do": "Factuur {factuurnummer} van {leverancier} van {bedrag} valt onder jouw mandaat. Geef akkoord, of keur de factuur af met een reden.",
+      "wait": "Je wacht op {wie}, die akkoord geeft op de factuur van {leverancier}. Jij hoeft nu niets te doen.",
+      "action": "Akkoord geven",
+      "why": "Het akkoord op {bedrag} is van de eerste in de lijn boven de verantwoordelijke collega wiens mandaat het bedrag dekt.",
+      "then": "Met de prestatieverklaring en het akkoord is de factuur goedgekeurd en telt ze als werkelijk bedrag op de kostenpost.",
+      "destination": "purchase_invoice"
+    },
+    "factuur.boven_mandaat": {
+      "title": "Zoek uit wie beslist over de factuur van {leverancier}",
+      "awaited": "Een goedkeurder voor de factuur van {leverancier}",
+      "do": "Grip vindt geen goedkeurder voor factuur {factuurnummer} van {leverancier}. Zoek uit wie hierover beslist.",
+      "wait": "Je wacht op {wie}, die uitzoekt wie beslist over de factuur van {leverancier}. Jij hoeft nu niets te doen.",
+      "action": "Factuur bekijken",
+      "why": "Zonder goedkeurder krijgt factuur {factuurnummer} van {leverancier} van {bedrag} geen akkoord. Grip keurt nooit vanzelf goed.",
+      "destination": "purchase_invoice",
+      "situations": {
+        "colleague_missing": {
+          "title": "Zoek een verantwoordelijke collega voor de factuur van {leverancier}",
+          "awaited": "Een verantwoordelijke collega voor de factuur van {leverancier}",
+          "do": "De kostenpost van factuur {factuurnummer} van {leverancier} heeft geen verantwoordelijke collega. Zonder collega is er geen prestatieverklaring en geen goedkeurder. Vraag wie de kostenpost beheert om een collega te kiezen.",
+          "wait": "Je wacht op {wie}, die een verantwoordelijke collega zoekt voor de factuur van {leverancier}. Jij hoeft nu niets te doen."
+        },
+        "beyond_organisation": {
+          "do": "Factuur {factuurnummer} van {leverancier} is boven het mandaat van de organisatie: niemand in de lijn, ook het hoofd van de organisatie niet, heeft een mandaat dat {bedrag} dekt. Zoek uit wie hierover beslist."
+        },
+        "joint_required": {
+          "title": "De factuur van {leverancier} vraagt een tweede handtekening",
+          "awaited": "Een tweede handtekening op de factuur van {leverancier}",
+          "do": "Factuur {factuurnummer} van {leverancier} vraagt een tweede handtekening; dat kan grip nog niet. De factuur blijft staan tot grip dat kan.",
+          "wait": "Je wacht op {wie}, die de tweede handtekening op de factuur van {leverancier} regelt. Jij hoeft nu niets te doen."
+        },
+        "engine_unavailable": {
+          "title": "Grip kan het mandaat voor de factuur van {leverancier} niet vaststellen",
+          "awaited": "Het mandaat voor de factuur van {leverancier}",
+          "do": "Grip kan het mandaat voor factuur {factuurnummer} van {leverancier} nu niet vaststellen, dus er is geen goedkeurder en geen akkoord. Grip probeert het opnieuw. Blijft het zo, meld het dan aan een beheerder.",
+          "wait": "Je wacht tot grip het mandaat voor de factuur van {leverancier} weer kan vaststellen. Jij hoeft nu niets te doen."
+        }
+      }
+    },
+    "factuur.vervolg": {
+      "title": "Handel de afgekeurde factuur van {leverancier} af",
+      "awaited": "De afgekeurde factuur van {leverancier}",
+      "do": "Factuur {factuurnummer} van {leverancier} is afgekeurd.{reden_afwijzing} Zoek met de leverancier uit hoe het verder gaat: een gecorrigeerde factuur vervangt deze, een factuur die niet betaald wordt, trekt de administratie in.",
+      "wait": "Je wacht op {wie}, die de afgekeurde factuur van {leverancier} afhandelt. Jij hoeft nu niets te doen.",
+      "action": "Factuur bekijken",
+      "why": "Wie factuur {factuurnummer} van {leverancier} afkeurde, koos wie het vervolg oppakt.",
+      "then": "Wie afkeurde, kan de afkeuring ook terugnemen.",
+      "destination": "purchase_invoice"
+    },
+    "factuur.betalen": {
+      "title": "Zet de factuur van {leverancier} op betaald",
+      "awaited": "De betaling van de factuur van {leverancier}",
+      "do": "Factuur {factuurnummer} van {leverancier} is goedgekeurd. Betaal haar via het boekhoudsysteem en zet haar daarna hier op betaald, met de betaaldatum.",
+      "wait": "Je wacht op {wie}, die de factuur van {leverancier} op betaald zet. Jij hoeft nu niets te doen.",
+      "action": "Op betaald zetten",
+      "why": "De prestatie is verklaard en er is akkoord gegeven op {bedrag}.",
+      "destination": "purchase_invoice"
+    },
+    "factuur.overrule_lezen": {
+      "title": "Lees waarom je afkeuring van de factuur van {leverancier} is overruled",
+      "awaited": "Het overrulen van de afkeuring van de factuur van {leverancier}",
+      "do": "Iemand hoger in de lijn heeft je afkeuring van factuur {factuurnummer} van {leverancier} overruled; de factuur is goedgekeurd. Lees de argumentatie bij de factuur en rond deze taak daarna af.",
+      "wait": "Je wacht op {wie}, die leest waarom de afkeuring van de factuur van {leverancier} is overruled. Jij hoeft nu niets te doen.",
+      "action": "Argumentatie lezen",
+      "why": "Wie hoger in de lijn een mandaat heeft dat {bedrag} dekt, mag een afkeuring overrulen, met een argumentatie.",
+      "destination": "purchase_invoice"
+    },
+    "factuur.mandaat_vervallen_lezen": {
+      "title": "Lees dat jij nu akkoord geeft op de factuur van {leverancier}",
+      "awaited": "Het vervallen mandaat voor de factuur van {leverancier}",
+      "do": "Het mandaat van de vorige goedkeurder dekt factuur {factuurnummer} van {leverancier} niet meer. Jij bent nu de goedkeurder. Rond deze taak af als je het gelezen hebt.",
+      "wait": "Je wacht op {wie}, die leest dat het mandaat voor de factuur van {leverancier} is vervallen. Jij hoeft nu niets te doen.",
+      "action": "Factuur bekijken",
+      "why": "Een ondermandaat is ingetrokken of de keten erboven houdt geen stand. De volgende in de lijn met een mandaat dat {bedrag} dekt, is nu de goedkeurder.",
+      "destination": "purchase_invoice"
+    },
+    "mandaat.ondermandaat_goedkeuren": {
+      "title": "Keur het tijdelijke ondermandaat aan {ontvanger} goed",
+      "awaited": "De goedkeuring van het tijdelijke ondermandaat aan {ontvanger}",
+      "do": "{gever} gaf {ontvanger} een tijdelijk ondermandaat. Het telt pas als jij het goedkeurt. Keur het goed, of weiger het met een reden.",
+      "wait": "Je wacht op {wie}, die het tijdelijke ondermandaat aan {ontvanger} goedkeurt of weigert. Jij hoeft nu niets te doen.",
+      "action": "Goedkeuren of weigeren",
+      "why": "{gever} gaf het ondermandaat met een einddatum, en jij bent de leidinggevende van {gever}.",
+      "then": "Na je goedkeuring telt het ondermandaat. Tot dan gaan facturen en offertes via de vervanging uit het besluit en de lijn.",
+      "destination": "sub_mandate"
     }
   }
 }

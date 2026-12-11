@@ -101,6 +101,8 @@ class MandateLinkOut(BaseModel):
     maximum_cents: Annotated[int | None, R]
     may_pass_on: Annotated[bool, R]
     since: Annotated[date, R]
+    # The last day a sub-mandate counts; None when it has no end.
+    until: Annotated[date | None, R] = None
     # Empty for the link with mandate from the decree itself.
     sub_mandate_id: Annotated[UUID | None, R]
 
@@ -122,9 +124,15 @@ class MandateTrialOut(BaseModel):
     co_signer_functions: Annotated[list[str], M]
 
 
+# Where the approval of a temporary sub-mandate by the giver's manager stands.
+ApprovalState = Literal["awaiting", "approved", "refused"]
+
+
 class PersonMandateLinkOut(MandateLinkOut):
     # Whether the asker may withdraw the sub-mandate of this link.
     may_withdraw: Annotated[bool, R]
+    # None when the sub-mandate of this link needed no approval.
+    approval: Annotated[ApprovalState | None, R] = None
 
 
 class MandateChainOut(BaseModel):
@@ -142,9 +150,16 @@ class SubMandateOutsideChainOut(BaseModel):
     # None: the most the decree and the giver's chain allow.
     maximum_cents: Annotated[int | None, R]
     effective_from: Annotated[date, R]
+    effective_until: Annotated[date | None, R] = None
     # upcoming: it goes in later; broken: no chain runs through it today.
     reason: Annotated[Literal["upcoming", "broken"], R]
     may_withdraw: Annotated[bool, R]
+    # None when it needs no approval; awaiting or refused, it does not count.
+    approval: Annotated[ApprovalState | None, R] = None
+    # Why the giver's manager refused it; typed text, only with a refusal.
+    refusal_reason: Annotated[str | None, R] = None
+    # Whether the asker may approve or refuse it now.
+    may_approve: Annotated[bool, R] = False
 
 
 class PersonMandateOut(BaseModel):
@@ -159,8 +174,10 @@ class PersonMandateOut(BaseModel):
 
 class ConsentIn(BaseModel):
     function: str = Field(min_length=1, max_length=200)
-    on: date
-    reference: str = Field(min_length=1, max_length=500)
+    # Both empty: the giver only names who must consent; the approval of a
+    # temporary sub-mandate by his manager gives it.
+    on: date | None = None
+    reference: str | None = Field(default=None, max_length=500)
 
 
 class SubMandateIn(BaseModel):
@@ -173,9 +190,24 @@ class SubMandateIn(BaseModel):
     maximum_cents: int | None = Field(default=None, gt=0, le=10**13)
     may_pass_on: bool = False
     effective_from: date
+    # The last day the sub-mandate counts; None: it has no end.
+    effective_until: date | None = None
     decision_reference: str = Field(min_length=1, max_length=500)
     consent: ConsentIn | None = None
+
+    @model_validator(mode="after")
+    def _until_not_before_from(self) -> SubMandateIn:
+        if (
+            self.effective_until is not None
+            and self.effective_until < self.effective_from
+        ):
+            raise ValueError("De einddatum mag niet vóór de ingangsdatum liggen.")
+        return self
 
 
 class SubMandateWithdrawalIn(BaseModel):
     on: date
+
+
+class SubMandateRefusalIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=1000)

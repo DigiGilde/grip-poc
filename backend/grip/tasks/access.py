@@ -16,6 +16,16 @@ this module only remembers the answers for the length of one request.
   amount (ADR 0063).
 - A task of the instance itself is for whoever keeps the instance: who may
   manage it reads and changes it (ADR 0061).
+- A task of a temporary sub-mandate that waits on approval is read by
+  whoever reads the receiver's chains of mandate.
+- A task of a purchase invoice is read by whoever reads the invoice (class
+  B). Its steps keep the separation of duties: whoever recorded or paid the
+  invoice is not the one to declare or approve, whoever declared or
+  approved is not the one to pay.
+- A task of running the organisation (``catalogue.substitutable``) that is
+  for an absent person is also for his substitute, while the absence lasts.
+  An advice or approval on a vacancy for an absent person is also for his
+  manager then. Seeing it still asks the right to read its case.
 """
 
 from __future__ import annotations
@@ -33,6 +43,8 @@ from grip.access.quote_approval import quote_resource
 from grip.access.vacancies import vacancy_resource
 from grip.core import clock
 from grip.models.assignment import AssignmentRole, BudgetLine
+from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.task import Task
 from grip.models.vacancy import Vacancy, VacancyText
 from grip.services.assignment_parts import PART_NEEDS, PART_OF_DESTINATION
@@ -88,6 +100,25 @@ def separated(task: Task) -> bool:
     )
 
 
+def invoice_refusal(
+    task: Task, invoice: PurchaseInvoice | None, person_id: UUID | None
+) -> str | None:
+    """Why this person may not take the step of an invoice task, or None.
+
+    Whoever recorded or paid the invoice declares and approves nothing on it;
+    whoever declared or approved does not pay it.
+    """
+    from grip.services.purchase_invoices import separation_refusal
+
+    if task.case_kind != "purchase_invoice" or invoice is None or not task.is_open:
+        return None
+    if task.closing_fact == "paid":
+        return separation_refusal(invoice, person_id, paying=True)
+    if separated(task):
+        return separation_refusal(invoice, person_id)
+    return None
+
+
 def _asks_for_approval(task: Task) -> bool:
     return (
         task.subject_kind == "quote_approval"
@@ -118,8 +149,15 @@ class TaskAccess:
         self._roles: dict[UUID, str] | None = None
         self._runs_vacancy: dict[UUID, bool] = {}
         self._instance: CaseRights | None = None
+        self._invoices: dict[str, PurchaseInvoice | None] = {}
+        self._invoice_rights: dict[str, CaseRights] = {}
+        self._sub_mandate_rights: dict[str, CaseRights] = {}
         self._deciders: dict[str, frozenset[UUID] | None] = {}
         self._decides_received: bool | None = None
+        self._substituted: dict[UUID, str] | None = None
+        self._absent_reports: dict[UUID, str] | None = None
+        self._roles_of: dict[UUID, dict[UUID, str]] = {}
+        self._stands_in: dict[UUID, UUID | None] = {}
 
     async def _may(
         self, action: Action, resource: Resource, data_class: DataClass | None = None
@@ -242,6 +280,45 @@ class TaskAccess:
             self._instance = CaseRights(read=keeps, edit=keeps)
         return self._instance
 
+    async def _invoice(self, task: Task) -> PurchaseInvoice | None:
+        key = task.subject_id or ""
+        if key not in self._invoices:
+            try:
+                invoice_id = UUID(key)
+            except ValueError:
+                self._invoices[key] = None
+            else:
+                self._invoices[key] = await self._db.get(PurchaseInvoice, invoice_id)
+        return self._invoices[key]
+
+    async def purchase_invoice(self, task: Task) -> CaseRights:
+        """Whoever reads the invoice reads its tasks; nobody runs them as a
+        case, so nobody changes another's."""
+        from grip.access.purchase_invoices import invoice_resource
+        from grip.services.purchase_invoice_overview import colleague_and_line
+
+        key = task.subject_id or ""
+        if key not in self._invoice_rights:
+            invoice = await self._invoice(task)
+            read = False
+            if invoice is not None:
+                colleague_id, line = await colleague_and_line(self._db, invoice)
+                resource = invoice_resource(
+                    invoice.id,
+                    invoice.cost_item_id,
+                    colleague_id=colleague_id,
+                    line=line,
+                    recorded_by_id=invoice.recorded_by_id,
+                    paid_by_id=invoice.paid_by_id,
+                    follow_up_person_id=invoice.follow_up_person_id,
+                    status=invoice.status,
+                )
+                read = await self._may(
+                    Action.READ, resource, DataClass.ASSIGNMENT_FINANCIAL
+                )
+            self._invoice_rights[key] = CaseRights(read=read, edit=False)
+        return self._invoice_rights[key]
+
     async def case(
         self, case_kind: str, assignment_id: UUID | None, vacancy_id: UUID | None
     ) -> CaseRights:
@@ -253,7 +330,32 @@ class TaskAccess:
             return await self.assignment(assignment_id)
         return _NONE
 
+    async def sub_mandate(self, task: Task) -> CaseRights:
+        """Whoever reads the receiver's chains reads the task; nobody changes
+        it, it closes by the approval or the refusal."""
+        key = task.subject_id or ""
+        if key not in self._sub_mandate_rights:
+            from grip.models.sub_mandate import SubMandate
+
+            read = False
+            try:
+                row = await self._db.get(SubMandate, UUID(key))
+            except ValueError:
+                row = None
+            if row is not None:
+                read = await self._may(
+                    Action.READ_PERSON_MANDATE,
+                    Resource.person(row.receiver_id),
+                    DataClass.STAFFING_ROSTER,
+                )
+            self._sub_mandate_rights[key] = CaseRights(read=read, edit=False)
+        return self._sub_mandate_rights[key]
+
     async def of_task(self, task: Task) -> CaseRights:
+        if task.case_kind == "purchase_invoice":
+            return await self.purchase_invoice(task)
+        if task.case_kind == "sub_mandate":
+            return await self.sub_mandate(task)
         rights = await self.case(task.case_kind, task.assignment_id, task.vacancy_id)
         if rights.read:
             return rights
@@ -299,13 +401,59 @@ class TaskAccess:
         if self._roles is None:
             self._roles = {}
             if self.subject.person_id is not None:
-                rows = await self._db.execute(
-                    select(AssignmentRole.assignment_id, AssignmentRole.role).where(
-                        AssignmentRole.person_id == self.subject.person_id
-                    )
-                )
-                self._roles = {row[0]: row[1] for row in rows}
+                self._roles = await self.assignment_roles_of(self.subject.person_id)
         return self._roles
+
+    async def assignment_roles_of(self, person_id: UUID) -> dict[UUID, str]:
+        """The assignments a person owns or manages, with the role."""
+        if person_id not in self._roles_of:
+            rows = await self._db.execute(
+                select(AssignmentRole.assignment_id, AssignmentRole.role).where(
+                    AssignmentRole.person_id == person_id
+                )
+            )
+            self._roles_of[person_id] = {row[0]: row[1] for row in rows}
+        return self._roles_of[person_id]
+
+    async def substituted(self) -> dict[UUID, str]:
+        """Whom the reader replaces today, by id, with their names."""
+        if self._substituted is None:
+            self._substituted = {}
+            person_id = self.subject.person_id
+            if person_id is not None:
+                from grip.services import absences
+
+                ids = await absences.substituted_by(self._db, person_id, clock.today())
+                if ids:
+                    rows = await self._db.execute(
+                        select(Person.id, Person.name).where(Person.id.in_(ids))
+                    )
+                    self._substituted = {row[0]: row[1] for row in rows}
+        return self._substituted
+
+    async def absent_reports(self) -> dict[UUID, str]:
+        """Who reports to the reader and is away today, by id, with names."""
+        if self._absent_reports is None:
+            self._absent_reports = {}
+            person_id = self.subject.person_id
+            if person_id is not None:
+                from grip.services import absences
+
+                away = await absences.away_on(self._db, clock.today())
+                if away:
+                    rows = await self._db.execute(
+                        select(Person.id, Person.name).where(
+                            Person.id.in_(away), Person.manager_id == person_id
+                        )
+                    )
+                    self._absent_reports = {row[0]: row[1] for row in rows}
+        return self._absent_reports
+
+    async def absent_name(self, absent_id: UUID) -> str | None:
+        """The name of someone away whose work the reader does today."""
+        return (await self.substituted()).get(absent_id) or (
+            await self.absent_reports()
+        ).get(absent_id)
 
     async def may_take_over(self, task: Task) -> bool:
         """Whether the reader may do this step for the one whose move it is.
@@ -435,10 +583,59 @@ class TaskAccess:
         return self._deciders[key]
 
     async def is_for_reader(self, task: Task) -> bool:
-        """Whether this task is the reader's to do."""
+        """Whether this task is the reader's to do: his own, or for someone
+        he replaces today."""
         person_id = self.subject.person_id
         if person_id is None:
             return False
+        if task.case_kind == "purchase_invoice" and invoice_refusal(
+            task, await self._invoice(task), person_id
+        ):
+            return False
+        if await self._is_own(task, person_id):
+            return True
+        return await self.stands_in_for(task) is not None
+
+    async def stands_in_for(self, task: Task) -> UUID | None:
+        """The absent person this task is for whom the reader replaces today,
+        when the task is not the reader's own."""
+        if task.id not in self._stands_in:
+            found = None
+            person_id = self.subject.person_id
+            if (
+                person_id is not None
+                and catalogue.substitutable(task.case_kind, _template_of(task))
+                and not await self._is_own(task, person_id)
+            ):
+                for absent_id in sorted(await self.substituted(), key=str):
+                    if await self._is_for_absent(task, absent_id):
+                        found = absent_id
+                        break
+            if (
+                found is None
+                and person_id is not None
+                and catalogue.decides_vacancy(task.case_kind, _template_of(task))
+                and task.assignee_person_id in await self.absent_reports()
+            ):
+                found = task.assignee_person_id
+            self._stands_in[task.id] = found
+        return self._stands_in[task.id]
+
+    async def _is_for_absent(self, task: Task, absent_id: UUID) -> bool:
+        """Whether the task is for this person by name, by a role he holds on
+        the assignment, or by the mandate that decides a received quote."""
+        if task.assignee_person_id is not None:
+            return task.assignee_person_id == absent_id
+        role = task.assignee_role
+        if role == "tekenbevoegde" and task.subject_kind == "received_quote":
+            deciders = await self._received_quote_deciders(task)
+            return deciders is not None and absent_id in deciders
+        if role in catalogue.ASSIGNMENT_ROLES and task.assignment_id is not None:
+            held = (await self.assignment_roles_of(absent_id)).get(task.assignment_id)
+            return held == "owner" if role == "owner" else held is not None
+        return False
+
+    async def _is_own(self, task: Task, person_id: UUID) -> bool:
         if task.assignee_person_id is not None:
             return task.assignee_person_id == person_id
         role = task.assignee_role

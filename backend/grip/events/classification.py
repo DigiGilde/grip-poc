@@ -114,6 +114,7 @@ SPECS: dict[str, Spec] = {
     "invoice_attachment": _spec(B, B, _ASSIGNMENT),
     "cost_item": _spec(B, B, ResourceKind.COST_ITEM),
     "cost_coverage": _spec(B, B, ResourceKind.COST_ITEM),
+    "purchase_invoice": _spec(B, B, ResourceKind.COST_ITEM),
     # -- people ---------------------------------------------------------
     "allocation": _spec(C, C, _ASSIGNMENT, **_PERSONAL_FIELDS),
     "person": _spec(C, C, _PERSON),
@@ -121,6 +122,7 @@ SPECS: dict[str, Spec] = {
     "person_role": _spec(C, C, _PERSON),
     "person_function_title": _spec(C, C, _PERSON),
     "sub_mandate": _spec(C, C, _PERSON),
+    "absence": _spec(C, C, _PERSON),
     "person_roles": _spec(C, C, _PERSON),
     "colleague_proposal": _spec(C, C, _PERSON),
     "person_scale": _spec(C, D, _PERSON),

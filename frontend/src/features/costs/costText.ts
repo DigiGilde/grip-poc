@@ -1,7 +1,17 @@
 /** The words and the order of the cost screens, in one place so both say the same. */
-import { formatEuro, formatMonth, formatPercent } from '@/lib/format';
+import { formatDate, formatEuro, formatMonth, formatPercent } from '@/lib/format';
 import { PATHS } from '@/paths';
-import type { ChangeState, CostItem, InvoiceLine, ReferenceState } from './api';
+import { eurosToCents } from '@/features/team/ui/money';
+import type {
+  ChangeState,
+  CostItem,
+  CourseEntry,
+  FollowUp,
+  InvoiceLine,
+  ObligationKind,
+  PurchaseInvoice,
+  ReferenceState,
+} from './api';
 
 /**
  * The fixed money words, as they read for a cost: what an assignment calls
@@ -29,6 +39,8 @@ export function varianceWord(item: { variance_cents: number }): string {
 export const SEARCH_PARAM = 'zoek';
 export const YEAR_PARAM = 'jaar';
 export const ALL_YEARS = 'alle';
+/** The purchase invoice open in its panel: where a task leads. */
+export const INVOICE_PARAM = 'factuur';
 
 /** The choice of the year filter: the whole duration, or one of three years. */
 export function yearOptions(now: Date = new Date()) {
@@ -48,6 +60,18 @@ export function parseYear(value: string | null): number | null {
 export function costItemPath(id: string, year: number | null = null): string {
   const path = PATHS.costItem.replace(':costItemId', id);
   return year === null ? path : `${path}?${YEAR_PARAM}=${year}`;
+}
+
+/** The cost item with one of its purchase invoices open. */
+export function purchaseInvoicePath(
+  costItemId: string,
+  invoiceId: string,
+  year: number | null = null,
+): string {
+  const query = new URLSearchParams();
+  if (year !== null) query.set(YEAR_PARAM, String(year));
+  query.set(INVOICE_PARAM, invoiceId);
+  return `${PATHS.costItem.replace(':costItemId', costItemId)}?${query.toString()}`;
 }
 
 export function costsPath(year: number | null = null): string {
@@ -87,9 +111,130 @@ export function inTimeOrder<T extends Pick<InvoiceLine, 'period'>>(lines: readon
   });
 }
 
-/** A received invoice of which the invoice itself is not attached. */
+/**
+ * A received invoice of which the invoice itself is not attached. A line
+ * written by a purchase invoice has its document on that invoice.
+ */
 export function lacksDocument(line: InvoiceLine): boolean {
-  return line.kind === 'actual' && line.attachments.length === 0;
+  return line.kind === 'actual' && !line.purchase_invoice_id && line.attachments.length === 0;
+}
+
+/** The lines entered by hand: an actual line an approved invoice wrote is that invoice. */
+export function linesNotFromInvoices<T extends Pick<InvoiceLine, 'purchase_invoice_id'>>(
+  lines: readonly T[],
+): T[] {
+  return lines.filter((line) => !line.purchase_invoice_id);
+}
+
+/**
+ * The lines beside the purchase invoices: the expected ones, and the actual
+ * ones entered by hand before. An actual line an invoice wrote is that invoice.
+ */
+export function linesBesideInvoices<T extends Pick<InvoiceLine, 'kind' | 'purchase_invoice_id'>>(
+  lines: readonly T[],
+): { expected: T[]; byHand: T[] } {
+  return {
+    expected: lines.filter((line) => line.kind === 'estimate'),
+    byHand: lines.filter((line) => line.kind === 'actual' && !line.purchase_invoice_id),
+  };
+}
+
+export type BadgeColor = 'neutral' | 'success' | 'critical';
+
+/** Where a purchase invoice stands, as the word of its badge. */
+export function invoiceState(invoice: Pick<PurchaseInvoice, 'status' | 'course'>): {
+  text: string;
+  color: BadgeColor;
+} {
+  switch (invoice.status) {
+    case 'awaiting':
+      return {
+        text: invoice.course.some(
+          (entry) => entry.fact === 'prestatie_verklaard' || entry.with_performance,
+        )
+          ? 'Wacht op akkoord'
+          : 'Wacht op prestatieverklaring',
+        color: 'neutral',
+      };
+    case 'approved':
+      return { text: 'Goedgekeurd', color: 'success' };
+    case 'rejected':
+      return { text: 'Afgekeurd', color: 'critical' };
+    case 'paid':
+      return { text: 'Betaald', color: 'success' };
+    case 'withdrawn':
+      return { text: 'Ingetrokken', color: 'neutral' };
+    case 'replaced':
+      return { text: 'Vervangen', color: 'neutral' };
+  }
+}
+
+/** The stand in a sentence, with who is to act when the server names them. */
+export function invoiceStand(
+  invoice: Pick<PurchaseInvoice, 'status' | 'course' | 'approver_name' | 'paid_on'>,
+): string {
+  const { text } = invoiceState(invoice);
+  if (text === 'Wacht op akkoord' && invoice.approver_name) {
+    return `Wacht op akkoord van ${invoice.approver_name}`;
+  }
+  if (invoice.status === 'paid' && invoice.paid_on) {
+    return `Betaald op ${formatDate(invoice.paid_on)}`;
+  }
+  return text;
+}
+
+/** Whether the invoice is still on its way: then whether it fits the budget matters. */
+export function isOpenInvoice(invoice: Pick<PurchaseInvoice, 'status'>): boolean {
+  return invoice.status === 'awaiting' || invoice.status === 'rejected';
+}
+
+export function fitsText(fits: boolean): string {
+  return fits ? 'Past bij de begroting' : 'Past niet bij de begroting';
+}
+
+export const OBLIGATION_LABELS: Record<ObligationKind, string> = {
+  ict: 'ICT',
+  overig: 'Overig',
+};
+
+/** What happens after a rejection, as the choices of the form. */
+export const FOLLOW_UP_LABELS: Record<FollowUp, string> = {
+  administratie: 'Een taak voor de administratie',
+  colleague: 'Een taak voor een collega',
+  self: 'Ik neem contact op met de leverancier',
+};
+
+const COURSE_WORDS: Record<string, string> = {
+  inkoopfactuur_opgevoerd: 'Opgevoerd',
+  prestatie_verklaard: 'Prestatie verklaard',
+  inkoopfactuur_goedgekeurd: 'Akkoord gegeven',
+  inkoopfactuur_afgekeurd: 'Afgekeurd',
+  afkeuring_overruled: 'Afkeuring overruled',
+  akkoord_gevraagd: 'Akkoord gevraagd',
+  inkoopfactuur_vervangen: 'Vervangen door een gecorrigeerde factuur',
+  inkoopfactuur_betaald: 'Betaald gezet',
+  inkoopfactuur_ingetrokken: 'Ingetrokken',
+  afkeuring_teruggenomen: 'Afkeuring teruggenomen',
+};
+
+/** An approval or overrule that also declared the performance: one act, named as both. */
+const WITH_PERFORMANCE_WORDS: Record<string, string> = {
+  inkoopfactuur_goedgekeurd: 'Prestatie verklaard en akkoord gegeven',
+  afkeuring_overruled: 'Afkeuring overruled en prestatie verklaard',
+};
+
+/** One step of the course: what was done, by whom, and for whom a substitute stood in. */
+export function courseText(entry: CourseEntry): string {
+  const word =
+    (entry.with_performance ? WITH_PERFORMANCE_WORDS[entry.fact] : undefined) ??
+    COURSE_WORDS[entry.fact] ??
+    'Vastgelegd';
+  return [
+    entry.by_name ? `${word} door ${entry.by_name}` : word,
+    entry.substitutes_for_name ? `als vervanger van ${entry.substitutes_for_name}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 export function attachmentCount(count: number): string {
@@ -217,4 +362,30 @@ export function requestedByText(name: string): string {
 /** A total that misses cost items that could not be read at another organisation. */
 export function incompleteText(names: readonly string[]): string {
   return `Onvolledig: niet alles is op te halen bij ${nameList(names)}`;
+}
+
+/** The fields of the form that records a purchase invoice, as typed. */
+export interface RecordFields {
+  supplier: string;
+  number: string;
+  date: string;
+  amount: string;
+  kind: ObligationKind | '';
+  files: File[];
+}
+
+/** What is missing from the form that records an invoice; null when it can be sent. */
+export function recordProblem(form: RecordFields): string | null {
+  const unfilled = [
+    form.supplier.trim() ? null : 'de leverancier',
+    form.number.trim() ? null : 'het factuurnummer',
+    form.date ? null : 'de factuurdatum',
+    (eurosToCents(form.amount) ?? 0) > 0 ? null : 'een bedrag in euro boven nul',
+  ].filter((part) => part !== null);
+  const sentences = [
+    unfilled.length > 0 ? `Vul ${nameList(unfilled)} in.` : null,
+    form.kind ? null : 'Kies de soort.',
+    form.files.length > 0 ? null : 'Voeg de factuur zelf toe.',
+  ].filter(Boolean);
+  return sentences.length > 0 ? sentences.join(' ') : null;
 }

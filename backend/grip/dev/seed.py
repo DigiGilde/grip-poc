@@ -49,7 +49,7 @@ import asyncio
 import importlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -58,6 +58,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip.calc import Month
+from grip.core import clock
 from grip.core.audit import CREATE, DELETE, UPDATE, record_audit
 from grip.core.bootstrap import (
     DEV_BEHEERDER_EMAIL,
@@ -70,16 +71,20 @@ from grip.dev import corpus_standin, datasets
 from grip.dev.datasets import chain
 from grip.federation.contract_loader import SERVICE_CORPUS_CONTEXT
 from grip.federation.models import PEER_ROLE_CORPUS, Peer
+from grip.integrations import regelrecht
+from grip.mandates import grants, regulations, sub_mandates
 from grip.mandates import owner as mandate_owner
-from grip.mandates import regulations, sub_mandates
 from grip.mandates import service as mandates
 from grip.mandates.sub_mandates import Consent
 from grip.models.assignment import Allocation, Assignment, BudgetLine
+from grip.models.cost import CostItem
 from grip.models.organisation import Organisation
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.quote import Quote
 from grip.models.role import (
     AANVRAGER,
+    ADMINISTRATIE,
     BEHEERDER,
     HR,
     LEZER,
@@ -89,13 +94,16 @@ from grip.models.role import (
     PersonRole,
 )
 from grip.services import (
+    absences,
     assignments,
     costs,
     function_titles,
     month_close,
+    purchase_invoices,
     quotes,
     rates,
 )
+from grip.services.purchase_invoices import UploadedDocument
 from grip.services.vacancies import service as vacancies
 
 EMAIL_DOMAIN = "voorbeeld.example"
@@ -193,6 +201,7 @@ MANDATE = MandateSetup(
             "arjan.agentschap",
             "dana.directie",
             "ODI-OM-2025-03",
+            may_pass_on=True,
             consent="directeur-generaal",
         ),
     ),
@@ -203,6 +212,9 @@ PEOPLE: tuple[ExamplePerson, ...] = (
     ExamplePerson("bente.beheer", "Bente Beheer", 13, functions=(BEHEERDER,)),
     ExamplePerson(
         "hedy.personeelszaken", "Hedy Personeelszaken", None, functions=(HR,)
+    ),
+    ExamplePerson(
+        "adri.administratie", "Adri Administratie", None, functions=(ADMINISTRATIE,)
     ),
     ExamplePerson(
         "pim.planner",
@@ -216,6 +228,7 @@ PEOPLE: tuple[ExamplePerson, ...] = (
         "lotte.leiding",
         "Lotte Leiding",
         14,
+        manager="dana.directie",
         target_pct=50,
         function_title="afdelingshoofd",
     ),
@@ -309,6 +322,10 @@ PEOPLE: tuple[ExamplePerson, ...] = (
 
 class SeedRefusedError(RuntimeError):
     """The seed will not run in this situation. The message says why."""
+
+
+class EngineMissingError(SeedRefusedError):
+    """The seed needs the RegelRecht engine and there is none."""
 
 
 @dataclass
@@ -688,6 +705,70 @@ async def _accept_by_pdf(
     )
 
 
+def require_engine() -> None:
+    """Refuse the example without the RegelRecht engine."""
+    if not regelrecht.engine_available():
+        raise EngineMissingError(
+            "De voorbeeldfacturen vragen de RegelRecht-engine. Bouw ze met "
+            "`just regelrecht` en zet REGELRECHT_EVALUATE."
+        )
+
+
+def invoice_pdf(number: str) -> UploadedDocument:
+    """A one-page PDF with the invoice number on it."""
+    stream = f"BT /F1 14 Tf 72 760 Td (Factuur {number}, fictief) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        (
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+            b"/Resources << /Font << /F1 5 0 R >> >> >>"
+        ),
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number_, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number_ + body + b"\nendobj\n"
+    start = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    for offset in offsets:
+        out += b"%010d 00000 n \n" % offset
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        start,
+    )
+    return UploadedDocument(bytes(out), f"factuur-{number}.pdf", "application/pdf")
+
+
+async def record_invoice(
+    db: AsyncSession,
+    item: CostItem,
+    *,
+    by: Person,
+    supplier: str,
+    number: str,
+    days_ago: int,
+    cents: int,
+    kind: str = "overig",
+    replaces: PurchaseInvoice | None = None,
+) -> PurchaseInvoice:
+    return await purchase_invoices.record(
+        db,
+        cost_item_id=item.id,
+        supplier=supplier,
+        invoice_number=number,
+        invoice_date=clock.today() - timedelta(days=days_ago),
+        amount_cents=cents,
+        obligation_kind=kind,
+        document=invoice_pdf(number),
+        actor=by,
+        replaces_id=replaces.id if replaces is not None else None,
+    )
+
+
 Filler = Callable[[AsyncSession, Settings], Awaitable[SeedResult]]
 
 
@@ -747,6 +828,7 @@ async def seed(
 
 
 async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
+    require_engine()
     result = SeedResult()
     beheerder = await _people(db, result, mandate=MANDATE)
 
@@ -1311,7 +1393,191 @@ async def _seed_voorbeeld(db: AsyncSession, settings: Settings) -> SeedResult:
     await decide(
         ready.id, "approval", approver.name, date(2026, 9, 22), person_id=approver.id
     )
-    result.counts["vacancies"] = 4
+    # -- An absence, a mandate shared out, and what waits on the absent ------
+    # A new absence starts today or later: the example runs from the day it
+    # is loaded.
+    titles = {example.key: example.function_title for example in PEOPLE}
+    arjan = result.people["arjan.agentschap"]
+    pim = result.people["pim.planner"]
+    adri = result.people["adri.administratie"]
+    back = clock.today() + timedelta(days=13)
+    await absences.record(
+        db,
+        person_id=arjan.id,
+        starts_on=clock.today(),
+        ends_on=back,
+        substitute_id=approver.id,
+        actor=arjan,
+    )
+    for receiver, key, maximum, reference in (
+        (lotte, "lotte.leiding", 2_500_000, "ODI-OM-2026-T1"),
+        (pim, "pim.planner", None, "ODI-OM-2026-T2"),
+    ):
+        await grants.grant(
+            db,
+            giver_id=arjan.id,
+            giver_function=titles["arjan.agentschap"] or "",
+            receiver_id=receiver.id,
+            receiver_function=titles[key] or "",
+            organisation_part=None,
+            maximum_cents=maximum,
+            may_pass_on=False,
+            effective_from=clock.today(),
+            effective_until=back,
+            decision_reference=reference,
+            consent=None,
+            recorded_by=arjan,
+        )
+    result.relate("arjan.agentschap", f"afwezig tot {back.isoformat()}, Dana vervangt")
+
+    # 5. The request that waits on the approval of Lotte, who is away (see
+    # below): Sem, her substitute, sees it but does not decide; Dana, her
+    # manager, does.
+    waiting = await vacancies.create_vacancy(
+        db,
+        actor=pim,
+        function_title="Beleidsadviseur",
+        fte=Decimal("0.8"),
+        declarable=False,
+        contract_type="temporary_project",
+        fgr_function_name="Adviseur (fictief)",
+        scale=11,
+        addressee_name=lotte.name,
+    )
+    await motivate(
+        waiting.id,
+        pim,
+        (
+            "Fictief voorbeeld. De vakgroep heeft een beleidsadviseur "
+            "nodig voor het eigen werk; de rol is niet declarabel."
+        ),
+    )
+    await vacancies.submit_request(
+        db, waiting.id, actor=pim, requested_on=clock.today() - timedelta(days=6)
+    )
+    await decide(
+        waiting.id,
+        "hr_advice",
+        "Adviseur HR (fictief)",
+        clock.today() - timedelta(days=4),
+    )
+    await decide(
+        waiting.id,
+        "control_advice",
+        "Adviseur concern control (fictief)",
+        clock.today() - timedelta(days=3),
+    )
+    await vacancies.record_decision(
+        db,
+        waiting.id,
+        "approval",
+        actor=pim,
+        person_name=lotte.name,
+        person_id=lotte.id,
+    )
+
+    # -- Purchase invoices ------------------------------------------------------
+    # An approved invoice becomes an actual line, so that one goes on an item
+    # of its own: the forecasts of the two items above are worked examples.
+    domains = await costs.create_cost_item(
+        db,
+        description="Domeinnamen en certificaten",
+        budgeted_cents=1200000,
+        actor=priya,
+    )
+    await costs.update_cost_item(db, hosting.id, actor=priya, responsible_id=priya.id)
+    await costs.update_cost_item(db, tooling.id, actor=priya, responsible_id=lotte.id)
+    await costs.update_cost_item(db, domains.id, actor=priya, responsible_id=lotte.id)
+    await record_invoice(
+        db,
+        hosting,
+        by=adri,
+        supplier="Hostingbedrijf voorbeeld",
+        number="HB-2026-0412",
+        days_ago=3,
+        cents=375_000,
+        kind="ict",
+    )
+    waits_on_dt = await record_invoice(
+        db,
+        hosting,
+        by=adri,
+        supplier="Hostingbedrijf voorbeeld",
+        number="HB-2026-0398",
+        days_ago=9,
+        cents=3_000_000,
+        kind="ict",
+    )
+    await purchase_invoices.declare_performance(db, waits_on_dt, actor=priya)
+    own_mandate = await record_invoice(
+        db,
+        domains,
+        by=adri,
+        supplier="Registratiebedrijf voorbeeld",
+        number="RB-2026-0077",
+        days_ago=6,
+        cents=900_000,
+        kind="ict",
+    )
+    await purchase_invoices.declare_performance(db, own_mandate, actor=lotte)
+
+    # -- Lotte away for a few days, and a sub-mandate that waits ---------------
+    # After her approval above: the vacancy waits on her, Sem replaces her.
+    sem = result.people["sem.senior"]
+    lotte_back = clock.today() + timedelta(days=4)
+    await absences.record(
+        db,
+        person_id=lotte.id,
+        starts_on=clock.today(),
+        ends_on=lotte_back,
+        substitute_id=sem.id,
+        actor=lotte,
+    )
+    result.relate(
+        "lotte.leiding", f"afwezig tot {lotte_back.isoformat()}, Sem vervangt"
+    )
+    # The week after Arjan is back, Dana is away, with Lotte as her
+    # substitute, and gives Lotte a temporary sub-mandate for that week. It
+    # waits on Arjan, her manager, who is there then; as directeur his
+    # approval is also the consent the decree asks one link further (7.8
+    # lid 2).
+    dana_away = back + timedelta(days=1)
+    dana_back = back + timedelta(days=7)
+    await absences.record(
+        db,
+        person_id=approver.id,
+        starts_on=dana_away,
+        ends_on=dana_back,
+        substitute_id=lotte.id,
+        actor=approver,
+    )
+    await grants.grant(
+        db,
+        giver_id=approver.id,
+        giver_function=titles["dana.directie"] or "",
+        receiver_id=lotte.id,
+        receiver_function=titles["lotte.leiding"] or "",
+        organisation_part=None,
+        maximum_cents=2_000_000,
+        may_pass_on=False,
+        effective_from=dana_away,
+        effective_until=dana_back,
+        decision_reference="ODI-OM-2026-T3",
+        consent=Consent(function="directeur", on=None, reference=None),
+        recorded_by=approver,
+    )
+    result.relate(
+        "dana.directie",
+        f"afwezig van {dana_away.isoformat()} tot {dana_back.isoformat()}, "
+        "Lotte vervangt; gaf Lotte daarvoor een tijdelijk ondermandaat dat wacht "
+        "op Arjan",
+    )
+    result.counts["cost_items"] = 3
+    result.counts["invoice_lines"] = 6
+    result.counts["purchase_invoices"] = 3
+    result.counts["absences"] = 3
+    result.counts["temporary_sub_mandates"] = 3
+    result.counts["vacancies"] = 5
 
     result.counts.update(
         people=len(PEOPLE),

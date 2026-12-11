@@ -31,7 +31,13 @@ from grip.models._columns import EditCounted, created_at, updated_at, uuid_pk
 TASK_STATUSES = ("todo", "doing", "waiting", "done", "obsolete")
 OPEN_STATUSES = ("todo", "doing", "waiting")
 TASK_ORIGINS = ("plan", "manual")
-CASE_KINDS = ("assignment", "vacancy", "instance")
+CASE_KINDS = (
+    "assignment",
+    "vacancy",
+    "instance",
+    "purchase_invoice",
+    "sub_mandate",
+)
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -53,8 +59,8 @@ class Task(EditCounted, Base):
             "(case_kind = 'assignment' AND assignment_id IS NOT NULL"
             " AND vacancy_id IS NULL)"
             " OR (case_kind = 'vacancy' AND vacancy_id IS NOT NULL)"
-            " OR (case_kind = 'instance' AND assignment_id IS NULL"
-            " AND vacancy_id IS NULL)",
+            " OR (case_kind IN ('instance', 'purchase_invoice', 'sub_mandate')"
+            " AND assignment_id IS NULL AND vacancy_id IS NULL)",
             name="case_matches_kind",
         ),
         CheckConstraint(

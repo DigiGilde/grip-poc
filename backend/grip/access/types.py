@@ -114,6 +114,9 @@ class Action(StrEnum):
     # Withdraw a sub-mandate: the giver, who stands above him in one of his
     # chains, and the owner of the organisation.
     WITHDRAW_SUB_MANDATE = "withdraw_sub_mandate"
+    # Approve or refuse a temporary sub-mandate that waits on it: the line
+    # manager of the giver, never the receiver (owner, 30 November 2026).
+    APPROVE_SUB_MANDATE = "approve_sub_mandate"
     # See the chains of mandate of a person: the person, who stands in one of
     # them, the owner of the organisation and the beheerder.
     READ_PERSON_MANDATE = "read_person_mandate"
@@ -156,6 +159,20 @@ class Action(StrEnum):
     # the connection with it: the FSC bootstrap only, where example data may
     # live (ADR 0062). A person changes the registry with MANAGE_USERS.
     REGISTER_PEER = "register_peer"
+    # Record, replace, withdraw and mark paid a purchase invoice, and ask for
+    # approval of it: the function administratie.
+    RECORD_PURCHASE_INVOICE = "record_purchase_invoice"
+    # Declare the performance of a purchase invoice, and reject it or take
+    # a rejection back: the responsible colleague, or whoever may approve.
+    DECLARE_PERFORMANCE = "declare_performance"
+    # Approve a purchase invoice, and overrule a rejection of it: whoever the
+    # mandate lets approve this amount.
+    APPROVE_PURCHASE_INVOICE = "approve_purchase_invoice"
+    # Record, change or cancel an absence with a substitute: the person
+    # himself and his line manager.
+    RECORD_ABSENCE = "record_absence"
+    # Read an absence: those two, the substitute and the beheerder.
+    READ_ABSENCE = "read_absence"
 
 
 class SubjectKind(StrEnum):
@@ -194,6 +211,11 @@ class ResourceKind(StrEnum):
     # The totals an agency gives its owner over the assignments of its other
     # clients (class B). Only the owner's peer reads them.
     AGENCY_TOTALS = "agency_totals"
+    # A purchase invoice on a cost item, decided in
+    # ``grip.access.purchase_invoices``.
+    PURCHASE_INVOICE = "purchase_invoice"
+    # An absence; ``person_id`` is the absent person.
+    ABSENCE = "absence"
 
 
 class PeerRole(StrEnum):
@@ -299,6 +321,34 @@ class Resource:
     @classmethod
     def quote(cls, quote_id: UUID | None, assignment_id: UUID | None) -> Resource:
         return cls(ResourceKind.QUOTE, id=quote_id, assignment_id=assignment_id)
+
+    @classmethod
+    def purchase_invoice(
+        cls,
+        invoice_id: UUID | None,
+        cost_item_id: UUID,
+        properties: tuple[tuple[str, str], ...] = (),
+    ) -> Resource:
+        return cls(
+            ResourceKind.PURCHASE_INVOICE,
+            id=invoice_id,
+            properties=(("cost_item_id", str(cost_item_id)), *properties),
+        )
+
+    @classmethod
+    def absence(
+        cls,
+        absence_id: UUID | None,
+        person_id: UUID,
+        substitute_id: UUID | None = None,
+    ) -> Resource:
+        properties = (("substitute_id", str(substitute_id)),) if substitute_id else ()
+        return cls(
+            ResourceKind.ABSENCE,
+            id=absence_id,
+            person_id=person_id,
+            properties=properties,
+        )
 
     @classmethod
     def cost_item(cls, cost_item_id: UUID | None = None) -> Resource:

@@ -3,6 +3,8 @@
 `maxima` maps a function to its maximum from the decree (None: no maximum);
 a function in it has mandate from the decree in every part. A link from
 position 1 counts with its own maximum, or else the one in `maxima`.
+`substitutes` maps a function to who replaces it during an absence, in
+order, and the article that says so.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ def contract_engine(
     *,
     seen: list[tuple[str, dict[str, Any]]] | None = None,
     engine_version: str = "test-engine",
+    substitutes: Mapping[str, tuple[list[str], str]] | None = None,
 ):
     def evaluate(law_yaml, outputs, params, on, **_):
         if seen is not None:
@@ -50,6 +53,17 @@ def contract_engine(
             "medeondertekenaar_functies": [],
             "maximumbedragen_bijlage": [],
         }
+        functions, article = (substitutes or {}).get(functie, ([], None))
+        answers["vervangende_functies"] = list(functions)
+        answers["vervangingsartikel"] = article
+        answers["vervangende_functies_in_besluit"] = sorted(
+            {
+                function
+                for names, _ in (substitutes or {}).values()
+                for function in names
+                if function != "leidinggevende"
+            }
+        )
         if "keten" in params:
             allowed, maximum = _chain(maxima, params["keten"])
             answers["keten_toegestaan"] = allowed

@@ -385,3 +385,92 @@ def test_chains(keten, allowed, maximum):
         assert out["keten_toegestaan"] is allowed
         assert out["maximum_via_keten"] == maximum
         assert out["bedrag_binnen_mandaat"] is allowed
+
+
+SUBSTITUTION = ["vervangende_functies", "vervangingsartikel"]
+
+
+def test_the_substitution_articles_are_there():
+    _, newest = _documents()[-1]
+    for number in ("3.6", "4.7", "5.10", "6.7", "7.10"):
+        article = _article(newest, number)
+        assert "afwezigheid" in article["text"]
+        assert article["url"].endswith(f"#Artikel{number}")
+        assert "machine_readable" in article
+
+
+@pytest.mark.needs_regelrecht
+@pytest.mark.parametrize(
+    ("functie", "part", "functions", "article"),
+    [
+        ("directeur", "odi", ["plaatsvervangend directeur", "leidinggevende"], "7.10"),
+        (
+            "secretaris-generaal",
+            KERN,
+            ["plaatsvervangend secretaris-generaal"],
+            "3.6",
+        ),
+        (
+            "plaatsvervangend secretaris-generaal",
+            KERN,
+            [
+                "clusterdirecteur mensen & middelen",
+                "clusterdirecteur bestuursondersteuning",
+            ],
+            "4.7",
+        ),
+        (
+            "directeur-generaal",
+            "aivd",
+            ["plaatsvervangend directeur-generaal", "secretaris-generaal"],
+            "5.10",
+        ),
+        (
+            "algemeen directeur",
+            "logius",
+            ["plaatsvervangend algemeen directeur", "secretaris-generaal"],
+            "6.7",
+        ),
+        ("algemeen directeur", "ncg", ["plaatsvervangend algemeen directeur"], "6.7"),
+        ("teamleider", "odi", [], None),
+    ],
+)
+def test_substitution_from_the_decree(functie, part, functions, article):
+    newest = _versions()[-1]
+    out = evaluate(
+        newest.yaml,
+        SUBSTITUTION,
+        {"functie": functie, "organisatieonderdeel": part},
+        IN_FORCE[newest.valid_from],
+    ).outputs
+    assert out["vervangende_functies"] == functions
+    assert out["vervangingsartikel"] == article
+
+
+@pytest.mark.needs_regelrecht
+def test_every_substitute_title_is_listed():
+    newest = _versions()[-1]
+    day = IN_FORCE[newest.valid_from]
+    named = set()
+    for functie, part in [
+        ("secretaris-generaal", KERN),
+        ("plaatsvervangend secretaris-generaal", KERN),
+        ("directeur-generaal", KERN),
+        ("algemeen directeur", "logius"),
+        ("directeur", "odi"),
+    ]:
+        out = evaluate(
+            newest.yaml,
+            SUBSTITUTION,
+            {"functie": functie, "organisatieonderdeel": part},
+            day,
+        ).outputs
+        named |= set(out["vervangende_functies"]) - {"leidinggevende"}
+    listed = evaluate(
+        newest.yaml,
+        ["vervangende_functies_in_besluit"],
+        {"functie": "", "organisatieonderdeel": "odi"},
+        day,
+    ).outputs["vervangende_functies_in_besluit"]
+    assert set(listed) == named
+    assert len(listed) == len(named)

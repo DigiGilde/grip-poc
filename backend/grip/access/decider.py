@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from dataclasses import replace
 from typing import Protocol
 
-from grip.access import quote_approval, vacancies
+from grip.access import absences, purchase_invoices, quote_approval, vacancies
 from grip.access.relations import RelationSource
 from grip.access.types import (
     IMPLIED_BY,
@@ -37,6 +37,7 @@ from grip.access.types import (
 BEHEERDER = "beheerder"
 PLANNER = "planner"
 LEZER = "lezer"
+ADMINISTRATIE = "administratie"
 AANVRAGER = "aanvrager"
 TEKENBEVOEGDE = "tekenbevoegde"
 HR = "hr"
@@ -87,6 +88,11 @@ PROPERTY_PEER_ID = "peer_id"
 # A sub-mandate that goes in before today: only the owner records one.
 PROPERTY_BACKDATED = "backdated"
 BACKDATED = "backdated"
+# The receiver of a sub-mandate that waits on approval: he never approves it.
+PROPERTY_RECEIVER = "receiver_id"
+SUBSTITUTE_GIVES_NO_SUB_MANDATE = "substitute_gives_no_sub_mandate"
+# The reason when the subject acts for an absent owner or manager.
+SUBSTITUTE = "relation:substitute"
 
 
 class Decider(Protocol):
@@ -134,6 +140,10 @@ class LocalDecider:
         # rules in a separate module.
         if request.resource.kind in vacancies.KINDS:
             return await vacancies.evaluate(self._relations, request)
+        if request.resource.kind is ResourceKind.ABSENCE:
+            return await absences.evaluate(self._relations, request)
+        if request.resource.kind is ResourceKind.PURCHASE_INVOICE:
+            return await purchase_invoices.evaluate(self._relations, request)
         # Internal approval of a quote: its own module answers the questions
         # it has a rule for and leaves every other one to the matrix.
         approval = await quote_approval.evaluate(self._relations, request)
@@ -240,7 +250,7 @@ class LocalDecider:
             # Whoever manages the assignment, and the beheerder.
             if BEHEERDER in functions:
                 return allow("function:beheerder")
-            return await self._as_manager(req)
+            return await self._as_manager_or_substitute(req)
         if action is Action.REQUEST_ASSIGNMENT:
             return (
                 allow("function:aanvrager")
@@ -255,7 +265,9 @@ class LocalDecider:
             if await self._relations.manages_any_assignment(person_id):
                 return allow("relation:manager")
             return deny(_NO_GRANT)
-        if action in (Action.ISSUE_QUOTE, Action.CLOSE_MONTH, Action.DELIVER_REPORT):
+        if action is Action.CLOSE_MONTH:
+            return await self._as_manager_or_substitute(req)
+        if action in (Action.ISSUE_QUOTE, Action.DELIVER_REPORT):
             return await self._as_manager(req)
         if action is Action.READ_MANDATE_REGULATION:
             if req.resource.kind is not ResourceKind.INSTANCE:
@@ -277,6 +289,8 @@ class LocalDecider:
             return await self._person_grants_sub_mandate(req)
         if action is Action.WITHDRAW_SUB_MANDATE:
             return await self._person_withdraws_sub_mandate(req)
+        if action is Action.APPROVE_SUB_MANDATE:
+            return await self._person_approves_sub_mandate(req)
         if action is Action.READ_PERSON_MANDATE:
             return await self._person_reads_mandate(req)
         if action is Action.ADOPT_MANDATE_REGULATION:
@@ -347,6 +361,27 @@ class LocalDecider:
 
     async def _as_manager(self, req: AccessRequest) -> Decision:
         reason = await self._manager_reason(req)
+        return allow(reason) if reason else deny(_NO_GRANT)
+
+    async def _substitute_reason(self, req: AccessRequest) -> str | None:
+        """``relation:substitute``: the subject replaces today an absent owner
+        or manager of the resource's assignment."""
+        assignment_id = req.resource.assignment_id
+        person_id = req.subject.person_id
+        if assignment_id is None or person_id is None:
+            return None
+        for absent_id in await self._relations.substitutes(
+            person_id, req.context.effective_today()
+        ):
+            if (
+                await self._relations.assignment_role(absent_id, assignment_id)
+                is not None
+            ):
+                return SUBSTITUTE
+        return None
+
+    async def _as_manager_or_substitute(self, req: AccessRequest) -> Decision:
+        reason = await self._manager_reason(req) or await self._substitute_reason(req)
         return allow(reason) if reason else deny(_NO_GRANT)
 
     async def _person_accepts_quote(self, req: AccessRequest) -> Decision:
@@ -424,6 +459,10 @@ class LocalDecider:
         if passes is None:
             return deny("mandate_unavailable")
         if not passes:
+            # A substitute under the decree acts on the absent's mandate, which
+            # he never passes on (EZK art. 16 lid 3).
+            if await self._relations.stands_in_by_decree(person_id):
+                return deny(SUBSTITUTE_GIVES_NO_SUB_MANDATE)
             return deny(_NO_GRANT)
         if res.property(PROPERTY_BACKDATED) == "true":
             return deny(BACKDATED)
@@ -449,6 +488,24 @@ class LocalDecider:
             return allow("organisation:owner")
         return deny(_NO_GRANT)
 
+    async def _person_approves_sub_mandate(self, req: AccessRequest) -> Decision:
+        """The line manager of the giver in ``person_id``; not the receiver
+        (``PROPERTY_RECEIVER``). Whether it waits on approval is the service's."""
+        res = req.resource
+        person_id = req.subject.person_id
+        assert person_id is not None
+        if (
+            res.kind is not ResourceKind.SUB_MANDATE
+            or res.id is None
+            or res.person_id is None
+        ):
+            return deny("not_applicable")
+        if res.property(PROPERTY_RECEIVER) == str(person_id):
+            return deny(_NO_GRANT)
+        if await self._relations.is_line_manager(person_id, res.person_id):
+            return allow("relation:line_manager")
+        return deny(_NO_GRANT)
+
     async def _person_reads_mandate(self, req: AccessRequest) -> Decision:
         """A person's chains: of the class of his function, the roster view."""
         res, functions = req.resource, req.subject.functions
@@ -468,6 +525,9 @@ class LocalDecider:
         # Before any chain reaches the person, so he can give the first.
         if await self._relations.is_line_manager(person_id, res.person_id):
             return allow("relation:line_manager")
+        # To decide on a temporary sub-mandate to him, and to see it after.
+        if await self._relations.approves_sub_mandate_of(person_id, res.person_id):
+            return allow("relation:sub_mandate_approver")
         if await self._relations.is_organisation_owner(person_id):
             return allow("organisation:owner")
         if BEHEERDER in functions:
@@ -574,6 +634,19 @@ class LocalDecider:
                 person_id, res.id
             ):
                 return allow("relation:manager")
+            # The purchase invoices on an own cost item: the administratie
+            # chooses the item when recording one, the responsible colleague
+            # and whoever reads one of its invoices reach the invoice there.
+            relations = self._relations
+            if res.id is not None:
+                if ADMINISTRATIE in functions and await relations.is_own_cost_item(
+                    res.id
+                ):
+                    return allow("function:administratie")
+                if await relations.is_cost_item_responsible(person_id, res.id):
+                    return allow("relation:responsible")
+                if await relations.reads_invoice_of_cost_item(person_id, res.id):
+                    return allow("relation:invoice_reader")
             # A cost item nothing covers yet is looking for a budget to carry
             # it: whoever owns or manages an assignment may read it, to let a
             # line of their own cover it. Without this an item the beheerder
@@ -607,6 +680,10 @@ class LocalDecider:
         reason = await self._manager_reason(req)
         if reason:
             return allow(reason)
+        if res.kind is ResourceKind.ASSIGNMENT:
+            reason = await self._substitute_reason(req)
+            if reason:
+                return allow(reason)
 
         assignment_id = res.assignment_id
         if (
@@ -701,6 +778,11 @@ class LocalDecider:
 
         if res.kind is not ResourceKind.PERSON:
             reason = await self._manager_reason(req)
+            if reason:
+                return allow(reason)
+        if res.kind is ResourceKind.ASSIGNMENT:
+            # The monthly close: who is on it, at which percentage.
+            reason = await self._substitute_reason(req)
             if reason:
                 return allow(reason)
 

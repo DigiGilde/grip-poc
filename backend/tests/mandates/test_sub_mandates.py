@@ -1,19 +1,26 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from uuid import uuid4
 
+import pytest
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from grip.chronicle.writer import SUBJECT_KIND, event_type
 from grip.core import clock
-from grip.mandates import sub_mandates
+from grip.mandates import grants, sub_mandates
 from grip.mandates.sub_mandates import Consent
 from grip.models.audit_log import AuditLog
 from grip.models.stream_event import StreamEvent
 from grip.repositories.sub_mandate import SubMandateRepository
+from grip.schema.mandates import SubMandateIn
+from grip.services.errors import DomainValidationError
 
 
-async def _grant(db, create_person, *, on=None, recorder="giver", consent=None):
+async def _grant(
+    db, create_person, *, on=None, recorder="giver", consent=None, until=None
+):
     giver = await create_person("giver@example.org", name="Gerda Gever")
     receiver = await create_person("receiver@example.org", name="Ruud Ontvanger")
     owner = await create_person("owner@example.org", name="Olga Owner")
@@ -30,6 +37,7 @@ async def _grant(db, create_person, *, on=None, recorder="giver", consent=None):
         decision_reference="Besluit 2026/17 (voorbeeld)",
         consent=consent,
         recorded_by=owner if recorder == "owner" else giver,
+        effective_until=until,
     )
     return row, giver, receiver, owner
 
@@ -125,3 +133,64 @@ async def test_future_grant_is_not_active_today(db_session, create_person):
     assert await repo.active_for_receiver(receiver.id, today + timedelta(days=5)) == [
         row
     ]
+
+
+async def test_temporary_sub_mandate_ends_after_until(db_session, create_person):
+    today = clock.today()
+    until = today + timedelta(days=2)
+    row, giver, receiver, _ = await _grant(
+        db_session, create_person, on=today, until=until
+    )
+    repo = SubMandateRepository(db_session)
+    assert sub_mandates.is_temporary(row)
+    assert await repo.active_for_receiver(receiver.id, until) == [row]
+    assert await repo.given_by(giver.id, until) == [row]
+    assert await repo.active_for_receiver(receiver.id, until + timedelta(days=1)) == []
+    assert await repo.given_by(giver.id, until + timedelta(days=1)) == []
+
+
+async def test_a_sub_mandate_without_until_is_not_temporary(db_session, create_person):
+    row, *_ = await _grant(db_session, create_person)
+    assert not sub_mandates.is_temporary(row)
+
+
+async def test_until_in_fact(db_session, create_person):
+    until = clock.today() + timedelta(days=9)
+    await _grant(db_session, create_person, until=until)
+    (event,) = await _facts(db_session, "ondermandaat_verleend")
+    assert event.new_value["fields"]["effective_until"] == until.isoformat()
+
+
+async def test_until_before_from_refused(db_session, create_person):
+    giver = await create_person("giver@example.org", name="Gerda Gever")
+    receiver = await create_person("receiver@example.org", name="Ruud Ontvanger")
+    today = clock.today()
+    with pytest.raises(DomainValidationError, match="mag niet vóór de ingangsdatum"):
+        await grants.grant(
+            db_session,
+            giver_id=giver.id,
+            giver_function="directeur-generaal",
+            receiver_id=receiver.id,
+            receiver_function="afdelingshoofd",
+            organisation_part=None,
+            maximum_cents=None,
+            may_pass_on=False,
+            effective_from=today,
+            effective_until=today - timedelta(days=1),
+            decision_reference="Besluit 1",
+            consent=None,
+            recorded_by=giver,
+        )
+
+
+def test_schema_refuses_until_before_from():
+    today = clock.today()
+    with pytest.raises(ValidationError, match="mag niet vóór de ingangsdatum liggen"):
+        SubMandateIn(
+            giver_id=uuid4(),
+            giver_function="directeur",
+            receiver_function="afdelingshoofd",
+            effective_from=today,
+            effective_until=today - timedelta(days=1),
+            decision_reference="Besluit 1",
+        )

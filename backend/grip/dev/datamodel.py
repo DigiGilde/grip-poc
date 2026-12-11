@@ -43,6 +43,7 @@ CLUSTERS: tuple[Cluster, ...] = (
             "person_role",
             "person_function_title",
             "sub_mandate",
+            "absence",
         ),
     ),
     Cluster(
@@ -95,7 +96,11 @@ CLUSTERS: tuple[Cluster, ...] = (
             "billing_correction",
         ),
     ),
-    Cluster("kosten", "Kosten", ("cost_item", "invoice_line", "cost_coverage")),
+    Cluster(
+        "kosten",
+        "Kosten",
+        ("cost_item", "invoice_line", "cost_coverage", "purchase_invoice"),
+    ),
     Cluster(
         "vacatures",
         "Vacatures",

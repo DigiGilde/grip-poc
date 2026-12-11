@@ -71,6 +71,8 @@ FACT_NAMES = frozenset(
         "invitation_renewed",
         "invitation_withdrawn",
         "ondermandaat_ingetrokken",
+        "tijdelijk_ondermandaat_goedgekeurd",
+        "tijdelijk_ondermandaat_geweigerd",
         "ondermandaat_verleend",
         "quote_accepted",
         "quote_document_fixed",
@@ -79,6 +81,18 @@ FACT_NAMES = frozenset(
         "quote_received",
         "quote_rejected",
         "rates_established",
+        "afkeuring_overruled",
+        "afkeuring_teruggenomen",
+        "afwezigheid_gewijzigd",
+        "afwezigheid_vastgelegd",
+        "akkoord_gevraagd",
+        "inkoopfactuur_afgekeurd",
+        "inkoopfactuur_betaald",
+        "inkoopfactuur_goedgekeurd",
+        "inkoopfactuur_ingetrokken",
+        "inkoopfactuur_opgevoerd",
+        "inkoopfactuur_vervangen",
+        "prestatie_verklaard",
     }
 )
 

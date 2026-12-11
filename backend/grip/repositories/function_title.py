@@ -102,6 +102,29 @@ class FunctionTitleRepository:
         )
         return list(result.scalars())
 
+    async def holders_of(self, title: str, day: date) -> list[UUID]:
+        """The active persons who hold the title on the day, case and spacing
+        ignored, the longest holder first."""
+        result = await self.db.execute(
+            select(PersonFunctionTitle.person_id, PersonFunctionTitle.title)
+            .join(Person, Person.id == PersonFunctionTitle.person_id)
+            .where(
+                Person.is_active.is_(True),
+                PersonFunctionTitle.start_date <= day,
+                or_(
+                    PersonFunctionTitle.end_date.is_(None),
+                    PersonFunctionTitle.end_date >= day,
+                ),
+            )
+            .order_by(PersonFunctionTitle.start_date, PersonFunctionTitle.person_id)
+        )
+        key = " ".join(title.split()).lower()
+        return [
+            person_id
+            for person_id, held in result.all()
+            if " ".join(held.split()).lower() == key
+        ]
+
     async def holders_on(self, day: date) -> list[UUID]:
         """The active persons who hold a title on the day."""
         result = await self.db.execute(

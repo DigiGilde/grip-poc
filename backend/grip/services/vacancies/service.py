@@ -21,6 +21,7 @@ from grip.core import clock
 from grip.core.audit import CREATE, UPDATE, record_audit
 from grip.core.config import get_settings
 from grip.events import stream
+from grip.mandates import substitution
 from grip.models.assignment import Assignment, BudgetLine
 from grip.models.person import Person
 from grip.models.vacancy import (
@@ -875,7 +876,9 @@ async def record_decision(
     """Record who advises or approves, and their decision once it is there.
 
     ``agreed=None`` records only the name, so the form can be generated with
-    the adviser filled in and the decision left open.
+    the adviser filled in and the decision left open. While the person named
+    is absent, his substitute under the decree or someone above him in the
+    line decides for him: who is named stays, the decision says who decided.
     """
     kind = DecisionKind(kind)
     if not person_name.strip():
@@ -887,15 +890,25 @@ async def record_decision(
         raise DomainValidationError(
             "Advies en akkoord kunnen pas na de aanvraag worden vastgelegd."
         )
+    substitute = None
+    if (
+        agreed is not None
+        and actor is not None
+        and person_id is not None
+        and person_id != actor.id
+        and await substitution.acts_for_absent(db, actor.id, person_id, clock.today())
+    ):
+        substitute = actor.id
 
     # Advice and approval come from inside the own organisation.
     await internal_judges.require_internal(db, person_id)
+    await internal_judges.require_internal(db, substitute)
 
     # Advice and approval are someone else's than the requester's.
     if (
         agreed is not None
-        and person_id is not None
-        and person_id == vacancy.requester_id
+        and vacancy.requester_id is not None
+        and vacancy.requester_id in (person_id, substitute)
     ):
         raise DomainValidationError(
             "De aanvrager kan niet zelf adviseren of akkoord geven op de eigen "
@@ -923,6 +936,8 @@ async def record_decision(
     decision.note = note
     decision.decided_at = decided_at
     decision.recorded_by_id = actor.id if actor else None
+    decision.decided_by_id = substitute
+    decision.substitutes_for_id = person_id if substitute else None
 
     if kind is DecisionKind.approval and agreed is not None:
         vacancy.status = (
@@ -936,7 +951,11 @@ async def record_decision(
         entity="vacancy_decision",
         entity_id=decision.id,
         old_value=old,
-        new_value={"kind": kind.value, "agreed": agreed},
+        new_value={
+            "kind": kind.value,
+            "agreed": agreed,
+            **({"substitutes_for": str(person_id)} if substitute else {}),
+        },
     )
     return decision
 

@@ -284,6 +284,62 @@ async def test_an_acceptance_on_a_sub_mandate_names_the_chain(
     assert str(director.id) not in raw
 
 
+async def test_quote_accepted_by_decree_substitute(
+    client, db_session, cast, act_as, received, monkeypatch, create_person
+):
+    from grip.integrations import regelrecht
+    from grip.mandates import service
+    from grip.services import absences
+    from tests.mandates.stub_engine import contract_engine
+
+    from .conftest import MANDATE_MAXIMA
+
+    register_event_handlers()
+    service.clear_covers_cache()
+    monkeypatch.setattr(
+        regelrecht,
+        "evaluate",
+        contract_engine(
+            MANDATE_MAXIMA,
+            substitutes={"directeur": (["plaatsvervangend directeur"], "7.10")},
+        ),
+    )
+    director = await create_person("dirk@example.org", name="Dirk Directeur")
+    cast.requester.manager_id = director.id
+    await adopt_mandate(
+        db_session,
+        cast,
+        [(director, "directeur"), (cast.requester, "plaatsvervangend directeur")],
+    )
+    # The substitute in the absence is a colleague; the decree names who
+    # stands in for the mandate.
+    colleague = await create_person("cor@example.org", name="Cor Collega")
+    await absences.record(
+        db_session,
+        person_id=director.id,
+        starts_on=clock.today(),
+        ends_on=clock.today() + timedelta(days=5),
+        substitute_id=colleague.id,
+        actor=None,
+    )
+    act_as(cast.requester)
+    evidence_id = await _decide(client, received.quote, "accept_received")
+    evidence = await db_session.get(DecisionEvidence, evidence_id)
+    authority = parse_statement(bytes(evidence.statement))["bevoegdheid"]
+    assert (authority["grondslag"], authority["recht"]) == ("mandaat", "directeur")
+    assert authority["keten"][0]["functie"] == "directeur"
+    assert authority["vervanging"] == {
+        "grondslag": "besluit",
+        "artikel": "7.10",
+        "functie": "directeur",
+        "organisatieonderdeel": "odi",
+    }
+    raw = bytes(evidence.statement).decode()
+    for absent in (str(director.id), "Dirk Directeur", "dirk@example.org"):
+        assert absent not in raw
+    service.clear_covers_cache()
+
+
 async def test_a_joint_mandate_refuses_with_its_own_reason(
     client, db_session, cast, act_as, received, mandate_engine, monkeypatch
 ):

@@ -31,6 +31,7 @@ from grip.models.assignment import Assignment
 from grip.models.audit_log import AuditLog
 from grip.models.month_close import MonthClose
 from grip.models.person import Person
+from grip.models.task import Task
 from grip.repositories.domain import AssignmentRepository
 from grip.services import (
     assignment_finance,
@@ -119,6 +120,15 @@ class CaseTasks:
         return None
 
 
+def case_id_of(task: Task) -> UUID | None:
+    """The record the case of a task is; none for the instance itself."""
+    if task.case_kind == "vacancy":
+        return task.vacancy_id
+    if task.case_kind in ("purchase_invoice", "sub_mandate"):
+        return UUID(task.subject_id) if task.subject_id else None
+    return task.assignment_id
+
+
 def cases_of(views_in_order: Iterable[TaskView]) -> list[CaseTasks]:
     """One entry per case, in the order of the tasks handed in: soonest first."""
     found: dict[tuple[str, UUID | None], list[TaskView]] = {}
@@ -126,8 +136,7 @@ def cases_of(views_in_order: Iterable[TaskView]) -> list[CaseTasks]:
         if not view.needs_me:
             continue
         task = view.task
-        case_id = task.vacancy_id if task.case_kind == "vacancy" else task.assignment_id
-        found.setdefault((task.case_kind, case_id), []).append(view)
+        found.setdefault((task.case_kind, case_id_of(task)), []).append(view)
     return [CaseTasks(tasks[0], tuple(tasks[1:])) for tasks in found.values()]
 
 
@@ -204,6 +213,9 @@ def case_path(case: CaseTasks) -> str:
         return f"/vacatures/{task.vacancy_id}"
     if task.case_kind == "instance":
         return "/beheer/koppelingen"
+    if task.case_kind == "sub_mandate" and task.link:
+        # The person page of the receiver, where the sub-mandate is shown.
+        return task.link.split("?", 1)[0]
     return f"/opdrachten/{task.assignment_id}"
 
 

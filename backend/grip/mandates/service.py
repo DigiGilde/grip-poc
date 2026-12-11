@@ -290,6 +290,8 @@ _UNAVAILABLE = (
     TypeError,
     ArithmeticError,
 )
+# What a caller catches to fail closed when the engine cannot answer.
+UNAVAILABLE_ERRORS = _UNAVAILABLE
 
 
 async def _ask(
@@ -338,6 +340,70 @@ async def decree_mandate(
         return bool(remembered)
     evaluation = await _ask(laws, ["mandaat_uit_besluit"], params, day)
     answer = _boolean(evaluation.outputs, "mandaat_uit_besluit")
+    _REMEMBERED.put(key, answer)
+    return answer
+
+
+async def substitutes_in_decree(
+    laws: LawsInForce, function_title: str, part: str, day: date
+) -> tuple[tuple[str, ...], str | None]:
+    """Who replaces the function in the part during an absence, in order, and
+    the article; a function or the word ``leidinggevende``.
+
+    Raises when the engine cannot say.
+    """
+    params: dict[str, object] = {
+        "functie": normalised(function_title),
+        "organisatieonderdeel": normalised(part),
+    }
+    key = (
+        "substitutes",
+        laws.key,
+        params["functie"],
+        params["organisatieonderdeel"],
+        day,
+    )
+    remembered = _REMEMBERED.get(key)
+    if remembered is not None:
+        return remembered  # type: ignore[no-any-return]
+    evaluation = await _ask(
+        laws, ["vervangende_functies", "vervangingsartikel"], params, day
+    )
+    functions = evaluation.outputs["vervangende_functies"]
+    article = evaluation.outputs["vervangingsartikel"]
+    if not isinstance(functions, list) or not all(
+        isinstance(f, str) for f in functions
+    ):
+        raise ValueError("vervangende_functies is not a list of functions")
+    if article is not None and not isinstance(article, str):
+        raise ValueError("vervangingsartikel is not an article")
+    if functions and not article:
+        raise ValueError("a substitute without an article")
+    answer = (tuple(normalised(f) for f in functions), article)
+    _REMEMBERED.put(key, answer)
+    return answer
+
+
+async def substitute_titles(laws: LawsInForce, part: str, day: date) -> frozenset[str]:
+    """Every function the decree names as a substitute in the part.
+
+    Raises when the engine cannot say.
+    """
+    params: dict[str, object] = {
+        "functie": "",
+        "organisatieonderdeel": normalised(part),
+    }
+    key = ("substitute_titles", laws.key, params["organisatieonderdeel"], day)
+    remembered = _REMEMBERED.get(key)
+    if remembered is not None:
+        return remembered  # type: ignore[no-any-return]
+    evaluation = await _ask(laws, ["vervangende_functies_in_besluit"], params, day)
+    functions = evaluation.outputs["vervangende_functies_in_besluit"]
+    if not isinstance(functions, list) or not all(
+        isinstance(f, str) for f in functions
+    ):
+        raise ValueError("vervangende_functies_in_besluit is not a list of functions")
+    answer = frozenset(normalised(f) for f in functions)
     _REMEMBERED.put(key, answer)
     return answer
 
@@ -469,8 +535,9 @@ async def is_owner(session: AsyncSession, person_id: UUID) -> bool:
 
 
 async def title_needs_owner(session: AsyncSession, title: str) -> bool:
-    """Whether only the owner records the title: the head's function, or one
-    with mandate from the decree in the instance's part.
+    """Whether only the owner records the title: the head's function, one
+    with mandate from the decree in the instance's part, or one the decree
+    names as a substitute there (it then acts on the absent's mandate).
 
     Fails closed: before the platform configured the mandate, and while the
     regulations cannot answer today, every title counts as one.
@@ -489,7 +556,9 @@ async def title_needs_owner(session: AsyncSession, title: str) -> bool:
         laws = await laws_in_force(session, today)
         if laws is None:
             return True
-        return await decree_mandate(laws, key, part, today)
+        return await decree_mandate(
+            laws, key, part, today
+        ) or key in await substitute_titles(laws, part, today)
     except _UNAVAILABLE:
         logger.warning("owner title check failed closed", exc_info=True)
         return True
@@ -586,12 +655,15 @@ async def covers(
     amount_cents: int,
     day: date,
     kind: str = OTHER_KIND,
+    *,
+    through: UUID | None = None,
 ) -> MandateOutcome | None:
     """Whether one of the person's chains covers the amount; the highest wins.
 
-    None only while no version of any regulation was ever adopted. Once one
-    was, regulations without an adopted version for the day, or that cannot
-    be used (file changed, engine gone, unreadable answer), are a refusal with
+    ``through`` counts only the chains that end in that sub-mandate. None
+    only while no version of any regulation was ever adopted. Once one was,
+    regulations without an adopted version for the day, or that cannot be
+    used (file changed, engine gone, unreadable answer), are a refusal with
     reason `unavailable`, never a grant.
     """
     if not await has_adoption(session):
@@ -635,6 +707,7 @@ async def covers(
         judged = [
             (links, await judge(session, links, act, amount_cents, kind, day))
             for links in await chain.chains_of(session, person_id, day)
+            if through is None or links[-1].sub_mandate_id == through
         ]
     except _UNAVAILABLE:
         logger.warning("mandate check failed closed", exc_info=True)

@@ -40,6 +40,8 @@ class SubMandate(Base):
     maximum_cents: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     may_pass_on: Mapped[bool] = mapped_column(Boolean, default=False)
     effective_from: Mapped[date] = mapped_column(Date)
+    # The last day the sub-mandate counts.
+    effective_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Typed text: kept in the row only, never in a fact.
     decision_reference: Mapped[str] = mapped_column(String(500))
     consent_function: Mapped[str | None] = mapped_column(String(200), nullable=True)
@@ -66,3 +68,29 @@ class SubMandate(Base):
     withdrawn_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # A temporary sub-mandate whose giver had a manager when it was given
+    # counts only once that manager approved it (owner, 30 November 2026).
+    # Kept as given: a later change of manager does not change it.
+    needs_approval: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
+    approved_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("person.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    refused_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("person.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    refused_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Typed text: kept in the row only, never in a fact.
+    refusal_reason: Mapped[str | None] = mapped_column(String(1000), nullable=True)

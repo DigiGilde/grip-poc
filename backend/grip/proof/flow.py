@@ -23,7 +23,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -43,6 +43,7 @@ from grip.proof.jose import sha256_hex
 from grip.proof.nonce import compute_nonce, new_salt, nonce_inputs
 from grip.proof.statement import (
     BASIS_MANDATE,
+    SUBSTITUTION_TERMS,
     Authentication,
     Authority,
     build_statement,
@@ -52,9 +53,6 @@ from grip.proof.statement import (
 )
 from grip.services import instance_settings, quote_files
 from grip.services.errors import DomainValidationError, NotFoundError
-
-if TYPE_CHECKING:
-    from grip.mandates.chain import Link
 
 logger = logging.getLogger(__name__)
 
@@ -252,16 +250,29 @@ async def _mandate(
     day passed), the decision is refused rather than put on the right.
     """
     from grip.mandates import service as mandates
+    from grip.mandates import substitution
 
     quote = await db.get(Quote, intent.quote_id)
     if quote is None:
         return None
-    outcome = await mandates.covers(
-        db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
+    found = await substitution.authority_for(
+        db,
+        person.id,
+        mandates.ACCEPT_QUOTE,
+        quote.total_cents,
+        mandates.OTHER_KIND,
+        day,
+    )
+    outcome = (
+        found.outcome
+        if found is not None
+        else await mandates.covers(
+            db, person.id, mandates.ACCEPT_QUOTE, quote.total_cents, day
+        )
     )
     if outcome is None:
         return None
-    if not outcome.covered:
+    if found is None or not outcome.covered:
         if outcome.reason == "unavailable":
             intent.failure = "mandate_unavailable"
             raise ProofRefusedError(
@@ -283,6 +294,14 @@ async def _mandate(
         if outcome.title_recorded_by_id
         else None
     )
+    from grip.mandates.chain import named_link, normalised
+    from grip.services import function_titles
+
+    absent_title = (
+        await function_titles.held_on(db, found.substitutes_for, day)
+        if found.substitutes_for
+        else None
+    )
     return Authority(
         basis=BASIS_MANDATE,
         right=outcome.function_title,
@@ -292,23 +311,16 @@ async def _mandate(
         regulation_version=outcome.version.isoformat() if outcome.version else None,
         regulation_sha256=outcome.regulation_sha256,
         engine_version=outcome.engine_version or None,
-        chain=tuple(_link(link) for link in outcome.chain),
+        chain=tuple(named_link(link) for link in outcome.chain),
+        substitution_basis=SUBSTITUTION_TERMS[found.basis]
+        if found.substitutes_for
+        else None,
+        substitution_article=found.article,
+        substitutes_function=normalised(absent_title.title) if absent_title else None,
+        substitutes_part=normalised(await mandates.organisation_part(db))
+        if found.substitutes_for
+        else None,
     )
-
-
-def _link(link: Link) -> dict[str, Any]:
-    """A link of the chain as the statement names it: no person, no typed text."""
-    from grip.mandates.chain import normalised
-
-    named: dict[str, Any] = {
-        "positie": link.position,
-        "functie": link.function_title,
-        "organisatieonderdeel": normalised(link.organisation_part),
-        "sinds": link.since.isoformat(),
-    }
-    if link.sub_mandate_id is not None:
-        named["ondermandaat"] = str(link.sub_mandate_id)
-    return named
 
 
 async def _authority(

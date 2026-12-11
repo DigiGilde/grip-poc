@@ -41,7 +41,7 @@ _NO_ACTOR = {
 
 # Kinds of case without a course: the instance has no page that shows one,
 # and keeping it is no case that runs from a start to an end (ADR 0061).
-_WITHOUT_COURSE = {"instance"}
+_WITHOUT_COURSE = {"instance", "purchase_invoice", "sub_mandate"}
 
 
 def _kinds_with_a_course():

@@ -16,8 +16,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from grip import calc
 from grip.access import Action, DataClass, Decider, Resource, Subject, decide
+from grip.access.decider import SUBSTITUTE
 from grip.access.deps import AccessDecider, CurrentSubject, require
 from grip.api.routes.quotes import filtered
+from grip.core import clock
 from grip.core.auth import CurrentPerson
 from grip.core.database import get_db
 from grip.schema.month_close import (
@@ -31,7 +33,7 @@ from grip.schema.month_close import (
     MonthTimelineOut,
     ReopenMonthIn,
 )
-from grip.services import guards, month_close, month_overview, quote_views
+from grip.services import absences, guards, month_close, month_overview, quote_views
 from grip.services.assignments import get_assignment
 from grip.services.errors import DomainValidationError
 from grip.services.phase import allows_month_close
@@ -168,7 +170,14 @@ async def close(
 ) -> dict[str, Any]:
     """Close the month at the established percentages."""
     resource = await _visible(decider, subject, assignment_id)
-    await require(decider, subject, Action.CLOSE_MONTH, resource)
+    allowed = await require(decider, subject, Action.CLOSE_MONTH, resource)
+    substitutes_for = (
+        await absences.stands_in_on_assignment(
+            db, person.id, assignment_id, clock.today()
+        )
+        if allowed.reason == SUBSTITUTE
+        else None
+    )
     parsed = month_overview.parse_month(month)
     await month_overview.ensure_closable(parsed)
     established = {entry.allocation_id: entry.fte_pct for entry in body.established}
@@ -176,7 +185,12 @@ async def close(
         raise DomainValidationError("Een inzet staat twee keer in de vaststelling.")
     try:
         await month_close.close_month(
-            db, assignment_id, parsed, actor=person, established=established
+            db,
+            assignment_id,
+            parsed,
+            actor=person,
+            established=established,
+            substitutes_for=substitutes_for,
         )
     except calc.CalcError as exc:
         raise DomainValidationError(quote_views.describe_calc_error(exc)) from exc

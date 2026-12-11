@@ -12,6 +12,7 @@ const RIGHT_WORDS: readonly (readonly [string, string])[] = [
   ['hr', 'HR'],
   ['tekenbevoegde', 'tekenbevoegde'],
   ['offertegoedkeurder', 'interne goedkeurder van offertes'],
+  ['administratie', 'administratie'],
   ['assignment_manager', 'eigenaar of manager van opdrachten'],
   ['line_manager', 'leidinggevende'],
   ['team_member', 'teamlid op opdrachten'],

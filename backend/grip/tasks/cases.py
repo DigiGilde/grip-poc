@@ -7,6 +7,7 @@ fact in the catalogue is computed here and nowhere else.
 
 from __future__ import annotations
 
+import contextlib
 from collections import defaultdict
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -23,12 +24,15 @@ from grip.core import clock
 from grip.models.assignment import Allocation, Assignment, BudgetLine
 from grip.models.audit_log import AuditLog
 from grip.models.billing_delivery import BillingDelivery, BillingTerms
+from grip.models.cost import CostItem
 from grip.models.delivery_trouble import REFUSING_REASONS, DeliveryTrouble
 from grip.models.month_close import BillingExport, MonthClose
 from grip.models.organisation import Organisation
 from grip.models.outgoing_invoice import OutgoingInvoice, OutgoingInvoiceDelivery
 from grip.models.person import Person
+from grip.models.purchase_invoice import PurchaseInvoice
 from grip.models.quote import Quote, QuoteApproval, QuoteOffer
+from grip.models.sub_mandate import SubMandate
 from grip.models.task import OPEN_STATUSES, Task
 from grip.models.vacancy import Vacancy
 from grip.models.vacancy_hire import VacancyHire
@@ -1195,3 +1199,361 @@ async def load_instance_cases(db: AsyncSession) -> list[CaseSnapshot]:
     if not troubles and not open_peers:
         return []
     return [instance_snapshot(troubles, open_peers)]
+
+
+# --- purchase invoices --------------------------------------------------------
+
+_INVOICE_LIVE = ("awaiting", "rejected", "approved")
+
+
+@dataclass(frozen=True)
+class InvoiceInputs:
+    """What the facts of one invoice rest on, as plain values."""
+
+    invoice_id: UUID
+    cost_item_id: UUID
+    status: str
+    colleague_id: UUID | None
+    performance_by_id: UUID | None
+    approved_by_id: UUID | None
+    approval_requested: bool
+    rejected_by_id: UUID | None
+    follow_up: str | None
+    follow_up_person_id: UUID | None
+    overruled: bool
+    first_approver_id: UUID | None
+    # Who approves today and why ("covered", "beyond_organisation",
+    # "joint_required", "unavailable"); both None without a colleague.
+    approver_id: UUID | None
+    approver_reason: str | None
+    # The mandate of the first approver no longer covers the invoice, and
+    # his approval is not on it.
+    first_lapsed: bool = False
+
+
+def purchase_invoice_snapshot(inputs: InvoiceInputs) -> CaseSnapshot:
+    """The facts of one invoice case, from plain inputs."""
+    status = inputs.status
+    reason = inputs.approver_reason
+    approver_known = reason == "covered" and inputs.approver_id is not None
+    performance = inputs.performance_by_id is not None
+    rejected = inputs.rejected_by_id is not None
+    facts = {
+        "performance_declared": performance,
+        "approved": inputs.approved_by_id is not None,
+        "paid": status == "paid",
+        "rejected": rejected,
+        "rejection_handled": rejected and status != "rejected",
+        "closed": status in ("withdrawn", "replaced"),
+        "approval_requested": inputs.approval_requested,
+        "approval_due": performance
+        or (inputs.approval_requested and inputs.approver_id != inputs.colleague_id),
+        "approver_known": approver_known,
+        "colleague_missing": inputs.colleague_id is None,
+        "beyond_organisation": reason == "beyond_organisation",
+        "joint_required": reason == "joint_required",
+        "engine_unavailable": reason == "unavailable",
+    }
+    key = str(inputs.invoice_id)
+    variables = {"cost_item_id": str(inputs.cost_item_id)}
+    subjects: dict[str, list[Subject]] = {
+        "case": [Subject(kind="case", subject_id=key, variables=variables)]
+    }
+    if inputs.overruled:
+        subjects["overrule_notice"] = [
+            Subject(
+                kind="overrule_notice",
+                repeat_key="overrule",
+                subject_id=key,
+                variables=variables,
+            )
+        ]
+    if inputs.first_lapsed and approver_known and inputs.first_approver_id:
+        subjects["lapsed_notice"] = [
+            Subject(
+                kind="lapsed_notice",
+                repeat_key=str(inputs.first_approver_id),
+                subject_id=key,
+                variables=variables,
+            )
+        ]
+    follow_up = {
+        "colleague": inputs.follow_up_person_id,
+        "self": inputs.rejected_by_id,
+    }.get(inputs.follow_up or "")
+    return CaseSnapshot(
+        case_kind="purchase_invoice",
+        case_id=inputs.invoice_id,
+        assignment_id=None,
+        vacancy_id=None,
+        facts=facts,
+        subjects=subjects,
+        people={
+            "invoice:colleague": inputs.colleague_id,
+            "invoice:approver": inputs.approver_id if approver_known else None,
+            "invoice:follow_up": follow_up,
+            "invoice:rejector": inputs.rejected_by_id,
+        },
+    )
+
+
+async def live_purchase_invoice_ids(db: AsyncSession) -> set[UUID]:
+    """Invoices on which work may arise, and those with an open task."""
+    rows = await db.scalars(
+        select(PurchaseInvoice.id).where(PurchaseInvoice.status.in_(_INVOICE_LIVE))
+    )
+    ids = set(rows)
+    open_ids = await db.scalars(
+        select(Task.subject_id)
+        .where(
+            Task.case_kind == "purchase_invoice",
+            Task.origin == "plan",
+            Task.status.in_(OPEN_STATUSES),
+        )
+        .distinct()
+    )
+    for value in open_ids:
+        with contextlib.suppress(TypeError, ValueError):
+            ids.add(UUID(value))
+    return ids
+
+
+async def _invoice_inputs(
+    db: AsyncSession,
+    invoice: PurchaseInvoice,
+    colleague_id: UUID | None,
+    today: date,
+) -> InvoiceInputs:
+    from grip.mandates import approval, substitution
+    from grip.services.purchase_invoices import separated
+
+    approver_id: UUID | None = None
+    reason: str | None = None
+    lapsed = False
+    if colleague_id is not None:
+        found = await approval.approver_for(
+            db,
+            colleague_id,
+            invoice.amount_cents,
+            invoice.obligation_kind,
+            today,
+            excluded=separated(invoice),
+        )
+        approver_id, reason = found.person_id, found.reason
+        first = invoice.first_approver_id
+        if (
+            reason == "covered"
+            and approver_id is not None
+            and first is not None
+            and first not in (approver_id, invoice.approved_by_id)
+        ):
+            covers = await substitution.authority_for(
+                db,
+                first,
+                approval.SPEND,
+                invoice.amount_cents,
+                invoice.obligation_kind,
+                today,
+                within=await approval.line_of(db, colleague_id),
+                excluded=separated(invoice),
+            )
+            # The first approver stood in for one who is back: the step went
+            # back to him, no mandate lapsed.
+            lapsed = covers is None and not await _back_since(
+                db, approver_id, _first_set_on(invoice), today
+            )
+    return InvoiceInputs(
+        invoice_id=invoice.id,
+        cost_item_id=invoice.cost_item_id,
+        status=invoice.status,
+        colleague_id=colleague_id,
+        performance_by_id=invoice.performance_by_id,
+        approved_by_id=invoice.approved_by_id,
+        approval_requested=invoice.approval_requested_at is not None,
+        rejected_by_id=invoice.rejected_by_id,
+        follow_up=invoice.follow_up,
+        follow_up_person_id=invoice.follow_up_person_id,
+        overruled=invoice.overruled_by_id is not None,
+        first_approver_id=invoice.first_approver_id,
+        approver_id=approver_id,
+        approver_reason=reason,
+        first_lapsed=lapsed,
+    )
+
+
+def _first_set_on(invoice: PurchaseInvoice) -> date:
+    """The day the first approver was set: the first statement, approval or
+    overrule on the invoice."""
+    moments = [
+        moment
+        for moment in (
+            invoice.performance_at,
+            invoice.approved_at,
+            invoice.overruled_at,
+        )
+        if moment is not None
+    ]
+    return clock.local_date(min(moments) if moments else invoice.recorded_at)
+
+
+async def _back_since(
+    db: AsyncSession, person_id: UUID, day: date, today: date
+) -> bool:
+    """Whether the person was away on the day, in an absence over before today."""
+    from grip.services import absences
+
+    return any(
+        not absence.cancelled and absence.starts_on <= day <= absence.ends_on < today
+        for absence in await absences.of_person(db, person_id)
+    )
+
+
+async def load_purchase_invoice_cases(
+    db: AsyncSession, invoice_ids: set[UUID], *, today: date
+) -> list[CaseSnapshot]:
+    """The invoice cases. An invoice that is gone is a case without subjects,
+    so its open tasks lapse."""
+    if not invoice_ids:
+        return []
+    invoices = {
+        invoice.id: invoice
+        for invoice in (
+            await db.scalars(
+                select(PurchaseInvoice).where(PurchaseInvoice.id.in_(invoice_ids))
+            )
+        ).all()
+    }
+    colleagues: dict[UUID, UUID | None] = {}
+    item_ids = {invoice.cost_item_id for invoice in invoices.values()}
+    if item_ids:
+        rows = await db.execute(
+            select(CostItem.id, CostItem.responsible_id).where(
+                CostItem.id.in_(item_ids)
+            )
+        )
+        colleagues = {row[0]: row[1] for row in rows}
+    snapshots = []
+    for invoice_id in sorted(invoice_ids, key=str):
+        invoice = invoices.get(invoice_id)
+        if invoice is None:
+            snapshots.append(
+                CaseSnapshot(
+                    case_kind="purchase_invoice",
+                    case_id=invoice_id,
+                    assignment_id=None,
+                    vacancy_id=None,
+                    facts={},
+                    subjects={},
+                )
+            )
+            continue
+        inputs = await _invoice_inputs(
+            db, invoice, colleagues.get(invoice.cost_item_id), today
+        )
+        snapshots.append(purchase_invoice_snapshot(inputs))
+    return snapshots
+
+
+# --- temporary sub-mandates ---------------------------------------------------
+
+
+def sub_mandate_snapshot(
+    row: SubMandate, approver_id: UUID | None, today: date
+) -> CaseSnapshot:
+    """The facts of one temporary sub-mandate that waits, or waited, on the
+    approval of the giver's manager. A withdrawn or ended one has nothing left
+    to do."""
+    from grip.mandates import sub_mandates
+
+    subjects: dict[str, list[Subject]] = {}
+    ended = row.effective_until is not None and row.effective_until < today
+    if row.withdrawn_on is None and not ended:
+        subjects["case"] = [
+            Subject(
+                kind="case",
+                subject_id=str(row.id),
+                variables={"receiver_id": str(row.receiver_id)},
+            )
+        ]
+    return CaseSnapshot(
+        case_kind="sub_mandate",
+        case_id=row.id,
+        assignment_id=None,
+        vacancy_id=None,
+        facts={
+            "sub_mandate_decided": sub_mandates.approval_state(row)
+            in (sub_mandates.APPROVED_STATE, sub_mandates.REFUSED_STATE),
+            "approver_known": approver_id is not None,
+        },
+        subjects=subjects,
+        people={"sub_mandate:approver": approver_id},
+    )
+
+
+async def live_sub_mandate_ids(db: AsyncSession, *, today: date) -> set[UUID]:
+    """Sub-mandates that wait on approval, and those with an open task."""
+    from grip.repositories.sub_mandate import SubMandateRepository
+
+    ids = {row.id for row in await SubMandateRepository(db).awaiting_approval(today)}
+    open_ids = await db.scalars(
+        select(Task.subject_id)
+        .where(
+            Task.case_kind == "sub_mandate",
+            Task.origin == "plan",
+            Task.status.in_(OPEN_STATUSES),
+        )
+        .distinct()
+    )
+    for value in open_ids:
+        with contextlib.suppress(TypeError, ValueError):
+            ids.add(UUID(value))
+    return ids
+
+
+async def load_sub_mandate_cases(
+    db: AsyncSession, sub_mandate_ids: set[UUID], *, today: date
+) -> list[CaseSnapshot]:
+    """The sub-mandate cases. One that is gone is a case without subjects, so
+    its open tasks lapse."""
+    if not sub_mandate_ids:
+        return []
+    rows = {
+        row.id: row
+        for row in (
+            await db.scalars(
+                select(SubMandate).where(SubMandate.id.in_(sub_mandate_ids))
+            )
+        ).all()
+    }
+    givers = {row.giver_id for row in rows.values()}
+    managers: dict[UUID, UUID | None] = {}
+    if givers:
+        found = await db.execute(
+            select(Person.id, Person.manager_id).where(Person.id.in_(givers))
+        )
+        managers = {row[0]: row[1] for row in found}
+    snapshots = []
+    for sub_mandate_id in sorted(sub_mandate_ids, key=str):
+        row = rows.get(sub_mandate_id)
+        if row is None:
+            snapshots.append(
+                CaseSnapshot(
+                    case_kind="sub_mandate",
+                    case_id=sub_mandate_id,
+                    assignment_id=None,
+                    vacancy_id=None,
+                    facts={},
+                    subjects={},
+                )
+            )
+            continue
+        # The receiver never approves his own: then nobody can, only withdraw.
+        approver = managers.get(row.giver_id)
+        snapshots.append(
+            sub_mandate_snapshot(
+                row,
+                approver if approver != row.receiver_id else None,
+                today,
+            )
+        )
+    return snapshots

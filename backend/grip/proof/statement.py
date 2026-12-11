@@ -52,6 +52,12 @@ MANDATE_BASIS_NOTE = (
     "uitgevoerd door de genoemde versie van de engine van RegelRecht."
 )
 BASIS_MANDATE = "mandaat"
+# The ground on which a signer acted for someone away, as a statement says it.
+SUBSTITUTION_TERMS = {
+    "decree": "besluit",
+    "temporary_sub_mandate": "tijdelijk_ondermandaat",
+    "absence": "afwezigheid",
+}
 
 
 class StatementError(Exception):
@@ -104,6 +110,12 @@ class Authority:
     # link its position, function, part, since when and, for a sub-mandate,
     # its id.
     chain: tuple[dict[str, Any], ...] | None = None
+    # Only when the signer acted for someone away: the function and part of
+    # the absent (no person), on what ground, and the article that says so.
+    substitution_basis: str | None = None
+    substitution_article: str | None = None
+    substitutes_function: str | None = None
+    substitutes_part: str | None = None
 
 
 def _iso(moment: datetime | None) -> str | None:
@@ -177,6 +189,13 @@ def build_statement(
         grounds["engine"] = authority.engine_version
     if authority.chain is not None:
         grounds["keten"] = [dict(link) for link in authority.chain]
+    if authority.substitution_basis is not None:
+        grounds["vervanging"] = {
+            "grondslag": authority.substitution_basis,
+            "artikel": authority.substitution_article,
+            "functie": authority.substitutes_function,
+            "organisatieonderdeel": authority.substitutes_part,
+        }
     instance: dict[str, Any] = {"naam": instance_name, "basis_uri": instance_base_uri}
     if example:
         # Made in an example instance: the statement itself says so, signed

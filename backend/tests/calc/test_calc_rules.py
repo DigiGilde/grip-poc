@@ -38,6 +38,7 @@ from grip.calc import (
     closed_month_amount,
     cost_item_coverage,
     coverage_amount,
+    fits_budget,
     forecast,
     kpi_gap,
     kpi_realisation,
@@ -673,3 +674,34 @@ class TestMonthlyClose:
             )
         with pytest.raises(InvalidInputError):
             billing_lines(Month(2026, 3), (allocation(),), (), rates, scales)
+
+
+class TestR15FitsBudget:
+    ITEM = CostItem("item", budgeted_cents=15_000 * EUR)
+    LINES = (
+        InvoiceLine(
+            "A-1", "item", InvoiceLineKind.ACTUAL, 3_000 * EUR, date(2026, 1, 1)
+        ),
+        InvoiceLine(
+            "A-2", "item", InvoiceLineKind.ACTUAL, 4_500 * EUR, date(2027, 2, 1)
+        ),
+        InvoiceLine(
+            "E-1", "item", InvoiceLineKind.ESTIMATE, 6_000 * EUR, date(2026, 6, 1)
+        ),
+        InvoiceLine(
+            "O-1", "other", InvoiceLineKind.ACTUAL, 999 * EUR, date(2026, 1, 1)
+        ),
+    )
+
+    def test_worked_example(self):
+        # 15,000 budgeted, 3,000 + 4,500 actual: room for exactly 7,500.
+        assert fits_budget(self.ITEM, self.LINES, 7_500 * EUR) is True
+        assert fits_budget(self.ITEM, self.LINES, 7_500 * EUR + 1) is False
+
+    def test_estimates_do_not_count(self):
+        assert fits_budget(self.ITEM, self.LINES[2:3], 15_000 * EUR) is True
+
+    def test_non_positive_amount_refused(self):
+        for amount in (0, -1):
+            with pytest.raises(InvalidInputError):
+                fits_budget(self.ITEM, self.LINES, amount)

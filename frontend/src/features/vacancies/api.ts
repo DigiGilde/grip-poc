@@ -45,6 +45,9 @@ export interface Decision {
   person_name?: string;
   has_account?: boolean;
   note?: string | null;
+  /** Set when a substitute decided in place of the named person. */
+  decided_by_name?: string | null;
+  substitutes_for_name?: string | null;
 }
 
 export interface TextVersion {

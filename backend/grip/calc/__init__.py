@@ -1,4 +1,4 @@
-"""Pure calculation module for rules R1 to R14.
+"""Pure calculation module for rules R1 to R15.
 
 Standard library only; no database, no HTTP, no imports from the rest of grip.
 """
@@ -27,6 +27,7 @@ from grip.calc.rules import (
     closed_month_amount,
     cost_item_coverage,
     coverage_amount,
+    fits_budget,
     forecast,
     kpi_gap,
     kpi_realisation,
@@ -123,6 +124,7 @@ __all__ = [
     "cost_item_coverage",
     "coverage_amount",
     "datedif_months",
+    "fits_budget",
     "forecast",
     "kpi_gap",
     "kpi_realisation",
